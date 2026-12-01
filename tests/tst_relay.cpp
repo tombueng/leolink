@@ -2,8 +2,10 @@
 // reader at once, against FakeCamera.
 
 #include <QElapsedTimer>
+#include <QFile>
 #include <QPointer>
 #include <QTcpSocket>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include "BaichuanStream.h"
@@ -91,6 +93,7 @@ private slots:
     void cleanup()
     {
         BaichuanStream::shutdownAll();
+        BaichuanStream::setLoginBackOff(5000, 300000, 30000);
         m_camera.reset();
     }
 
@@ -117,6 +120,84 @@ private slots:
             QTest::qWait(300);
             QCOMPARE(m_camera->connections(), before + 1);
         }
+    }
+
+    /// A wrong password, and every reader of the camera — tile, recording,
+    /// motion and sound detection — asking for the stream again as soon as one
+    /// ends, every few seconds each. Each new stream logged in: a dozen failed
+    /// logins a minute, for ever. The pause after a failure is the camera's
+    /// now, whoever asks, and doubles; a corrected password goes in at once.
+    void failedLoginsBackOff()
+    {
+        BaichuanStream::setLoginBackOff(200, 1600, 1600);
+        CameraConfig wrong = camera();
+        wrong.password = QStringLiteral("wrong");
+
+        // A second stream of the same camera — the main one a recording
+        // takes, beside the sub one the tile shows. The camera's login limit
+        // is one for both; the pause is too, not one per stream.
+        CameraConfig main = wrong;
+        main.stream = QStringLiteral("main");
+
+        QElapsedTimer asking;
+        asking.start();
+        while (asking.elapsed() < 3000) {
+            BaichuanStream::shared(wrong);
+            BaichuanStream::shared(main);
+            QTest::qWait(20);
+        }
+        // 0, 0.2, 0.6, 1.4 and 3.0 s: five at most, where there were dozens.
+        QVERIFY2(m_camera->connections() <= 6,
+                 qPrintable(QStringLiteral("%1 connections").arg(m_camera->connections())));
+        QVERIFY(m_camera->connections() >= 2);
+
+        // The right password is not held back by the wrong one's failures.
+        QElapsedTimer corrected;
+        corrected.start();
+        BaichuanStream *stream = BaichuanStream::shared(camera());
+        // The stream can be deleted once it ends, so it is read through a
+        // guard rather than a raw pointer that may dangle mid-wait.
+        QPointer<BaichuanStream> guard(stream);
+        QTRY_VERIFY_WITH_TIMEOUT(!guard || guard->isReady() || corrected.elapsed() > 1500, 3000);
+        QVERIFY2(guard && guard->isReady(),
+                 qPrintable(QStringLiteral("not ready after %1 ms").arg(corrected.elapsed())));
+    }
+
+    /// A password kept outside leolink — a command's answer, a keyring entry —
+    /// can change with nothing in the camera's settings changing. The secret
+    /// was resolved once and kept, so after a rotation the old one was tried,
+    /// and refused, until leolink restarted. A refused login now has it asked
+    /// for again.
+    void aChangedCommandPasswordIsAskedForAgain()
+    {
+        BaichuanStream::setLoginBackOff(200, 400, 400);
+        QTemporaryDir dir;
+        const QString file = dir.filePath(QStringLiteral("password"));
+        const auto keep = [&file](const QString &password) {
+            QFile f(file);
+            QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+            f.write(password.toUtf8());
+        };
+        keep(QStringLiteral("the old one"));
+
+        CameraConfig c = camera();
+        c.id = QStringLiteral("rotated1");
+        c.password.clear();
+        c.passwordSource = QStringLiteral("command");
+        c.passwordCommand = QStringLiteral("cat '%1'").arg(file);
+
+        QPointer<BaichuanStream> first(BaichuanStream::shared(c));
+        QTRY_VERIFY_WITH_TIMEOUT(!first || first->isEnding(), 5000);   // refused
+        keep(kPassword);
+
+        QElapsedTimer t;
+        t.start();
+        QPointer<BaichuanStream> stream;
+        while (t.elapsed() < 4000 && !(stream && stream->isReady())) {
+            stream = BaichuanStream::shared(c);
+            QTest::qWait(50);
+        }
+        QVERIFY2(stream && stream->isReady(), "still signing in with the old password");
     }
 
     /// One stream per camera, whoever asks, and its address known at once.

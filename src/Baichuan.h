@@ -153,6 +153,10 @@ public:
     /// One element out of the device info, e.g. "ptzMode" or "diskNum".
     QString field(const QString &name) const;
     const QString &lastError() const { return m_error; }
+    /// The last login failed because the camera turned it down — a wrong
+    /// password, or no session free — rather than because it could not be
+    /// reached or did not answer.
+    bool loginRefused() const { return m_refused; }
     /// Whether the camera granted AES in step 2, rather than XOR.
     bool usesAes() const { return m_aes.has_value(); }
 
@@ -190,6 +194,7 @@ private:
     quint16 m_handle{0};
     const std::atomic_bool *m_stop{nullptr};
     bool m_stopConnecting{false};
+    bool m_refused{false};
 };
 
 /// Splits the BcMedia container into elementary streams.

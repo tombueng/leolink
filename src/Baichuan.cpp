@@ -580,6 +580,7 @@ QByteArray BaichuanClient::encryptXml(const QString &xml, quint8 xorOffset) cons
 
 bool BaichuanClient::login()
 {
+    m_refused = false;
     // AES first: an E1 Pro answers nothing else, and firmware that grants XOR
     // instead says so in its reply. leolink asked for XOR until the E1 Pro
     // came along, so a camera that knows only that, and ignores a request for
@@ -672,6 +673,7 @@ BaichuanClient::Attempt BaichuanClient::loginAsking(quint16 encryption)
         return Attempt::Failed;
     if (header.isModern() && header.status() != 200) {
         m_error = QStringLiteral("login rejected, status %1").arg(header.status());
+        m_refused = true;
         return Attempt::Failed;
     }
     m_deviceInfo = bodyText(header, reply);

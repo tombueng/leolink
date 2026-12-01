@@ -3,6 +3,10 @@
 #include <list>
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDateTime>
+#include <QMutex>
+#include <QThread>
 #include <QElapsedTimer>
 #include <QHash>
 #include <QTcpServer>
@@ -82,18 +86,147 @@ QHash<QString, BaichuanStream *> &registry()
     return streams;
 }
 
-QString registryKey(const CameraConfig &camera)
+/// With the password, hashed: a stream logged in, or failing to, with an old
+/// one is not what a corrected password should be handed. Before, it was —
+/// and waiting out a failed login's pause, it would have been for minutes.
+QString registryKey(const CameraConfig &camera, const QString &secret)
 {
-    return QStringLiteral("%1|%2|%3|%4|%5")
+    const QByteArray tag =
+        QCryptographicHash::hash(secret.toUtf8(), QCryptographicHash::Sha256).toHex().left(16);
+    return QStringLiteral("%1|%2|%3|%4|%5|%6")
         .arg(camera.host).arg(camera.baichuanPort).arg(camera.user)
-        .arg(camera.channel).arg(camera.stream);
+        .arg(camera.channel).arg(camera.stream, QString::fromLatin1(tag));
+}
+
+/// A secret already resolved, by what it was resolved from. shared() is called
+/// every time a tile reconnects or a detector restarts, and resolving is not
+/// free: a command source forks a shell, a keyring source talks to the
+/// desktop, and both block the interface thread. A change to any of the
+/// inputs — the epoch, the source, the command, the typed password — misses
+/// and resolves afresh, so nothing stale is served.
+QHash<QString, QString> &secretCache()
+{
+    static QHash<QString, QString> cache;
+    return cache;
+}
+
+QString cacheKey(const CameraConfig &camera)
+{
+    return QStringLiteral("%1|%2|%3|%4")
+        .arg(camera.id, camera.passwordSource, camera.password, camera.passwordCommand);
+}
+
+/// The camera behind the streams, without channel or stream: the tile's sub
+/// stream, a recording's main one and the zoom's are one camera to its login
+/// limit, so the pause after a failed login is one for all of them. Before,
+/// each had a pause of its own, and a wrong password was tried by each in
+/// turn.
+QString backOffKey(const CameraConfig &camera, const QString &secret)
+{
+    const QByteArray tag =
+        QCryptographicHash::hash(secret.toUtf8(), QCryptographicHash::Sha256).toHex().left(16);
+    return QStringLiteral("%1|%2|%3|%4")
+        .arg(camera.host).arg(camera.baichuanPort).arg(camera.user,
+                                                        QString::fromLatin1(tag));
 }
 
 } // namespace
 
+namespace {
+
+/// Failed logins in a row, per camera and stream, and when the next attempt
+/// may be made. Every reader of a camera — the tile, a recording, motion and
+/// sound detection — asks for the stream again on its own schedule when one
+/// ends, every 5 to 10 s, and each new stream logged in. With a wrong
+/// password that was a dozen failed logins a minute, for ever, which is the
+/// kind of thing that locks an account. Kept here, between streams, the pause
+/// applies to the camera whoever asks.
+/// Keyed by the camera, password included, so a different password is tried
+/// at once.
+struct LoginBackOff {
+    int failures{0};
+    qint64 notBefore{0};
+};
+
+struct BackOffLimits {
+    int firstMs{5000};
+    /// A login turned down — a wrong password, or no session free — is not
+    /// asked again more than every five minutes.
+    int refusedLastMs{300000};
+    /// A camera that is off or out of reach costs it nothing to be asked, and
+    /// should be back on screen soon after it returns.
+    int unreachableLastMs{30000};
+};
+
+QMutex &backOffLock()
+{
+    static QMutex lock;
+    return lock;
+}
+
+QHash<QString, LoginBackOff> &backOffs()
+{
+    static QHash<QString, LoginBackOff> table;
+    return table;
+}
+
+BackOffLimits &backOffLimits()
+{
+    static BackOffLimits limits;
+    return limits;
+}
+
+/// Resolved through secretCache(), except after a failed login with what it
+/// holds: then the password is asked for again where it is kept. A keyring
+/// entry or a command's answer can change without anything in the camera's
+/// settings changing — a password rotated, or put in the keyring from outside
+/// leolink — and the cache would otherwise serve the old one, refused, until
+/// leolink restarted. Asked at most once per attempt, which the back-off
+/// spaces out.
+QString resolvedSecret(const CameraConfig &camera)
+{
+    const QString key = cacheKey(camera);
+    const auto it = secretCache().constFind(key);
+    if (it != secretCache().constEnd()) {
+        int failures = 0;
+        {
+            const QMutexLocker lock(&backOffLock());
+            failures = backOffs().value(backOffKey(camera, *it)).failures;
+        }
+        // Once per failed login, not on every call while the next one waits.
+        static QHash<QString, int> askedAgainAt;
+        if (failures == 0)
+            askedAgainAt.remove(key);   // a fresh run of failures starts at 1
+        if (failures <= askedAgainAt.value(key))
+            return *it;
+        askedAgainAt.insert(key, failures);
+    }
+    const QString secret = camera.secret();
+    // A failure to resolve — a command that is temporarily broken, say — is
+    // not remembered, or one bad moment would stand until it was edited.
+    if (!secret.isEmpty())
+        secretCache().insert(key, secret);
+    else if (it != secretCache().constEnd())
+        return *it;
+    return secret;
+}
+
+} // namespace
+
+void BaichuanStream::setLoginBackOff(int firstMs, int refusedLastMs, int unreachableLastMs)
+{
+    const QMutexLocker lock(&backOffLock());
+    backOffLimits() = {firstMs, refusedLastMs, unreachableLastMs};
+    backOffs().clear();
+}
+
 BaichuanStream *BaichuanStream::shared(const CameraConfig &camera)
 {
-    const QString key = registryKey(camera);
+    // Asked for here, on the interface thread, and carried in. Resolved
+    // through a cache, so a stream that already exists is found without
+    // running the password command again.
+    const QString secret = resolvedSecret(camera);
+    const QString key = registryKey(camera, secret);
     BaichuanStream *stream = registry().value(key);
     if (stream && !stream->isEnding())
         return stream;
@@ -107,7 +240,7 @@ BaichuanStream *BaichuanStream::shared(const CameraConfig &camera)
             registry().remove(key);
         stream->deleteLater();
     });
-    stream->start(camera);
+    stream->start(camera, secret);
     return stream;
 }
 
@@ -133,11 +266,10 @@ BaichuanStream::~BaichuanStream()
     shutdown();
 }
 
-void BaichuanStream::start(const CameraConfig &camera)
+void BaichuanStream::start(const CameraConfig &camera, const QString &secret)
 {
     m_camera = camera;
-    // Asked for here, on the caller's thread, and carried in.
-    m_secret = camera.secret();
+    m_secret = secret;
     m_stop = false;
     QThread::start();
     // Opening a loopback port takes no time at all; this only waits for the
@@ -188,10 +320,61 @@ void BaichuanStream::run()
               QStringLiteral("Listening on %1, not yet offered to the player")
                   .arg(url()));
 
+    // Not before the pause after the last failed login on this camera is up,
+    // and only one stream per camera logs in at a time: waiting for the
+    // camera's turn is claiming it, not merely reading when it falls due.
+    const QString key = backOffKey(m_camera, m_secret);
+    QElapsedTimer waited;
+    waited.start();
+    while (true) {
+        qint64 waitMs = 0;
+        {
+            const QMutexLocker lock(&backOffLock());
+            LoginBackOff &b = backOffs()[key];
+            const qint64 now = QDateTime::currentMSecsSinceEpoch();
+            if (b.notBefore <= now) {
+                // Taken before the lock is let go, or every stream that woke
+                // together would log in together — the very thing the pause
+                // exists to prevent.
+                b.notBefore = now + backOffLimits().firstMs;
+                break;
+            }
+            waitMs = b.notBefore - now;
+        }
+        LEO_DEBUG(Baichuan, m_camera.label(),
+                  QStringLiteral("Waiting %1 s before logging in again")
+                      .arg((waitMs + 999) / 1000));
+        while (!m_stop && waited.elapsed() < waitMs)
+            QThread::msleep(100);
+        if (m_stop) {
+            m_ending = true;
+            return;
+        }
+        waited.restart();
+    }
+
     BaichuanClient client(m_camera.host, m_camera.user, m_secret,
                           m_camera.baichuanPort);
     client.setStopFlag(&m_stop, BaichuanClient::StopScope::ReadsAndConnecting);
-    if (!client.login()) {
+    const bool loggedIn = client.login();
+    if (!loggedIn && !m_stop) {
+        const QMutexLocker lock(&backOffLock());
+        LoginBackOff &b = backOffs()[key];
+        const BackOffLimits &limits = backOffLimits();
+        const int last = client.loginRefused() ? limits.refusedLastMs
+                                               : limits.unreachableLastMs;
+        const qint64 pause = qMin<qint64>(qint64(limits.firstMs) << qMin(b.failures, 16), last);
+        ++b.failures;
+        b.notBefore = QDateTime::currentMSecsSinceEpoch() + pause;
+        LEO_INFO(Baichuan, m_camera.label(),
+                 QStringLiteral("Login failed %1 time(s) in a row; the next "
+                                "attempt waits %2 s")
+                     .arg(b.failures).arg(pause / 1000.0, 0, 'f', 1));
+    } else if (loggedIn) {
+        const QMutexLocker lock(&backOffLock());
+        backOffs().remove(key);
+    }
+    if (!loggedIn) {
         if (m_stop) {
             m_ending = true;
             return;   // shut down mid-login, not a failure

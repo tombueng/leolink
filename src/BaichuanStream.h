@@ -60,11 +60,17 @@ public:
     static QString openUrl(const CameraConfig &camera);
     /// Ends every shared stream. On the way out.
     static void shutdownAll();
+    /// The pause after a failed login, doubling with each failure in a row up
+    /// to a limit: one for a login the camera refused, one for a camera that
+    /// could not be reached. Tests shorten them.
+    static void setLoginBackOff(int firstMs, int refusedLastMs, int unreachableLastMs);
 
     /// Starts the connection. The loopback port is open when this returns, so
     /// url() is good at once — a reader that connects before the camera has
     /// answered waits in the queue, and is served when the pictures start.
-    void start(const CameraConfig &camera);
+    /// `secret` is the camera's password, already resolved on the interface
+    /// thread.
+    void start(const CameraConfig &camera, const QString &secret);
     /// Asks the thread to finish and waits briefly for it.
     void shutdown();
 
