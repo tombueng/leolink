@@ -126,6 +126,7 @@ void SegmentBuffer::startProcess()
         QStringLiteral("-loglevel"), QStringLiteral("error"),
     };
     args += rtspTransportArgs(url);
+    args += ioTimeoutArgs(url);
     args += QStringList{
         QStringLiteral("-i"), url,
         QStringLiteral("-c"), QStringLiteral("copy"),

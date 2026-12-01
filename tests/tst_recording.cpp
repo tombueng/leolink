@@ -4,9 +4,12 @@
 #include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTest>
 
 #include "AudioDetector.h"
+#include "ProcessUtil.h"
 #include "Config.h"
 #include "MotionDetector.h"
 #include "SegmentBuffer.h"
@@ -157,6 +160,52 @@ private slots:
         QCOMPARE(sound.at(1).first().toBool(), false);
         QTRY_VERIFY_WITH_TIMEOUT(sound.size() >= 3, 20000);
         QCOMPARE(sound.at(2).first().toBool(), true);
+    }
+
+    /// The time limit on ffmpeg's reads, by protocol and ffmpeg version. In
+    /// ffmpeg 4.x RTSP's -timeout meant waiting for a camera to connect to
+    /// us, which would have stopped every RTSP camera dead.
+    void readTimeLimitFitsTheVersion()
+    {
+        using leolink::ioTimeoutArgs;
+        const QString rtsp = QStringLiteral("rtsp://192.0.2.1:554/h264Preview_01_sub");
+        QCOMPARE(ioTimeoutArgs(rtsp, 6).value(0), QStringLiteral("-timeout"));
+        QCOMPARE(ioTimeoutArgs(rtsp, 4).value(0), QStringLiteral("-stimeout"));
+        QVERIFY(ioTimeoutArgs(rtsp, 0).isEmpty());
+        QCOMPARE(ioTimeoutArgs(QStringLiteral("http://192.0.2.1/flv?port=1935"), 6).value(0),
+                 QStringLiteral("-rw_timeout"));
+        // A camera reached over a plain TCP URL keeps the limit…
+        QCOMPARE(ioTimeoutArgs(QStringLiteral("tcp://192.0.2.1:1234"), 4).value(0),
+                 QStringLiteral("-rw_timeout"));
+        // …but the Baichuan relay on the loopback interface does not: it may
+        // stay silent while it waits out a login back-off, and never hangs.
+        QVERIFY(ioTimeoutArgs(QStringLiteral("tcp://127.0.0.1:41234"), 4).isEmpty());
+        QVERIFY(ioTimeoutArgs(QStringLiteral("/tmp/a.mkv"), 6).isEmpty());
+        QCOMPARE(ioTimeoutArgs(rtsp, 6).value(1), QStringLiteral("15000000"));
+    }
+
+    /// A camera that went off the network mid-stream: the connection stays
+    /// open with nothing on it. ffmpeg waited in its read for ever, and sound
+    /// detection was dead while leolink showed it running. It ends now, and
+    /// the usual restart takes over.
+    void stalledCameraEndsTheReader()
+    {
+        QTcpServer camera;
+        QVERIFY(camera.listen(QHostAddress::LocalHost));
+        QList<QTcpSocket *> held;
+        connect(&camera, &QTcpServer::newConnection, this, [&] {
+            while (QTcpSocket *s = camera.nextPendingConnection())
+                held << s;   // accepted, and never answered
+        });
+        leolink::ioTimeoutSeconds() = 1;
+        AudioDetector detector;
+        detector.start(fileCamera(QStringLiteral("http://127.0.0.1:%1/flv").arg(camera.serverPort())),
+                       -60.0, 60);
+        QTRY_VERIFY_WITH_TIMEOUT(!held.isEmpty(), 5000);
+        QVERIFY(detector.isRunning());
+        QTRY_VERIFY_WITH_TIMEOUT(!detector.isRunning(), 6000);
+        leolink::ioTimeoutSeconds() = 15;
+        detector.stop();
     }
 };
 

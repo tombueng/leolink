@@ -78,6 +78,7 @@ bool Recorder::start(const CameraConfig &camera, const QString &path)
     // recording with holes is worse than a slightly later one. Only for RTSP
     // — see rtspTransportArgs().
     args += rtspTransportArgs(url);
+    args += ioTimeoutArgs(url);
     args += QStringList{
         QStringLiteral("-i"), url,
         // Copy the packets through. No re-encoding means no quality loss and

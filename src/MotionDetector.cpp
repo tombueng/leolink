@@ -129,6 +129,7 @@ void MotionDetector::start(const CameraConfig &camera, const QString &mask,
         QStringLiteral("-loglevel"), QStringLiteral("error"),
     };
     args += rtspTransportArgs(url);
+    args += ioTimeoutArgs(url);
     args += QStringList{
         QStringLiteral("-i"), url,
         QStringLiteral("-an"),

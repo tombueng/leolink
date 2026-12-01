@@ -104,6 +104,7 @@ void AudioDetector::start(const CameraConfig &camera, double thresholdDb,
         QStringLiteral("-loglevel"), QStringLiteral("error"),
     };
     args += rtspTransportArgs(url);
+    args += ioTimeoutArgs(url);
     args += QStringList{
         QStringLiteral("-i"), url,
         QStringLiteral("-vn"),
