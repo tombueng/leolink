@@ -1,5 +1,7 @@
 #include "SettingsDialog.h"
 
+#include <memory>
+
 #include "Keyring.h"
 #include "Log.h"
 
@@ -788,17 +790,34 @@ void SettingsDialog::onScan()
     // before appearing — which for a four second scan meant it never did.
     progress->show();
 
-    auto *found = new QList<DiscoveredCamera>;
+    // What one scan has found, and its three connections. Each scan's are
+    // its own and go with it, however it ends. A scan stopped part way left
+    // them connected: the next scan's devices were also added to the stopped
+    // one's list, and its end opened a result window for every scan before.
+    struct Scan {
+        QList<DiscoveredCamera> found;
+        QMetaObject::Connection onFound, onFinished, onCancel;
+        void disconnectAll() const
+        {
+            QObject::disconnect(onFound);
+            QObject::disconnect(onFinished);
+            QObject::disconnect(onCancel);
+        }
+    };
+    const auto scan = std::make_shared<Scan>();
+    QList<DiscoveredCamera> *found = &scan->found;
 
-    connect(m_discovery, &Discovery::found, progress,
+    scan->onFound = connect(m_discovery, &Discovery::found, progress,
             [found, progress](const DiscoveredCamera &camera) {
                 found->append(camera);
                 progress->setLabelText(
                     tr("Found %n device(s)…", nullptr, found->size()));
             });
 
-    connect(m_discovery, &Discovery::finished, this,
-            [this, progress, found](int) {
+    scan->onFinished = connect(m_discovery, &Discovery::finished, this,
+            [this, progress, scan, found](int) {
+                // First: closing the progress window counts as stopping it.
+                scan->disconnectAll();
                 progress->close();
                 progress->deleteLater();
 
@@ -809,7 +828,6 @@ void SettingsDialog::onScan()
                            "Cameras only reply if ONVIF is switched on, and the "
                            "probe does not cross routers or most VPNs. You can "
                            "still add a camera by typing its address."));
-                    delete found;
                     return;
                 }
 
@@ -847,7 +865,6 @@ void SettingsDialog::onScan()
                         // Already known: take them to it rather than making a
                         // second entry for the same camera.
                         m_list->setCurrentRow(existingFor.at(index));
-                        delete found;
                         return;
                     }
                     if (index >= 0) {
@@ -864,12 +881,14 @@ void SettingsDialog::onScan()
                         m_password->setFocus();
                     }
                 }
-                delete found;
-            },
-            Qt::SingleShotConnection);
+            });
 
-    connect(progress, &QProgressDialog::canceled,
-            m_discovery, &Discovery::stop);
+    scan->onCancel = connect(progress, &QProgressDialog::canceled, this,
+            [this, progress, scan] {
+                scan->disconnectAll();
+                m_discovery->stop();
+                progress->deleteLater();
+            });
 
     m_discovery->start(4000);
 }

@@ -12,6 +12,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMessageBox>
+#include <QProgressDialog>
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QSlider>
@@ -23,6 +24,7 @@
 
 #include "CameraSettingsDialog.h"
 #include "Config.h"
+#include "Discovery.h"
 #include "FakeCamera.h"
 #include "FakeWebServer.h"
 #include "ReolinkClient.h"
@@ -163,6 +165,49 @@ private slots:
         dialog.findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Save)->click();
         QCOMPARE(dialog.SettingsDialog::result().cameras.size(), 1);
         QCOMPARE(dialog.SettingsDialog::result().cameras.first().host, QStringLiteral("192.0.2.11"));
+    }
+
+    /// A scan stopped part way left its handlers connected, so the next scan
+    /// ended with a result window for each: two pickers, or two "none found".
+    void stoppedScanLeavesNothingBehind()
+    {
+        SettingsDialog dialog{Config{}};
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+        auto *discovery = dialog.findChild<Discovery *>();
+        QVERIFY(discovery);
+
+        for (int stopped = 0; stopped < 2; ++stopped) {
+            button(&dialog, QStringLiteral("Scan network…"))->click();
+            QProgressDialog *progress = nullptr;
+            for (QProgressDialog *p : dialog.findChildren<QProgressDialog *>())
+                if (p->isVisible())
+                    progress = p;
+            QVERIFY(progress);
+            button(progress, QStringLiteral("Stop"))->click();
+        }
+
+        // Every result window that opens is counted and dismissed.
+        int shown = 0;
+        QTimer closer;
+        connect(&closer, &QTimer::timeout, &dialog, [&shown] {
+            if (auto *modal = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                if (!qobject_cast<QProgressDialog *>(modal)) {
+                    ++shown;
+                    modal->reject();
+                }
+            }
+        });
+        closer.start(20);
+
+        button(&dialog, QStringLiteral("Scan network…"))->click();
+        discovery->stop();
+        emit discovery->finished(0);
+        QTest::qWait(300);
+        QCOMPARE(shown, 1);
+        // Nothing of the scans is left on screen.
+        for (QProgressDialog *p : dialog.findChildren<QProgressDialog *>())
+            QVERIFY(!p->isVisible());
     }
 
     /// The Test button, against a camera that answers.
