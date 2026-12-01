@@ -36,6 +36,8 @@ struct HttpCamera {
     QHash<QString, QJsonObject> values;
     /// Commands turned down, with the code to give.
     QHash<QString, int> refuse;
+    /// Commands left unanswered for a minute, as a camera that has gone does.
+    QStringList hang;
 
     static QJsonObject failure(const QString &cmd, int rspCode)
     {
@@ -94,6 +96,8 @@ struct HttpCamera {
                                                 : failure(cmd, -9);
         }
         response.body = QJsonDocument(QJsonArray{reply}).toJson(QJsonDocument::Compact);
+        if (hang.contains(cmd))
+            response.delayMs = 60000;
         return response;
     }
 };
@@ -229,6 +233,66 @@ private slots:
         for (const QList<QVariant> &signal : ready)
             if (signal.at(0).toString() == QLatin1String("GetEnc"))
                 QVERIFY(!signal.at(2).toJsonObject().isEmpty());
+    }
+
+    /// Another client on the same camera, as the main window's status poller
+    /// is to a settings dialog.
+    std::unique_ptr<ReolinkClient> neighbour()
+    {
+        auto other = std::make_unique<ReolinkClient>();
+        other->setNetwork(new RedirectingNetwork(m_server->port(), other.get()));
+        other->setCamera(config());
+        return other;
+    }
+
+    /// A settings dialog closed while its requests were still out. Their places
+    /// on the wire belong to the camera, shared with every other client on it,
+    /// and only the answers gave them back — answers nobody was left to hear.
+    /// The camera starts at one request at a time, so a single lost place
+    /// stalled the status poller, PTZ and the next dialog until a restart.
+    /// Repeated, because each round would lose one more.
+    void placeComesBackWhenTheClientGoes()
+    {
+        m_camera.hang << QStringLiteral("GetEnc");
+        const auto other = neighbour();
+        for (int round = 1; round <= 3; ++round) {
+            connectTo(config());
+            m_client->fetchSection(QStringLiteral("GetEnc"));
+            QTRY_COMPARE_WITH_TIMEOUT(m_camera.asked.count(QStringLiteral("GetEnc")), round, 5000);
+            m_client.reset();
+
+            QSignalSpy ready(other.get(), &ReolinkClient::sectionReady);
+            other->fetchSection(QStringLiteral("GetImage"));
+            QVERIFY2(ready.wait(5000), qPrintable(QStringLiteral("round %1").arg(round)));
+        }
+    }
+
+    /// The same request out when its client is pointed at another camera, as
+    /// Test does. Its place went back to the new camera's count, not to the one
+    /// it was taken from: one camera stalled for good, the other a place over.
+    void placeGoesBackWhereItCameFrom()
+    {
+        leolink::HttpApiLink::setRequestTimeout(1000);
+        m_camera.hang << QStringLiteral("GetEnc");
+        const auto other = neighbour();
+        connectTo(config());
+        m_client->fetchSection(QStringLiteral("GetEnc"));
+        QTRY_COMPARE_WITH_TIMEOUT(m_camera.asked.count(QStringLiteral("GetEnc")), 1, 5000);
+
+        CameraConfig elsewhere = config();
+        elsewhere.host = QStringLiteral("192.0.2.11");
+        m_client->setCamera(elsewhere);
+
+        // Once the abandoned request has timed out, the first camera is free
+        // again, for this round and the next.
+        for (int round = 1; round <= 2; ++round) {
+            QSignalSpy ready(other.get(), &ReolinkClient::sectionReady);
+            other->fetchSection(QStringLiteral("GetImage"));
+            QVERIFY2(ready.wait(5000), qPrintable(QStringLiteral("round %1").arg(round)));
+        }
+        QSignalSpy moved(m_client.get(), &ReolinkClient::sectionReady);
+        m_client->fetchSection(QStringLiteral("GetImage"));
+        QVERIFY(moved.wait(5000));
     }
 
     /// A session lapses while the client lives on. Before, every request after

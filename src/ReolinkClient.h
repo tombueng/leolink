@@ -23,6 +23,8 @@ namespace leolink {
 /// What one device can stand, shared by every client talking to it.
 /// Defined in the .cpp — nothing outside needs its shape.
 struct HostGate;
+/// One request's place in a HostGate. Defined in the .cpp as well.
+class WireSlot;
 class BaichuanLink;
 class CommandLink;
 class HttpApiLink;
@@ -54,6 +56,8 @@ class ReolinkClient : public QObject {
 
     /// Reads the limits below to size itself; holds no logic of its own.
     friend struct HostGate;
+    /// Hands a place back to its gate.
+    friend class WireSlot;
 
 public:
     explicit ReolinkClient(QObject *parent = nullptr);
@@ -284,11 +288,12 @@ private:
                  const std::function<void(const QJsonObject &entry)> &onOk,
                  const std::function<void(const QString &error)> &onErr,
                  int action = 0, int retriesLeft = kRetries);
-    /// Actually puts a request on the wire. Only pump() calls this.
+    /// Actually puts a request on the wire, in the place pump() took for it.
+    /// Only pump() calls this.
     void sendNow(const QString &command, const QJsonObject &param,
                  const std::function<void(const QJsonObject &entry)> &onOk,
                  const std::function<void(const QString &error)> &onErr,
-                 int action, int retriesLeft);
+                 int action, int retriesLeft, std::shared_ptr<WireSlot> slot);
     /// A slot has come free on the device: offer it to this client's own queue
     /// first, then to every other client sharing the address.
     void pumpHost();
@@ -357,7 +362,7 @@ private:
     ///
     /// The queue is this client's, because the callbacks in it are; how many of
     /// them may be on the wire is the device's business and lives in the gate.
-    QList<std::function<void()>> m_queue;
+    QList<std::function<void(std::shared_ptr<WireSlot>)>> m_queue;
 
     /// The limit is a property of the device, not of this object.
     ///

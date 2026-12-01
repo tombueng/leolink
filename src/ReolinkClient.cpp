@@ -1,6 +1,7 @@
 #include "ReolinkClient.h"
 
 #include <memory>
+#include <utility>
 
 #include <QJsonArray>
 #include <QNetworkAccessManager>
@@ -48,6 +49,70 @@ struct HostGate {
     /// Held weakly: a client that has gone leaves a null behind, not a
     /// dangling pointer.
     QList<QPointer<ReolinkClient>> clients;
+
+    /// A place has come free: offer it to everyone waiting. A copy is walked,
+    /// so a client that comes or goes meanwhile cannot upset the loop.
+    void offerToAll() const
+    {
+        const QList<QPointer<ReolinkClient>> waiting = clients;
+        for (const QPointer<ReolinkClient> &client : waiting) {
+            if (client)
+                client->pump();
+        }
+    }
+};
+
+/// One request's place on the wire to a device, held from the moment it is
+/// sent until its answer has been dealt with — or until nobody is left to hear
+/// the answer.
+///
+/// The place is the device's, shared by every client on it, and only the
+/// answer's handler used to give it back. A client that went with requests
+/// still out (a settings dialog closed early, a PTZ client replaced) took
+/// those handlers with it, so the places were never returned. A camera starts
+/// at one request at a time: one lost place stalled every other client on it —
+/// the status poller, PTZ, the next dialog — until the program was restarted.
+/// And a client pointed at another camera mid-request gave the place back to
+/// the new camera's count instead of the old one's.
+///
+/// Held by the handler, a place now comes back when the handler runs or when
+/// it is thrown away unrun, whichever comes first, and always to the gate it
+/// was taken from.
+class WireSlot {
+public:
+    explicit WireSlot(std::shared_ptr<HostGate> gate) : m_gate(std::move(gate))
+    {
+        ++m_gate->inFlight;
+    }
+
+    /// Dropped unrun. That can be inside a destructor or on the Baichuan
+    /// worker's thread, so the place is handed back later, on the main thread,
+    /// where the gates live.
+    ~WireSlot()
+    {
+        if (!m_gate)
+            return;
+        QMetaObject::invokeMethod(qApp, [gate = std::move(m_gate)] {
+            --gate->inFlight;
+            gate->offerToAll();
+        }, Qt::QueuedConnection);
+    }
+
+    WireSlot(const WireSlot &) = delete;
+    WireSlot &operator=(const WireSlot &) = delete;
+
+    /// The answer is in: the place is free now. Returns the gate it came from,
+    /// so the caller can offer it on; null if it was already given back.
+    std::shared_ptr<HostGate> release()
+    {
+        std::shared_ptr<HostGate> gate = std::exchange(m_gate, nullptr);
+        if (gate)
+            --gate->inFlight;
+        return gate;
+    }
+
+private:
+    std::shared_ptr<HostGate> m_gate;
 };
 
 namespace {
@@ -265,8 +330,9 @@ void ReolinkClient::postRaw(const QString &command, const QJsonObject &param,
                             const std::function<void(const QString &)> &onErr,
                             int action, int retriesLeft)
 {
-    m_queue.append([this, command, param, onOk, onErr, action, retriesLeft] {
-        sendNow(command, param, onOk, onErr, action, retriesLeft);
+    m_queue.append([this, command, param, onOk, onErr, action,
+                    retriesLeft](std::shared_ptr<WireSlot> slot) {
+        sendNow(command, param, onOk, onErr, action, retriesLeft, std::move(slot));
     });
     pump();
 }
@@ -306,10 +372,10 @@ void ReolinkClient::pump()
     }
 
     while (m_host->inFlight < m_host->maxInFlight && !m_queue.isEmpty()) {
-        const std::function<void()> next = m_queue.takeFirst();
-        ++m_host->inFlight;
+        const auto next = m_queue.takeFirst();
+        auto slot = std::make_shared<WireSlot>(m_host);
         m_host->lastSentAt = QDateTime::currentMSecsSinceEpoch();
-        next();
+        next(std::move(slot));
         if (m_host->paceMs > 0)
             break;   // one at a time while the device is being careful
     }
@@ -393,24 +459,29 @@ void ReolinkClient::noteSuccess()
 void ReolinkClient::sendNow(const QString &command, const QJsonObject &param,
                             const std::function<void(const QJsonObject &)> &onOk,
                             const std::function<void(const QString &)> &onErr,
-                            int action, int retriesLeft)
+                            int action, int retriesLeft, std::shared_ptr<WireSlot> slot)
 {
     const qint64 startedAt = QDateTime::currentMSecsSinceEpoch();
     const auto handle = [this, startedAt, command, param, onOk, onErr, action,
-                         retriesLeft](bool overHttp, const QString &over,
-                                      const LinkReply &reply) {
+                         retriesLeft, slot](bool overHttp, const QString &over,
+                                            const LinkReply &reply) {
         const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - startedAt;
 
         // The slot is freed however this ends, and the next request started —
         // after the handler has run, so a retry keeps its place in the queue.
-        // The slot belongs to the device, so it is offered to every client on
-        // it and not only to this one.
-        if (m_host)
-            --m_host->inFlight;
+        // The slot belongs to the device it was taken from, which is not this
+        // client's any more if it has been pointed elsewhere since, so it is
+        // offered to every client there as well as to this one's own.
         struct Pumper {
             ReolinkClient *self;
-            ~Pumper() { self->pumpHost(); }
-        } pumper{this};
+            std::shared_ptr<HostGate> from;
+            ~Pumper()
+            {
+                self->pumpHost();
+                if (from && from != self->m_host)
+                    from->offerToAll();
+            }
+        } pumper{this, slot->release()};
 
         switch (reply.kind) {
         case LinkReply::Kind::Ok:
