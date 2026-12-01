@@ -59,6 +59,10 @@ public:
     void secure(QNetworkRequest &request) const;
     /// How long a request may go without progress. For tests.
     static void setRequestTimeout(int ms);
+    /// Whether the application is on its way out, when a logout is waited for
+    /// rather than left to the event loop. Set by QCoreApplication::aboutToQuit;
+    /// tests set it themselves.
+    static void setQuitting(bool quitting);
 
 private:
     QNetworkAccessManager *m_net;

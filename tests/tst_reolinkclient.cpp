@@ -9,6 +9,7 @@
 #include <QSslConfiguration>
 #include <QSslSocket>
 #include <QTest>
+#include <QTimer>
 
 #include "FakeWebServer.h"
 #include "HttpApiLink.h"
@@ -38,6 +39,8 @@ struct HttpCamera {
     QHash<QString, int> refuse;
     /// Commands left unanswered for a minute, as a camera that has gone does.
     QStringList hang;
+    /// Commands answered late, by how much.
+    QHash<QString, int> slow;
 
     static QJsonObject failure(const QString &cmd, int rspCode)
     {
@@ -98,6 +101,8 @@ struct HttpCamera {
         response.body = QJsonDocument(QJsonArray{reply}).toJson(QJsonDocument::Compact);
         if (hang.contains(cmd))
             response.delayMs = 60000;
+        else
+            response.delayMs = slow.value(cmd, 0);
         return response;
     }
 };
@@ -143,6 +148,7 @@ private slots:
         m_client.reset();
         m_server.reset();
         leolink::HttpApiLink::setRequestTimeout(60000);
+        leolink::HttpApiLink::setQuitting(false);
     }
 
     /// The camera lost power with the request under way: no answer, ever.
@@ -265,6 +271,55 @@ private slots:
             other->fetchSection(QStringLiteral("GetImage"));
             QVERIFY2(ready.wait(5000), qPrintable(QStringLiteral("round %1").arg(round)));
         }
+    }
+
+    /// A client that goes while leolink runs sends its logout and leaves it to
+    /// the event loop. It used to wait for the answer with an event loop of
+    /// its own, inside its owner's destructor, and whatever else was due by
+    /// then — another object's answer, a timer, a scan ending — ran there,
+    /// against a dialog part way through being destroyed.
+    void goingRunsNothingElse()
+    {
+        connectTo(config());
+        QSignalSpy ready(m_client.get(), &ReolinkClient::sectionReady);
+        m_client->fetchSection(QStringLiteral("GetEnc"));
+        QVERIFY(ready.wait(5000));   // logged in, so there is a session to hand back
+
+        bool ran = false;
+        QTimer::singleShot(0, [&ran] { ran = true; });
+        m_client.reset();
+        QVERIFY(!ran);
+        QTRY_VERIFY(ran);
+    }
+
+    /// On the way out of the program there may be no event loop left to carry
+    /// a logout, so then it is waited for, and the event loop runs meanwhile.
+    /// An answer that landed then was handed to its caller: a settings dialog
+    /// whose members were already destroyed, since the dialog's children go
+    /// after the dialog's own fields. Nothing is handed on, or sent, once the
+    /// client has started to go.
+    void nothingHeardWhileGoing()
+    {
+        leolink::HttpApiLink::setQuitting(true);
+        connectTo(config());
+        QSignalSpy ready(m_client.get(), &ReolinkClient::sectionReady);
+        m_client->fetchSection(QStringLiteral("GetEnc"));
+        QVERIFY(ready.wait(5000));
+
+        m_camera.slow.insert(QStringLiteral("GetImage"), 150);
+        QObject listener;
+        int heard = 0;
+        connect(m_client.get(), &ReolinkClient::sectionReady, &listener, [&heard] { ++heard; });
+        connect(m_client.get(), &ReolinkClient::failed, &listener, [&heard] { ++heard; });
+        m_client->fetchSection(QStringLiteral("GetImage"));
+        m_client->fetchSection(QStringLiteral("GetIsp"));
+        QTRY_VERIFY_WITH_TIMEOUT(m_camera.asked.contains(QStringLiteral("GetImage")), 5000);
+        const int askedBefore = m_camera.asked.size();
+        m_client.reset();
+
+        QCOMPARE(heard, 0);
+        // GetIsp was waiting its turn behind GetImage, and is never sent.
+        QVERIFY(!m_camera.asked.mid(askedBefore).contains(QStringLiteral("GetIsp")));
     }
 
     /// The same request out when its client is pointed at another camera, as

@@ -1,5 +1,6 @@
 #include "HttpApiLink.h"
 
+#include <QCoreApplication>
 #include <QEventLoop>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -21,6 +22,14 @@ namespace {
 /// device on the same network, short enough that one which has vanished does
 /// not hold up closing the window.
 constexpr int kLogoutWaitMs = 700;
+
+/// Set once the application has been asked to quit: from then on there may
+/// be no event loop left to carry a request out, so a logout is waited for.
+bool &quitting()
+{
+    static bool flag = false;
+    return flag;
+}
 
 int &requestTimeoutMs()
 {
@@ -50,7 +59,20 @@ QByteArray body(const QString &command, const QJsonObject &param, int action)
 
 } // namespace
 
-HttpApiLink::HttpApiLink(QObject *owner) : m_net(makeNetwork(owner)) {}
+HttpApiLink::HttpApiLink(QObject *owner) : m_net(makeNetwork(owner))
+{
+    static const bool hooked = [] {
+        if (QCoreApplication *app = QCoreApplication::instance())
+            QObject::connect(app, &QCoreApplication::aboutToQuit, [] { quitting() = true; });
+        return true;
+    }();
+    Q_UNUSED(hooked);
+}
+
+void HttpApiLink::setQuitting(bool quitting)
+{
+    leolink::quitting() = quitting;
+}
 
 void HttpApiLink::setNetworkFactory(std::function<QNetworkAccessManager *(QObject *)> factory)
 {
@@ -199,9 +221,28 @@ void HttpApiLink::releaseSession()
     request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
     secure(request);
     QNetworkReply *reply = net->post(request, body(QStringLiteral("Logout"), {}, 0));
+    const QString label = m_camera.label();
 
-    // Waited for, briefly. Posting and walking away looked right and is not:
-    // this is called from destructors, and the last of those run as the
+    // While leolink runs, the event loop carries the request out, and nothing
+    // waits for it. Waiting here ran an event loop inside whichever destructor
+    // let the session go — a dialog's, with its own fields already destroyed —
+    // and everything else queued by then was handed to it: answers, timers,
+    // a network scan ending.
+    if (!quitting()) {
+        QObject::connect(reply, &QNetworkReply::finished, net, [reply, net, label] {
+            LEO_DEBUG(Api, label,
+                      reply->error() == QNetworkReply::NoError
+                          ? QStringLiteral("Logout acknowledged, session released")
+                          : QStringLiteral("Logout not acknowledged: %1")
+                                .arg(reply->errorString()));
+            reply->deleteLater();
+            net->deleteLater();
+        });
+        QTimer::singleShot(kLogoutWaitMs * 10, net, [net] { net->deleteLater(); });
+        return;
+    }
+
+    // On the way out, waited for, briefly: the last destructors run as the
     // application is shutting down, when there is no longer an event loop to
     // carry the request out of the process. The session would then be held for
     // its full hour — the very thing this exists to prevent.
@@ -218,7 +259,7 @@ void HttpApiLink::releaseSession()
     reply->deleteLater();
     net->deleteLater();
 
-    LEO_DEBUG(Api, m_camera.label(),
+    LEO_DEBUG(Api, label,
               acknowledged ? QStringLiteral("Logout acknowledged, session released")
                            : QStringLiteral("Logout sent, no answer within %1 ms")
                                  .arg(kLogoutWaitMs));

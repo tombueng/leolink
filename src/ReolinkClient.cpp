@@ -165,6 +165,14 @@ ReolinkClient::ReolinkClient(QObject *parent)
 
 ReolinkClient::~ReolinkClient()
 {
+    // Nothing more is sent, and nothing heard is handed on. On the way out of
+    // the program the logout below waits for its answer with the event loop
+    // running, and answers to earlier requests can land meanwhile. Their callers are usually the dialog that
+    // owns this client, which by now has destroyed its own fields: a dialog's
+    // children go after its members. Handing one an answer then was a crash.
+    m_going = true;
+    m_queue.clear();
+    blockSignals(true);
     m_http->releaseSession();
     if (m_host)
         m_host->clients.removeAll(this);
@@ -339,7 +347,7 @@ void ReolinkClient::postRaw(const QString &command, const QJsonObject &param,
 
 void ReolinkClient::pump()
 {
-    if (m_queue.isEmpty() || !m_host)
+    if (m_queue.isEmpty() || !m_host || m_going)
         return;
 
     // A device that has just said "not now" gets a moment's peace — from
@@ -482,6 +490,10 @@ void ReolinkClient::sendNow(const QString &command, const QJsonObject &param,
                     from->offerToAll();
             }
         } pumper{this, slot->release()};
+
+        // Heard while this client is being destroyed: see the destructor.
+        if (m_going)
+            return;
 
         switch (reply.kind) {
         case LinkReply::Kind::Ok:

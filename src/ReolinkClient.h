@@ -343,6 +343,9 @@ private:
     };
     QList<PendingLogin> m_waiting;
     bool m_loggingIn{false};
+    /// Set as the destructor starts: from then on nothing is sent and no
+    /// answer reaches its caller.
+    bool m_going{false};
 
     /// Requests waiting for a slot on the device.
     ///
