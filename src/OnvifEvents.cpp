@@ -23,6 +23,19 @@ constexpr int kPullSeconds = 30;
 /// own subscription, and the next one was refused.
 constexpr int kLifetimeSeconds = 120;
 
+/// How long a subscribe or a renewal may go without progress, and how long
+/// after a failed subscription the next is tried. Changed only by tests.
+struct Timings {
+    int requestMs{15000};
+    int retryMs{30000};
+};
+
+Timings &timings()
+{
+    static Timings t;
+    return t;
+}
+
 const QString kRenewAction =
     QStringLiteral("http://docs.oasis-open.org/wsn/bw-2/SubscriptionManager/RenewRequest");
 
@@ -37,6 +50,11 @@ OnvifEvents::OnvifEvents(const CameraConfig &camera, QObject *parent)
       m_renewTimer(new QTimer(this)), m_camera(camera)
 {
     connect(m_renewTimer, &QTimer::timeout, this, &OnvifEvents::renew);
+}
+
+void OnvifEvents::setTimings(int requestTimeoutMs, int retryMs)
+{
+    timings() = {requestTimeoutMs, retryMs};
 }
 
 void OnvifEvents::start()
@@ -120,6 +138,10 @@ void OnvifEvents::renew()
     QNetworkRequest req{QUrl(m_subscription)};
     req.setHeader(QNetworkRequest::ContentTypeHeader,
                   QStringLiteral("application/soap+xml; charset=utf-8"));
+    // Without one, a renewal to a camera that dropped off the network without
+    // closing anything waited for ever, holding one of the six connections Qt
+    // allows to a host.
+    req.setTransferTimeout(timings().requestMs);
     // With WS-Addressing, like a poll: without it the camera answers 400.
     QNetworkReply *reply = m_net->post(
         req, envelope(QStringLiteral("<wsnt:Renew xmlns:wsnt=\"http://docs.oasis-open.org/wsn/b-2\">"
@@ -148,6 +170,10 @@ void OnvifEvents::subscribe()
     QNetworkRequest req{QUrl(url)};
     req.setHeader(QNetworkRequest::ContentTypeHeader,
                   QStringLiteral("application/soap+xml; charset=utf-8"));
+    // Without one, a camera that lost power or Wi-Fi mid-request, with nothing
+    // to close the connection, left this waiting for ever: no answer, no
+    // failure, no retry, and no motion events for the rest of the session.
+    req.setTransferTimeout(timings().requestMs);
 
     // No WS-Addressing here — Reolink rejects the subscribe request with it.
     // The lifetime is asked for, so that renewing at half of it keeps the
@@ -170,6 +196,18 @@ void OnvifEvents::subscribe()
             return;
 
         const QString answer = QString::fromUtf8(reply->readAll());
+
+        // Not answered at all — timed out, refused at the door, out of reach —
+        // is not the camera turning the request down, and says nothing about
+        // the lifetime asked for: tried again later, as it was.
+        if (reply->error() != QNetworkReply::NoError && answer.isEmpty()) {
+            LEO_WARN(Onvif, m_camera.label(),
+                     QStringLiteral("Could not subscribe: %1 — trying again in %2 s")
+                         .arg(reply->errorString()).arg(timings().retryMs / 1000));
+            emit lost(tr("ONVIF subscription failed."));
+            QTimer::singleShot(timings().retryMs, this, &OnvifEvents::subscribe);
+            return;
+        }
 
         // Scope to <SubscriptionReference>, otherwise we would pick up the
         // anonymous ReplyTo address and poll w3.org instead of the camera.
@@ -199,7 +237,7 @@ void OnvifEvents::subscribe()
             m_askLifetime = true;
             emit lost(tr("ONVIF subscription failed."));
             if (m_running)
-                QTimer::singleShot(30000, this, &OnvifEvents::subscribe);
+                QTimer::singleShot(timings().retryMs, this, &OnvifEvents::subscribe);
             return;
         }
         m_subscription = address;

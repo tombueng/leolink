@@ -39,6 +39,9 @@ public:
     /// Where requests go. Only a test changes this, to send them to a camera
     /// of its own.
     void setNetwork(QNetworkAccessManager *net) { m_net = net; }
+    /// How long a subscribe or renewal may go without progress, and the pause
+    /// before subscribing again after a failure. Only a test changes these.
+    static void setTimings(int requestTimeoutMs, int retryMs);
 
 private:
     void subscribe();
