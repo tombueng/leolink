@@ -37,6 +37,9 @@ public:
         QByteArray contentType{"application/json"};
         /// Held back this long first, as a long poll is.
         int delayMs{0};
+        /// Send only this much of the body, then nothing more and no close:
+        /// a camera that fell silent mid-file. Negative sends it all.
+        int stallAfterBytes{-1};
     };
     using Handler = std::function<Response(const Request &)>;
 

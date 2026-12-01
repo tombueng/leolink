@@ -34,6 +34,10 @@ public:
     /// Makes the network manager of every link created from now on. For
     /// tests; null restores the ordinary one.
     static void setNetworkFactory(std::function<QNetworkAccessManager *(QObject *)> factory);
+    /// A network manager built the way every link builds its own. Anything
+    /// else that talks to a camera goes through this too, so a test's
+    /// redirection reaches it.
+    static QNetworkAccessManager *createNetwork(QObject *owner);
 
     void send(const QString &command, const QJsonObject &param, int action,
               QObject *context, Done done) override;
@@ -59,6 +63,8 @@ public:
     void secure(QNetworkRequest &request) const;
     /// How long a request may go without progress. For tests.
     static void setRequestTimeout(int ms);
+    /// The same value, for callers that set it on a request themselves.
+    static int requestTimeout();
     /// Whether the application is on its way out, when a logout is waited for
     /// rather than left to the event loop. Set by QCoreApplication::aboutToQuit;
     /// tests set it themselves.

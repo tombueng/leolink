@@ -909,6 +909,11 @@ QNetworkRequest ReolinkClient::downloadRequest(const Recording &recording) const
 {
     QNetworkRequest request(downloadUrl(recording));
     m_http->secure(request);
+    // A camera that stops sending mid-file would otherwise leave the download,
+    // and the file being written, hanging until the window closes. This is an
+    // inactivity limit, not a total one: a big file that keeps arriving is
+    // fine however long it takes.
+    request.setTransferTimeout(HttpApiLink::requestTimeout());
     return request;
 }
 

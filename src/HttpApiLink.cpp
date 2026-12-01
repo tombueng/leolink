@@ -90,6 +90,16 @@ void HttpApiLink::setRequestTimeout(int ms)
     requestTimeoutMs() = ms;
 }
 
+int HttpApiLink::requestTimeout()
+{
+    return requestTimeoutMs();
+}
+
+QNetworkAccessManager *HttpApiLink::createNetwork(QObject *owner)
+{
+    return makeNetwork(owner);
+}
+
 void HttpApiLink::secure(QNetworkRequest &request) const
 {
     if (!m_camera.effectiveHttps())

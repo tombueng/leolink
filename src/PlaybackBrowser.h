@@ -15,7 +15,7 @@ class QPushButton;
 class QTableWidget;
 class QNetworkAccessManager;
 class QNetworkReply;
-class QFile;
+class QSaveFile;
 
 namespace leolink {
 
@@ -32,6 +32,15 @@ class PlaybackBrowser : public QDialog {
 
 public:
     PlaybackBrowser(const CameraConfig &camera, QWidget *parent = nullptr);
+    ~PlaybackBrowser() override;
+
+    /// Fetches `recording` into `target`. The Download… button reaches this
+    /// once a place has been picked; public so a test can drive it without the
+    /// file dialog.
+    void downloadTo(const Recording &recording, const QString &target);
+
+    /// Ends a download in progress as well as closing the dialog.
+    void reject() override;
 
 private slots:
     void onSearch();
@@ -42,6 +51,9 @@ private slots:
     void onDownload();
 
 private:
+    /// Ends a download in progress and removes its half-written file.
+    void cancelDownload();
+
     CameraConfig m_camera;
     ReolinkClient *m_client;
     QNetworkAccessManager *m_net;
@@ -58,7 +70,9 @@ private:
     QLabel *m_status{nullptr};
 
     QNetworkReply *m_download{nullptr};
-    QFile *m_target{nullptr};
+    /// Written beside the chosen name and put in its place only once the
+    /// whole recording is in, so an old file of that name survives a failure.
+    QSaveFile *m_target{nullptr};
 };
 
 } // namespace leolink

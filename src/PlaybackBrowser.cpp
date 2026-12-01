@@ -1,9 +1,12 @@
 #include "PlaybackBrowser.h"
 
+#include "HttpApiLink.h"
+
 #include <QComboBox>
 #include <QDateEdit>
 #include <QDialogButtonBox>
 #include <QFile>
+#include <QSaveFile>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -23,7 +26,7 @@ namespace leolink {
 
 PlaybackBrowser::PlaybackBrowser(const CameraConfig &camera, QWidget *parent)
     : QDialog(parent), m_camera(camera), m_client(new ReolinkClient(this)),
-      m_net(new QNetworkAccessManager(this))
+      m_net(HttpApiLink::createNetwork(this))
 {
     setWindowTitle(tr("%1 — recordings on the camera").arg(camera.label()));
     resize(860, 560);
@@ -103,6 +106,38 @@ PlaybackBrowser::PlaybackBrowser(const CameraConfig &camera, QWidget *parent)
             this, &PlaybackBrowser::onRecordingsReady);
     connect(m_client, &ReolinkClient::failed, this, &PlaybackBrowser::onFailed);
     m_client->setCamera(camera);
+}
+
+PlaybackBrowser::~PlaybackBrowser()
+{
+    cancelDownload();
+}
+
+void PlaybackBrowser::reject()
+{
+    // Closing the dialog ends a download too: leaving the half-written file
+    // behind, under a name that looks like the recording, is worse than
+    // making the person ask again.
+    cancelDownload();
+    QDialog::reject();
+}
+
+void PlaybackBrowser::cancelDownload()
+{
+    if (!m_download)
+        return;
+
+    QNetworkReply *reply = m_download;
+    m_download = nullptr;
+    QObject::disconnect(reply, nullptr, this, nullptr);
+    reply->abort();
+    reply->deleteLater();
+
+    if (m_target) {
+        m_target->cancelWriting();   // its temporary file goes with it
+        delete m_target;
+        m_target = nullptr;
+    }
 }
 
 void PlaybackBrowser::onSearch()
@@ -213,7 +248,18 @@ void PlaybackBrowser::onDownload()
     if (target.isEmpty())
         return;
 
-    m_target = new QFile(target, this);
+    downloadTo(recording, target);
+}
+
+void PlaybackBrowser::downloadTo(const Recording &recording, const QString &target)
+{
+    if (m_download)
+        return;
+
+    // Written beside the chosen name and put in its place only once it has
+    // all arrived: a download that is cut short must not leave a file that
+    // looks like the recording, nor cost the file already under that name.
+    m_target = new QSaveFile(target, this);
     if (!m_target->open(QIODevice::WriteOnly)) {
         m_status->setText(tr("Cannot write to %1.").arg(target));
         delete m_target;
@@ -242,23 +288,29 @@ void PlaybackBrowser::onDownload()
                 }
             });
     connect(m_download, &QNetworkReply::finished, this, [this, target] {
-        bool ok = m_download->error() == QNetworkReply::NoError;
-        QString error = m_download->errorString();
+        QNetworkReply *reply = m_download;
+        m_download = nullptr;
+        bool ok = reply->error() == QNetworkReply::NoError;
+        QString error = reply->errorString();
+
         if (m_target) {
-            m_target->write(m_download->readAll());
-            if (ok && (m_target->error() != QFileDevice::NoError || !m_target->flush())) {
+            if (reply->isReadable())
+                m_target->write(reply->readAll());
+            if (ok && m_target->error() != QFileDevice::NoError) {
                 ok = false;
                 error = m_target->errorString();
             }
-            if (ok)
-                m_target->close();
-            else
-                m_target->remove();
+            if (ok && !m_target->commit()) {
+                ok = false;
+                error = tr("Cannot save to %1: %2").arg(target, m_target->errorString());
+            }
+            if (!ok)
+                m_target->cancelWriting();
             delete m_target;
             m_target = nullptr;
         }
-        m_download->deleteLater();
-        m_download = nullptr;
+
+        reply->deleteLater();
         m_progress->setVisible(false);
         m_downloadButton->setEnabled(true);
 

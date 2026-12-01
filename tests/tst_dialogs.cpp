@@ -5,7 +5,10 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QDir>
 #include <QDomDocument>
+#include <QFile>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QInputDialog>
@@ -30,6 +33,8 @@
 #include "Discovery.h"
 #include "FakeCamera.h"
 #include "FakeWebServer.h"
+#include "HttpApiLink.h"
+#include "PlaybackBrowser.h"
 #include "ReolinkClient.h"
 #include "SectionEditor.h"
 #include "SettingsDialog.h"
@@ -686,6 +691,126 @@ private slots:
             // … and only after their newer forms said no.
             QVERIFY(asked.indexOf(QStringLiteral("GetPushV20")) < asked.indexOf(QStringLiteral("GetPush")));
         }
+        ReolinkClient::setNetworkFactory(nullptr);
+    }
+
+    /// A download lands whole under the chosen name, or leaves nothing behind
+    /// — and never costs a file that was there before. It used to write
+    /// straight to the chosen name, so a camera that went quiet mid-file left a
+    /// truncated recording that looked complete, and waited on it for ever.
+    void playbackDownload()
+    {
+        QByteArray payload;
+        payload.reserve(200000);
+        for (int i = 0; i < 200000; ++i)
+            payload.append(char(i * 31));
+
+        int delayMs = 0;
+        int stallAfter = -1;
+        FakeWebServer server([&](const FakeWebServer::Request &request) {
+            FakeWebServer::Response r;
+            if (request.query.queryItemValue(QStringLiteral("cmd"))
+                == QLatin1String("Download")) {
+                r.contentType = "application/octet-stream";
+                r.body = payload;
+                r.delayMs = delayMs;
+                r.stallAfterBytes = stallAfter;
+                return r;
+            }
+            return httpCamera(request);
+        });
+        ReolinkClient::setNetworkFactory(
+            [&server](QObject *owner) { return new RedirectingNetwork(server.port(), owner); });
+
+        CameraConfig c;
+        c.id = QStringLiteral("e1zoom");
+        c.host = QStringLiteral("192.0.2.10");
+        c.password = kPassword;
+        Recording recording;
+        recording.name = QStringLiteral("recording.ts");
+
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto write = [](const QString &path, const QByteArray &data) {
+            QFile f(path);
+            return f.open(QIODevice::WriteOnly) && f.write(data) == data.size();
+        };
+        const auto read = [](const QString &path) {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        const auto files = [&dir] { return QDir(dir.path()).entryList(QDir::Files, QDir::Name); };
+
+        // Something of the person's own that only shares the name's start.
+        const QString theirs = dir.filePath(QStringLiteral("recording.ts.part"));
+        QVERIFY(write(theirs, "a browser's half download"));
+
+        {   // Whole, under the chosen name, replacing an older file there.
+            const QString target = dir.filePath(recording.name);
+            QVERIFY(write(target, "last week's copy"));
+            PlaybackBrowser dialog(c);
+            dialog.downloadTo(recording, target);
+            QTRY_COMPARE_WITH_TIMEOUT(read(target).size(), payload.size(), 15000);
+            QCOMPARE(read(target), payload);
+            QTRY_COMPARE_WITH_TIMEOUT(files(), (QStringList{QStringLiteral("recording.ts"),
+                                                             QStringLiteral("recording.ts.part")}),
+                                      5000);
+        }
+
+        // Each of these fails; the file already under the name survives it,
+        // and nothing half-written is left beside it.
+        HttpApiLink::setRequestTimeout(300);
+        const QString kept = dir.filePath(QStringLiteral("kept.ts"));
+        QVERIFY(write(kept, "the one already here"));
+        const QStringList expected{QStringLiteral("kept.ts"), QStringLiteral("recording.ts"),
+                                   QStringLiteral("recording.ts.part")};
+
+        {   // The camera sends part of the file and then goes quiet.
+            stallAfter = 50000;
+            PlaybackBrowser dialog(c);
+            QLabel *status = nullptr;
+            dialog.downloadTo(recording, kept);
+            QTRY_VERIFY_WITH_TIMEOUT(
+                [&] {
+                    for (QLabel *l : dialog.findChildren<QLabel *>())
+                        if (l->text().startsWith(QLatin1String("Download failed")))
+                            return (status = l) != nullptr;
+                    return false;
+                }(),
+                10000);
+            QCOMPARE(read(kept), QByteArray("the one already here"));
+            QCOMPARE(files(), expected);
+        }
+
+        {   // The camera never starts.
+            stallAfter = -1;
+            delayMs = 5000;
+            PlaybackBrowser dialog(c);
+            dialog.downloadTo(recording, kept);
+            QTest::qWait(1500);
+            QCOMPARE(read(kept), QByteArray("the one already here"));
+            QCOMPARE(files(), expected);
+        }
+
+        {   // Closed part-way.
+            stallAfter = 50000;
+            delayMs = 0;
+            PlaybackBrowser dialog(c);
+            dialog.downloadTo(recording, kept);
+            QTest::qWait(100);
+            dialog.reject();
+            QCOMPARE(read(kept), QByteArray("the one already here"));
+            QCOMPARE(files(), expected);
+        }
+
+        QCOMPARE(read(theirs), QByteArray("a browser's half download"));
+    }
+
+    /// Whatever a test changed of what every client shares goes back, whether
+    /// the test passed or not.
+    void cleanup()
+    {
+        HttpApiLink::setRequestTimeout(60000);
         ReolinkClient::setNetworkFactory(nullptr);
     }
 

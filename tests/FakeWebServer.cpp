@@ -61,6 +61,12 @@ void FakeWebServer::serve(QTcpSocket *socket)
             "Content-Length: " + QByteArray::number(response.body.size()) + "\r\n"
             "Connection: close\r\n\r\n" + response.body;
         QPointer<QTcpSocket> guard(socket);
+        if (response.stallAfterBytes >= 0) {
+            const int head = reply.size() - response.body.size();
+            guard->write(reply.left(head + response.stallAfterBytes));
+            guard->flush();
+            return;   // and nothing more, with the connection left open
+        }
         QTimer::singleShot(response.delayMs, this, [guard, reply] {
             if (!guard)
                 return;
