@@ -1,6 +1,8 @@
 // Baichuan — Reolink's proprietary protocol on TCP port 9000.
 #pragma once
 
+#include <atomic>
+
 #include <functional>
 #include <optional>
 
@@ -60,6 +62,21 @@ public:
 
     /// Runs the four-message handshake. Returns false and fills lastError().
     bool login();
+    /// What a stop flag ends: reads alone, or connecting as well.
+    /// Connecting is watched for in an event loop of its own (see
+    /// waitForConnection()), so it is only for a thread with no queued work
+    /// of its own to run inside that loop: the video relay's.
+    enum class StopScope { Reads, ReadsAndConnecting };
+    /// Something on another thread can end a wait for the camera with this:
+    /// once it is set, every read gives up within a tenth of a second, as if
+    /// the camera had gone quiet, and no further login attempt is made.
+    /// Without one, each waits its full timeout. The flag must outlive this
+    /// client.
+    void setStopFlag(const std::atomic_bool *stop, StopScope scope = StopScope::Reads)
+    {
+        m_stop = stop;
+        m_stopConnecting = scope == StopScope::ReadsAndConnecting;
+    }
     void close();
 
     /// Asks the camera to start sending video on this connection.
@@ -153,6 +170,12 @@ private:
 
     bool readMessage(BcHeader &header, QByteArray &body,
                      int timeoutMs = 10000);
+    /// waitForReadyRead(), a slice at a time, so the stop flag is seen.
+    bool waitForData(int timeoutMs);
+    /// waitForConnected(), watching the stop flag too where its scope says
+    /// so, in an event loop of its own.
+    bool waitForConnection();
+    bool stopping() const { return m_stop && m_stop->load(); }
     QString bodyText(const BcHeader &header, const QByteArray &body) const;
     /// XML on its way out, under whichever cipher the session settled on.
     /// `xorOffset` is the header's byte 12; AES ignores it.
@@ -165,6 +188,8 @@ private:
     QString m_error;
     std::optional<Aes128Cfb> m_aes;
     quint16 m_handle{0};
+    const std::atomic_bool *m_stop{nullptr};
+    bool m_stopConnecting{false};
 };
 
 /// Splits the BcMedia container into elementary streams.

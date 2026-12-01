@@ -153,12 +153,16 @@ QString BaichuanStream::url() const
 
 void BaichuanStream::shutdown()
 {
+    // The client sees the flag within a tenth of a second wherever it is
+    // waiting for the camera: connecting, logging in, or reading video. It
+    // used to wait out its timeout instead, 10 s for a login, and was ended
+    // outright after 3 — wherever it was, the log's lock or the allocator's
+    // included.
     m_stop = true;
     if (isRunning() && !wait(3000)) {
-        // The protocol client blocks in a socket read with a five second
-        // timeout, so it may still be in one. Ending the thread outright is
-        // acceptable here: everything it owns lives on its own stack and the
-        // camera drops the connection by itself.
+        // Only a write the camera has stopped taking can still hold it here.
+        LEO_WARN(Baichuan, m_camera.label(),
+                 QStringLiteral("The video thread did not stop; ending it"));
         terminate();
         wait(1000);
     }
@@ -186,7 +190,12 @@ void BaichuanStream::run()
 
     BaichuanClient client(m_camera.host, m_camera.user, m_secret,
                           m_camera.baichuanPort);
+    client.setStopFlag(&m_stop, BaichuanClient::StopScope::ReadsAndConnecting);
     if (!client.login()) {
+        if (m_stop) {
+            m_ending = true;
+            return;   // shut down mid-login, not a failure
+        }
         LEO_WARN(Baichuan, m_camera.label(),
                  QStringLiteral("Login failed: %1").arg(client.lastError()));
         m_ending = true;

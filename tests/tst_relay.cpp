@@ -94,6 +94,31 @@ private slots:
         m_camera.reset();
     }
 
+    /// Shut down while the camera has not answered the login, which leaves the
+    /// thread in a socket read for 10 s. Shutting down waited 3 s and then
+    /// ended the thread outright, wherever it was — holding the log's lock, or
+    /// the allocator's. It stops at once now, on its own, and asks the camera
+    /// nothing more: an AES login cut short is not one to try again as XOR.
+    void stopsWhileLoggingIn()
+    {
+        m_camera->answerAesRequest = false;
+        m_camera->answerXorRequest = false;
+        for (int round = 1; round <= 2; ++round) {
+            const int before = m_camera->connections();
+            BaichuanStream *stream = BaichuanStream::shared(camera());
+            QTRY_COMPARE_WITH_TIMEOUT(m_camera->connections(), before + 1, 5000);
+            QElapsedTimer stopping;
+            stopping.start();
+            BaichuanStream::shutdownAll();
+            QVERIFY2(stopping.elapsed() < 1000,
+                     qPrintable(QStringLiteral("round %1 took %2 ms")
+                                    .arg(round).arg(stopping.elapsed())));
+            QVERIFY(!stream->isRunning());
+            QTest::qWait(300);
+            QCOMPARE(m_camera->connections(), before + 1);
+        }
+    }
+
     /// One stream per camera, whoever asks, and its address known at once.
     void sharedByEveryone()
     {

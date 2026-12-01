@@ -3,6 +3,10 @@
 #include <QCryptographicHash>
 #include <QMap>
 #include <QDataStream>
+#include <QDeadlineTimer>
+#include <QTimer>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QTcpSocket>
 
 #include "BaichuanMessages.h"
@@ -437,6 +441,54 @@ BaichuanClient::~BaichuanClient()
     close();
 }
 
+bool BaichuanClient::waitForConnection()
+{
+    if (stopping())
+        return false;
+    if (!m_stop || !m_stopConnecting)
+        return m_socket->waitForConnected(kTimeoutMs);
+
+    // Not in slices, as reads are: a waitForConnected() that times out
+    // abandons the attempt. Waited for in an event loop of its own instead,
+    // which looks at the stop flag every tenth of a second.
+    QEventLoop loop;
+    QObject::connect(m_socket, &QTcpSocket::connected, &loop, &QEventLoop::quit);
+    QObject::connect(m_socket, &QTcpSocket::errorOccurred, &loop, &QEventLoop::quit);
+    QElapsedTimer waited;
+    waited.start();
+    QTimer tick;
+    QObject::connect(&tick, &QTimer::timeout, &loop, [&] {
+        if (m_stop->load() || waited.elapsed() >= kTimeoutMs)
+            loop.quit();
+    });
+    tick.start(100);
+    loop.exec();
+    if (m_socket->state() == QAbstractSocket::ConnectedState)
+        return true;
+    m_socket->abort();
+    return false;
+}
+
+bool BaichuanClient::waitForData(int timeoutMs)
+{
+    if (!m_stop)
+        return m_socket->waitForReadyRead(timeoutMs);
+
+    constexpr int kSliceMs = 100;
+    const QDeadlineTimer deadline(timeoutMs < 0 ? QDeadlineTimer::Forever
+                                                : QDeadlineTimer(timeoutMs));
+    while (!m_stop->load()) {
+        const qint64 left = deadline.remainingTime();
+        if (m_socket->waitForReadyRead(left < 0 ? kSliceMs : int(qMin<qint64>(kSliceMs, left))))
+            return true;
+        // A timed-out slice leaves the socket as it was; anything else is
+        // the connection failing, and final.
+        if (m_socket->error() != QAbstractSocket::SocketTimeoutError || deadline.hasExpired())
+            return false;
+    }
+    return false;
+}
+
 bool BaichuanClient::readMessage(BcHeader &header, QByteArray &body,
                                  int timeoutMs)
 {
@@ -444,7 +496,7 @@ bool BaichuanClient::readMessage(BcHeader &header, QByteArray &body,
         return false;
 
     while (m_socket->bytesAvailable() < 20) {
-        if (!m_socket->waitForReadyRead(timeoutMs)) {
+        if (!waitForData(timeoutMs)) {
             m_error = QStringLiteral("timed out waiting for a reply");
             return false;
         }
@@ -475,7 +527,7 @@ bool BaichuanClient::readMessage(BcHeader &header, QByteArray &body,
 
     if (header.headerLen == 24) {
         while (m_socket->bytesAvailable() < 4) {
-            if (!m_socket->waitForReadyRead(timeoutMs)) {
+            if (!waitForData(timeoutMs)) {
                 m_error = QStringLiteral("truncated header");
                 return false;
             }
@@ -492,8 +544,7 @@ bool BaichuanClient::readMessage(BcHeader &header, QByteArray &body,
     body.clear();
     const int length = int(header.bodyLen);
     while (body.size() < length) {
-        if (m_socket->bytesAvailable() == 0 &&
-            !m_socket->waitForReadyRead(timeoutMs)) {
+        if (m_socket->bytesAvailable() == 0 && !waitForData(timeoutMs)) {
             m_error = QStringLiteral("truncated body");
             return false;
         }
@@ -542,6 +593,10 @@ bool BaichuanClient::login()
     case Attempt::Unanswered:
         break;
     }
+    // Unanswered because it was stopped is not the camera ignoring AES, and
+    // nothing more is sent once stopped.
+    if (stopping())
+        return false;
     const QString unanswered = m_error;
     if (loginAsking(kEncXor) == Attempt::Done)
         return true;
@@ -555,7 +610,7 @@ BaichuanClient::Attempt BaichuanClient::loginAsking(quint16 encryption)
     delete m_socket;
     m_socket = new QTcpSocket;
     m_socket->connectToHost(m_host, m_port);
-    if (!m_socket->waitForConnected(kTimeoutMs)) {
+    if (!waitForConnection()) {
         m_error = QStringLiteral("cannot connect to %1:%2 — %3")
                       .arg(m_host).arg(m_port).arg(m_socket->errorString());
         return Attempt::Failed;
