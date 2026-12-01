@@ -25,6 +25,11 @@ struct Capabilities {
     bool rtmp{false};
     bool onvif{false};
     bool baichuan{false};
+    /// Port 9000 answered but the login there failed: a wrong password, or no
+    /// session free at that moment. Baichuan is taken to be there, since the
+    /// port is, but the camera's own list of what it has switched on is
+    /// missing, so it is asked again at the next chance.
+    bool unconfirmed{false};
     /// Transports that were tried this session and never produced a picture,
     /// so "auto" moves on to the next one rather than retrying it forever.
     QStringList failed;

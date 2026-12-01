@@ -114,7 +114,13 @@ Capabilities CameraProbe::interpret(const QList<quint16> &openPorts, bool baichu
 
     Capabilities caps;
     caps.known = true;
-    caps.baichuan = baichuanLogin;
+    // A login that failed is not a camera without Baichuan. Taken for one, it
+    // stayed one until leolink restarted — fixing the password changed
+    // nothing — and a camera reached only that way, an E1, went dark: no
+    // settings, no video, no motion. The port answering is what says it is
+    // there; the login says only whether it let us in this time.
+    caps.baichuan = baichuanLogin || open(9000);
+    caps.unconfirmed = open(9000) && !baichuanLogin;
 
     // Only believed together with the port: see the class comment.
     const auto offered = [&](const QString &element, quint16 number) {
@@ -165,6 +171,8 @@ QString CameraProbe::describe(const CameraConfig &camera)
                        .arg(offers.isEmpty() ? QStringLiteral("nothing usable")
                                              : offers.join(QStringLiteral(", ")),
                             camera.effectiveTransport());
+    if (c.unconfirmed)
+        line += QStringLiteral(" (the Baichuan login failed; will ask again)");
     if (camera.transport != QLatin1String("auto"))
         line += QStringLiteral(" (set by hand)");
     return line;

@@ -1846,6 +1846,19 @@ void MainWindow::applyConfig(const Config &next)
     for (const CameraConfig &camera : m_config.active())
         watched.insert(camera.id, camera);
 
+    // What a camera offers was asked with its old address and login. A camera
+    // whose login has changed is asked again — with the old password it may
+    // well have been let in nowhere, and that answer would otherwise stand
+    // until leolink restarts.
+    for (const CameraConfig &camera : next.cameras) {
+        for (const CameraConfig &was : previous.cameras) {
+            if (was.id == camera.id && !was.sameLogin(camera)) {
+                m_caps.remove(was.host);
+                m_caps.remove(camera.host);
+            }
+        }
+    }
+
     m_config = next;
     if (!m_config.save()) {
         QMessageBox::warning(this, tr("Cannot save"),
@@ -1891,7 +1904,8 @@ void MainWindow::probeCameras(const std::function<void()> &then)
     // One camera per address is enough to ask: it is the same device.
     QHash<QString, CameraConfig> toAsk;
     for (const CameraConfig &camera : m_config.active()) {
-        if (!m_caps.value(camera.host).known && !toAsk.contains(camera.host))
+        const Capabilities &caps = m_caps.value(camera.host);
+        if ((!caps.known || caps.unconfirmed) && !toAsk.contains(camera.host))
             toAsk.insert(camera.host, camera);
     }
     if (toAsk.isEmpty()) {

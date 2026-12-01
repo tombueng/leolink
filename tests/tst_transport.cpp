@@ -349,6 +349,25 @@ private slots:
         QVERIFY(!CameraProbe::interpret({80, 554}, false, QString()).rtmp);
     }
 
+    /// Port 9000 answered and the login there failed: a mistyped password, or
+    /// a camera with no session free. That is not a camera without Baichuan.
+    /// Taken for one, an E1 — which has nothing else — stayed dark until
+    /// leolink restarted, however the password was put right.
+    void failedLoginIsNotNoBaichuan()
+    {
+        const Capabilities caps = CameraProbe::interpret({9000}, false, QString());
+        QVERIFY(caps.known);
+        QVERIFY(caps.baichuan);
+        QVERIFY(caps.unconfirmed);
+        QCOMPARE(name(route(Feature::Settings, caps)), name(Protocol::Baichuan));
+        QCOMPARE(name(route(Feature::Video, caps)), name(Protocol::Baichuan));
+
+        // Logged in, it is confirmed.
+        QVERIFY(!CameraProbe::interpret({9000}, true, portList(QStringLiteral("e1"))).unconfirmed);
+        // And a camera without the port still has no Baichuan.
+        QVERIFY(!CameraProbe::interpret({80, 554}, false, QString()).unconfirmed);
+    }
+
     // ── drawing ─────────────────────────────────────────────────────────────
 
     /// Software renderers get mpv's direct path: through intermediate
