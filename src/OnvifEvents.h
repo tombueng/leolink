@@ -61,6 +61,11 @@ private:
     QNetworkAccessManager *m_net;
     QTimer *m_renewTimer;
     CameraConfig m_camera;
+    /// The password for this subscription, read once when it is made rather
+    /// than for every envelope: with a command or keyring source, `secret()`
+    /// runs a process or asks the desktop, and a pull goes out every few
+    /// seconds. Read again on a resubscribe, so a changed password is picked up.
+    QString m_secret;
     QString m_subscription;
     /// Whether the next subscription names a lifetime. Off for one try after
     /// a refusal, in case the firmware took exception to it.

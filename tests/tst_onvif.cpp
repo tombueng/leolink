@@ -1,7 +1,9 @@
 // Motion events over ONVIF PullPoint, against an event service on the loopback
 // interface.
 
+#include <QFile>
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include "FakeWebServer.h"
@@ -50,6 +52,52 @@ private slots:
         for (const FakeWebServer::Request &r : server.requests())
             QVERIFY(r.body.contains("InitialTerminationTime"));
         events.stop();
+    }
+
+    /// A password kept behind a command is read once when the subscription is
+    /// made, not on every envelope. Pulls go out every few seconds, and the
+    /// command runs synchronously on the UI thread.
+    void secretIsReadOncePerSubscription()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString counter = dir.filePath(QStringLiteral("count"));
+
+        CameraConfig c = camera();
+        c.passwordSource = QStringLiteral("command");
+        c.passwordCommand =
+            QStringLiteral("echo x >> %1; printf secret").arg(counter);
+
+        FakeWebServer server([](const FakeWebServer::Request &request) {
+            FakeWebServer::Response r;
+            r.contentType = "application/soap+xml";
+            if (request.body.contains("CreatePullPointSubscription")) {
+                r.body = QByteArrayLiteral(
+                    "<s:Envelope><s:Body><CreatePullPointSubscriptionResponse>"
+                    "<SubscriptionReference><Address>http://127.0.0.1:9"
+                    "/onvif/event_service</Address></SubscriptionReference>"
+                    "<CurrentTime>2026-01-01T00:00:00Z</CurrentTime>"
+                    "<TerminationTime>2026-01-01T01:00:00Z</TerminationTime>"
+                    "</CreatePullPointSubscriptionResponse></s:Body></s:Envelope>");
+            } else {
+                r.body = QByteArrayLiteral(
+                    "<s:Envelope><s:Body><PullMessagesResponse/></s:Body>"
+                    "</s:Envelope>");
+            }
+            return r;
+        });
+
+        OnvifEvents events(c);
+        events.setNetwork(new RedirectingNetwork(server.port(), &events));
+        events.start();
+
+        // Let the long-poll loop turn over several times.
+        QTRY_VERIFY_WITH_TIMEOUT(server.requests().size() >= 6, 10000);
+        events.stop();
+
+        QFile f(counter);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(int(f.readAll().count('\n')), 1);
     }
 };
 

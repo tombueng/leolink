@@ -67,6 +67,7 @@ void OnvifEvents::start()
 void OnvifEvents::stop()
 {
     m_running = false;
+    m_secret.clear();
     m_subscription.clear();
     m_renewTimer->stop();
 }
@@ -85,7 +86,7 @@ QString OnvifEvents::securityHeader() const
     QCryptographicHash sha(QCryptographicHash::Sha1);
     sha.addData(nonce);
     sha.addData(created.toUtf8());
-    sha.addData(m_camera.secret().toUtf8());
+    sha.addData(m_secret.toUtf8());
 
     return QStringLiteral(
                "<Security s:mustUnderstand=\"1\" xmlns=\"http://docs.oasis-open.org/wss/"
@@ -163,6 +164,10 @@ void OnvifEvents::subscribe()
 {
     if (!m_running || m_camera.host.isEmpty())
         return;
+
+    // Once per subscription, not once per envelope: a pull is sent every few
+    // seconds and a command or keyring source would be asked every time.
+    m_secret = m_camera.secret();
 
     const QString url =
         QStringLiteral("http://%1:8000/onvif/event_service").arg(m_camera.host);
