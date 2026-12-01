@@ -945,12 +945,15 @@ void SettingsDialog::onOpenCameraSettings()
     if (m_current < 0 || m_current >= m_config.cameras.size())
         return;
 
+    const int epoch = m_config.cameras.at(m_current).passwordEpoch;
     CameraSettingsDialog dialog(m_config.cameras.at(m_current), this);
     if (dialog.exec() == QDialog::Accepted) {
         // Only the leolink half comes back: what the dialog wrote into the
         // camera is already in the camera, and none of it lives here.
         m_config.cameras[m_current] = dialog.cameraConfig();
         loadIntoForm(m_config.cameras.at(m_current));
+        if (dialog.cameraConfig().passwordEpoch != epoch)
+            emit credentialsChanged(dialog.cameraConfig());
     }
 }
 

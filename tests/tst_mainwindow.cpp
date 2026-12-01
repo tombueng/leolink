@@ -136,6 +136,33 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(recorder.isNull(), 10000);
     }
 
+    /// leolink's own password, changed from Camera settings opened in the
+    /// Cameras list, is in the camera and the file at once. Cancelling the
+    /// list left the window with the old one: everything kept signing in with
+    /// it, and the next save of any setting wrote it back over the new one.
+    void aChangedLoginIsKeptWhateverTheListDoes()
+    {
+        writeConfig();
+        MainWindow window;
+        const QString a = QStringLiteral("a");
+        CameraConfig changed = *window.cameraById(a);
+        changed.password = QStringLiteral("the new one");
+        ++changed.passwordEpoch;
+        changed.name = QStringLiteral("an edit the list may yet cancel");
+
+        window.keepCredentials(changed);
+        const CameraConfig *now = window.cameraById(a);
+        QVERIFY(now);
+        QCOMPARE(now->password, QStringLiteral("the new one"));
+        QCOMPARE(now->passwordEpoch, changed.passwordEpoch);
+        QCOMPARE(now->name, a);   // only the login
+        // Saved again for something else: the new password stays.
+        window.applyConfig(window.m_config);
+        for (const CameraConfig &c : Config::load().cameras)
+            if (c.id == a)
+                QCOMPARE(c.password, QStringLiteral("the new one"));
+    }
+
     void motionEndingLeavesAManualRecordingRunning()
     {
         if (!leolink::MotionDetector::available())

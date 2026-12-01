@@ -267,6 +267,19 @@ private slots:
         QCOMPARE(c.secret(), QStringLiteral("typed, not saved yet"));
     }
 
+    /// The password of the account leolink signs in with, changed on the
+    /// camera: everything that compares cameras must see it, even where the
+    /// password itself cannot — one kept in the keyring already reads the
+    /// same before and after.
+    void aChangedOwnPasswordIsAChangedLogin()
+    {
+        CameraConfig a = camera(QStringLiteral("Hall"), QStringLiteral("192.0.2.10"));
+        CameraConfig b = a;
+        b.passwordEpoch += 1;
+        QVERIFY(!a.sameLogin(b));
+        QVERIFY(!a.sameStream(b));
+    }
+
     void sameStreamSeesBaichuanChanges_data()
     {
         QTest::addColumn<QString>("field");

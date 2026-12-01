@@ -34,6 +34,7 @@
 #include "ActionEditor.h"
 #include "CameraProbe.h"
 #include "Firmware.h"
+#include "Keyring.h"
 #include "Log.h"
 #include "Protocols.h"
 #include "ReolinkClient.h"
@@ -330,6 +331,13 @@ CameraSettingsDialog::CameraSettingsDialog(const CameraConfig &camera,
             });
     connect(m_client, &ReolinkClient::commandsProbed,
             this, &CameraSettingsDialog::onCapabilities);
+    connect(m_client, &ReolinkClient::passwordChanged, this, [this](const QString &name) {
+        if (name != m_camera.user || !m_ownPassword)
+            return;
+        const QString password = *m_ownPassword;
+        m_ownPassword.reset();
+        storeOwnPassword(password);
+    });
     connect(m_client, &ReolinkClient::usersChanged, this, [this] {
         m_status->setStyleSheet(QStringLiteral("color:#27ae60;"));
         m_status->setText(tr("Done."));
@@ -997,17 +1005,95 @@ void CameraSettingsDialog::onChangePassword()
     if (!ok || password.isEmpty())
         return;
 
-    // Changing the account leolink itself uses would lock it out at the next
-    // reconnect, and the camera gives no warning about that.
+    // The account leolink itself signs in with. Changed on the camera alone,
+    // every later login — the status poller's, PTZ's, the stream's — used the
+    // old password and was turned down, which is how a camera's lockout is
+    // set off. The warning said so but changed it anyway, with OK the only
+    // answer. Now it asks, and the new password is kept once the camera has
+    // taken it.
     if (name == m_camera.user) {
-        QMessageBox::information(
-            this, tr("This is the account leolink uses"),
-            tr("Change it here and leolink will be locked out until the new "
-               "password is entered under Cameras as well."));
+        const bool fromCommand = m_camera.passwordSource == QLatin1String("command");
+        QMessageBox confirm(this);
+        confirm.setWindowTitle(tr("This is the account leolink uses"));
+        confirm.setIcon(QMessageBox::Warning);
+        confirm.setText(tr("leolink signs in to %1 as “%2”. Change its password?")
+                            .arg(m_camera.label(), name));
+        confirm.setInformativeText(
+            fromCommand
+                ? tr("This camera's password comes from a command, which leolink "
+                     "cannot change. Update what the command reads as well, or "
+                     "leolink will be locked out.")
+                : tr("leolink will sign in with the new password from now on."));
+        confirm.setStandardButtons(QMessageBox::Yes | QMessageBox::Cancel);
+        confirm.setDefaultButton(QMessageBox::Cancel);
+        if (confirm.exec() != QMessageBox::Yes)
+            return;
+        m_ownPassword = password;
     }
 
     m_status->setText(tr("Changing the password for %1…").arg(name));
     m_client->changePassword(name, password);
+}
+
+void CameraSettingsDialog::storeOwnPassword(const QString &password)
+{
+    Log::addSecret(password);
+    if (m_camera.passwordSource == QLatin1String("command")) {
+        // Nothing here to change; the user was told so before it was sent.
+    } else if (m_camera.passwordSource == QLatin1String("keyring")) {
+        QString error;
+        if (Keyring::write(Keyring::keyForCamera(m_camera.id), password, &error)) {
+            m_camera.password.clear();
+        } else {
+            m_camera.password = password;
+            m_camera.passwordSource = QStringLiteral("config");
+            QMessageBox::warning(
+                this, tr("The keyring would not take it"),
+                tr("The new password could not be saved in the system keyring: "
+                   "%1\n\nIt has been kept in the configuration file instead.")
+                    .arg(error));
+        }
+    } else {
+        m_camera.password = password;
+    }
+    // Counted, so that everything that compares cameras sees a change even
+    // when the password lives in the keyring and the new one is already
+    // there: the stream, the alarm watcher and every client must drop what
+    // they hold and sign in afresh, not carry on with sessions made under
+    // the old password.
+    ++m_camera.passwordEpoch;
+
+    // The camera has already taken the new password, so it has to reach the
+    // file now: this dialog is opened from the Cameras list, which can then be
+    // cancelled, and the next start would sign in with the old password and be
+    // locked out — exactly what changing it was meant to avoid. Only this
+    // camera's credentials are written; anything else edited in the outer
+    // dialog is left to its own Save or Cancel.
+    Config onDisk = Config::load();
+    for (CameraConfig &stored : onDisk.cameras) {
+        if (stored.id != m_camera.id)
+            continue;
+        stored.password = m_camera.password;
+        stored.passwordSource = m_camera.passwordSource;
+        onDisk.save();
+        break;
+    }
+
+    // This dialog's own next login, too. Its session goes with it, which is
+    // one login more, once.
+    m_client->setCamera(m_camera);
+    LEO_INFO(App, m_camera.label(),
+             QStringLiteral("The password leolink signs in with was changed"));
+}
+
+void CameraSettingsDialog::reject()
+{
+    // What the Close button does. Esc and the title-bar X used to come
+    // through QDialog::reject() instead: the dialog's caller then dropped
+    // its result, and edits to the leolink half — and the new password of
+    // the account leolink signs in with — were thrown away, although the
+    // camera had already taken the latter.
+    onDone();
 }
 
 void CameraSettingsDialog::onDeleteUser()

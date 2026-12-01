@@ -1,6 +1,8 @@
 // Settings that live on the camera: encoder, picture, day/night, OSD.
 #pragma once
 
+#include <optional>
+
 #include <QDialog>
 #include <QHash>
 #include <QMap>
@@ -64,6 +66,9 @@ public:
 
     /// Closes, except while a firmware package is being sent.
     void done(int result) override;
+    /// Esc and the window's X follow the Close button: the leolink half of
+    /// the dialog is kept on closing, so they are accepts too, not rejects.
+    void reject() override;
 
 signals:
     /// The camera's encoder was changed, so its stream has just restarted.
@@ -126,6 +131,9 @@ private:
     void buildReactionTab();
     void buildPlaybackTab();
     void storeLeolinkSettings();
+    /// Keeps the new password of the account leolink signs in with, wherever
+    /// this camera keeps its password.
+    void storeOwnPassword(const QString &password);
     /// Rough disk cost of the round-the-clock archive, from what the stream is
     /// actually delivering. A number in gigabytes stops this being a setting
     /// people turn on once and discover a week later.
@@ -268,6 +276,9 @@ private:
     QPushButton *m_upgradeButton{nullptr};
     QPushButton *m_installFileButton{nullptr};
     /// What the camera says it is, for checking a package against.
+    /// A new password for the account leolink signs in with, sent to the
+    /// camera and kept until it says it has taken it.
+    std::optional<QString> m_ownPassword;
     QString m_hardVer;
     QString m_firmVer;
     /// The build an install is expected to bring, 0 for "whatever Reolink

@@ -1813,6 +1813,11 @@ void MainWindow::onSoundChanged(const QString &cameraId, bool active)
 void MainWindow::openSettings()
 {
     SettingsDialog dialog(m_config, this);
+    // Not held for the dialog's Save: Cancel there would leave everything
+    // signing in with the old password, and the next save of anything would
+    // write it back over the new one in the file.
+    connect(&dialog, &SettingsDialog::credentialsChanged,
+            this, &MainWindow::keepCredentials);
     if (dialog.exec() == QDialog::Accepted)
         applyConfig(dialog.result());
 }
@@ -1838,6 +1843,20 @@ void MainWindow::openPreferences()
 /// force. Shared on purpose: the camera list, the settings window and a single
 /// camera's own dialog all hand back a whole Config, and each of them used to
 /// need the same dozen lines to put it into effect.
+void MainWindow::keepCredentials(const CameraConfig &changed)
+{
+    Config next = m_config;
+    for (CameraConfig &camera : next.cameras) {
+        if (camera.id != changed.id)
+            continue;
+        camera.password = changed.password;
+        camera.passwordSource = changed.passwordSource;
+        camera.passwordEpoch = changed.passwordEpoch;
+        applyConfig(next);
+        return;
+    }
+}
+
 void MainWindow::applyConfig(const Config &next)
 {
     // Kept so the reconciliation can tell what actually changed.

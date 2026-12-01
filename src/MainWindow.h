@@ -127,6 +127,9 @@ private:
     /// Puts a configuration into force: saves it, then brings the grid, the
     /// watchers and the window chrome into line with it.
     void applyConfig(const Config &next);
+    /// Puts a camera's new login in force at once, whatever becomes of the
+    /// dialog it was changed from: only its password, source and epoch.
+    void keepCredentials(const CameraConfig &changed);
     void reconcileGrid(const Config &previous);
     /// Same for the things that watch for motion and sound.
     void reconcileWatchers(const QHash<QString, CameraConfig> &previous);

@@ -112,8 +112,9 @@ QHash<QString, QString> &secretCache()
 
 QString cacheKey(const CameraConfig &camera)
 {
-    return QStringLiteral("%1|%2|%3|%4")
-        .arg(camera.id, camera.passwordSource, camera.password, camera.passwordCommand);
+    return QStringLiteral("%1|%2|%3|%4|%5")
+        .arg(camera.id).arg(camera.passwordEpoch).arg(camera.passwordSource)
+        .arg(camera.password, camera.passwordCommand);
 }
 
 /// The camera behind the streams, without channel or stream: the tile's sub

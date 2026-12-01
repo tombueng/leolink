@@ -52,6 +52,10 @@ struct CameraConfig {
     /// secret store. The file stays the default: a wall display that comes up
     /// on its own has nobody to unlock a keyring for it.
     QString passwordSource{QStringLiteral("config")};
+    /// Counted up whenever the password leolink signs in with is changed, so
+    /// that cameras can be told apart where the password itself cannot: one
+    /// kept in the system keyring already reads the same before and after.
+    int passwordEpoch{0};
     QString uid;                 ///< Baichuan P2P id; empty = LAN only
     /// Which input of the device this camera is. Zero for a camera, which is
     /// what every standalone Reolink is; an NVR answers for all of its

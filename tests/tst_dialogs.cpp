@@ -8,6 +8,7 @@
 #include <QDomDocument>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -19,6 +20,7 @@
 #include <QSpinBox>
 #include <QStandardPaths>
 #include <QTemporaryDir>
+#include <QTableWidget>
 #include <QTest>
 #include <QTimer>
 
@@ -263,6 +265,31 @@ private slots:
         QVERIFY(!hasLabel(dialog, QStringLiteral("Cannot reach")));
     }
 
+    /// Esc and the window's X close the dialog the way its Close button does:
+    /// the leolink half is kept. They used to come out as a plain reject,
+    /// whose result the caller dropped, so those edits — and a new password
+    /// for the account leolink signs in with — were thrown away.
+    void escKeepsTheLeolinkHalf()
+    {
+        CameraSettingsDialog dialog(e1Pro(0));
+        dialog.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+
+        // Something of the leolink half, by what it is: the motion
+        // sensitivity spin box, range 1 to 10.
+        QSpinBox *sensitivity = nullptr;
+        for (QSpinBox *box : dialog.findChildren<QSpinBox *>())
+            if (box->maximum() == 10)
+                sensitivity = box;
+        QVERIFY(sensitivity);
+        const int changed = sensitivity->value() == 10 ? 9 : sensitivity->value() + 1;
+        sensitivity->setValue(changed);
+
+        QTest::keyClick(&dialog, Qt::Key_Escape);
+        QCOMPARE(dialog.QDialog::result(), int(QDialog::Accepted));
+        QCOMPARE(dialog.cameraConfig().motionSensitivity, changed);
+    }
+
     /// Apply with nothing changed: the camera ends up exactly as it was.
     void applyingNothingChangesNothing()
     {
@@ -401,6 +428,111 @@ private slots:
 
     /// Apply comes back whatever the camera answers, and only says saved when
     /// nothing was refused.
+    /// Changing the password of the account leolink itself signs in with. It
+    /// used to warn and go ahead whatever was answered, and leave leolink's own
+    /// copy as it was, so every later login used the old password and was
+    /// turned down. It asks now, and keeps the new one once the camera has it.
+    void changingLeolinksOwnPassword_data()
+    {
+        QTest::addColumn<bool>("confirm");
+        QTest::newRow("cancelled") << false;
+        QTest::newRow("confirmed") << true;
+    }
+
+    void changingLeolinksOwnPassword()
+    {
+        QFETCH(bool, confirm);
+        QStringList modified;
+        FakeWebServer server([&](const FakeWebServer::Request &request) {
+            const QJsonObject entry = QJsonDocument::fromJson(request.body).array().first().toObject();
+            const QString cmd = entry.value(QStringLiteral("cmd")).toString();
+            FakeWebServer::Response r;
+            if (cmd == QLatin1String("GetUser")) {
+                const QJsonArray users{QJsonObject{{QStringLiteral("userName"), QStringLiteral("admin")},
+                                                   {QStringLiteral("level"), QStringLiteral("admin")}},
+                                       QJsonObject{{QStringLiteral("userName"), QStringLiteral("viewer")},
+                                                   {QStringLiteral("level"), QStringLiteral("guest")}}};
+                r.body = QJsonDocument(QJsonArray{QJsonObject{
+                             {QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 0},
+                             {QStringLiteral("value"), QJsonObject{{QStringLiteral("User"), users}}}}})
+                             .toJson();
+                return r;
+            }
+            if (cmd == QLatin1String("ModifyUser")) {
+                modified << entry.value(QStringLiteral("param")).toObject()
+                                .value(QStringLiteral("User")).toObject()
+                                .value(QStringLiteral("userName")).toString();
+                r.body = QJsonDocument(QJsonArray{QJsonObject{{QStringLiteral("cmd"), cmd},
+                                                              {QStringLiteral("code"), 0}}})
+                             .toJson();
+                return r;
+            }
+            return httpCamera(request);
+        });
+        ReolinkClient::setNetworkFactory(
+            [&server](QObject *owner) { return new RedirectingNetwork(server.port(), owner); });
+
+        CameraConfig c;
+        c.id = QStringLiteral("e1zoom");
+        c.host = QStringLiteral("192.0.2.10");
+        c.password = kPassword;
+        c.caps.known = true;
+        c.caps.https = true;
+        // In the file already, as a camera being edited from the Cameras list
+        // is: that list can still be cancelled after this dialog closes.
+        {
+            Config onDisk;
+            onDisk.cameras = {c};
+            QVERIFY(onDisk.save());
+        }
+        {
+            CameraSettingsDialog dialog(c);
+            dialog.show();
+            auto *users = dialog.findChild<QTableWidget *>();
+            QVERIFY(users);
+            QTRY_COMPARE_WITH_TIMEOUT(users->rowCount(), 2, 15000);
+            for (int row = 0; row < users->rowCount(); ++row)
+                if (users->item(row, 0)->text() == QLatin1String("admin"))
+                    users->selectRow(row);
+
+            // The new password is typed, then the question answered.
+            int asked = 0;
+            QTimer person;
+            connect(&person, &QTimer::timeout, &dialog, [&] {
+                QWidget *modal = QApplication::activeModalWidget();
+                if (auto *input = qobject_cast<QInputDialog *>(modal)) {
+                    input->setTextValue(QStringLiteral("the new one"));
+                    input->accept();
+                } else if (auto *box = qobject_cast<QMessageBox *>(modal)) {
+                    ++asked;
+                    QAbstractButton *answer =
+                        box->button(confirm ? QMessageBox::Yes : QMessageBox::Cancel);
+                    (answer ? answer : box->defaultButton())->click();
+                }
+            });
+            person.start(20);
+            button(&dialog, QStringLiteral("Change password…"))->click();
+            QCOMPARE(asked, 1);
+
+            if (confirm) {
+                QTRY_COMPARE_WITH_TIMEOUT(modified, QStringList{QStringLiteral("admin")}, 10000);
+                QTRY_COMPARE_WITH_TIMEOUT(dialog.cameraConfig().password,
+                                          QStringLiteral("the new one"), 10000);
+                // On disk at once, not only once the outer list is saved: the
+                // camera has it already, and a cancelled list would otherwise
+                // leave leolink signing in with the old one.
+                QCOMPARE(Config::load().cameras.value(0).password,
+                         QStringLiteral("the new one"));
+            } else {
+                QTest::qWait(500);
+                QVERIFY(modified.isEmpty());
+                QCOMPARE(dialog.cameraConfig().password, kPassword);
+                QCOMPARE(Config::load().cameras.value(0).password, kPassword);
+            }
+        }
+        ReolinkClient::setNetworkFactory(nullptr);
+    }
+
     void applyReportsWhatHappened_data()
     {
         QTest::addColumn<int>("rspCode");

@@ -1370,7 +1370,10 @@ void ReolinkClient::changePassword(const QString &name, const QString &password)
         QJsonObject param;
         param[QStringLiteral("User")] = user;
         post(QStringLiteral("ModifyUser"), param,
-             [this](const QJsonObject &) { emit usersChanged(); },
+             [this, name](const QJsonObject &) {
+                 emit passwordChanged(name);
+                 emit usersChanged();
+             },
              [this](const QString &e) { emit failed(e); });
     },
     [this](const QString &e) { emit failed(e); });

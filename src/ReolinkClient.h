@@ -270,6 +270,8 @@ signals:
     void commandsProbed(const QMap<QString, QString> &results);
     void usersReady(const QJsonArray &users);
     void usersChanged();
+    /// The camera has taken a new password for `name`; usersChanged() follows.
+    void passwordChanged(const QString &name);
     void storageFormatted();
     void recordingsReady(const QList<Recording> &recordings);
     void snapshotReady(const QByteArray &jpeg);

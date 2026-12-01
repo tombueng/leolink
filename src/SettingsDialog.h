@@ -30,6 +30,12 @@ public:
     /// Only meaningful once exec() returned Accepted.
     Config result() const { return m_config; }
 
+signals:
+    /// The password leolink signs in with was changed on the camera, from
+    /// Camera settings opened here. The camera already has it, so it cannot
+    /// wait for this dialog's Save, which may never come.
+    void credentialsChanged(const leolink::CameraConfig &camera);
+
 private slots:
     void onSelectionChanged(int row);
     void onAdd();

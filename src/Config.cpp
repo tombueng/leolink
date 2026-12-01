@@ -159,6 +159,7 @@ bool CameraConfig::sameLogin(const CameraConfig &other) const
     return host == other.host && user == other.user &&
            baichuanPort == other.baichuanPort &&
            effectiveHttps() == other.effectiveHttps() &&
+           passwordEpoch == other.passwordEpoch &&
            secret() == other.secret();
 }
 
