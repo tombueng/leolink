@@ -30,6 +30,9 @@ struct Capabilities {
     /// port is, but the camera's own list of what it has switched on is
     /// missing, so it is asked again at the next chance.
     bool unconfirmed{false};
+    /// The address these were asked at. A camera given a new one since has
+    /// to be asked again; empty for answers that came from anywhere else.
+    QString askedHost;
     /// Transports that were tried this session and never produced a picture,
     /// so "auto" moves on to the next one rather than retrying it forever.
     QStringList failed;

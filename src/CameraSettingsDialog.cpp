@@ -1,6 +1,7 @@
 #include "CameraSettingsDialog.h"
 
 #include <cstdio>
+#include <memory>
 
 #include <QApplication>
 #include <QPlainTextEdit>
@@ -29,6 +30,7 @@
 #include <QSlider>
 #include <QSpinBox>
 #include <QStackedWidget>
+#include <QThread>
 #include <QVBoxLayout>
 
 #include "ActionEditor.h"
@@ -348,9 +350,36 @@ CameraSettingsDialog::CameraSettingsDialog(const CameraConfig &camera,
         m_status->setText(tr("The card has been formatted."));
     });
 
-    m_client->setCamera(camera);
     m_nav->setCurrentRow(1);   // the first real page, not the heading above it
-    queryCamera();
+
+    // What the camera offers decides how its settings are read. Not asked yet
+    // — a camera just added, or one whose answer missed leolink's startup — or
+    // asked at an address it no longer has, it was read over its web server,
+    // and a camera without one, an E1, showed "Cannot reach" on every page.
+    // So it is asked first, as Test does.
+    const Capabilities &caps = camera.caps;
+    if (caps.known && (caps.askedHost.isEmpty() || caps.askedHost == camera.host)) {
+        m_client->setCamera(camera);
+        queryCamera();
+        return;
+    }
+    m_status->setText(tr("Asking %1 what it offers…").arg(camera.host));
+    const QString secret = camera.secret();
+    auto asked = std::make_shared<Capabilities>();
+    QThread *worker = QThread::create([camera, secret, asked] {
+        *asked = CameraProbe::run(camera, secret);
+    });
+    connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+    connect(worker, &QThread::finished, this, [this, asked] {
+        const QStringList failed = m_camera.caps.failed;
+        m_camera.caps = *asked;
+        m_camera.caps.failed = failed;
+        LEO_INFO(App, m_camera.label(), CameraProbe::describe(m_camera));
+        m_status->setText(tr("Reading settings from %1…").arg(m_camera.host));
+        m_client->setCamera(m_camera);
+        queryCamera();
+    });
+    worker->start();
 }
 
 QString CameraSettingsDialog::olderFormOf(const QString &command)

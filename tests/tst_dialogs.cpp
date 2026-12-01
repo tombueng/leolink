@@ -21,6 +21,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTableWidget>
+#include <QTcpSocket>
 #include <QTest>
 #include <QTimer>
 
@@ -271,7 +272,11 @@ private slots:
     /// for the account leolink signs in with — were thrown away.
     void escKeepsTheLeolinkHalf()
     {
-        CameraSettingsDialog dialog(e1Pro(0));
+        CameraConfig c = e1Pro(0);
+        // Asked at this address already, so the dialog does not go probing for
+        // a camera this test does not start.
+        c.caps.askedHost = QStringLiteral("127.0.0.1");
+        CameraSettingsDialog dialog(c);
         dialog.show();
         QVERIFY(QTest::qWaitForWindowExposed(&dialog));
 
@@ -288,6 +293,46 @@ private slots:
         QTest::keyClick(&dialog, Qt::Key_Escape);
         QCOMPARE(dialog.QDialog::result(), int(QDialog::Accepted));
         QCOMPARE(dialog.cameraConfig().motionSensitivity, changed);
+    }
+
+    /// Camera settings for a camera not asked yet — just added, or missed at
+    /// startup — or asked at an address it has since left. It was read over
+    /// its web server, and an E1, which has none, showed "Cannot reach" on
+    /// every page. It is asked what it offers first now.
+    void cameraSettingsAskFirst_data()
+    {
+        QTest::addColumn<bool>("moved");
+        QTest::newRow("never asked") << false;
+        QTest::newRow("asked at its old address") << true;
+    }
+
+    void cameraSettingsAskFirst()
+    {
+        QFETCH(bool, moved);
+        for (quint16 port : {80, 443, 554, 1935, 8000}) {
+            QTcpSocket probe;
+            probe.connectToHost(QHostAddress::LocalHost, port);
+            if (probe.waitForConnected(200))
+                QSKIP("Something on this machine listens on a camera's port");
+        }
+        FakeCamera camera(QStringLiteral("admin"), kPassword);
+        camera.loadDocuments(QStringLiteral(LEOLINK_FIXTURES "/e1pro"));
+        camera.begin();
+
+        CameraConfig c = e1Pro(camera.port());
+        c.caps = {};
+        if (moved) {
+            c.caps.known = true;
+            c.caps.http = true;   // what the camera at the old address had
+            c.caps.askedHost = QStringLiteral("192.0.2.99");
+        }
+        CameraSettingsDialog dialog(c);
+        dialog.show();
+        QTRY_VERIFY_WITH_TIMEOUT(hasLabel(dialog, QStringLiteral("v3.1.0.3149_2401092478")), 15000);
+        QTRY_VERIFY_WITH_TIMEOUT(editorWith(dialog, QStringLiteral("antiFlicker")), 15000);
+        QVERIFY(!hasLabel(dialog, QStringLiteral("Cannot reach")));
+        QVERIFY(dialog.cameraConfig().caps.baichuan);
+        QCOMPARE(dialog.cameraConfig().caps.askedHost, QStringLiteral("127.0.0.1"));
     }
 
     /// Apply with nothing changed: the camera ends up exactly as it was.

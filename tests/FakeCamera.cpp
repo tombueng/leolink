@@ -234,7 +234,12 @@ void FakeCamera::run()
         return;
     m_port = server.serverPort();
     while (!m_stop) {
-        if (!server.waitForNewConnection(50))
+        // Pending ones first: two connections that arrive together are both
+        // taken in on one wakeup, and waitForNewConnection() then waits for a
+        // third, leaving the second unserved until something else connects.
+        // A probe's port check followed at once by its login hit exactly that,
+        // and the login timed out.
+        if (!server.hasPendingConnections() && !server.waitForNewConnection(50))
             continue;
         QTcpSocket *socket = server.nextPendingConnection();
         ++m_connections;

@@ -64,7 +64,18 @@ Stated stated(const QString &xml, const QString &element)
 
 Capabilities CameraProbe::run(const CameraConfig &camera, const QString &secret)
 {
-    QList<Port> ports{{80}, {443}, {554}, {1935}, {8000}, {9000}};
+    // Baichuan where this camera is set to have it, not always on 9000: a
+    // camera on another port was otherwise found to have none.
+    const quint16 baichuanPort = camera.baichuanPort ? camera.baichuanPort : quint16(9000);
+    QList<Port> ports{{80}, {443}, {554}, {1935}, {8000}, {baichuanPort}};
+    // A camera set to a Baichuan port that is one of the others' is asked
+    // once there, not twice: a duplicate would have the second answer read
+    // as 9000, and the service the port really belongs to lost.
+    if (baichuanPort != 9000) {
+        for (int i = ports.size() - 2; i >= 0; --i)
+            if (ports.at(i).number == baichuanPort)
+                ports.removeAt(i);
+    }
     probePorts(camera.host, ports);
     // A camera on poor Wi-Fi, or half booted after a power cut, can miss the
     // window on one port while answering on others, and what is missed here
@@ -82,22 +93,26 @@ Capabilities CameraProbe::run(const CameraConfig &camera, const QString &secret)
                 if (p.number == m.number && m.open)
                     p.open = true;
     }
+    // Told to interpret() as 9000 whatever it is, since that is what the
+    // port means there.
     QList<quint16> open;
     for (const Port &p : ports)
         if (p.open)
-            open.append(p.number);
+            open.append(p.number == baichuanPort ? quint16(9000) : p.number);
 
     bool login = false;
     QString portList;
     if (open.contains(9000)) {
-        BaichuanClient client(camera.host, camera.user, secret);
+        BaichuanClient client(camera.host, camera.user, secret, baichuanPort);
         if (client.login()) {
             login = true;
             portList = client.request(baichuan::kGetPorts);
             client.close();
         }
     }
-    return interpret(open, login, portList);
+    Capabilities caps = interpret(open, login, portList);
+    caps.askedHost = camera.host;
+    return caps;
 }
 
 Capabilities CameraProbe::interpret(const QList<quint16> &openPorts, bool baichuanLogin,
