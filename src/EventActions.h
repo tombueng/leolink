@@ -65,6 +65,9 @@ public:
     explicit EventDispatcher(QObject *parent = nullptr);
 
     void dispatch(const ActionConfig &actions, const EventContext &context);
+    /// How long a webhook may go without progress before it counts as
+    /// failed. Only a test changes this.
+    static void setWebhookTimeout(int ms);
 
     static QString expand(const QString &tmpl, const EventContext &context);
     /// `tmpl` with placeholders as quoted shell variables, so a value can't run

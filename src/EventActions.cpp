@@ -16,6 +16,15 @@ namespace leolink {
 
 namespace {
 
+/// A webhook server that accepts the connection and never answers held it
+/// for good. Qt allows six connections to a host, so after six of those every
+/// later webhook to it queued behind them, for ever, and said nothing.
+int &webhookTimeoutMs()
+{
+    static int ms = 10000;
+    return ms;
+}
+
 const char *shellVariable(QChar placeholder)
 {
     switch (placeholder.unicode()) {
@@ -185,6 +194,11 @@ void EventDispatcher::runCommand(const ActionConfig &actions,
     emit actionSucceeded(tr("Command"));
 }
 
+void EventDispatcher::setWebhookTimeout(int ms)
+{
+    webhookTimeoutMs() = ms;
+}
+
 void EventDispatcher::callWebhook(const ActionConfig &actions,
                                   const EventContext &context)
 {
@@ -200,6 +214,7 @@ void EventDispatcher::callWebhook(const ActionConfig &actions,
     QNetworkRequest request(url);
     request.setHeader(QNetworkRequest::UserAgentHeader,
                       QStringLiteral("leolink/" LEOLINK_VERSION));
+    request.setTransferTimeout(webhookTimeoutMs());
 
     const QByteArray body = actions.webhookBody.isEmpty()
                                 ? defaultPayload(context)

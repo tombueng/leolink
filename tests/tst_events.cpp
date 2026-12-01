@@ -76,6 +76,9 @@ class TestEvents : public QObject {
 
 private slots:
     void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
+    /// A test that shortens the webhook timeout must not leave it short for
+    /// the ones after it, whether it passed or failed.
+    void cleanup() { EventDispatcher::setWebhookTimeout(10000); }
 
     // ── placeholders ────────────────────────────────────────────────────────
 
@@ -170,6 +173,29 @@ private slots:
         QSignalSpy failed(&dispatcher, &EventDispatcher::actionFailed);
         dispatcher.dispatch(actions, context());
         QVERIFY(failed.wait(5000));
+    }
+
+    /// A server that takes the connection and never answers. With no timeout
+    /// the webhook waited for ever and said nothing, and after six of them
+    /// every later one to that server queued behind, for good.
+    void webhookThatNeverAnswersFails()
+    {
+        EventDispatcher::setWebhookTimeout(300);
+        FakeWebServer server([](const FakeWebServer::Request &) {
+            FakeWebServer::Response r;
+            r.delayMs = 60000;
+            return r;
+        });
+        ActionConfig actions;
+        actions.callWebhook = true;
+        actions.webhookUrl = QStringLiteral("http://127.0.0.1:%1/hook").arg(server.port());
+        EventDispatcher dispatcher;
+        QSignalSpy failed(&dispatcher, &EventDispatcher::actionFailed);
+        // More than the six connections Qt allows to one server.
+        for (int i = 0; i < 8; ++i)
+            dispatcher.dispatch(actions, context());
+        QTRY_COMPARE_WITH_TIMEOUT(failed.size(), 8, 5000);
+        EventDispatcher::setWebhookTimeout(10000);
     }
 
     void commandRuns()
