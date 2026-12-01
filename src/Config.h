@@ -131,7 +131,8 @@ struct CameraConfig {
     /// The password, from wherever this camera keeps it. Blocks: a command is
     /// run, a keyring is asked, and both are wanted before a stream can start.
     /// Whatever comes back is registered with the log so it cannot appear in a
-    /// diagnostics report, however it got here.
+    /// diagnostics report, however it got here. For the keyring, a password
+    /// still in `password` has been typed and not yet moved there, and wins.
     QString secret() const;
     /// rtsp://…  or  http://…/flv?…  depending on effectiveTransport().
     QString streamUrl() const;

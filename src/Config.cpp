@@ -124,6 +124,13 @@ QString CameraConfig::secret() const
         return value;
     };
 
+    // A password typed for the keyring waits here until the Cameras dialog is
+    // saved, and only then moves into the keyring and out of this field. Until
+    // then it is the one meant: the keyring holds nothing yet for a new camera,
+    // and the old password for a changed one.
+    if (passwordSource == QLatin1String("keyring") && !password.isEmpty())
+        return remember(password);
+
     if (passwordSource == QLatin1String("keyring")) {
         QString error;
         const QString stored = Keyring::read(Keyring::keyForCamera(id), &error);

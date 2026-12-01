@@ -253,6 +253,20 @@ private slots:
         QCOMPARE(c.secret(), QStringLiteral("from the command"));
     }
 
+    /// A password typed for the keyring waits in the field until the Cameras
+    /// dialog is saved, and only then moves into the keyring. Until then it is
+    /// the one meant: Test logged in with whatever the keyring held — nothing
+    /// for a new camera, the old password for a changed one — and reported a
+    /// correct password as wrong, at the cost of a failed login each time.
+    void typedPasswordWaitingForTheKeyringIsUsed()
+    {
+        CameraConfig c = camera(QStringLiteral("Hall"), QStringLiteral("192.0.2.10"));
+        c.id = QStringLiteral("not-in-any-keyring");
+        c.passwordSource = QStringLiteral("keyring");
+        c.password = QStringLiteral("typed, not saved yet");
+        QCOMPARE(c.secret(), QStringLiteral("typed, not saved yet"));
+    }
+
     void sameStreamSeesBaichuanChanges_data()
     {
         QTest::addColumn<QString>("field");
