@@ -94,6 +94,10 @@ private:
     BaichuanApi(const CameraConfig &camera, const QString &secret);
 
     struct Worker;
+    /// Kept here for the log: the worker may be busy on its own thread.
+    QString m_host;
+    /// Deletes itself once it has finished, if letting go could not wait for
+    /// it to; see the destructor.
     QThread *m_thread{nullptr};
     Worker *m_worker{nullptr};
 };

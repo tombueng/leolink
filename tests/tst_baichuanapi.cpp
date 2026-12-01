@@ -4,10 +4,12 @@
 
 #include <QDir>
 #include <QDomDocument>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QTcpServer>
 #include <QTest>
 #include <QTimer>
 
@@ -165,6 +167,32 @@ private slots:
         const auto first = BaichuanApi::forCamera(camera, QStringLiteral("one"));
         QCOMPARE(BaichuanApi::forCamera(camera, QStringLiteral("one")), first);
         QVERIFY(BaichuanApi::forCamera(camera, QStringLiteral("two")) != first);
+    }
+
+    /// Calls still queued when the last holder lets go are answered, not
+    /// dropped. A client pointed at another camera lets go of this one with
+    /// its dialog's reads outstanding; those were never answered, and the
+    /// dialog waited for them for good, Apply off.
+    void queuedCallsAreAnsweredWhenLetGo()
+    {
+        QTcpServer mute;   // takes the connection, never says a word
+        QVERIFY(mute.listen(QHostAddress::LocalHost, 0));
+        leolink::CameraConfig camera;
+        camera.host = QStringLiteral("127.0.0.1");
+        camera.baichuanPort = mute.serverPort();
+        auto api = BaichuanApi::forCamera(camera, QStringLiteral("queued"));
+        QObject context;
+        int answered = 0;
+        const auto ask = [&] {
+            api->call(QStringLiteral("GetOsd"), {}, 0, &context,
+                      [&answered](const QJsonObject &) { ++answered; });
+        };
+        ask();
+        QTest::qWait(300);   // logging in, to a camera that never answers
+        for (int i = 0; i < 3; ++i)
+            ask();           // behind it, in a batch of their own
+        api.reset();
+        QTRY_COMPARE_WITH_TIMEOUT(answered, 4, 5000);
     }
 
     void cleanup()
@@ -755,6 +783,42 @@ private slots:
 
         // Every call on one camera shares its one session.
         QCOMPARE(BaichuanApi::forCamera(camera, kPassword), api);
+    }
+
+    /// The last holder lets go while the worker is stuck on a camera that does
+    /// not answer: a login waits 10 s for each of AES and XOR. Letting go waited
+    /// for the worker, on the interface thread, so pressing Test or closing a
+    /// dialog froze the window for as long as the camera took. Done twice, as a
+    /// user pressing Test again would.
+    void lettingGoDoesNotWaitForTheCamera()
+    {
+        m_camera = std::make_unique<FakeCamera>(kUser, kPassword);
+        m_camera->answerAesRequest = false;
+        m_camera->answerXorRequest = false;
+        m_camera->begin();
+        leolink::CameraConfig camera;
+        camera.host = QStringLiteral("127.0.0.1");
+        camera.user = kUser;
+        camera.baichuanPort = m_camera->port();
+
+        for (int round = 1; round <= 2; ++round) {
+            auto api = BaichuanApi::forCamera(camera, kPassword);
+            QObject context;
+            bool answered = false;
+            api->call(QStringLiteral("GetEnc"), {}, 1, &context,
+                      [&answered](const QJsonObject &) { answered = true; });
+            // FakeCamera serves one connection at a time, so the second
+            // round's waits for the first's to have been let go.
+            QTRY_COMPARE_WITH_TIMEOUT(m_camera->connections(), round, 15000);
+
+            QElapsedTimer held;
+            held.start();
+            api.reset();
+            QVERIFY2(held.elapsed() < 3000,
+                     qPrintable(QStringLiteral("round %1 took %2 ms")
+                                    .arg(round).arg(held.elapsed())));
+            QVERIFY(!answered);
+        }
     }
 
     /// Every settings message names the channel, as the firmware wants.

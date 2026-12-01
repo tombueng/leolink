@@ -2,6 +2,8 @@
 
 #include <atomic>
 
+#include <QCoreApplication>
+#include <QDeadlineTimer>
 #include <QElapsedTimer>
 #include <QHash>
 #include <QMutex>
@@ -30,6 +32,56 @@ constexpr qint64 kAlarmSilenceMs = 3 * kAlarmKeepAliveMs;
 constexpr int kAlarmRetryFirstMs = 2000;
 constexpr int kAlarmRetryLastMs = 60000;
 
+/// How long letting go waits for the worker before leaving it to finish on
+/// its own. Enough for a quiet session to log out; far short of a camera that
+/// is not answering, which holds a login for 10 s per attempt.
+constexpr unsigned long kStopWaitMs = 500;
+
+/// How long leolink, on its way out, waits for workers left to finish that
+/// way, so that none is still running, and logging, while the program's own
+/// statics are being torn down. A stopped worker leaves a read at once, so
+/// this is for the one wait that cannot be cut short: connecting, up to the
+/// client's 10 s.
+constexpr unsigned long kExitWaitMs = 11000;
+
+/// Workers still finishing after their holders let go. Main-thread only, as
+/// letting go is.
+QList<QPointer<QThread>> &finishing()
+{
+    static QList<QPointer<QThread>> threads;
+    return threads;
+}
+
+void waitForFinishing()
+{
+    QDeadlineTimer deadline(kExitWaitMs);
+    for (const QPointer<QThread> &thread : std::as_const(finishing())) {
+        if (thread)
+            thread->wait(deadline);
+    }
+}
+
+} // namespace
+
+namespace {
+
+/// Runs `f` on the interface thread if `context` is still there by then.
+///
+/// Whether an object still lives can only be asked safely on its own thread.
+/// Asked on the worker's, as it was, the answer could be "yes" while the
+/// interface thread was destroying the object, and the call was then posted to
+/// freed memory. The worker can outlive whoever asked — see ~BaichuanApi — so
+/// this is a window that matters: a dialog closed while its answers are on
+/// their way. Every context is an interface-thread object.
+template <typename F>
+void toInterface(const QPointer<QObject> &context, F f)
+{
+    QMetaObject::invokeMethod(QCoreApplication::instance(), [context, f] {
+        if (context)
+            f();
+    }, Qt::QueuedConnection);
+}
+
 } // namespace
 
 // ── the connection ──────────────────────────────────────────────────────────
@@ -56,6 +108,10 @@ struct BaichuanApi::Worker : QObject {
     int retryMs{kAlarmRetryFirstMs};
     bool retryPending{false};
 
+    /// Set when whoever holds this lets go: a read under way ends within a
+    /// tenth of a second, and no further login is tried. See ~BaichuanApi.
+    std::atomic_bool stopping{false};
+
     ~Worker() override
     {
         if (client)
@@ -70,6 +126,9 @@ struct BaichuanApi::Worker : QObject {
         if (client)
             return {};
         client = std::make_unique<BaichuanClient>(host, user, secret, port);
+        // Reads only: connecting would wait in an event loop, and this thread
+        // has calls queued that must not run inside it.
+        client->setStopFlag(&stopping);
         if (!client->login()) {
             const QString why = client->lastError();
             client.reset();
@@ -98,12 +157,10 @@ struct BaichuanApi::Worker : QObject {
     {
         for (const Alarm &a : parseAlarms(xml)) {
             for (const Listener &l : std::as_const(listeners)) {
-                if (!l.context)
-                    continue;
                 const AlarmHandler handler = l.onAlarm;
-                QMetaObject::invokeMethod(l.context.data(), [handler, a] {
+                toInterface(l.context, [handler, a] {
                     handler(a.channel, a.active, a.what);
-                }, Qt::QueuedConnection);
+                });
             }
         }
     }
@@ -192,11 +249,8 @@ struct BaichuanApi::Worker : QObject {
                  QStringLiteral("Alarm subscription lost (%1) — trying again in %2 s")
                      .arg(why).arg(retryMs / 1000));
         for (const Listener &l : std::as_const(listeners)) {
-            if (!l.context)
-                continue;
             const LostHandler handler = l.onLost;
-            QMetaObject::invokeMethod(l.context.data(), [handler, why] { handler(why); },
-                                      Qt::QueuedConnection);
+            toInterface(l.context, [handler, why] { handler(why); });
         }
         retryPending = true;
         QTimer::singleShot(retryMs, this, [this] { retryPending = false; });
@@ -258,6 +312,7 @@ std::shared_ptr<BaichuanApi> BaichuanApi::forCamera(const CameraConfig &camera,
 }
 
 BaichuanApi::BaichuanApi(const CameraConfig &camera, const QString &secret)
+    : m_host(camera.host)
 {
     m_thread = new QThread;
     m_thread->setObjectName(QStringLiteral("baichuan-api ") + camera.host);
@@ -274,14 +329,43 @@ BaichuanApi::BaichuanApi(const CameraConfig &camera, const QString &secret)
 
 BaichuanApi::~BaichuanApi()
 {
-    m_thread->quit();
-    m_thread->wait();
-    delete m_thread;
+    // The worker may be in the middle of a call that blocks: a login to a
+    // camera that does not answer waits 10 s for each of AES and XOR, and a
+    // firmware upload takes minutes. Waiting for it here, on the interface
+    // thread, froze the window for all that time whenever the last holder let
+    // go, which pressing Test or editing a camera does.
+    //
+    // A short wait for a quiet worker, which then closes its session properly.
+    // A busy one is left to finish its call and go by itself. The calls queued
+    // behind it are answered "Stopped." on the way, not dropped: whoever made
+    // them may well still be listening — a client pointed at another camera
+    // lets go of this one with its dialog's reads outstanding, and a dialog
+    // waiting for answers that never come waits for good.
+    QObject::connect(m_thread, &QThread::finished, m_thread, &QObject::deleteLater);
+    // Whatever it is waiting for, it stops waiting: nobody is left to hear
+    // the answer, and the camera's session is better freed now than in 20 s.
+    m_worker->stopping = true;
+    // Behind the calls already queued, so each of them is answered first.
+    QThread *thread = m_thread;
+    QMetaObject::invokeMethod(m_worker, [thread] { thread->quit(); },
+                              Qt::QueuedConnection);
+    if (m_thread->wait(kStopWaitMs)) {
+        delete m_thread;
+        return;
+    }
+    LEO_INFO(Baichuan, m_host,
+             QStringLiteral("Still busy with the camera; the session closes "
+                            "when the call under way ends"));
+    static const bool waitsOnExit = (qAddPostRoutine(waitForFinishing), true);
+    Q_UNUSED(waitsOnExit);
+    finishing().removeAll(nullptr);
+    finishing().append(m_thread);
 }
 
 void BaichuanApi::call(const QString &command, const QJsonObject &param, int action,
                        QObject *context, Reply reply)
 {
+    Q_ASSERT(context && context->thread() == QCoreApplication::instance()->thread());
     const int channel = param.value(QStringLiteral("channel")).toInt(0);
     QPointer<QObject> guard(context);
     Worker *worker = m_worker;
@@ -289,9 +373,7 @@ void BaichuanApi::call(const QString &command, const QJsonObject &param, int act
         m_worker,
         [worker, channel, command, param, action, guard, reply] {
             const QJsonObject entry = worker->run(channel, command, param, action);
-            if (guard)
-                QMetaObject::invokeMethod(guard.data(), [reply, entry] { reply(entry); },
-                                          Qt::QueuedConnection);
+            toInterface(guard, [reply, entry] { reply(entry); });
         },
         Qt::QueuedConnection);
 }
@@ -352,10 +434,7 @@ void BaichuanApi::uploadFirmware(const QString &fileName, const QByteArray &pak,
     QMetaObject::invokeMethod(
         m_worker,
         [worker, fileName, pak, guard, progress, done] {
-            const auto toContext = [guard](auto f) {
-                if (guard)
-                    QMetaObject::invokeMethod(guard.data(), f, Qt::QueuedConnection);
-            };
+            const auto toContext = [guard](auto f) { toInterface(guard, f); };
             // Always on a fresh session. The one the dialog's reads opened has
             // usually been dropped by the time anyone picks a file — an E1 Pro
             // hangs up within a minute of quiet — and a dead socket is not
