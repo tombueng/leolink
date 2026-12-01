@@ -32,6 +32,19 @@ constexpr qint64 kAlarmSilenceMs = 3 * kAlarmKeepAliveMs;
 constexpr int kAlarmRetryFirstMs = 2000;
 constexpr int kAlarmRetryLastMs = 60000;
 
+/// After a login has failed, how long the reason stands for every call that
+/// follows without asking the camera again. The settings dialog queues some
+/// twenty reads at once; each logged in afresh, so a wrong password reached
+/// the camera twenty times in a row — enough to set off its lockout — and a
+/// camera that was off held the dialog for twenty connection timeouts.
+///
+/// A login the camera turned down stands for a while. One that could not
+/// reach the camera stands only for the calls already queued behind it: a
+/// camera restarting on new firmware is watched for by polling, and must be
+/// seen as soon as it is back.
+constexpr qint64 kRefusedLoginStandsMs = 20000;
+constexpr qint64 kUnreachableLoginStandsMs = 2000;
+
 /// How long letting go waits for the worker before leaving it to finish on
 /// its own. Enough for a quiet session to log out; far short of a camera that
 /// is not answering, which holds a login for 10 s per attempt.
@@ -106,6 +119,12 @@ struct BaichuanApi::Worker : QObject {
     QElapsedTimer sinceKeepAlive;
     /// Before the next attempt at a session that went, doubling.
     int retryMs{kAlarmRetryFirstMs};
+
+    /// The last login that failed, why, and for how long that stands; see
+    /// kRefusedLoginStandsMs.
+    QElapsedTimer failedLogin;
+    QString failedWhy;
+    qint64 failedStandsMs{0};
     bool retryPending{false};
 
     /// Set when whoever holds this lets go: a read under way ends within a
@@ -123,17 +142,28 @@ struct BaichuanApi::Worker : QObject {
     /// dropped one, a firmware upload — carries on where the last left off.
     QString open()
     {
+        if (stopping)
+            return QObject::tr("Stopped.");
         if (client)
             return {};
+        if (failedLogin.isValid() && !failedLogin.hasExpired(failedStandsMs))
+            return failedWhy;
         client = std::make_unique<BaichuanClient>(host, user, secret, port);
         // Reads only: connecting would wait in an event loop, and this thread
         // has calls queued that must not run inside it.
         client->setStopFlag(&stopping);
         if (!client->login()) {
             const QString why = client->lastError();
+            // A new password is a new session object (see forCamera()), so
+            // this never stands in the way of one that has been corrected.
+            failedStandsMs = client->loginRefused() ? kRefusedLoginStandsMs
+                                                    : kUnreachableLoginStandsMs;
             client.reset();
-            return QObject::tr("Cannot reach %1 over Baichuan: %2").arg(host, why);
+            failedWhy = QObject::tr("Cannot reach %1 over Baichuan: %2").arg(host, why);
+            failedLogin.start();
+            return failedWhy;
         }
+        failedLogin.invalidate();
         LEO_INFO(Baichuan, host, QStringLiteral("Settings session open"));
         client->onPush = [this](const BcHeader &header, const QString &text) {
             heard.restart();
@@ -263,6 +293,11 @@ struct BaichuanApi::Worker : QObject {
         // Once more on a fresh connection if the old one has gone: the camera
         // drops a session it thinks idle, and that is not worth an error.
         for (int attempt = 0; attempt < 2; ++attempt) {
+            // Whoever held this has let go: do not open another session, and
+            // in particular do not send another login, merely to retry a call
+            // nobody is waiting for.
+            if (stopping)
+                break;
             if (const QString why = open(); !why.isEmpty())
                 return errorEntry(command, kConnectionLost, why);
             const QJsonObject entry =

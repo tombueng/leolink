@@ -821,6 +821,37 @@ private slots:
         }
     }
 
+    /// A wrong password, and the settings dialog asks for its twenty sections
+    /// at once. Each call logged in afresh, so the camera saw twenty failed
+    /// logins in a row, which is how its lockout is set off. One login now,
+    /// and its reason stands for the calls queued behind it.
+    void failedLoginIsNotRepeatedForEveryCall()
+    {
+        m_camera = std::make_unique<FakeCamera>(kUser, kPassword);
+        m_camera->loadDocuments(fixture(QStringLiteral("e1")));
+        m_camera->begin();
+        leolink::CameraConfig camera;
+        camera.host = QStringLiteral("127.0.0.1");
+        camera.user = kUser;
+        camera.baichuanPort = m_camera->port();
+        const auto api = BaichuanApi::forCamera(camera, QStringLiteral("wrong"));
+
+        QObject context;
+        QList<QJsonObject> answers;
+        const QStringList sections{QStringLiteral("GetEnc"),  QStringLiteral("GetImage"),
+                                   QStringLiteral("GetIsp"),  QStringLiteral("GetOsd"),
+                                   QStringLiteral("GetMask"), QStringLiteral("GetTime"),
+                                   QStringLiteral("GetNetPort"), QStringLiteral("GetIrLights")};
+        for (const QString &s : sections)
+            api->call(s, {}, 1, &context, [&answers](const QJsonObject &e) { answers << e; });
+        QTRY_COMPARE_WITH_TIMEOUT(answers.size(), sections.size(), 30000);
+        for (const QJsonObject &e : std::as_const(answers))
+            QVERIFY(e.value(QStringLiteral("code")).toInt() != 0);
+        // One login, which may take two connections: AES asked for, then XOR.
+        QVERIFY2(m_camera->connections() <= 2,
+                 qPrintable(QStringLiteral("%1 connections").arg(m_camera->connections())));
+    }
+
     /// Every settings message names the channel, as the firmware wants.
     void everyRequestNamesTheChannel()
     {
