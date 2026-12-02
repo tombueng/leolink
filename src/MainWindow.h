@@ -3,6 +3,7 @@
 
 #include <QDateTime>
 #include <QHash>
+#include <QSet>
 #include <functional>
 #include <QMainWindow>
 #include <QPointer>
@@ -63,10 +64,11 @@ private slots:
     void snapshotAll();
     void toggleFullscreenTile(const QString &cameraId);
     void onVolumeChanged(const QString &cameraId, int volume, bool muted);
-    void onMotionChanged(const QString &cameraId, bool active);
-    /// Sound is reported as its own event type but takes the same path as
-    /// motion — recording, actions and the log all treat it alike.
-    void onSoundChanged(const QString &cameraId, bool active);
+    /// One source of a camera's events has started or stopped: "camera" (its
+    /// own motion alarms), "local" (leolink's motion detection) or "sound".
+    /// Combined here, so one source ending does not end what another still
+    /// reports — see m_eventSources.
+    void onEventSource(const QString &cameraId, const QString &source, bool active);
     /// Really stops the application, from wherever Quit was chosen.
     void quitApplication();
     /// The handbook shipped with this build, at `page` ("index.md", …).
@@ -237,6 +239,13 @@ private:
     QHash<QString, AudioDetector *> m_listeners;
     /// Per camera: stops the recording once motion has stayed clear long enough.
     QHash<QString, QTimer *> m_stopTimers;
+    /// Per camera, which of its event sources report something right now.
+    /// The tile's badge is lit while any does; "motion" runs while the camera
+    /// or local detection reports it, "sound" while sound does; and a motion
+    /// recording is stopped only when none is left. Before, each source's
+    /// "off" ended everything: sound going quiet cleared the motion badge,
+    /// and local detection ending stopped a recording the camera still held.
+    QHash<QString, QSet<QString>> m_eventSources;
     /// One ffmpeg process per camera being recorded, keyed by camera id.
     QHash<QString, Recorder *> m_recorders;
     /// Recorders started by motion. Motion ending doesn't stop the others.

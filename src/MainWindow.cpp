@@ -907,8 +907,9 @@ void MainWindow::startWatchers()
             MotionDetector::available()) {
             auto *detector = new MotionDetector(this);
             const QString id = camera.id;
-            connect(detector, &MotionDetector::motionChanged, this,
-                    [this, id](bool active) { onMotionChanged(id, active); });
+            connect(detector, &MotionDetector::motionChanged, this, [this, id](bool active) {
+                onEventSource(id, QStringLiteral("local"), active);
+            });
             connect(detector, &MotionDetector::failed, this,
                     [this](const QString &why) {
                         statusBar()->showMessage(why, 10000);
@@ -922,8 +923,9 @@ void MainWindow::startWatchers()
             AudioDetector::available()) {
             auto *listener = new AudioDetector(this);
             const QString id = camera.id;
-            connect(listener, &AudioDetector::soundChanged, this,
-                    [this, id](bool active) { onSoundChanged(id, active); });
+            connect(listener, &AudioDetector::soundChanged, this, [this, id](bool active) {
+                onEventSource(id, QStringLiteral("sound"), active);
+            });
             connect(listener, &AudioDetector::failed, this,
                     [this](const QString &why) {
                         statusBar()->showMessage(why, 10000);
@@ -951,8 +953,10 @@ void MainWindow::startWatchers()
             continue;
 
         auto *watcher = new MotionWatcher(this);
-        connect(watcher, &MotionWatcher::motionChanged,
-                this, &MainWindow::onMotionChanged);
+        connect(watcher, &MotionWatcher::motionChanged, this,
+                [this](const QString &id, bool active) {
+                    onEventSource(id, QStringLiteral("camera"), active);
+                });
         watcher->watch(onThisHost);
         m_watchers.insert(host, watcher);
     }
@@ -1770,7 +1774,9 @@ void MainWindow::raiseEvent(const CameraConfig &camera, const QString &type,
         // Tell the outside world it is over: a webhook or MQTT consumer needs
         // the falling edge to close its own state.
         dispatchActions(camera, type, false, QString(), QString());
-        if (camera.recordOnMotion)
+        // Not while another source still reports something: that event is
+        // still under way, and its recording with it.
+        if (camera.recordOnMotion && m_eventSources.value(camera.id).isEmpty())
             scheduleRecordingStop(camera);
         return;
     }
@@ -1811,31 +1817,37 @@ void MainWindow::raiseEvent(const CameraConfig &camera, const QString &type,
         raiseForEvent();
 }
 
-void MainWindow::onMotionChanged(const QString &cameraId, bool active)
+void MainWindow::onEventSource(const QString &cameraId, const QString &source, bool active)
 {
+    QSet<QString> &on = m_eventSources[cameraId];
+    const auto motion = [&on] {
+        return on.contains(QStringLiteral("camera")) || on.contains(QStringLiteral("local"));
+    };
+    const bool motionBefore = motion();
+    const bool soundBefore = on.contains(QStringLiteral("sound"));
+    if (active)
+        on.insert(source);
+    else
+        on.remove(source);
+    const bool motionNow = motion();
+    const bool soundNow = on.contains(QStringLiteral("sound"));
+    const bool anything = !on.isEmpty();
+    if (!anything)
+        m_eventSources.remove(cameraId);   // before raiseEvent() looks
+
     if (auto *tile = m_tiles.value(cameraId))
-        tile->setMotionActive(active);
+        tile->setMotionActive(anything);
 
     const CameraConfig *camera = cameraById(cameraId);
     if (!camera)
         return;
 
-    // With "both" sources, either can raise the event and either can clear it.
-    // Whichever speaks first wins; a second report of the same state is a
-    // no-op because the tile and the recorder are already in that state.
-    raiseEvent(*camera, QStringLiteral("motion"), tr("Motion detected"), active);
-}
-
-void MainWindow::onSoundChanged(const QString &cameraId, bool active)
-{
-    if (auto *tile = m_tiles.value(cameraId))
-        tile->setMotionActive(active);
-
-    const CameraConfig *camera = cameraById(cameraId);
-    if (!camera)
-        return;
-
-    raiseEvent(*camera, QStringLiteral("sound"), tr("Sound detected"), active);
+    // With "both" sources, either can start the motion event and it ends
+    // with the last of them; a second report of the same state does nothing.
+    if (motionNow != motionBefore)
+        raiseEvent(*camera, QStringLiteral("motion"), tr("Motion detected"), motionNow);
+    if (soundNow != soundBefore)
+        raiseEvent(*camera, QStringLiteral("sound"), tr("Sound detected"), soundNow);
 }
 
 // ── actions ─────────────────────────────────────────────────────────────────

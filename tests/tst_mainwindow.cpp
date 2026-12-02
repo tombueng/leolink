@@ -206,6 +206,61 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(logged(), QByteArray("sound on\nsound off\nmotion on\n"), 5000);
     }
 
+    /// The camera's own motion, leolink's local detection and sound overlap.
+    /// Each source's "off" used to end everything: sound going quiet cleared
+    /// the motion badge, and local detection ending reported motion over and
+    /// stopped the recording while the camera still saw motion. Now motion
+    /// ends with the last of its sources, sound with sound, and the recording
+    /// with the last of all.
+    void overlappingSourcesEndTogether()
+    {
+        if (!leolink::MotionDetector::available())
+            QSKIP("no ffmpeg");
+        writeConfig(true, true);
+        MainWindow window;
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(QStringLiteral("a")), 10000);
+        const QString a = QStringLiteral("a");
+        const QString log = m_dir.filePath(QStringLiteral("overlap"));
+        QFile::remove(log);
+        window.m_config.actions.runCommand = true;
+        window.m_config.actions.command = QStringLiteral("echo %e %s >> '%1'").arg(log);
+        const auto logged = [&log] {
+            QFile f(log);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed()
+                                                     .split(QLatin1Char('\n'))
+                                               : QStringList();
+        };
+        const auto settle = [] { QTest::qWait(400); };
+
+        window.onEventSource(a, QStringLiteral("camera"), true);
+        window.onEventSource(a, QStringLiteral("local"), true);
+        window.onEventSource(a, QStringLiteral("sound"), true);
+        QTRY_COMPARE_WITH_TIMEOUT(logged(), (QStringList{QStringLiteral("motion on"),
+                                                          QStringLiteral("sound on")}),
+                                  5000);
+        QVERIFY(window.isRecording(a));
+
+        // The camera stops seeing motion; local detection still does.
+        window.onEventSource(a, QStringLiteral("camera"), false);
+        settle();
+        QCOMPARE(logged().size(), 2);
+        QVERIFY(window.isRecording(a));
+
+        // Sound ends: only the sound event does.
+        window.onEventSource(a, QStringLiteral("sound"), false);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 3, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("sound off"));
+        settle();
+        QVERIFY(window.isRecording(a));
+
+        // The last source ends motion, and the recording with it.
+        window.onEventSource(a, QStringLiteral("local"), false);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 4, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("motion off"));
+        QTRY_VERIFY_WITH_TIMEOUT(!window.isRecording(a), 12000);
+        QVERIFY(!window.m_eventSources.contains(a));
+    }
+
     void togglingTheFrameLeavesEverythingRunning()
     {
 #if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
