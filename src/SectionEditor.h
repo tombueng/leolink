@@ -51,6 +51,11 @@ public:
     QJsonObject collect() const;
 
     bool hasAnything() const { return !m_controls.isEmpty(); }
+    /// What the camera now has, after it has taken a write: the form is
+    /// compared with this from now on.
+    void setOriginal(const QJsonObject &value) { m_original = value; }
+    /// Whether anything on the form differs from what the camera sent.
+    bool isChanged() const { return collect() != m_original; }
 
 signals:
     void edited();

@@ -639,6 +639,7 @@ private slots:
             QVERIFY2(!apply->isEnabled(), "Apply offered before every section was read");
             QTRY_VERIFY_WITH_TIMEOUT(apply->isEnabled(), 10000);
 
+            QVERIFY(editSections(dialog, 3) == 3);
             apply->click();
             // The refusal has come back and been shown; the other writes are
             // still under way.
@@ -651,6 +652,99 @@ private slots:
             QVERIFY(!hasLabel(dialog, QStringLiteral("Saved")));
         }
         ReolinkClient::setNetworkFactory(nullptr);
+    }
+
+    /// Apply wrote every section back, changed or not: a value the form
+    /// could not show exactly — not in the camera's list, or past a range
+    /// with no maximum — went back as whatever the form showed instead, and
+    /// rewriting the encoder restarted the stream every time. Only what was
+    /// changed is written now, and a value shown is the value the camera has.
+    void applyWritesOnlyWhatChanged()
+    {
+        QStringList written;
+        FakeWebServer server([&](const FakeWebServer::Request &request) {
+            const QJsonObject entry = QJsonDocument::fromJson(request.body).array().first().toObject();
+            const QString cmd = entry.value(QStringLiteral("cmd")).toString();
+            if (cmd.startsWith(QLatin1String("Set"))) {
+                written << cmd;
+                FakeWebServer::Response r;
+                r.body = QJsonDocument(QJsonArray{QJsonObject{{QStringLiteral("cmd"), cmd},
+                                                              {QStringLiteral("code"), 0}}})
+                             .toJson();
+                return r;
+            }
+            return httpCamera(request);
+        });
+        ReolinkClient::setNetworkFactory(
+            [&server](QObject *owner) { return new RedirectingNetwork(server.port(), owner); });
+        CameraConfig c;
+        c.id = QStringLiteral("only");
+        c.host = QStringLiteral("192.0.2.14");
+        c.password = kPassword;
+        c.caps.known = true;
+        c.caps.https = true;
+        {
+            CameraSettingsDialog dialog(c);
+            dialog.show();
+            QPushButton *apply = button(&dialog, QStringLiteral("Apply to camera"));
+            QTRY_VERIFY_WITH_TIMEOUT(editorWith(dialog, QStringLiteral("antiFlicker")), 15000);
+            QTRY_VERIFY_WITH_TIMEOUT(apply->isEnabled(), 15000);
+
+            // Every editor, as filled from the camera, holds what it sent.
+            for (SectionEditor *e : dialog.findChildren<SectionEditor *>())
+                QVERIFY2(!e->isChanged(), qPrintable(e->title()));
+
+            apply->click();
+            QTRY_VERIFY_WITH_TIMEOUT(apply->isEnabled(), 10000);
+            QVERIFY2(written.isEmpty(), qPrintable(written.join(QLatin1Char(' '))));
+            QVERIFY(hasLabel(dialog, QStringLiteral("Nothing to write")));
+
+            QCOMPARE(editSections(dialog, 1), 1);
+            apply->click();
+            QTRY_VERIFY_WITH_TIMEOUT(written.size() == 1 && apply->isEnabled(), 10000);
+            QVERIFY2(!written.contains(QStringLiteral("SetEnc")), "the encoder was rewritten");
+
+            // Applied again with nothing changed since: nothing more. It was
+            // compared with what the camera had when the dialog opened, so a
+            // section once changed was rewritten on every Apply after.
+            apply->click();
+            QTRY_VERIFY_WITH_TIMEOUT(apply->isEnabled(), 10000);
+            QCOMPARE(written.size(), 1);
+
+            // And set back as it was: that is a change too, and is written.
+            // Before, it matched the stale copy and was never sent.
+            QCOMPARE(editSections(dialog, 1), 1);   // the same control, toggled back
+            apply->click();
+            QTRY_VERIFY_WITH_TIMEOUT(written.size() == 2 && apply->isEnabled(), 10000);
+            QCOMPARE(written.at(1), written.at(0));
+        }
+        ReolinkClient::setNetworkFactory(nullptr);
+    }
+
+    /// A value the camera's own list or range does not cover is shown as it
+    /// is and collected unchanged: not the list's first item, and not clamped
+    /// to a maximum of 0 where the range named none.
+    void editorKeepsWhatItCannotOffer()
+    {
+        SectionEditor editor(QStringLiteral("t"),
+                             {{QStringLiteral("mode"), QStringLiteral("Mode"), {}, {}},
+                              {QStringLiteral("gain"), QStringLiteral("Gain"), {}, {}},
+                              {QStringLiteral("level"), QStringLiteral("Level"), {}, {}},
+                              {QStringLiteral("flag"), QStringLiteral("Flag"), {}, {}}});
+        const QJsonObject value{{QStringLiteral("mode"), 7},
+                                {QStringLiteral("gain"), 500},
+                                {QStringLiteral("level"), -5},
+                                {QStringLiteral("flag"), true}};
+        const QJsonObject range{
+            {QStringLiteral("mode"), QJsonArray{1, 2, 3}},
+            {QStringLiteral("gain"), QJsonObject{{QStringLiteral("min"), 0}}},
+            {QStringLiteral("level"), QJsonObject{{QStringLiteral("min"), 0},
+                                                  {QStringLiteral("max"), 10}}},
+            // A true/false the camera offers with a list of choices.
+            {QStringLiteral("flag"), QJsonArray{QStringLiteral("on"), QStringLiteral("off")}}};
+        editor.populate(value, range);
+        QCOMPARE(editor.collect(), value);
+        QVERIFY(!editor.isChanged());
     }
 
     void applyReportsWhatHappened_data()
@@ -708,7 +802,7 @@ private slots:
             QPushButton *apply = button(&dialog, QStringLiteral("Apply to camera"));
             QVERIFY(apply);
             QTRY_VERIFY_WITH_TIMEOUT(apply->isEnabled(), 15000);
-            QTest::qWait(1000);
+            QVERIFY(editSections(dialog, 3) == 3);
             apply->click();
             QTRY_VERIFY_WITH_TIMEOUT(writes >= 2 && apply->isEnabled(), 15000);
             // The rest of the writes come in after a refusal has enabled it.
@@ -925,6 +1019,26 @@ private:
             if (l->text().contains(text))
                 return true;
         return false;
+    }
+
+    /// Changes one control in each of `sections` generated sections, as a
+    /// person would before pressing Apply: only what was changed is written.
+    static int editSections(QWidget &in, int sections)
+    {
+        int edited = 0;
+        for (SectionEditor *e : in.findChildren<SectionEditor *>()) {
+            if (edited >= sections || !e->hasAnything())
+                continue;
+            if (auto *check = e->findChild<QCheckBox *>()) {
+                check->toggle();
+                ++edited;
+            } else if (auto *spin = e->findChild<QSpinBox *>()) {
+                spin->setValue(spin->value() == spin->minimum() ? spin->value() + 1
+                                                                : spin->value() - 1);
+                ++edited;
+            }
+        }
+        return edited;
     }
 
     static SectionEditor *editorWith(const QWidget &in, const QString &key)

@@ -321,6 +321,11 @@ private:
     /// Section reads asked for and not yet answered either way. Apply waits
     /// for them: see refreshApply().
     int m_readsPending{0};
+    /// Each write under way, as sent: on success it becomes what the camera
+    /// has, which later Applies are compared with.
+    QHash<QString, QJsonObject> m_sent;
+    void write(const QString &command, const QJsonObject &param);
+    void adoptWritten(const QString &command);
     /// A section read, counted in m_readsPending.
     void fetch(const QString &command, const QJsonObject &param = {});
     void readEnded();

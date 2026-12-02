@@ -1,5 +1,7 @@
 #include "SectionEditor.h"
 
+#include <limits>
+
 #include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
@@ -40,7 +42,11 @@ void SectionEditor::populate(const QJsonObject &value, const QJsonObject &range)
         const QJsonValue allowed = range.value(field.key);
         QWidget *control = nullptr;
 
-        if (allowed.isArray()) {
+        // A list for a value a list can hold. A true/false the camera sends
+        // with a list of choices became an extra empty item, collected as the
+        // string "true" — a change on every Apply, and the wrong type. Such a
+        // field is left off the form now, and kept as the camera sent it.
+        if (allowed.isArray() && (current.isDouble() || current.isString())) {
             // A list of permitted values: offer exactly those.
             auto *box = new QComboBox(this);
             for (const QJsonValue &option : allowed.toArray()) {
@@ -52,12 +58,20 @@ void SectionEditor::populate(const QJsonObject &value, const QJsonObject &range)
             const QString want = current.isDouble()
                                      ? QString::number(current.toInt())
                                      : current.toString();
+            int found = -1;
             for (int i = 0; i < box->count(); ++i) {
                 if (box->itemData(i).toString() == want) {
-                    box->setCurrentIndex(i);
+                    found = i;
                     break;
                 }
             }
+            if (found < 0) {
+                // Set, but not in the camera's own list. Offered as it is:
+                // left on the first item, the next Apply wrote that item back.
+                box->addItem(field.choices.value(want, want), current.toVariant());
+                found = box->count() - 1;
+            }
+            box->setCurrentIndex(found);
             connect(box, &QComboBox::currentIndexChanged,
                     this, &SectionEditor::edited);
             control = box;
@@ -66,8 +80,14 @@ void SectionEditor::populate(const QJsonObject &value, const QJsonObject &range)
                    allowed.toObject().contains(QStringLiteral("min"))) {
             const QJsonObject bounds = allowed.toObject();
             auto *box = new QSpinBox(this);
-            box->setRange(bounds.value(QStringLiteral("min")).toInt(),
-                          bounds.value(QStringLiteral("max")).toInt(0));
+            // A range with no maximum is not a maximum of 0, which clamped
+            // every value to it; and the value set is always within reach,
+            // or showing it would change it.
+            const int low = bounds.value(QStringLiteral("min")).toInt();
+            const int high = bounds.contains(QStringLiteral("max"))
+                                 ? bounds.value(QStringLiteral("max")).toInt()
+                                 : std::numeric_limits<int>::max();
+            box->setRange(qMin(low, current.toInt()), qMax(high, current.toInt()));
             box->setValue(current.toInt());
             connect(box, &QSpinBox::valueChanged, this, &SectionEditor::edited);
             control = box;
@@ -84,7 +104,7 @@ void SectionEditor::populate(const QJsonObject &value, const QJsonObject &range)
         } else if (current.isDouble()) {
             // No range given; allow the number to be edited within reason.
             auto *box = new QSpinBox(this);
-            box->setRange(0, 65535);
+            box->setRange(qMin(0, current.toInt()), qMax(65535, current.toInt()));
             box->setValue(current.toInt());
             connect(box, &QSpinBox::valueChanged, this, &SectionEditor::edited);
             control = box;

@@ -71,7 +71,14 @@ void fillFromArray(QComboBox *box, const QJsonArray &values,
     }
     const QString want = current.isDouble() ? QString::number(current.toInt())
                                             : current.toString();
-    const int index = box->findText(want);
+    int index = box->findText(want);
+    if (index < 0 && !current.isUndefined() && !want.isEmpty()) {
+        // What is set is not in the camera's own list (it happens). Offered
+        // as it is, rather than left on the first item, which wrote the first
+        // item back on the next Apply: a change nobody made.
+        box->addItem(want, current.toVariant());
+        index = box->count() - 1;
+    }
     if (index >= 0)
         box->setCurrentIndex(index);
     box->setEnabled(box->count() > 0);
@@ -2880,7 +2887,12 @@ void CameraSettingsDialog::onSectionReady(const QString &command,
             if (size == currentMain)
                 matching = i;
         }
-        const int index = m_main.size->findText(currentMain);
+        int index = m_main.size->findText(currentMain);
+        if (index < 0 && !currentMain.isEmpty()) {
+            // Set but not listed: kept as it is, not replaced by the first.
+            m_main.size->addItem(currentMain, matching);
+            index = m_main.size->count() - 1;
+        }
         if (index >= 0)
             m_main.size->setCurrentIndex(index);
 
@@ -2942,7 +2954,11 @@ void CameraSettingsDialog::onSectionReady(const QString &command,
         auto set = [this](QSlider *slider, const char *key) {
             if (!m_imageValue.contains(QLatin1String(key)))
                 return;   // not every model exposes every knob
-            slider->setValue(m_imageValue.value(QLatin1String(key)).toInt());
+            // Widened to hold what the camera reports, or setting it would
+            // clamp it, and the clamped value be written on the next Apply.
+            const int value = m_imageValue.value(QLatin1String(key)).toInt();
+            slider->setRange(qMin(slider->minimum(), value), qMax(slider->maximum(), value));
+            slider->setValue(value);
             slider->setEnabled(true);
         };
         set(m_bright, "bright");
@@ -2962,14 +2978,18 @@ QJsonObject CameraSettingsDialog::collectEncoder() const
     // here would silently overwrite settings never presented to the user.
     QJsonObject enc = m_encValue;
 
+    // Only the keys the camera sent: one whose stream has no "profile", say,
+    // was otherwise given the first profile in the list, a key it never had,
+    // and rewritten — the stream restarting — on every Apply.
     auto apply = [](QJsonObject &stream, const StreamControls &c) {
-        if (c.size->isEnabled() && !c.size->currentText().isEmpty())
+        if (stream.contains(QStringLiteral("size")) && c.size->isEnabled() &&
+            !c.size->currentText().isEmpty())
             stream[QStringLiteral("size")] = c.size->currentText();
-        if (c.frameRate->isEnabled())
+        if (stream.contains(QStringLiteral("frameRate")) && c.frameRate->isEnabled())
             stream[QStringLiteral("frameRate")] = c.frameRate->currentData().toInt();
-        if (c.bitRate->isEnabled())
+        if (stream.contains(QStringLiteral("bitRate")) && c.bitRate->isEnabled())
             stream[QStringLiteral("bitRate")] = c.bitRate->currentData().toInt();
-        if (c.profile->isEnabled())
+        if (stream.contains(QStringLiteral("profile")) && c.profile->isEnabled())
             stream[QStringLiteral("profile")] = c.profile->currentText();
     };
 
@@ -3022,13 +3042,17 @@ void CameraSettingsDialog::onApply()
     m_wroteSomething = false;
     m_writeFailed = false;
 
-    if (!m_encValue.isEmpty()) {
-        ++m_pending;
-        m_client->applySection(QStringLiteral("SetEnc"), collectEncoder());
+    // Only what was changed. Every section used to be written back on every
+    // Apply: a value the form could not show exactly was written as whatever
+    // it showed instead, and the encoder restarted the stream each time.
+    const QJsonObject enc = collectEncoder();
+    if (!m_encValue.isEmpty() && enc.value(QStringLiteral("Enc")).toObject() != m_encValue) {
+        write(QStringLiteral("SetEnc"), enc);
     }
-    if (!m_imageValue.isEmpty()) {
-        ++m_pending;
-        m_client->applySection(QStringLiteral("SetImage"), collectImage());
+    const QJsonObject image = collectImage();
+    if (!m_imageValue.isEmpty() &&
+        image.value(QStringLiteral("Image")).toObject() != m_imageValue) {
+        write(QStringLiteral("SetImage"), image);
     }
 
     for (auto it = m_sections.cbegin(); it != m_sections.cend(); ++it) {
@@ -3039,6 +3063,11 @@ void CameraSettingsDialog::onApply()
             continue;   // goes with the alarm, below
         const QString wrapper = m_sectionWrappers.value(it.key());
         QJsonObject section = editor->collect();
+        const bool scheduleEdited = (it.key() == QLatin1String("GetRec") ||
+                                     it.key() == QLatin1String("GetRecV20")) &&
+                                    m_recordingDirty;
+        if (!editor->isChanged() && !scheduleEdited)
+            continue;   // as the camera sent it: nothing to write
 
         // The recording section is edited in two places: the generated form for
         // the plain fields, and the schedule screen for the week of hours. The
@@ -3052,16 +3081,14 @@ void CameraSettingsDialog::onApply()
 
         QJsonObject param;
         param[wrapper] = section;
-        ++m_pending;
         // GetIsp → SetIsp; the API is symmetrical throughout.
-        m_client->applySection(QStringLiteral("Set") + it.key().mid(3), param);
+        write(QStringLiteral("Set") + it.key().mid(3), param);
     }
 
     if (m_maskDirty && !m_mask.isEmpty()) {
         QJsonObject param;
         param[QStringLiteral("Mask")] = m_mask;
-        ++m_pending;
-        m_client->applySection(QStringLiteral("SetMask"), param);
+        write(QStringLiteral("SetMask"), param);
     }
 
     // The alarm section: the area, the schedule and the sensitivity bands,
@@ -3080,10 +3107,7 @@ void CameraSettingsDialog::onApply()
         const bool isMd = m_alarmCommand == QLatin1String("GetMdAlarm");
         QJsonObject param;
         param[isMd ? QStringLiteral("MdAlarm") : QStringLiteral("Alarm")] = alarm;
-        ++m_pending;
-        m_client->applySection(isMd ? QStringLiteral("SetMdAlarm")
-                                    : QStringLiteral("SetAlarm"),
-                               param);
+        write(isMd ? QStringLiteral("SetMdAlarm") : QStringLiteral("SetAlarm"), param);
     }
     if (m_pending == 0) {
         m_status->setText(tr("Nothing to write."));
@@ -3091,8 +3115,44 @@ void CameraSettingsDialog::onApply()
     }
 }
 
+void CameraSettingsDialog::write(const QString &command, const QJsonObject &param)
+{
+    ++m_pending;
+    m_sent.insert(command, param);
+    m_client->applySection(command, param);
+}
+
+void CameraSettingsDialog::adoptWritten(const QString &command)
+{
+    // What the camera has taken is what it now has. Compared with what it
+    // had when the dialog opened instead, a change set back to the old value
+    // after an Apply was never written ("Nothing to write", with the camera
+    // still on the new one), and a section once changed was rewritten on
+    // every Apply after — the encoder restarting the stream each time.
+    const QJsonObject param = m_sent.take(command);
+    if (param.isEmpty())
+        return;
+    const QJsonObject section = param.begin().value().toObject();
+    if (command == QLatin1String("SetEnc")) {
+        m_encValue = section;
+    } else if (command == QLatin1String("SetImage")) {
+        m_imageValue = section;
+    } else if (command == QLatin1String("SetMask")) {
+        m_maskDirty = false;
+    } else if (command == QLatin1String("SetMdAlarm") || command == QLatin1String("SetAlarm")) {
+        m_alarm = section;
+        m_alarmDirty = false;
+    } else if (SectionEditor *editor =
+                   m_sections.value(QStringLiteral("Get") + command.mid(3))) {
+        editor->setOriginal(section);
+        if (command.startsWith(QLatin1String("SetRec")))
+            m_recordingDirty = false;
+    }
+}
+
 void CameraSettingsDialog::onSectionApplied(const QString &command)
 {
+    adoptWritten(command);
     // Changing the encoder makes the camera drop and rebuild its stream. Say
     // so, rather than leaving the viewer to discover it via the watchdog nine
     // seconds later.
@@ -3106,6 +3166,7 @@ void CameraSettingsDialog::onSectionApplied(const QString &command)
 void CameraSettingsDialog::onSectionApplyFailed(const QString &command, int rspCode,
                                                 const QString &reason)
 {
+    m_sent.remove(command);   // the camera kept what it had
     if (ReolinkClient::meansUnsupported(rspCode)) {
         // Not this firmware's: written nowhere, and no fault.
         LEO_DEBUG(Api, m_camera.label(),
