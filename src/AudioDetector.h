@@ -68,6 +68,8 @@ private:
     double m_thresholdDb{-35.0};
     int m_holdWindows{4};
     int m_quietWindows{0};
+    /// Loud windows in a row while nothing is reported yet.
+    int m_loudWindows{0};
 
     bool m_active{false};
     double m_levelDb{-100.0};

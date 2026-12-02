@@ -162,6 +162,33 @@ private slots:
         QCOMPARE(sound.at(2).first().toBool(), true);
     }
 
+    /// One loud moment — a click, a door — is not a sound event: it set one
+    /// off before, recording and actions included. It takes two loud windows
+    /// in a row, as motion takes more than one frame.
+    void oneLoudWindowIsNotSound()
+    {
+        QTemporaryDir dir;
+        const QString audio = dir.filePath(QStringLiteral("click.wav"));
+        // 200 ms of tone, then silence: inside the first 250 ms window.
+        if (!ffmpeg({QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                     QStringLiteral("aevalsrc=if(lt(t\\,0.2)\\,sin(2*PI*440*t)\\,0):s=8000:d=3"),
+                     audio}))
+            QSKIP("ffmpeg cannot make the test audio");
+
+        AudioDetector detector;
+        QSignalSpy sound(&detector, &AudioDetector::soundChanged);
+        QSignalSpy levels(&detector, &AudioDetector::levelChanged);
+        detector.start(fileCamera(audio), -60.0, 1);
+        // The whole file is read: twelve windows, one of them loud.
+        QTRY_VERIFY_WITH_TIMEOUT(levels.size() >= 10, 10000);
+        bool heardIt = false;
+        for (const QList<QVariant> &l : levels)
+            heardIt |= l.first().toDouble() >= -60.0;
+        QVERIFY(heardIt);   // the click was there to be heard
+        QCOMPARE(sound.size(), 0);
+        detector.stop();
+    }
+
     /// The time limit on ffmpeg's reads, by protocol and ffmpeg version. In
     /// ffmpeg 4.x RTSP's -timeout meant waiting for a camera to connect to
     /// us, which would have stopped every RTSP camera dead.

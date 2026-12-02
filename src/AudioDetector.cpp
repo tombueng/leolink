@@ -21,6 +21,11 @@ constexpr int kWindowMs = 250;
 /// 16-bit mono, so two bytes a sample.
 constexpr int kWindowBytes = kSampleRate * kWindowMs / 1000 * 2;
 constexpr double kSilenceDb = -100.0;
+/// Loud windows in a row before it counts as sound: half a second. One
+/// window alone — a door, a cough, a click in the stream — set off a whole
+/// event before, recording, actions and all; motion detection has always
+/// asked for more than one frame.
+constexpr int kLoudWindowsToStart = 2;
 
 constexpr int kRestartMs = 10000;
 
@@ -79,6 +84,7 @@ void AudioDetector::start(const CameraConfig &camera, double thresholdDb,
     m_thresholdDb = qBound(-90.0, thresholdDb, 0.0);
     m_holdWindows = qMax(1, holdSeconds * 1000 / kWindowMs);
     m_quietWindows = 0;
+    m_loudWindows = 0;
     m_active = false;
     m_levelDb = kSilenceDb;
     m_buffer.clear();
@@ -146,6 +152,10 @@ void AudioDetector::onExited(QProcess *process, int exitCode)
              QStringLiteral("ffmpeg exited (%1), trying again").arg(exitCode));
     process->deleteLater();
     m_process = nullptr;
+    // A loud moment before the stream broke and one after it are not two in
+    // a row.
+    m_loudWindows = 0;
+    m_buffer.clear();
     if (m_active) {
         m_active = false;
         emit soundChanged(false);
@@ -205,12 +215,15 @@ void AudioDetector::analyse(const QByteArray &window)
 
     if (m_levelDb >= m_thresholdDb) {
         m_quietWindows = 0;
-        if (!m_active) {
+        if (!m_active && ++m_loudWindows >= kLoudWindowsToStart) {
             m_active = true;
             emit soundChanged(true);
         }
-    } else if (m_active && ++m_quietWindows >= m_holdWindows) {
+    } else if (!m_active) {
+        m_loudWindows = 0;   // in a row, or not at all
+    } else if (++m_quietWindows >= m_holdWindows) {
         m_active = false;
+        m_loudWindows = 0;
         emit soundChanged(false);
     }
 }
