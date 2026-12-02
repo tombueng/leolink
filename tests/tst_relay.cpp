@@ -49,6 +49,40 @@ struct Reader {
     }
 };
 
+/// One picture as a reader received it: its presentation time in 90 kHz
+/// ticks, and whether it opens with the random-access flag a key frame
+/// carries.
+struct Picture {
+    qint64 pts;
+    bool key;
+};
+
+QList<Picture> picturesIn(const QByteArray &ts)
+{
+    QList<Picture> out;
+    for (qsizetype at = 0; at + 188 <= ts.size(); at += 188) {
+        const QByteArray p = ts.mid(at, 188);
+        const int pid = ((quint8(p.at(1)) & 0x1f) << 8) | quint8(p.at(2));
+        if (pid != 0x0100 || !(quint8(p.at(1)) & 0x40))
+            continue;                                   // video, a PES start
+        int start = 4;
+        bool key = false;
+        if (quint8(p.at(3)) & 0x20) {
+            const int length = quint8(p.at(4));
+            key = length > 0 && (quint8(p.at(5)) & 0x40);
+            start += 1 + length;
+        }
+        const QByteArray pes = p.mid(start);
+        if (pes.size() < 14 || !pes.startsWith(QByteArray("\x00\x00\x01", 3)))
+            continue;
+        const auto b = [&pes](int i) { return qint64(quint8(pes.at(i))); };
+        const qint64 pts = ((b(9) >> 1) & 0x07) << 30 | b(10) << 22 |
+                           (b(11) >> 1) << 15 | b(12) << 7 | (b(13) >> 1);
+        out.append({pts, key});
+    }
+    return out;
+}
+
 } // namespace
 
 class TestRelay : public QObject {
@@ -271,6 +305,48 @@ private slots:
         QVERIFY(late.isTransportStream());
         // Tables, then the stored key frame: more than a packet's worth.
         QVERIFY(late.received.size() > 2 * 188);
+    }
+
+    /// A reader that joins in the middle of a group of pictures was handed
+    /// the stored key frame and then the rest of the group's predicted
+    /// frames, which refer to pictures it never had: a smeared picture until
+    /// the next key frame, and a timeline that started as old as the stored
+    /// frame and stayed that far behind. It now gets the stored key frame as
+    /// a still, then the next key frame, due one picture later.
+    void lateReaderJoinsCleanly()
+    {
+        BaichuanStream *stream = BaichuanStream::shared(camera());
+        Reader early;
+        early.open(stream->url());
+        QTRY_VERIFY(stream->isReady());
+        QElapsedTimer t;
+        t.start();
+        // Into the stream. A group is ten pictures, so a reader joining at
+        // an arbitrary moment lands mid-way through one nine times in ten.
+        while (t.elapsed() < 1150)
+            early.take(20);
+
+        Reader late;
+        late.open(stream->url());
+        QElapsedTimer reading;
+        reading.start();
+        while (reading.elapsed() < 1500)
+            late.take(20);
+
+        const QList<Picture> got = picturesIn(late.received);
+        QVERIFY2(got.size() >= 3, qPrintable(QString::number(got.size())));
+        QVERIFY(got.at(0).key);                 // the stored key frame, at once
+        // Then either the next key frame, or — when nothing had followed the
+        // stored one yet — the predicted frame straight after it, which can
+        // be decoded. Never one from further on in the group, which refers to
+        // pictures this reader never had. Either way it is due one picture
+        // after the first, not a group's worth later.
+        const qint64 interval = 90000 / 25;
+        const qint64 gap = got.at(1).pts - got.at(0).pts;
+        QVERIFY2(got.at(1).key || gap <= interval + interval / 2,
+                 qPrintable(QStringLiteral("a predicted frame %1 ticks after the key frame")
+                                .arg(gap)));
+        QVERIFY2(gap <= 2 * interval, qPrintable(QStringLiteral("%1 ticks apart").arg(gap)));
     }
 
     /// A stream whose camera has gone is not handed out again.

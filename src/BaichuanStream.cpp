@@ -402,6 +402,9 @@ void BaichuanStream::run()
     bool announced = false;    ///< has the player been told where to connect
     QByteArray primer;         ///< the last key frame, to open a new connection with
     qint64 primerPts = 0;
+    /// A predicted frame has come since the stored key frame. Until one has,
+    /// a reader opened on it can take the frames that follow as they are.
+    bool primerFollowed = false;
     qint64 sent = 0;
     int frames = 0;
     int dropped = 0;
@@ -427,6 +430,9 @@ void BaichuanStream::run()
         TsMuxer muxer;
         QString codec;             ///< what the muxer has been told
         bool started{false};       ///< has it been given a key frame yet
+        /// Opened on the stored key frame: the rest of that group refers to
+        /// pictures it never had, so it waits for the next key frame.
+        bool awaitingKey{false};
         bool dropping{false};      ///< shedding frames until it catches up
         int droppedThisTime{0};    ///< ... and of those, in the episode under way
 
@@ -514,6 +520,18 @@ void BaichuanStream::run()
                 return;
             r.started = true;
         }
+        // Opened on the stored key frame, mid-way through its group. The
+        // predicted frames after it refer to the ones between, which this
+        // reader never had: handed them, the picture smeared until the next
+        // key frame. They are skipped, and the next key frame follows the
+        // stored one directly on the timeline (the seam is closed below), so
+        // the reader is not left as far behind as the stored frame was old.
+        if (r.awaitingKey) {
+            if (!keyFrame)
+                return;
+            r.awaitingKey = false;
+            r.closeSeam = true;
+        }
 
         // How far behind the reader is. The camera sends at its own rate
         // regardless of what the reader does with it, so without a bound the
@@ -557,7 +575,7 @@ void BaichuanStream::run()
             if (r.closeSeam || step <= 0 || step > kTimelineBreakUs) {
                 r.skewUs += step - r.intervalUs;
                 recovered += step - r.intervalUs;
-                if (r.closeSeam)
+                if (r.closeSeam && r.droppedThisTime > 0)
                     LEO_INFO(Baichuan, m_camera.label(),
                              QStringLiteral("Reader caught up — %1 picture(s) "
                                             "given up, %2 s of delay recovered")
@@ -592,6 +610,9 @@ void BaichuanStream::run()
         if (keyFrame) {
             primer = frame;
             primerPts = ptsUs;
+            primerFollowed = false;
+        } else {
+            primerFollowed = true;
         }
         ++frames;
         for (Reader &r : active) {
@@ -642,6 +663,10 @@ void BaichuanStream::run()
                 hand(r, r.muxer.frame(primer, true, primerPts));
                 r.lastCameraPts = primerPts;
                 r.started = true;
+                // Only when it has missed something: a reader opened on a key
+                // frame nothing has followed yet can take the frames after it
+                // as they come, and would otherwise hold a still for a group.
+                r.awaitingKey = primerFollowed;
             }
             LEO_DEBUG(Baichuan, m_camera.label(),
                       QStringLiteral("Reader connected (%1 now)%2")
