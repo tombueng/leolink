@@ -824,9 +824,11 @@ void ReolinkClient::applySection(const QString &command, const QJsonObject &para
     login([this, command, param] {
         post(command, param,
              [this, command](const QJsonObject &) { emit sectionApplied(command); },
-             [this](const QString &e) { emit failed(e); });
+             [this, command](const QString &e) {
+                 emit sectionApplyFailed(command, m_lastErrorCode, e);
+             });
     },
-    [this](const QString &e) { emit failed(e); });
+    [this, command](const QString &e) { emit sectionApplyFailed(command, m_lastErrorCode, e); });
 }
 
 namespace {

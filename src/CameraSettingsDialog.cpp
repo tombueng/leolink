@@ -26,6 +26,7 @@
 #include <QStandardPaths>
 #include <QPushButton>
 #include <QListWidget>
+#include <QScopeGuard>
 #include <QSet>
 #include <QSlider>
 #include <QSpinBox>
@@ -196,13 +197,19 @@ CameraSettingsDialog::CameraSettingsDialog(const CameraConfig &camera,
             this, &CameraSettingsDialog::onSectionReady);
     connect(m_client, &ReolinkClient::sectionFailed, this,
             [this](const QString &command, int rspCode) {
+                // The older form is asked for before this read counts as
+                // ended: the other way round, this being the last read out
+                // offered Apply while the older form was still on its way.
                 const QString older = olderFormOf(command);
                 if (!older.isEmpty() && ReolinkClient::meansUnsupported(rspCode) &&
                     m_sectionParams.contains(older))
-                    m_client->fetchSection(older, m_sectionParams.value(older));
+                    fetch(older, m_sectionParams.value(older));
+                readEnded();
             });
     connect(m_client, &ReolinkClient::sectionApplied,
             this, &CameraSettingsDialog::onSectionApplied);
+    connect(m_client, &ReolinkClient::sectionApplyFailed,
+            this, &CameraSettingsDialog::onSectionApplyFailed);
     connect(m_client, &ReolinkClient::failed,
             this, &CameraSettingsDialog::onFailed);
     connect(m_client, &ReolinkClient::rebootAccepted, this, [this] {
@@ -397,7 +404,7 @@ QString CameraSettingsDialog::olderFormOf(const QString &command)
 void CameraSettingsDialog::queryCamera()
 {
     m_client->fetchDeviceInfo();
-    m_client->fetchSection(QStringLiteral("GetP2p"));
+    fetch(QStringLiteral("GetP2p"));
     m_client->fetchNetworkInfo();
     m_client->fetchPerformance();
     m_client->fetchUsers();
@@ -407,8 +414,8 @@ void CameraSettingsDialog::queryCamera()
     // so the channel goes on the request rather than a literal zero.
     QJsonObject channel;
     channel[QStringLiteral("channel")] = m_client->channel();
-    m_client->fetchSection(QStringLiteral("GetEnc"), channel);
-    m_client->fetchSection(QStringLiteral("GetImage"), channel);
+    fetch(QStringLiteral("GetEnc"), channel);
+    fetch(QStringLiteral("GetImage"), channel);
 
     // Everything the generated sections need. Commands this firmware does not
     // know answer -9 and the section simply stays empty, which is the point of
@@ -425,16 +432,16 @@ void CameraSettingsDialog::queryCamera()
             onlyIfMissing.insert(olderFormOf(it.key()));
     for (auto it = m_sectionParams.cbegin(); it != m_sectionParams.cend(); ++it)
         if (!onlyIfMissing.contains(it.key()))
-            m_client->fetchSection(it.key(), it.value());
+            fetch(it.key(), it.value());
 
     // The alarm section needs its type named, and its reply is handled by hand
     // rather than by a generated form.
     QJsonObject alarmParam;
     alarmParam[QStringLiteral("channel")] = m_client->channel();
     alarmParam[QStringLiteral("type")] = QStringLiteral("md");
-    m_client->fetchSection(QStringLiteral("GetAlarm"), alarmParam);
-    m_client->fetchSection(QStringLiteral("GetMdAlarm"), alarmParam);
-    m_client->fetchSection(QStringLiteral("GetMask"), channel);
+    fetch(QStringLiteral("GetAlarm"), alarmParam);
+    fetch(QStringLiteral("GetMdAlarm"), alarmParam);
+    fetch(QStringLiteral("GetMask"), channel);
 }
 
 void CameraSettingsDialog::onDone()
@@ -853,7 +860,7 @@ void CameraSettingsDialog::buildEncoderTab()
            "in the stream — an entirely silent one, which is much harder to "
            "recognise than no track at all."));
     connect(m_encAudio, &QCheckBox::toggled, this,
-            [this] { m_applyButton->setEnabled(true); });
+            [this] { refreshApply(); });
 
     auto *audioBox = new QGroupBox(tr("Sound"), page);
     auto *audioLayout = new QVBoxLayout(audioBox);
@@ -1958,7 +1965,7 @@ SectionEditor *CameraSettingsDialog::addSection(QWidget *page,
     m_sectionWrappers.insert(command, wrapper);
 
     connect(editor, &SectionEditor::edited, this,
-            [this] { m_applyButton->setEnabled(true); });
+            [this] { refreshApply(); });
     return editor;
 }
 
@@ -2075,7 +2082,7 @@ void CameraSettingsDialog::buildDetectionTab()
                 if (m_loadingAlarm)
                     return;
                 m_alarmDirty = true;
-                m_applyButton->setEnabled(true);
+                refreshApply();
             });
 
     auto *sensNote = new QLabel(
@@ -2177,7 +2184,7 @@ void CameraSettingsDialog::onAlarmReady(const QJsonObject &alarm)
                 if (m_loadingAlarm)
                     return;
                 m_alarmDirty = true;
-                m_applyButton->setEnabled(true);
+                refreshApply();
             });
         }
         m_sensitivityTable->setCellWidget(row, 0, from);
@@ -2210,7 +2217,7 @@ void CameraSettingsDialog::onEditDetectionArea()
     scope[QStringLiteral("table")] = editor.mask();
     m_alarm[QStringLiteral("scope")] = scope;
     m_alarmDirty = true;
-    m_applyButton->setEnabled(true);
+    refreshApply();
 }
 
 void CameraSettingsDialog::onEditDetectionSchedule()
@@ -2222,7 +2229,7 @@ void CameraSettingsDialog::onEditDetectionSchedule()
                         "Outside them it still sees, but says nothing."))) {
         m_alarm[QStringLiteral("schedule")] = schedule;
         m_alarmDirty = true;
-        m_applyButton->setEnabled(true);
+        refreshApply();
     }
 }
 
@@ -2437,7 +2444,7 @@ void CameraSettingsDialog::onEditPrivacyMask()
     m_mask[QStringLiteral("enable")] = out.isEmpty() ? 0 : 1;
     m_maskDirty = true;
     refreshMaskSummary();
-    m_applyButton->setEnabled(true);
+    refreshApply();
 }
 
 QSize CameraSettingsDialog::mainStreamSize() const
@@ -2469,7 +2476,7 @@ void CameraSettingsDialog::onEditRecordingSchedule()
                         "is set under Cameras → Events and works without one."))) {
         m_recording[QStringLiteral("schedule")] = schedule;
         m_recordingDirty = true;
-        m_applyButton->setEnabled(true);
+        refreshApply();
     }
 }
 
@@ -2769,10 +2776,36 @@ void CameraSettingsDialog::populateStream(const QString &which,
     c.size->setEnabled(c.size->count() > 0);
 }
 
+void CameraSettingsDialog::fetch(const QString &command, const QJsonObject &param)
+{
+    ++m_readsPending;
+    // Off while anything is being read, whenever reading starts — "Try again"
+    // after a failure included, which left Apply on through the re-read.
+    refreshApply();
+    m_client->fetchSection(command, param);
+}
+
+void CameraSettingsDialog::readEnded()
+{
+    if (m_readsPending > 0)
+        --m_readsPending;
+    refreshApply();
+}
+
+void CameraSettingsDialog::refreshApply()
+{
+    // Not while anything is still being read: a section that has not arrived
+    // yet is written back as nothing, and its read failing used to be counted
+    // against the writes. Nor while writing.
+    m_applyButton->setEnabled(m_readsPending == 0 && m_pending == 0);
+}
+
 void CameraSettingsDialog::onSectionReady(const QString &command,
                                           const QJsonObject &value,
                                           const QJsonObject &ranges)
 {
+    // Counted however the reply is used below.
+    const auto ended = qScopeGuard([this] { readEnded(); });
     if (command == QLatin1String("GetP2p")) {
         setAbout(QStringLiteral("uid"), value.value(QStringLiteral("P2p")).toObject()
                                             .value(QStringLiteral("uid")).toString());
@@ -2878,7 +2911,7 @@ void CameraSettingsDialog::onSectionReady(const QString &command,
                     }
                 });
 
-        m_applyButton->setEnabled(true);
+        refreshApply();
         m_status->setText(tr("Ready."));
         return;
     }
@@ -3054,7 +3087,7 @@ void CameraSettingsDialog::onApply()
     }
     if (m_pending == 0) {
         m_status->setText(tr("Nothing to write."));
-        m_applyButton->setEnabled(true);
+        refreshApply();
     }
 }
 
@@ -3070,13 +3103,28 @@ void CameraSettingsDialog::onSectionApplied(const QString &command)
     writeEnded();
 }
 
+void CameraSettingsDialog::onSectionApplyFailed(const QString &command, int rspCode,
+                                                const QString &reason)
+{
+    if (ReolinkClient::meansUnsupported(rspCode)) {
+        // Not this firmware's: written nowhere, and no fault.
+        LEO_DEBUG(Api, m_camera.label(),
+                  QStringLiteral("%1 not available on this model").arg(command));
+    } else {
+        m_writeFailed = true;
+        m_status->setStyleSheet(QStringLiteral("color:#c0392b;"));
+        m_status->setText(reason);
+    }
+    writeEnded();
+}
+
 void CameraSettingsDialog::writeEnded()
 {
     if (m_pending > 0)
         --m_pending;
     if (m_pending > 0)
         return;
-    m_applyButton->setEnabled(true);
+    refreshApply();
     if (m_writeFailed)
         return;   // the failure stays on screen
     m_status->setText(
@@ -3127,21 +3175,17 @@ void CameraSettingsDialog::onFailed(const QString &reason)
         LEO_DEBUG(Api, m_camera.label(),
                   QStringLiteral("Section not available on this model: %1")
                       .arg(reason));
-        if (m_pending > 0)
-            writeEnded();
         return;
     }
-
-    if (m_pending > 0) {
-        m_writeFailed = true;
-        --m_pending;
-    }
+    // Writes report through onSectionApplyFailed(), and are not counted here:
+    // a read failing in the middle of an Apply took a write off the count, so
+    // "Saved." could show with writes still under way.
 
     // Every button that was disabled while waiting comes back. A disabled
     // control with no explanation is the same as a frozen program from where
     // the user is sitting, and this dialog disables several of them the moment
     // it asks the camera anything.
-    m_applyButton->setEnabled(true);
+    refreshApply();
     if (m_rebootButton)
         m_rebootButton->setEnabled(true);
     if (m_wifiScanButton)

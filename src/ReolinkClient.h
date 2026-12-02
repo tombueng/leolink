@@ -238,6 +238,11 @@ signals:
     void sectionReady(const QString &command, const QJsonObject &value,
                       const QJsonObject &ranges);
     void sectionApplied(const QString &command);
+    /// A write from applySection() was turned down or did not arrive: which
+    /// one, the camera's code (0 when it was never answered), and why. Its
+    /// own signal rather than failed(), so whoever is counting writes is not
+    /// thrown by a read failing meanwhile.
+    void sectionApplyFailed(const QString &command, int rspCode, const QString &reason);
     /// A read from fetchSection() was turned down: which one, and the camera's
     /// code. -9 means this firmware has no such command. Emitted before failed().
     void sectionFailed(const QString &command, int rspCode);

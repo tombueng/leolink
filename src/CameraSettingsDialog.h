@@ -78,6 +78,7 @@ private slots:
     void onSectionReady(const QString &command, const QJsonObject &value,
                         const QJsonObject &ranges);
     void onSectionApplied(const QString &command);
+    void onSectionApplyFailed(const QString &command, int rspCode, const QString &reason);
     void onFailed(const QString &reason);
     void writeEnded();
     void onApply();
@@ -317,6 +318,14 @@ private:
     QSlider *m_hue{nullptr};
 
     int m_pending{0};   ///< outstanding writes, so status only clears at the end
+    /// Section reads asked for and not yet answered either way. Apply waits
+    /// for them: see refreshApply().
+    int m_readsPending{0};
+    /// A section read, counted in m_readsPending.
+    void fetch(const QString &command, const QJsonObject &param = {});
+    void readEnded();
+    /// Apply is offered when nothing is being read or written.
+    void refreshApply();
     bool m_wroteSomething{false};
     bool m_writeFailed{false};
 };

@@ -583,6 +583,76 @@ private slots:
         ReolinkClient::setNetworkFactory(nullptr);
     }
 
+    /// Apply was offered before every section had been read, and a read
+    /// that failed was counted against the writes: a refusal re-enabled it
+    /// while writes were still under way, and "Saved." could follow a
+    /// refusal. Apply now waits for the reads; writes are counted by their
+    /// own replies alone; and a refusal stays on screen.
+    void applyWaitsForReadsAndCountsOnlyWrites()
+    {
+        int writes = 0;
+        int writesDone = 0;
+        FakeWebServer server([&](const FakeWebServer::Request &request) {
+            const QString cmd = QJsonDocument::fromJson(request.body).array().first().toObject()
+                                    .value(QStringLiteral("cmd")).toString();
+            FakeWebServer::Response r;
+            const auto failure = [&cmd](int code) {
+                return QJsonDocument(QJsonArray{QJsonObject{
+                           {QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 1},
+                           {QStringLiteral("error"), QJsonObject{{QStringLiteral("rspCode"), code}}}}})
+                    .toJson();
+            };
+            if (cmd == QLatin1String("GetAutoMaint")) {   // slow, then a real failure
+                r.delayMs = 2500;
+                r.body = failure(-1);
+                return r;
+            }
+            if (!cmd.startsWith(QLatin1String("Set")))
+                return httpCamera(request);
+            if (++writes == 1) {                          // the first write refused, at once
+                r.body = failure(-4);
+                return r;
+            }
+            r.delayMs = 600;                              // the rest succeed, slowly
+            r.body = QJsonDocument(QJsonArray{QJsonObject{{QStringLiteral("cmd"), cmd},
+                                                          {QStringLiteral("code"), 0}}})
+                         .toJson();
+            QTimer::singleShot(600, &server, [&writesDone] { ++writesDone; });
+            return r;
+        });
+        ReolinkClient::setNetworkFactory(
+            [&server](QObject *owner) { return new RedirectingNetwork(server.port(), owner); });
+
+        CameraConfig c;
+        c.id = QStringLiteral("reads");
+        c.host = QStringLiteral("192.0.2.13");
+        c.password = kPassword;
+        c.caps.known = true;
+        c.caps.https = true;
+        {
+            CameraSettingsDialog dialog(c);
+            dialog.show();
+            QPushButton *apply = button(&dialog, QStringLiteral("Apply to camera"));
+            QVERIFY(apply);
+            QTRY_VERIFY_WITH_TIMEOUT(editorWith(dialog, QStringLiteral("antiFlicker")), 15000);
+            // Loaded enough to see, but one read is still out: not yet.
+            QVERIFY2(!apply->isEnabled(), "Apply offered before every section was read");
+            QTRY_VERIFY_WITH_TIMEOUT(apply->isEnabled(), 10000);
+
+            apply->click();
+            // The refusal has come back and been shown; the other writes are
+            // still under way.
+            QTRY_VERIFY_WITH_TIMEOUT(writes >= 2 && hasLabel(dialog, QStringLiteral("Invalid input")),
+                                     5000);
+            QVERIFY(writesDone < writes - 1);
+            QVERIFY2(!apply->isEnabled(), "Apply re-enabled with writes still under way");
+            QTRY_VERIFY_WITH_TIMEOUT(apply->isEnabled(), 15000);
+            QCOMPARE(writesDone, writes - 1);   // all but the refused one
+            QVERIFY(!hasLabel(dialog, QStringLiteral("Saved")));
+        }
+        ReolinkClient::setNetworkFactory(nullptr);
+    }
+
     void applyReportsWhatHappened_data()
     {
         QTest::addColumn<int>("rspCode");
