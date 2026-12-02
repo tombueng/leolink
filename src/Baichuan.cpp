@@ -107,6 +107,10 @@ constexpr int kMaxFrameBytes = 4 * 1024 * 1024;
 /// a whole block header turns up inside the bytes it claims — so the floor is
 /// low enough to cover a sub stream's frames of a few kilobytes.
 constexpr int kSuspectFrameFactor = 4;
+/// Frames in a row whose measured header ended where the next block began,
+/// before a measurement is trusted without waiting for the next block to
+/// confirm it. More than one, so a single lucky landing does not decide it.
+constexpr int kTrustMeasuredAfter = 3;
 constexpr int kSuspectFrameFloor = 64 * 1024;
 constexpr int kAudioHeaderLen = 8;
 
@@ -246,6 +250,11 @@ void BcMediaParser::feed(const QByteArray &data)
 
         const QByteArray magic = m_buffer.left(4);
         auto short_of = [this](int bytes) { return m_buffer.size() < bytes; };
+        // Whether the last frame was released on trust matters only to the
+        // block straight after it; a recognised one settles it.
+        if (magic == kMagicIFrame || magic == kMagicPFrame || magic == kMagicInfoV1 ||
+            magic == kMagicInfoV2 || magic == kMagicAac || magic == kMagicAdpcm)
+            m_releasedOnTrust = false;
 
         if (magic == kMagicInfoV1 || magic == kMagicInfoV2) {
             if (short_of(kInfoFpsOffset + 1))
@@ -401,10 +410,30 @@ void BcMediaParser::feed(const QByteArray &data)
                 // weighed against half a buffer is worse than no answer.
                 const int enough =
                     qMax(measured, assumed) + payload + kMaxTrailerBytes + 4;
-                if (m_buffer.size() < enough)
+                if (m_buffer.size() >= enough) {
+                    if (!landsOnABlock(measured) && landsOnABlock(assumed)) {
+                        headerLen = assumed;
+                        m_measuredRun = 0;         // the measuring is in doubt
+                    } else if (landsOnABlock(measured)) {
+                        ++m_measuredRun;
+                    } else {
+                        m_measuredRun = 0;         // neither: nothing confirmed
+                    }
+                } else if (m_measuredRun < kTrustMeasuredAfter ||
+                           short_of(measured + payload)) {
+                    // Not yet trusted, or not yet whole: wait. Waiting for the
+                    // next block to judge by held every frame of an E1 Pro —
+                    // whose headers are never the constant — until the next
+                    // one began to arrive, a frame interval late.
                     return;
-                if (!landsOnABlock(measured) && landsOnABlock(assumed))
-                    headerLen = assumed;
+                }
+                // Otherwise trusted: the measurement has ended where the
+                // next block began for frames in a row, so this frame goes
+                // as soon as its own bytes are in — checked afterwards
+                // instead: if what follows it is not a block, the trust goes.
+                else {
+                    m_releasedOnTrust = true;
+                }
             }
 
             // Waited for, however long: a stream that keeps flowing completes
@@ -479,6 +508,12 @@ void BcMediaParser::feed(const QByteArray &data)
             dropFront(kAudioHeaderLen + payload);
             continue;
         }
+
+        // Straight after a frame released on trust, this means the trust was
+        // misplaced: that frame ended in the wrong place. Judged again from
+        // the next one, until the measuring has earned it back.
+        if (m_releasedOnTrust)
+            m_measuredRun = 0;
 
         // Unrecognised. Look for the next block that is recognised and carry on
         // from there: one strange block should not end a stream that is

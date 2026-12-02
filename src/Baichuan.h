@@ -255,6 +255,13 @@ private:
     /// How far into the front block a doubted size has been looked at, so
     /// the look resumes there on the next read.
     int m_scannedTo{0};
+    /// Measured headers in a row that the next block confirmed. Past
+    /// kTrustMeasuredAfter a frame is released without waiting for the next
+    /// block; any frame that needed the constant instead starts it again.
+    int m_measuredRun{0};
+    /// The last frame went out on a trusted measurement, unconfirmed: what
+    /// follows it says whether that was right.
+    bool m_releasedOnTrust{false};
 
     /// Removes `bytes` from the front of the buffer.
     void dropFront(int bytes);

@@ -286,6 +286,100 @@ private slots:
         QVERIFY2(unknown.first().contains(QString::number(claimed)), qPrintable(unknown.first()));
     }
 
+    /// An E1 Pro's headers are never the length the parser assumes, so
+    /// every frame was judged by where the next block began — and held until
+    /// that block arrived, one frame interval late, all the time. Once the
+    /// measured header has been confirmed for a few frames in a row, a frame
+    /// goes as soon as its own bytes are in.
+    void e1ProFramesAreNotHeldForTheNext()
+    {
+        leolink::BcMediaParser parser;
+        int frames = 0;
+        QList<int> lengths;
+        parser.onVideo = [&](const QByteArray &nal, bool, qint64) {
+            ++frames;
+            lengths << int(nal.size());
+        };
+        quint32 t = 0;
+        QList<int> behind;
+        for (int i = 0; i < 20; ++i) {
+            t += 40000;
+            parser.feed(frameBlock(i == 0, 2000, 2000, t, i == 0 ? 152 : 120));
+            behind << (i + 1) - frames;
+        }
+        // Each one whole, not merely counted: the right bytes, header off.
+        QCOMPARE(lengths.count(2000), lengths.size());
+        // A frame or so behind while the measurement earns trust, then none.
+        QVERIFY2(behind.mid(5).count(0) == behind.size() - 5,
+                 qPrintable(QStringLiteral("behind after each block: %1")
+                                .arg([&] {
+                                    QStringList out;
+                                    for (int b : behind)
+                                        out << QString::number(b);
+                                    return out.join(QLatin1Char(' '));
+                                }())));
+    }
+
+    /// Trust in the measured header is not for ever. A frame whose header
+    /// holds something that looks like the start of the picture is cut in
+    /// the wrong place; what follows it is then no block, and from there each
+    /// frame is judged by the next again until the measuring has earned
+    /// trust back. The frames after it still come out whole.
+    void misplacedTrustIsWithdrawn()
+    {
+        leolink::BcMediaParser parser;
+        int frames = 0;
+        QList<int> lengths;
+        parser.onVideo = [&](const QByteArray &nal, bool, qint64) {
+            ++frames;
+            lengths << int(nal.size());
+        };
+        quint32 t = 0;
+        int fed = 0;
+        for (int i = 0; i < 10; ++i, ++fed)
+            parser.feed(frameBlock(i == 0, 2000, 2000, t += 40000, i == 0 ? 152 : 120));
+        QCOMPARE(frames, fed);   // trusted by now: nothing held
+
+        // A start code and a slice header planted in the header's metadata,
+        // forty bytes in: measured there, the frame is cut too early.
+        QByteArray bad = frameBlock(false, 2000, 2000, t += 40000, 120);
+        bad.replace(40, 5, QByteArray("\x00\x00\x00\x01\x41", 5));
+        parser.feed(bad);
+        ++fed;
+
+        QList<int> behind;
+        const int before = lengths.size();
+        for (int i = 0; i < 10; ++i, ++fed) {
+            parser.feed(frameBlock(false, 2000, 2000, t += 40000, 120));
+            behind << fed + 1 - frames;
+        }
+        // Held again for a while — judged by the next block — then caught up.
+        QVERIFY2(behind.contains(1) && behind.last() == 0,
+                 qPrintable(QStringLiteral("behind: %1").arg([&] {
+                     QStringList out;
+                     for (int b : behind)
+                         out << QString::number(b);
+                     return out.join(QLatin1Char(' '));
+                 }())));
+        // And every frame after the bad one whole.
+        QCOMPARE(lengths.mid(before + 1).count(2000), lengths.mid(before + 1).size());
+    }
+
+    /// The parser's own header constant is still right where it is right:
+    /// frames are not held on a camera whose headers it assumes correctly.
+    void assumedHeadersAreNotHeld()
+    {
+        leolink::BcMediaParser parser;
+        int frames = 0;
+        parser.onVideo = [&](const QByteArray &, bool, qint64) { ++frames; };
+        quint32 t = 0;
+        for (int i = 0; i < 10; ++i) {
+            t += 40000;
+            parser.feed(frameBlock(i == 0, 2000, 2000, t));
+            QCOMPARE(frames, i + 1);
+        }
+    }
+
     /// A camera that switches encoders mid-stream — a profile change from
     /// H.264 to H.265 — says so in every frame's header. The parser took the
     /// codec from the first frame only, so the relay kept announcing the old
