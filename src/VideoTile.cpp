@@ -934,21 +934,27 @@ void VideoTile::expectDisruption(int seconds)
         m_settleTimer->setInterval(1000);
         connect(m_settleTimer, &QTimer::timeout, this, [this] {
             if (!m_surface || !m_wantPlayback) {
-                m_settleTimer->stop();
-                m_settling = false;
+                endSettling();
                 return;
             }
 
             // Back as soon as frames actually flow again. A camera usually
             // rebuilds its encoder in three or four seconds; waiting out a
             // fixed twenty for the rare slow case just makes every change look
-            // like a failure.
-            if (m_surface->decodedFrames() > m_settleBaseline) {
-                m_settleTimer->stop();
-                m_settling = false;
-                m_stalledChecks = 0;
-                m_errorsThisWindow = 0;
-                return;
+            // like a failure. Flowing means on two checks in a row: a decoder
+            // still has a few of the old stream's frames to put out just after
+            // the change, and one tick of those is not the camera being back.
+            const quint64 decoded = m_surface->decodedFrames();
+            if (decoded > m_settleBaseline) {
+                m_settleBaseline = decoded;
+                if (++m_settleProgress >= 2) {
+                    endSettling();
+                    m_stalledChecks = 0;
+                    m_errorsThisWindow = 0;
+                    return;
+                }
+            } else {
+                m_settleProgress = 0;
             }
 
             setStatusText(tr("camera is reconfiguring… %1 s")
@@ -956,12 +962,14 @@ void VideoTile::expectDisruption(int seconds)
 
             // Ask again every few seconds rather than once at the end: the
             // stream comes back when the camera is ready, not on our schedule.
-            if (m_settleSecondsLeft % 4 == 0)
+            // But not while frames are flowing again: reloaded then, the
+            // stream that has just recovered starts over, and a recovery that
+            // takes a couple of seconds could keep meeting the next reload.
+            if (m_settleSecondsLeft % 4 == 0 && m_settleProgress == 0)
                 m_surface->play(playbackUrl());
 
             if (--m_settleSecondsLeft <= 0) {
-                m_settleTimer->stop();
-                m_settling = false;
+                endSettling();
                 m_stalledChecks = 0;   // let the watchdog take over again
             }
         });
@@ -971,12 +979,29 @@ void VideoTile::expectDisruption(int seconds)
     m_errorsThisWindow = 0;
     m_settleSecondsLeft = qMax(4, seconds);
     m_settleBaseline = m_surface ? m_surface->decodedFrames() : 0;
+    m_settleProgress = 0;
     setStatusText(tr("camera is reconfiguring… %1 s").arg(m_settleSecondsLeft));
     m_spinner->setGeometry(m_surface->geometry());
     m_spinner->setText(tr("camera is reconfiguring…"));
     m_spinner->show();
     m_spinner->raise();
     m_settleTimer->start();
+}
+
+void VideoTile::endSettling()
+{
+    if (m_settleTimer)
+        m_settleTimer->stop();
+    m_settling = false;
+    m_settleProgress = 0;
+    // The spinner shown for the change goes with it. Nothing else took it
+    // away: the first-frame watcher only runs from a fresh start, and the
+    // picture never lost its width, so "reconfiguring…" stayed over live
+    // video until the tile was next restarted.
+    if (m_spinner) {
+        m_spinner->hide();
+        m_spinner->setText(tr("connecting…"));
+    }
 }
 
 void VideoTile::checkAlive()

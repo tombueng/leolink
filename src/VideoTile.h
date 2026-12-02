@@ -168,6 +168,9 @@ private:
     void refreshStreamInfo();
     /// Re-elides the status line to the room the layout has left it.
     void updateStatusLabel();
+    /// Settling after a change is over, whichever way: the timer stops
+    /// and its spinner goes.
+    void endSettling();
     void checkAlive();
 
     /// What is played: the camera's configuration, with the main stream while
@@ -220,6 +223,8 @@ private:
     bool m_settling{false};
     int m_settleSecondsLeft{0};
     quint64 m_settleBaseline{0};
+    /// Checks in a row on which frames have flowed since the change.
+    int m_settleProgress{0};
     /// While true the inset around the picture is painted in the alert colour.
     bool m_alerting{false};
     QTimer *m_flashTimer{nullptr};

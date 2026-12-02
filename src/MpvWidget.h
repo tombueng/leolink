@@ -8,6 +8,8 @@
 struct mpv_handle;
 struct mpv_render_context;
 
+class TestZoom;
+
 namespace leolink {
 
 /// Plays a stream inside a Qt widget.
@@ -32,6 +34,8 @@ namespace leolink {
 /// crash waiting for a busy moment.
 class MpvWidget : public QOpenGLWidget {
     Q_OBJECT
+    /// Stands in for mpv decoding frames, to drive what a tile does then.
+    friend class ::TestZoom;
 
 public:
     explicit MpvWidget(QWidget *parent = nullptr);

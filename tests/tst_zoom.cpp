@@ -12,6 +12,7 @@
 #include <QWheelEvent>
 
 #include "MpvWidget.h"
+#include "Spinner.h"
 #include "VideoTile.h"
 #include "ZoomView.h"
 
@@ -209,6 +210,60 @@ private slots:
         tile.applyZoom();
         QTest::qWait(300);
         QVERIFY(tile.playbackUrl().endsWith(QLatin1String("_main")));
+    }
+
+    // ── the tile's spinner after a settings change ──────────────────────────
+
+    /// A change that makes the camera rebuild its encoder covers the picture
+    /// with "camera is reconfiguring…". It was never taken away again: the
+    /// settle check saw frames flowing and stopped, but nothing hid the
+    /// spinner, which then sat over live video. And one tick of frames — the
+    /// old stream's last few, still in the decoder — counted as back.
+    void spinnerGoesOnceFramesFlowAgain()
+    {
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        tile.createPlayer();
+        tile.m_wantPlayback = true;
+        tile.expectDisruption(60);   // long enough that only frames can end it
+        tile.m_settleTimer->setInterval(50);
+        QVERIFY(!tile.m_spinner->isHidden());
+        QVERIFY(tile.m_settling);
+
+        // Nothing yet: still settling, still covered.
+        QTest::qWait(200);
+        QVERIFY(tile.m_settling);
+        QVERIFY(!tile.m_spinner->isHidden());
+
+        // One tick's worth of frames: the decoder's leftovers, not the camera.
+        tile.m_surface->m_decodedFrames += 3;
+        QTest::qWait(80);
+        QTest::qWait(150);   // and then nothing more
+        QVERIFY(tile.m_settling);
+        QVERIFY(!tile.m_spinner->isHidden());
+
+        // Frames on tick after tick: back, and the spinner goes.
+        for (int i = 0; i < 6 && tile.m_settling; ++i) {
+            tile.m_surface->m_decodedFrames += 3;
+            QTest::qWait(60);
+        }
+        QVERIFY(!tile.m_settling);
+        QVERIFY(tile.m_spinner->isHidden());
+        // Ended by the frames, with time to spare — not by running out.
+        QVERIFY2(tile.m_settleSecondsLeft > 10,
+                 qPrintable(QString::number(tile.m_settleSecondsLeft)));
+    }
+
+    /// Run out of time without the camera coming back, the spinner goes too:
+    /// the watchdog takes over, and its own messages need to be seen.
+    void spinnerGoesWhenSettlingRunsOut()
+    {
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        tile.createPlayer();
+        tile.m_wantPlayback = true;
+        tile.expectDisruption(4);
+        tile.m_settleTimer->setInterval(30);
+        QTRY_VERIFY_WITH_TIMEOUT(!tile.m_settling, 2000);
+        QVERIFY(tile.m_spinner->isHidden());
     }
 
     void zoomKeepsStreamsItCannotSwitch()
