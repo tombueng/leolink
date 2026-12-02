@@ -5,6 +5,10 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QPointer>
+#include <QSet>
+#include <QTimer>
+#include <QHash>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTcpServer>
@@ -58,6 +62,61 @@ struct Broker {
                     s->write(connack, 4);
                 }
                 received += in;
+            });
+        });
+    }
+};
+
+/// A broker that behaves as a real one does where it matters here: it
+/// answers every connection, a moment later as over a network, and closes the
+/// older of two connections that give the same client id.
+struct KickingBroker {
+    QTcpServer server;
+    QStringList clientIds;
+    /// Payloads, as they arrived, from any connection.
+    QStringList payloads;
+    QHash<QString, QPointer<QTcpSocket>> live;
+    QStringList watchFor;
+
+    KickingBroker()
+    {
+        server.listen(QHostAddress::LocalHost, 0);
+        QObject::connect(&server, &QTcpServer::newConnection, &server, [this] {
+            QTcpSocket *s = server.nextPendingConnection();
+            auto *buffer = new QByteArray;
+            auto *seen = new QSet<QString>;
+            QObject::connect(s, &QObject::destroyed, [buffer, seen] {
+                delete buffer;
+                delete seen;
+            });
+            QObject::connect(s, &QTcpSocket::disconnected, s, &QObject::deleteLater);
+            QObject::connect(s, &QTcpSocket::readyRead, s, [this, s, buffer, seen] {
+                const bool first = buffer->isEmpty();
+                *buffer += s->readAll();
+                if (first && quint8(buffer->at(0)) == 0x10) {
+                    // Fixed header, a one-byte length (short packets), the
+                    // protocol name, level, flags and keep-alive: ten bytes.
+                    const int at = 2 + 10;
+                    const int length = (quint8(buffer->at(at)) << 8) | quint8(buffer->at(at + 1));
+                    const QString id = QString::fromUtf8(buffer->mid(at + 2, length));
+                    clientIds << id;
+                    if (QTcpSocket *older = live.value(id))
+                        older->abort();   // as mosquitto does: the newer wins
+                    live.insert(id, s);
+                    QPointer<QTcpSocket> guard(s);
+                    QTimer::singleShot(100, s, [guard] {
+                        if (guard) {
+                            const char connack[] = {0x20, 0x02, 0x00, 0x00};
+                            guard->write(connack, 4);
+                        }
+                    });
+                }
+                for (const QString &p : std::as_const(watchFor)) {
+                    if (!seen->contains(p) && buffer->contains(p.toUtf8())) {
+                        seen->insert(p);
+                        payloads << p;
+                    }
+                }
             });
         });
     }
@@ -281,6 +340,87 @@ private slots:
         const int publish = in.indexOf(mqttString("home/hall/motion")) - 2;
         QVERIFY(publish > 0);
         QCOMPARE(quint8(in.at(publish)), quint8(0x31));              // PUBLISH, retained
+    }
+
+    /// Motion on and off close together, for one camera. Both connected with
+    /// the camera's client id at once; the broker closed the first, and the
+    /// "on" was lost — or the "off" overtook it, and a consumer was left on.
+    /// One camera's messages now go one after the other, each connection
+    /// under an id of its own.
+    void mqttOnThenOffBothArriveInOrder()
+    {
+        KickingBroker broker;
+        broker.watchFor = {QStringLiteral("state-on"), QStringLiteral("state-off")};
+        MqttPublisher mqtt;
+        QSignalSpy published(&mqtt, &MqttPublisher::published);
+        QSignalSpy failed(&mqtt, &MqttPublisher::failed);
+        MqttPublisher::Settings s;
+        s.host = QStringLiteral("127.0.0.1");
+        s.port = broker.server.serverPort();
+        s.topic = QStringLiteral("home/hall/motion");
+        s.clientId = QStringLiteral("leolink-e1zoom01");
+        mqtt.publish(s, "state-on");
+        mqtt.publish(s, "state-off");
+
+        QTRY_COMPARE_WITH_TIMEOUT(published.size(), 2, 5000);
+        QCOMPARE(failed.size(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(broker.payloads,
+                                  (QStringList{QStringLiteral("state-on"),
+                                               QStringLiteral("state-off")}),
+                                  5000);
+        QCOMPARE(broker.clientIds.size(), 2);
+        QVERIFY(broker.clientIds.at(0) != broker.clientIds.at(1));
+        for (const QString &id : std::as_const(broker.clientIds)) {
+            QVERIFY2(id.startsWith(QLatin1String("leolink-e1zoom01-")), qPrintable(id));
+            QVERIFY2(id.size() <= 23, qPrintable(id));
+        }
+    }
+
+    /// A broker that takes the connection and never answers holds each
+    /// message for the timeout. A camera's messages wait their turn, but not
+    /// without end: past a handful the oldest waiting are let go, and said so.
+    void mqttQueueIsBounded()
+    {
+        QTcpServer silent;
+        QVERIFY(silent.listen(QHostAddress::LocalHost, 0));
+        MqttPublisher mqtt;
+        QSignalSpy failed(&mqtt, &MqttPublisher::failed);
+        MqttPublisher::Settings s;
+        s.host = QStringLiteral("127.0.0.1");
+        s.port = silent.serverPort();
+        s.topic = QStringLiteral("home/hall/motion");
+        s.clientId = QStringLiteral("leolink-cam");
+        for (int i = 0; i < 12; ++i)
+            mqtt.publish(s, QByteArray::number(i));
+        // One under way, eight waiting, three let go at once.
+        QCOMPARE(failed.size(), 3);
+        QVERIFY(failed.first().first().toString().contains(QLatin1String("dropped")));
+    }
+
+    /// What a full queue lets go is a message a newer one has made out of
+    /// date. The oldest went whatever it was: a burst of sound could push
+    /// out the last "motion off", and motion then read as on for good.
+    void mqttQueueKeepsEachLastState()
+    {
+        QTcpServer silent;
+        QVERIFY(silent.listen(QHostAddress::LocalHost, 0));
+        MqttPublisher mqtt;
+        MqttPublisher::Settings s;
+        s.host = QStringLiteral("127.0.0.1");
+        s.port = silent.serverPort();
+        s.topic = QStringLiteral("home/hall");
+        s.clientId = QStringLiteral("leolink-cam");
+        s.subject = QStringLiteral("motion");
+        mqtt.publish(s, "motion on");    // under way
+        mqtt.publish(s, "motion off");
+        s.subject = QStringLiteral("sound");
+        for (int i = 0; i < 10; ++i)
+            mqtt.publish(s, i % 2 ? "sound off" : "sound on");
+        const QList<QByteArray> waiting = mqtt.waiting(QStringLiteral("leolink-cam"));
+        QCOMPARE(waiting.size(), 9);
+        QCOMPARE(waiting.first(), QByteArray("motion on"));
+        QVERIFY(waiting.contains("motion off"));
+        QCOMPARE(waiting.last(), QByteArray("sound off"));
     }
 
     void mqttRefusalSaysWhy()

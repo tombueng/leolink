@@ -266,6 +266,7 @@ void EventDispatcher::publishMqtt(const ActionConfig &actions,
     settings.username = actions.mqttUser;
     settings.password = actions.mqttPassword;
     settings.retain = actions.mqttRetain;
+    settings.subject = context.eventType;
     settings.clientId =
         QStringLiteral("leolink-%1").arg(context.cameraId.left(8));
 
