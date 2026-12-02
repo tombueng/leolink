@@ -92,12 +92,20 @@ QByteArray TsMuxer::packet(int pid, const QByteArray &payload, bool start,
     // somewhere a decoder will not read as picture.
     QByteArray field;               // everything after the length byte
     if (wantPcr) {
-        const qint64 pcr = pcrBase * 300;      // 27 MHz, as the standard has it
+        // The base counts in 90 kHz ticks — the same clock a PTS counts in —
+        // and the 9-bit extension in 27 MHz ones, for the fraction a picture
+        // clock has no use for. The value that was written here was the 27
+        // MHz one, 300 times too large for the 33-bit base; mpv and ffmpeg
+        // ignore a PCR, so nothing showed.
+        const qint64 pcr = pcrBase;
         field.append(char(0x50));              // random access here, PCR follows
         field.append(char((pcr >> 25) & 0xff));
         field.append(char((pcr >> 17) & 0xff));
         field.append(char((pcr >> 9) & 0xff));
         field.append(char((pcr >> 1) & 0xff));
+        // The base's last bit, six reserved bits set to one, and the top bit
+        // of the extension; then the rest of the extension. The extension is
+        // zero: 27 MHz ticks past the last whole 90 kHz one.
         field.append(char(((pcr & 1) << 7) | 0x7e));
         field.append(char(0x00));
     }
@@ -190,6 +198,10 @@ QByteArray TsMuxer::tables()
 QByteArray TsMuxer::frame(const QByteArray &annexB, bool keyFrame, qint64 ptsUs)
 {
     const qint64 pts = ((ptsUs + kClockLeadUs) * kPtsHz) / 1000000;
+    // The clock itself, without the lead: the picture is due that much after
+    // the moment it arrives, which is what the lead is for. A PCR equal to the
+    // PTS said every key frame was due the instant its first byte arrived.
+    const qint64 pcr = (ptsUs * kPtsHz) / 1000000;
 
     QByteArray pes;
     pes.append(QByteArray("\x00\x00\x01", 3));    // packet start code
@@ -211,7 +223,7 @@ QByteArray TsMuxer::frame(const QByteArray &annexB, bool keyFrame, qint64 ptsUs)
     int at = 0;
     while (at < pes.size()) {
         int took = 0;
-        out += packet(kPidVideo, pes.mid(at), first, first && keyFrame, pts,
+        out += packet(kPidVideo, pes.mid(at), first, first && keyFrame, pcr,
                       &took);
         if (took <= 0)
             break;              // cannot happen; refuses to spin if it does

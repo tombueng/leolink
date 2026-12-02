@@ -75,6 +75,34 @@ QList<Stream> streamsIn(const Section &pmt)
     return out;
 }
 
+/// The PCR in a video packet's adaptation field, or base = -1 when there is
+/// none: the 33-bit base counts in 90 kHz ticks, the 9-bit extension in 27
+/// MHz ones, and six reserved bits between them are all ones. Laid out as
+/// ISO/IEC 13818-1 draws it: base[32..25], [24..17], [16..9], [8..1], then
+/// base[0], the reserved six and ext[8], then ext[7..0].
+struct Pcr {
+    qint64 base{-1};
+    int ext{0};
+    int reserved{0};
+};
+
+Pcr pcrIn(const QByteArray &packet)
+{
+    if (!(quint8(packet.at(3)) & 0x20))
+        return {};
+    const int length = quint8(packet.at(4));
+    if (length < 7 || !(quint8(packet.at(5)) & 0x10))
+        return {};
+    const QByteArray b = packet.mid(6, 6);
+    Pcr out;
+    out.base = (qint64(quint8(b.at(0))) << 25) | (qint64(quint8(b.at(1))) << 17) |
+               (qint64(quint8(b.at(2))) << 9) | (qint64(quint8(b.at(3))) << 1) |
+               (quint8(b.at(4)) >> 7);
+    out.reserved = (quint8(b.at(4)) >> 1) & 0x3f;
+    out.ext = ((quint8(b.at(4)) & 0x01) << 8) | quint8(b.at(5));
+    return out;
+}
+
 } // namespace
 
 class TestTsMuxer : public QObject {
@@ -121,6 +149,36 @@ private slots:
         const QList<Stream> streams = streamsIn(sections(muxer.tables()).at(1));
         QCOMPARE(streams.size(), 1);
         QCOMPARE(streams.first().type, 0x24);
+    }
+
+    /// The programme clock counts in 90 kHz ticks in its base field, with the
+    /// 27 MHz extension for the fraction. The base was given the 27 MHz value
+    /// — 300 times too large, in a field 33 bits wide — and the extension
+    /// nothing. mpv and ffmpeg ignore a PCR, so it went unnoticed.
+    void pcrCountsIn90kHzTicks()
+    {
+        TsMuxer muxer;
+        const QByteArray frame("\x00\x00\x00\x01\x65\x88\x84\x00", 8);
+        const QByteArray ts = muxer.frame(frame, true, 1234567);
+        // The camera's clock at this picture, in 90 kHz ticks — without the
+        // lead the PTS carries, so the picture is due a fifth of a second
+        // after it arrives.
+        const qint64 expected = qint64(1234567) * 90000 / 1000000;
+        bool sawOne = false;
+        for (int at = 0; at + 188 <= ts.size(); at += 188) {
+            const QByteArray p = ts.mid(at, 188);
+            const int pid = ((quint8(p.at(1)) & 0x1f) << 8) | quint8(p.at(2));
+            if (pid != 0x0100)
+                continue;
+            const Pcr pcr = pcrIn(p);
+            if (pcr.base < 0)
+                continue;
+            sawOne = true;
+            QCOMPARE(pcr.base, expected);
+            QCOMPARE(pcr.ext, 0);
+            QCOMPARE(pcr.reserved, 0x3f);
+        }
+        QVERIFY(sawOne);
     }
 
     /// Every key frame carries the tables, so a player can join at any of them.
