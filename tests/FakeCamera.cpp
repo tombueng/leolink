@@ -342,9 +342,11 @@ void FakeCamera::serve(QTcpSocket &socket)
         if (h.msg == kUpgradeFile && loggedIn) {
             const QString extension = open(body.left(int(offset)));
             int status = 200;
+            bool stall = false;
             {
                 const QMutexLocker lock(&m_lock);
                 m_uploadHandles.append(h.handle);
+                stall = stallPiece >= 0 && m_uploadHandles.size() - 2 == stallPiece;
                 const bool piece = extension.contains(QLatin1String("<binaryData>1</binaryData>"));
                 if (!piece && refuseAnnouncement)
                     status = 400;
@@ -355,6 +357,20 @@ void FakeCamera::serve(QTcpSocket &socket)
                 else
                     m_uploaded += body.mid(int(offset));
             }
+            if (stall) {
+                // Alarms, and never the answer, until the client gives up.
+                while (!m_stop && socket.state() == QAbstractSocket::ConnectedState) {
+                    send(kAlarm, 0, 200,
+                         QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
+                                        "<body>\n<AlarmEventList />\n</body>\n"));
+                    socket.waitForReadyRead(100);
+                }
+                return;
+            }
+            if (chatter)
+                send(kAlarm, 0, 200,
+                     QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
+                                    "<body>\n<AlarmEventList />\n</body>\n"));
             send(h.msg, h.handle, status);
             continue;
         }

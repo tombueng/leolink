@@ -62,6 +62,9 @@ public:
     std::atomic<int> dropOn{-1};
     /// Refuse the firmware piece with this index, counting from 0, with 400.
     int refusePiece{-1};
+    /// Answer the firmware piece with this index with nothing but alarms,
+    /// one every tenth of a second, until the client gives up.
+    int stallPiece{-1};
     /// Refuse the upload's announcement, the file's name and size, with 400.
     bool refuseAnnouncement{false};
     /// Send half of the login's first reply and nothing more.

@@ -5,6 +5,7 @@
 #include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSignalSpy>
+#include <QElapsedTimer>
 #include <QTest>
 #include <QTimer>
 
@@ -61,7 +62,11 @@ private slots:
         m_camera->setDocument(80, kDeviceInfo);
     }
 
-    void cleanup() { m_camera.reset(); }
+    void cleanup()
+    {
+        m_camera.reset();
+        BaichuanClient::setUploadLimits(60000, 10 * 60 * 1000);
+    }
 
     void readsTheName()
     {
@@ -169,6 +174,51 @@ private slots:
         for (int i = 1; i < heard.size(); ++i)
             QVERIFY(heard[i] > heard[i - 1]);
         QCOMPARE(heard.last(), qint64(pak.size()));
+    }
+
+    /// Alarms that arrive while the file goes over are passed on, not
+    /// dropped: motion during an upload used to go unheard.
+    void alarmsDuringAnUploadAreHeard()
+    {
+        m_camera->chatter = true;
+        m_camera->begin();
+        BaichuanClient client(QStringLiteral("127.0.0.1"), kUser, kPassword, m_camera->port());
+        QVERIFY(client.login());
+        int alarms = 0;
+        client.onPush = [&alarms](const leolink::BcHeader &header, const QString &) {
+            if (header.msgType == 33)
+                ++alarms;
+        };
+        QVERIFY2(client.uploadFirmware(kE1Pak, fakePak()), qPrintable(client.lastError()));
+        // One ahead of every answer: the announcement's and each piece's.
+        QCOMPARE(alarms, m_camera->uploadHandles().size());
+    }
+
+    /// A camera that sends alarms and never answers a piece. Each alarm used
+    /// to restart the wait, so the upload hung for as long as the camera kept
+    /// talking. The wait now runs from when the piece went out.
+    void chatterDoesNotPutOffTheDeadline_data()
+    {
+        QTest::addColumn<int>("pieceMs");
+        QTest::addColumn<int>("totalMs");
+        QTest::newRow("the piece's") << 500 << 60000;
+        QTest::newRow("the whole upload's") << 60000 << 500;
+    }
+
+    void chatterDoesNotPutOffTheDeadline()
+    {
+        QFETCH(int, pieceMs);
+        QFETCH(int, totalMs);
+        BaichuanClient::setUploadLimits(pieceMs, totalMs);
+        m_camera->stallPiece = 3;
+        m_camera->begin();
+        BaichuanClient client(QStringLiteral("127.0.0.1"), kUser, kPassword, m_camera->port());
+        QVERIFY(client.login());
+        QElapsedTimer took;
+        took.start();
+        QVERIFY(!client.uploadFirmware(kE1Pak, fakePak()));
+        QVERIFY2(took.elapsed() < 3000, qPrintable(QString::number(took.elapsed())));
+        QVERIFY2(client.lastError().contains(QLatin1String("in time")), qPrintable(client.lastError()));
     }
 
     /// A camera that turns a piece down has not got the firmware, and is not

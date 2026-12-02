@@ -139,11 +139,16 @@ public:
     /// in LICENSE).
     bool uploadFirmware(const QString &fileName, const QByteArray &pak,
                         const std::function<void(qint64 sent, qint64 total)> &progress = {});
+    /// How long one piece may go unanswered, and the whole upload may take.
+    /// Neither is restarted by the camera's pushes, which are passed on to
+    /// onPush meanwhile. Tests shorten them.
+    static void setUploadLimits(int pieceMs, int totalMs);
 
     /// Set to receive a line per message while probing: body length and
     /// payload offset. Only used by --baichuan-video.
     std::function<void(const BcHeader &)> onMessage;
-    /// Hears what request() steps over while it waits for its answer: the
+    /// Hears what request() and uploadFirmware() step over while they wait for
+    /// their answer: the
     /// camera's pushes, an alarm among them, which would otherwise be lost
     /// on a session that also carries settings.
     std::function<void(const BcHeader &, const QString &text)> onPush;

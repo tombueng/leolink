@@ -51,6 +51,20 @@ constexpr int kMaxMessageBytes = 38000;
 /// A piece is written to flash as it arrives, which takes longer than a
 /// settings read; and after the last the camera checks the whole image.
 constexpr int kUpgradeReplyTimeoutMs = 60000;
+/// The whole upload, however much the camera chatters meanwhile. Measured on
+/// these cameras: 15 s for an E1 Pro, a minute and a half for an E1.
+constexpr int kUpgradeTotalMs = 10 * 60 * 1000;
+
+struct UploadLimits {
+    int pieceMs{kUpgradeReplyTimeoutMs};
+    int totalMs{kUpgradeTotalMs};
+};
+
+UploadLimits &uploadLimits()
+{
+    static UploadLimits limits;
+    return limits;
+}
 
 // ── BcMedia block magics ────────────────────────────────────────────────────
 // Four ASCII characters at the start of every block inside a video message,
@@ -942,6 +956,11 @@ bool BaichuanClient::subscribeAlarms()
     return true;
 }
 
+void BaichuanClient::setUploadLimits(int pieceMs, int totalMs)
+{
+    uploadLimits() = {pieceMs, totalMs};
+}
+
 bool BaichuanClient::uploadFirmware(const QString &fileName, const QByteArray &pak,
                                     const std::function<void(qint64, qint64)> &progress)
 {
@@ -953,14 +972,43 @@ bool BaichuanClient::uploadFirmware(const QString &fileName, const QByteArray &p
     // One handle for the whole file: that is how the camera knows the pieces
     // belong to the announcement.
     const quint16 handle = ++m_handle;
-    const auto answered = [this, handle](const char *what) {
+    const UploadLimits limits = uploadLimits();
+    const QDeadlineTimer whole(limits.totalMs);
+    const auto answered = [&](const char *what) {
+        // Counted from when the piece went out, not from the last message:
+        // a camera that sends an alarm every few seconds and never answers
+        // used to keep this waiting for ever.
+        const QDeadlineTimer piece(limits.pieceMs);
         for (;;) {
+            const qint64 left = qMin(piece.remainingTime(), whole.remainingTime());
+            if (left <= 0) {
+                m_error = QStringLiteral("no answer to the %1 in time")
+                              .arg(QLatin1String(what));
+                return false;
+            }
             BcHeader header;
             QByteArray reply;
-            if (!readMessage(header, reply, kUpgradeReplyTimeoutMs))
+            if (!readMessage(header, reply, int(left))) {
+                // Said as what it is, when it was one of these limits that ran
+                // out rather than the connection that failed. The read was
+                // given exactly what was left of them, and a read that merely
+                // timed out leaves the connection open; asking the clocks
+                // instead could land a hair before they agree it has expired.
+                if (isConnected())
+                    m_error = QStringLiteral("no answer to the %1 in time")
+                                  .arg(QLatin1String(what));
                 return false;
-            if (header.msgType != kUpgradeFile || header.handle != handle)
+            }
+            if (header.msgType != kUpgradeFile || header.handle != handle) {
+                // An alarm while the file goes over is still an alarm. It was
+                // dropped here, so motion during an upload went unheard.
+                if (onPush) {
+                    if (header.payloadOffset > 0 && header.payloadOffset <= quint32(reply.size()))
+                        reply = reply.mid(int(header.payloadOffset));
+                    onPush(header, bodyText(header, reply));
+                }
                 continue;
+            }
             if (header.status() != 200) {
                 m_error = QStringLiteral("the camera refused the %1 with status %2")
                               .arg(QLatin1String(what)).arg(header.status());
