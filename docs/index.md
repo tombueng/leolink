@@ -369,8 +369,10 @@ anything else that prints a secret and exits. Nothing is stored in the file.
 
 **The system keyring** stores it in the desktop's secret service. Type the
 password once, choose the keyring, and it moves there when you press Save — the
-file then holds only the fact that the keyring has it. Removing the camera
-takes its entry with it.
+file then holds only the fact that the keyring has it. Removing the camera,
+or choosing somewhere else for its password, takes its entry with it — also
+when you press Save, not before, so Cancel leaves the keyring as it was.
+Moving a password from the keyring back to the file brings it with it.
 
 The catch is worth stating plainly: a keyring is usually locked until somebody
 logs in, and a machine that boots straight into leolink to show cameras on a

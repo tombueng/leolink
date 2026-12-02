@@ -35,6 +35,12 @@ bool write(const QString &key, const QString &secret, QString *error = nullptr);
 /// Removing an entry that was never there counts as success.
 bool remove(const QString &key, QString *error = nullptr);
 
+/// For tests: entries kept in memory instead of the desktop's keyring, from
+/// now until it is switched off again, which empties it.
+void useMemoryForTests(bool on);
+/// For tests, with the memory stand-in: reading `key` fails, as a locked or
+/// unanswering keyring would, until the stand-in is switched off.
+void refuseReadForTests(const QString &key);
 /// What a camera's entry is called. The id rather than the name, so renaming a
 /// camera does not lose its password.
 QString keyForCamera(const QString &cameraId);

@@ -43,6 +43,7 @@
 #include "CameraSettingsDialog.h"
 #include "DiagnosticsDialog.h"
 #include "EventActions.h"
+#include "Keyring.h"
 #include "Log.h"
 #include "EventLog.h"
 #include "EventLogDialog.h"
@@ -2050,8 +2051,14 @@ void MainWindow::openSettings()
     // write it back over the new one in the file.
     connect(&dialog, &SettingsDialog::credentialsChanged,
             this, &MainWindow::keepCredentials);
-    if (dialog.exec() == QDialog::Accepted)
-        applyConfig(dialog.result());
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+    // Entries go only once the file holds what replaced them: a password
+    // brought out of the keyring is in nothing but memory until then.
+    if (applyConfig(dialog.result())) {
+        for (const QString &key : dialog.keyringToForget())
+            Keyring::remove(key);
+    }
 }
 
 void MainWindow::openPreferences()
@@ -2091,7 +2098,7 @@ void MainWindow::keepCredentials(const CameraConfig &changed)
     }
 }
 
-void MainWindow::applyConfig(const Config &next)
+bool MainWindow::applyConfig(const Config &next)
 {
     // Kept so the reconciliation can tell what actually changed.
     const Config previous = m_config;
@@ -2113,7 +2120,8 @@ void MainWindow::applyConfig(const Config &next)
     }
 
     m_config = next;
-    if (!m_config.save()) {
+    const bool saved = m_config.save();
+    if (!saved) {
         QMessageBox::warning(this, tr("Cannot save"),
                              tr("Settings could not be written to %1.")
                                  .arg(Config::path()));
@@ -2149,6 +2157,7 @@ void MainWindow::applyConfig(const Config &next)
         reconcileBuffers();
         reconcileClients(watched);
     });
+    return saved;
 }
 
 void MainWindow::probeCameras(const std::function<void()> &then)

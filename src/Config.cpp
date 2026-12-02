@@ -464,11 +464,16 @@ bool Config::save() const
     QSaveFile out(file);
     if (!out.open(QIODevice::WriteOnly))
         return false;
+    // The file holds camera passwords in clear text, so it is the owner's
+    // alone from the start: set on the temporary file before anything is in
+    // it, and carried by the rename. Set only after the commit, a new file
+    // sat readable by everyone — the usual umask — until then.
+    out.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     out.write(QJsonDocument(root).toJson(QJsonDocument::Indented));
     if (!out.commit())
         return false;
 
-    // The file holds camera passwords in clear text; keep it to the owner.
+    // And again by name, for a file that existed before with looser ones.
     QFile::setPermissions(file, QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     return true;
 }

@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QDialog>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
 
@@ -29,6 +30,10 @@ public:
 
     /// Only meaningful once exec() returned Accepted.
     Config result() const { return m_config; }
+    /// Keyring entries no longer wanted once result() is saved. Removed by
+    /// the caller, and only after the file is written: before that, the
+    /// entry may be the only place a password is kept.
+    QStringList keyringToForget() const { return m_keyringToForget; }
 
 signals:
     /// The password leolink signs in with was changed on the camera, from
@@ -69,6 +74,9 @@ private:
     /// The camera the last Test was for. Its answers are about that camera,
     /// whichever is selected by the time they come back.
     QString m_testedId;
+    /// Where each camera's password was kept when the dialog opened, so that
+    /// one leaving the keyring is seen on the way out.
+    QHash<QString, QString> m_originalSources;
     /// Where it is in the list now, or -1 if it has been removed since.
     int testedIndex() const;
     /// A Test result, said of the camera it is about.
@@ -87,7 +95,11 @@ private:
     /// Asked once, when the dialog opens: a keyring that is not there should
     /// say so before a password is typed into it, not afterwards.
     bool m_keyringAvailable{false};
-    /// Keys of removed cameras, deleted when the dialog is saved.
+    /// Keys of cameras removed from the list.
+    QStringList m_removedKeyring;
+    /// Worked out afresh on every Save: removed cameras, and cameras whose
+    /// password has left the keyring. A Save that stops halfway must not
+    /// leave a key here for a camera that has since gone back to the keyring.
     QStringList m_keyringToForget;
     QLineEdit *m_uid{nullptr};
     QSpinBox *m_channel{nullptr};

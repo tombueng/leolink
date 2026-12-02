@@ -39,6 +39,8 @@ SettingsDialog::SettingsDialog(const Config &config, QWidget *parent)
     : QDialog(parent), m_config(config),
       m_tester(new ReolinkClient(this)), m_discovery(new Discovery(this))
 {
+    for (const CameraConfig &c : config.cameras)
+        m_originalSources.insert(c.id, c.passwordSource);
     setWindowTitle(tr("Cameras"));
     resize(820, 600);
 
@@ -512,7 +514,7 @@ void SettingsDialog::onRemove()
 
     const CameraConfig &going = m_config.cameras.at(row);
     if (going.passwordSource == QLatin1String("keyring"))
-        m_keyringToForget.append(Keyring::keyForCamera(going.id));
+        m_removedKeyring.append(Keyring::keyForCamera(going.id));
 
     m_config.cameras.removeAt(row);
     m_current = -1;
@@ -945,6 +947,32 @@ void SettingsDialog::onAccept()
         }
     }
 
+    // Cameras whose password has left the keyring for the file or a command.
+    // The form's password field is empty for them — the password went into
+    // the keyring — so the file got an empty one, and every login after was
+    // refused, while the keyring entry stayed behind for good. It comes back
+    // out of the keyring into the file now, and the entry goes.
+    m_keyringToForget = m_removedKeyring;
+    for (CameraConfig &c : m_config.cameras) {
+        if (m_originalSources.value(c.id) != QLatin1String("keyring") ||
+            c.passwordSource == QLatin1String("keyring"))
+            continue;
+        if (c.passwordSource == QLatin1String("config") && c.password.isEmpty()) {
+            QString error;
+            c.password = Keyring::read(Keyring::keyForCamera(c.id), &error);
+            if (!error.isEmpty()) {
+                QMessageBox::warning(
+                    this, tr("The keyring would not give it up"),
+                    tr("“%1” is to keep its password in the configuration file, but "
+                       "the keyring would not hand it over: %2\n\nType the password "
+                       "in again.").arg(c.label(), error));
+                return;
+            }
+        }
+        if (!m_keyringToForget.contains(Keyring::keyForCamera(c.id)))
+            m_keyringToForget.append(Keyring::keyForCamera(c.id));
+    }
+
     // Passwords bound for the keyring move now, on the way out, rather than on
     // every keystroke: this is the one moment the user has said they mean it.
     for (CameraConfig &c : m_config.cameras) {
@@ -965,12 +993,13 @@ void SettingsDialog::onAccept()
         }
         // Out of the file, which was the point of the exercise.
         c.password.clear();
+        // The camera reads the same before and after — source "keyring", no
+        // password of its own — so without this nothing would notice the
+        // change: the streams would keep signing in with the old one.
+        ++c.passwordEpoch;
         LEO_INFO(App, c.label(),
                  QStringLiteral("Password moved into the system keyring"));
     }
-
-    for (const QString &key : std::as_const(m_keyringToForget))
-        Keyring::remove(key);
 
     accept();
 }

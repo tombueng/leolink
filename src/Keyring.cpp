@@ -9,6 +9,9 @@
 #include <QTimer>
 #endif
 
+#include <QHash>
+#include <QStringList>
+
 namespace leolink {
 
 namespace {
@@ -83,6 +86,20 @@ bool runJob(Pending<Job> &pending, QString *error)
 }
 #endif
 
+/// The stand-in a test can ask for: entries kept in memory, nothing sent to
+/// the desktop. Null unless a test switched it on.
+QHash<QString, QString> *&memory()
+{
+    static QHash<QString, QString> *store = nullptr;
+    return store;
+}
+
+QStringList &refusedReads()
+{
+    static QStringList keys;
+    return keys;
+}
+
 } // namespace
 
 namespace Keyring {
@@ -94,6 +111,18 @@ void setTimeoutForTests(int ms)
 #else
     Q_UNUSED(ms);
 #endif
+}
+
+void useMemoryForTests(bool on)
+{
+    delete memory();
+    memory() = on ? new QHash<QString, QString> : nullptr;
+    refusedReads().clear();
+}
+
+void refuseReadForTests(const QString &key)
+{
+    refusedReads().append(key);
 }
 
 bool compiledIn()
@@ -129,6 +158,14 @@ bool available()
 
 QString read(const QString &key, QString *error)
 {
+    if (memory()) {
+        if (refusedReads().contains(key)) {
+            if (error)
+                *error = QStringLiteral("refused (test)");
+            return {};
+        }
+        return memory()->value(key);
+    }
 #ifdef LEOLINK_HAVE_KEYCHAIN
     Pending<QKeychain::ReadPasswordJob> pending(new QKeychain::ReadPasswordJob(kService));
     pending.job->setKey(key);
@@ -150,6 +187,10 @@ QString read(const QString &key, QString *error)
 
 bool write(const QString &key, const QString &secret, QString *error)
 {
+    if (memory()) {
+        memory()->insert(key, secret);
+        return true;
+    }
 #ifdef LEOLINK_HAVE_KEYCHAIN
     Pending<QKeychain::WritePasswordJob> pending(new QKeychain::WritePasswordJob(kService));
     pending.job->setKey(key);
@@ -166,6 +207,10 @@ bool write(const QString &key, const QString &secret, QString *error)
 
 bool remove(const QString &key, QString *error)
 {
+    if (memory()) {
+        memory()->remove(key);
+        return true;
+    }
 #ifdef LEOLINK_HAVE_KEYCHAIN
     Pending<QKeychain::DeletePasswordJob> pending(new QKeychain::DeletePasswordJob(kService));
     pending.job->setKey(key);

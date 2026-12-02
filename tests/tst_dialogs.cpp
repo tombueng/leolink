@@ -34,6 +34,7 @@
 #include "FakeCamera.h"
 #include "FakeWebServer.h"
 #include "HttpApiLink.h"
+#include "Keyring.h"
 #include "PlaybackBrowser.h"
 #include "ReolinkClient.h"
 #include "SectionEditor.h"
@@ -241,6 +242,142 @@ private slots:
                 return false;
             }(),
             5000);
+    }
+
+    /// A camera whose password moves out of the keyring, back to the file.
+    /// The form's password field is empty for it — the password went into the
+    /// keyring — so the file got an empty one and every login after was
+    /// refused, while the keyring entry stayed behind. The password now
+    /// comes out of the keyring into the file, and the entry goes.
+    void leavingTheKeyringTakesThePasswordAlong()
+    {
+        Keyring::useMemoryForTests(true);
+        Config config;
+        CameraConfig c;
+        c.id = QStringLiteral("kr000001");
+        c.host = QStringLiteral("192.0.2.30");
+        c.passwordSource = QStringLiteral("keyring");
+        config.cameras = {c};
+        QVERIFY(Keyring::write(Keyring::keyForCamera(c.id), kPassword));
+        {
+            SettingsDialog dialog{config};
+            dialog.show();
+            QComboBox *source = nullptr;
+            for (QComboBox *box : dialog.findChildren<QComboBox *>())
+                if (box->findData(QStringLiteral("keyring")) >= 0)
+                    source = box;
+            QVERIFY(source);
+            QCOMPARE(source->currentData().toString(), QStringLiteral("keyring"));
+            source->setCurrentIndex(source->findData(QStringLiteral("config")));
+
+            auto *buttons = dialog.findChild<QDialogButtonBox *>();
+            QVERIFY(buttons);
+            emit buttons->accepted();
+            QCOMPARE(dialog.QDialog::result(), int(QDialog::Accepted));
+            const CameraConfig saved = dialog.result().cameras.value(0);
+            QCOMPARE(saved.passwordSource, QStringLiteral("config"));
+            QCOMPARE(saved.password, kPassword);
+            // The entry is handed to the caller to remove once the file is
+            // written; until then it may be the only copy.
+            QCOMPARE(dialog.keyringToForget(),
+                     QStringList{Keyring::keyForCamera(c.id)});
+        }
+        QCOMPARE(Keyring::read(Keyring::keyForCamera(c.id)), kPassword);
+        Keyring::useMemoryForTests(false);
+    }
+
+    /// A new password typed for a camera kept in the keyring goes into the
+    /// keyring, and the camera reads as before: no password of its own,
+    /// source "keyring". Nothing that compared the two saw a change, so the
+    /// streams kept signing in with the old password. Its epoch now moves.
+    void aNewKeyringPasswordIsSeenAsAChange()
+    {
+        Keyring::useMemoryForTests(true);
+        Config config;
+        CameraConfig c;
+        c.id = QStringLiteral("kr000003");
+        c.host = QStringLiteral("192.0.2.32");
+        c.passwordSource = QStringLiteral("keyring");
+        config.cameras = {c};
+        QVERIFY(Keyring::write(Keyring::keyForCamera(c.id), QStringLiteral("the old one")));
+        for (int round = 1; round <= 2; ++round) {
+            SettingsDialog dialog{config};
+            dialog.show();
+            QLineEdit *password = nullptr;
+            for (QLineEdit *e : dialog.findChildren<QLineEdit *>())
+                if (e->echoMode() == QLineEdit::Password && e->isVisibleTo(&dialog))
+                    password = e;
+            QVERIFY(password);
+            password->setText(kPassword + QString::number(round));
+            auto *buttons = dialog.findChild<QDialogButtonBox *>();
+            QVERIFY(buttons);
+            emit buttons->accepted();
+            QCOMPARE(dialog.QDialog::result(), int(QDialog::Accepted));
+            const CameraConfig saved = dialog.result().cameras.value(0);
+            QVERIFY(saved.password.isEmpty());
+            QCOMPARE(saved.passwordEpoch, config.cameras.value(0).passwordEpoch + 1);
+            QVERIFY(!saved.sameLogin(config.cameras.value(0)));
+            QCOMPARE(Keyring::read(Keyring::keyForCamera(c.id)), kPassword + QString::number(round));
+            config = dialog.result();
+        }
+        Keyring::useMemoryForTests(false);
+    }
+
+    /// A Save that stops halfway, because the keyring would not hand one
+    /// camera's password over, must not leave another camera's entry marked
+    /// for removal. That camera put back on the keyring and saved again used
+    /// to have its entry deleted on the way out, and no password anywhere.
+    void aStoppedSaveForgetsNothing()
+    {
+        Keyring::useMemoryForTests(true);
+        Config config;
+        CameraConfig a;
+        a.id = QStringLiteral("kr000001");
+        a.host = QStringLiteral("192.0.2.30");
+        a.passwordSource = QStringLiteral("keyring");
+        CameraConfig b = a;
+        b.id = QStringLiteral("kr000002");
+        b.host = QStringLiteral("192.0.2.31");
+        config.cameras = {a, b};
+        QVERIFY(Keyring::write(Keyring::keyForCamera(a.id), kPassword));
+        QVERIFY(Keyring::write(Keyring::keyForCamera(b.id), kPassword));
+        Keyring::refuseReadForTests(Keyring::keyForCamera(b.id));
+        {
+            SettingsDialog dialog{config};
+            dialog.show();
+            auto *list = dialog.findChild<QListWidget *>();
+            QVERIFY(list);
+            QComboBox *source = nullptr;
+            for (QComboBox *box : dialog.findChildren<QComboBox *>())
+                if (box->findData(QStringLiteral("keyring")) >= 0)
+                    source = box;
+            QVERIFY(source);
+            auto setSource = [&](int row, const char *where) {
+                list->setCurrentRow(row);
+                source->setCurrentIndex(source->findData(QLatin1String(where)));
+            };
+            auto *buttons = dialog.findChild<QDialogButtonBox *>();
+            QVERIFY(buttons);
+
+            // Both to the file: A comes out, B is refused, and Save stops.
+            setSource(0, "config");
+            setSource(1, "config");
+            answerNextMessageBox(QMessageBox::Ok);
+            emit buttons->accepted();
+            QVERIFY(dialog.QDialog::result() != int(QDialog::Accepted));
+
+            // Both back on the keyring, and saved.
+            setSource(0, "keyring");
+            setSource(1, "keyring");
+            emit buttons->accepted();
+            QCOMPARE(dialog.QDialog::result(), int(QDialog::Accepted));
+            QVERIFY(dialog.keyringToForget().isEmpty());
+            const Config saved = dialog.result();
+            QCOMPARE(saved.cameras.value(0).passwordSource, QStringLiteral("keyring"));
+            QCOMPARE(saved.cameras.value(1).passwordSource, QStringLiteral("keyring"));
+        }
+        QCOMPARE(Keyring::read(Keyring::keyForCamera(a.id)), kPassword);
+        Keyring::useMemoryForTests(false);
     }
 
     /// A Test's answers are about the camera tested, whichever is selected
