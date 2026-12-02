@@ -143,9 +143,9 @@ STRINGS: dict[str, str] = {
         "カメラが自分でカードに録画する曜日と時刻。",
     "%1 — when to record": "%1 — 録画する時間帯",
     "Hours in which the camera records to its own card. This needs a card "
-    "fitted; recording to this computer is set under Cameras → Events and "
-    "works without one.":
-        "カメラが自分のカードに録画する時間帯。カードが入っている必要があります。このコンピューターへの録画は カメラ → イベント "
+    "fitted; recording to this computer is set under In leolink → Recording "
+    "and works without one.":
+        "カメラが自分のカードに録画する時間帯。カードが入っている必要があります。このコンピューターへの録画は leolink 側 → 録画 "
         "で設定し、カードは要りません。",
     "Area, times and sensitivity": "領域・時間帯・感度",
     "To": "終了",
@@ -787,11 +787,11 @@ STRINGS: dict[str, str] = {
     "Switched on": "オン",
     "Higher notices more, including shadows and headlights.":
         "高いほど多くを拾い、影やヘッドライトも拾います。",
-    "This is the camera's own detection, the one it reports over ONVIF or Baichuan. "
-    "leolink's own analysis of the picture is set separately, under Cameras → "
-    "Events.":
-        "これはカメラ自身の検知、つまり ONVIF / Baichuan で知らせてくるものです。leolink による映像の解析は別に、カメラ → イベント "
-        "で設定します。",
+    "This is the camera's own detection, the one it reports over ONVIF or "
+    "Baichuan. leolink's own analysis of the picture is set separately, "
+    "under In leolink → Detection by leolink.":
+        "これはカメラ自身の検知、つまり ONVIF / Baichuan で知らせてくるものです。leolink "
+        "による映像の解析は別に、leolink 側 → leolink による検知 で設定します。",
     "Recording": "録画",
     "Recording to the camera's card": "カメラのカードへの録画",
     "Overwrite when full": "いっぱいになったら上書き",
@@ -802,9 +802,9 @@ STRINGS: dict[str, str] = {
     "interesting part.":
         "きっかけの直前の数秒を残します。たいていそこが肝心な部分です。",
     "File length": "1 ファイルの長さ",
-    "These govern what the camera writes to its own SD card. Recording to this "
-    "computer is set under Cameras → Events and needs no card.":
-        "これらはカメラが自分の SD カードに書くものを決めます。このコンピューターへの録画は カメラ → イベント "
+    "These govern what the camera writes to its own SD card. Recording to "
+    "this computer is set under In leolink → Recording and needs no card.":
+        "これらはカメラが自分の SD カードに書くものを決めます。このコンピューターへの録画は leolink 側 → 録画 "
         "で設定し、カードは要りません。",
     "Alerts": "通知",
     "E-mail": "メール",
@@ -822,9 +822,9 @@ STRINGS: dict[str, str] = {
     "Schedule": "スケジュール",
     "Sent by the camera itself, so they keep working when this computer is "
     "switched off. leolink's own reactions — commands, webhooks, MQTT — are "
-    "under Cameras → Events.":
-        "カメラ自身が送るので、このコンピューターの電源が切れていても働き続けます。leolink 側の反応 — コマンド、Webhook、MQTT "
-        "— は カメラ → イベント にあります。",
+    "under In leolink → Reactions.":
+        "カメラ自身が送るので、このコンピューターの電源が切れていても働き続けます。leolink 側の反応 — コマンド、Webhook、MQTT — "
+        "は leolink 側 → 反応 にあります。",
     "Time": "時刻",
     "Time server": "時刻サーバー",
     "Synchronise the clock": "時計を同期する",

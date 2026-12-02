@@ -168,11 +168,11 @@ STRINGS: dict[str, str] = {
         "Часы недели, в которые камера сама пишет на свою карту.",
     "%1 — when to record": "%1 — когда записывать",
     "Hours in which the camera records to its own card. This needs a card "
-    "fitted; recording to this computer is set under Cameras → Events and "
-    "works without one.":
+    "fitted; recording to this computer is set under In leolink → Recording "
+    "and works without one.":
         "Часы, в которые камера пишет на собственную карту. Для этого нужна "
-        "установленная карта; запись на этот компьютер настраивается в «Камеры "
-        "→ События» и обходится без неё.",
+        "установленная карта; запись на этот компьютер настраивается в «В "
+        "leolink → Запись» и обходится без неё.",
     "Area, times and sensitivity": "Зона, время и чувствительность",
     "To": "До",
     "Cameras allow a different sensitivity at different times of day, which is "
@@ -916,12 +916,12 @@ STRINGS: dict[str, str] = {
     "Switched on": "Включено",
     "Higher notices more, including shadows and headlights.":
         "Выше — замечает больше, включая тени и фары.",
-    "This is the camera's own detection, the one it reports over ONVIF or Baichuan. "
-    "leolink's own analysis of the picture is set separately, under Cameras → "
-    "Events.":
-        "Это собственное обнаружение камеры, то самое, о котором она сообщает "
-        "по ONVIF / Baichuan. Анализ картинки силами leolink настраивается отдельно, в "
-        "«Камеры → События».",
+    "This is the camera's own detection, the one it reports over ONVIF or "
+    "Baichuan. leolink's own analysis of the picture is set separately, "
+    "under In leolink → Detection by leolink.":
+        "Это собственное обнаружение камеры, то самое, о котором она сообщает по "
+        "ONVIF / Baichuan. Анализ картинки силами leolink настраивается "
+        "отдельно, в «В leolink → Обнаружение силами leolink».",
     "Recording": "Запись",
     "Recording to the camera's card": "Запись на карту камеры",
     "Overwrite when full": "Перезаписывать при заполнении",
@@ -933,10 +933,10 @@ STRINGS: dict[str, str] = {
     "interesting part.":
         "Сохраняет секунды перед срабатыванием — обычно самое интересное.",
     "File length": "Длина файла",
-    "These govern what the camera writes to its own SD card. Recording to this "
-    "computer is set under Cameras → Events and needs no card.":
+    "These govern what the camera writes to its own SD card. Recording to "
+    "this computer is set under In leolink → Recording and needs no card.":
         "Это управляет тем, что камера пишет на свою карту SD. Запись на этот "
-        "компьютер настраивается в «Камеры → События» и карты не требует.",
+        "компьютер настраивается в «В leolink → Запись» и карты не требует.",
     "Alerts": "Оповещения",
     "E-mail": "Эл. почта",
     "FTP": "FTP",
@@ -953,10 +953,10 @@ STRINGS: dict[str, str] = {
     "Schedule": "Расписание",
     "Sent by the camera itself, so they keep working when this computer is "
     "switched off. leolink's own reactions — commands, webhooks, MQTT — are "
-    "under Cameras → Events.":
-        "Их отправляет сама камера, поэтому они продолжают работать, когда "
-        "этот компьютер выключен. Собственные реакции leolink — команды, "
-        "вебхуки, MQTT — находятся в «Камеры → События».",
+    "under In leolink → Reactions.":
+        "Их отправляет сама камера, поэтому они продолжают работать, когда этот "
+        "компьютер выключен. Собственные реакции leolink — команды, вебхуки, "
+        "MQTT — находятся в «В leolink → Реакции».",
     "Time": "Время",
     "Time server": "Сервер времени",
     "Synchronise the clock": "Синхронизировать часы",

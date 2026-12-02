@@ -834,6 +834,230 @@ private slots:
         QVERIFY(!editor.isChanged());
     }
 
+    /// Two small ways the dialog changed what it never meant to. A
+    /// sensitivity cell was free text read back with toInt(), so a typo went
+    /// to the camera as 0; it is a number field now. And a schedule that is
+    /// not a week of hours was shown as "every hour" and written back so; it
+    /// is left as it is now, and the dialog says why.
+    void sensitivityAndScheduleAreNotGuessed()
+    {
+        QList<QJsonObject> writes;
+        FakeWebServer server([&](const FakeWebServer::Request &request) {
+            const QJsonObject entry = QJsonDocument::fromJson(request.body).array().first().toObject();
+            const QString cmd = entry.value(QStringLiteral("cmd")).toString();
+            FakeWebServer::Response r;
+            if (cmd == QLatin1String("GetRecV20")) {
+                const QJsonObject rec{{QStringLiteral("enable"), 1},
+                                      {QStringLiteral("schedule"),
+                                       QJsonObject{{QStringLiteral("channel"), 0},
+                                                   {QStringLiteral("table"), QString(100, QLatin1Char('0'))}}}};
+                r.body = QJsonDocument(QJsonArray{QJsonObject{
+                             {QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 0},
+                             {QStringLiteral("value"), QJsonObject{{QStringLiteral("Rec"), rec}}}}})
+                             .toJson();
+                return r;
+            }
+            if (cmd.startsWith(QLatin1String("Set"))) {
+                writes << entry;
+                r.body = QJsonDocument(QJsonArray{QJsonObject{{QStringLiteral("cmd"), cmd},
+                                                              {QStringLiteral("code"), 0}}})
+                             .toJson();
+                return r;
+            }
+            return httpCamera(request);
+        });
+        ReolinkClient::setNetworkFactory(
+            [&server](QObject *owner) { return new RedirectingNetwork(server.port(), owner); });
+        CameraConfig c;
+        c.id = QStringLiteral("small");
+        c.host = QStringLiteral("192.0.2.15");
+        c.password = kPassword;
+        c.caps.known = true;
+        c.caps.https = true;
+        {
+            CameraSettingsDialog dialog(c);
+            dialog.show();
+            QPushButton *apply = button(&dialog, QStringLiteral("Apply to camera"));
+            QTRY_VERIFY_WITH_TIMEOUT(editorWith(dialog, QStringLiteral("antiFlicker")), 15000);
+            QTRY_VERIFY_WITH_TIMEOUT(apply->isEnabled(), 15000);
+
+            // The sensitivity: a number field, holding what the camera said.
+            QTableWidget *bands = nullptr;
+            for (QTableWidget *t : dialog.findChildren<QTableWidget *>())
+                if (t->columnCount() == 3 && t->horizontalHeaderItem(2) &&
+                    t->horizontalHeaderItem(2)->text() == QLatin1String("Sensitivity"))
+                    bands = t;
+            QVERIFY(bands);
+            QTRY_VERIFY_WITH_TIMEOUT(bands->rowCount() > 0, 5000);
+            auto *spin = qobject_cast<QSpinBox *>(bands->cellWidget(0, 2));
+            QVERIFY2(spin, "the sensitivity is not a number field");
+            QCOMPARE(spin->value(), 10);
+            spin->setValue(25);
+
+            // The schedule: not a week of hours, so not offered for editing.
+            int told = 0, editorShown = 0;
+            QTimer person;
+            connect(&person, &QTimer::timeout, &dialog, [&] {
+                QWidget *modal = QApplication::activeModalWidget();
+                if (auto *box = qobject_cast<QMessageBox *>(modal)) {
+                    ++told;
+                    box->button(QMessageBox::Ok)->click();
+                } else if (auto *other = qobject_cast<QDialog *>(modal); other && other != &dialog) {
+                    ++editorShown;
+                    other->reject();
+                }
+            });
+            person.start(30);
+            button(&dialog, QStringLiteral("When to record…"))->click();
+            QTRY_COMPARE_WITH_TIMEOUT(told, 1, 3000);
+            QCOMPARE(editorShown, 0);
+            person.stop();
+
+            apply->click();
+            QTRY_VERIFY_WITH_TIMEOUT(!writes.isEmpty() && apply->isEnabled(), 10000);
+            bool sawAlarm = false;
+            for (const QJsonObject &w : writes) {
+                const QString cmd = w.value(QStringLiteral("cmd")).toString();
+                QVERIFY2(!cmd.startsWith(QLatin1String("SetRec")), "the schedule was written");
+                if (cmd == QLatin1String("SetMdAlarm")) {
+                    sawAlarm = true;
+                    const QJsonObject md = w.value(QStringLiteral("param")).toObject()
+                                               .value(QStringLiteral("MdAlarm")).toObject();
+                    QJsonArray sens = md.value(QStringLiteral("newSens")).toObject()
+                                          .value(QStringLiteral("sens")).toArray();
+                    if (sens.isEmpty())
+                        sens = md.value(QStringLiteral("sens")).toArray();
+                    QCOMPARE(sens.first().toObject().value(QStringLiteral("sensitivity")).toInt(), 25);
+                }
+            }
+            QVERIFY(sawAlarm);
+        }
+        ReolinkClient::setNetworkFactory(nullptr);
+    }
+
+    /// A failure brings back the buttons that were waiting for an answer,
+    /// and only those. Every one used to come back after any failure: Restart
+    /// while the camera was restarting, the firmware buttons in the middle of
+    /// a flash.
+    void aFailureRestoresOnlyWhatWasWaiting()
+    {
+        FakeWebServer server([&](const FakeWebServer::Request &request) {
+            const QString cmd = QJsonDocument::fromJson(request.body).array().first().toObject()
+                                    .value(QStringLiteral("cmd")).toString();
+            if (cmd == QLatin1String("Reboot")) {
+                FakeWebServer::Response r;
+                r.body = QJsonDocument(QJsonArray{QJsonObject{{QStringLiteral("cmd"), cmd},
+                                                              {QStringLiteral("code"), 0}}})
+                             .toJson();
+                return r;
+            }
+            return httpCamera(request);
+        });
+        ReolinkClient::setNetworkFactory(
+            [&server](QObject *owner) { return new RedirectingNetwork(server.port(), owner); });
+        CameraConfig c;
+        c.id = QStringLiteral("restart");
+        c.host = QStringLiteral("192.0.2.16");
+        c.password = kPassword;
+        c.caps.known = true;
+        c.caps.https = true;
+        {
+            CameraSettingsDialog dialog(c);
+            dialog.show();
+            QTRY_VERIFY_WITH_TIMEOUT(editorWith(dialog, QStringLiteral("antiFlicker")), 15000);
+            QPushButton *restart = button(&dialog, QStringLiteral("Restart the camera"));
+            QVERIFY(restart && restart->isEnabled());
+
+            QTimer person;
+            connect(&person, &QTimer::timeout, &dialog, [] {
+                if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                    for (QAbstractButton *b : box->buttons())
+                        if (b->text() == QLatin1String("Restart"))
+                            b->click();
+            });
+            ReolinkClient *client = dialog.findChild<ReolinkClient *>();
+            QVERIFY(client);
+            person.start(30);
+            restart->click();
+            // A read fails while the restart is on its way: the waiting
+            // buttons come back, Restart among them. On a busy machine the
+            // dialog's first reads were still answering at this point.
+            emit client->failed(QStringLiteral("Camera reported error 0."));
+            QTRY_VERIFY_WITH_TIMEOUT(hasLabel(dialog, QStringLiteral("Restarting")), 5000);
+            person.stop();
+            QVERIFY(!restart->isEnabled());   // off again once the camera has said yes
+
+            // Something else fails meanwhile — a read, as the camera goes down.
+            emit client->failed(QStringLiteral("Cannot reach 192.0.2.16"));
+            QVERIFY2(!restart->isEnabled(), "Restart came back while the camera was restarting");
+        }
+        ReolinkClient::setNetworkFactory(nullptr);
+    }
+
+    /// An online update the camera turns down gives its firmware buttons
+    /// back. They were switched off with a plain "off", outside the set a
+    /// failure restores, and stayed off until the dialog was reopened.
+    void refusedUpdateGivesTheButtonsBack()
+    {
+        FakeWebServer server([&](const FakeWebServer::Request &request) {
+            const QString cmd = QJsonDocument::fromJson(request.body).array().first().toObject()
+                                    .value(QStringLiteral("cmd")).toString();
+            FakeWebServer::Response r;
+            if (cmd == QLatin1String("CheckFirmware")) {
+                r.body = QJsonDocument(QJsonArray{QJsonObject{
+                             {QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 0},
+                             {QStringLiteral("value"), QJsonObject{{QStringLiteral("newFirmware"),
+                                                                    QStringLiteral("v3.1.0.9999")}}}}})
+                             .toJson();
+                return r;
+            }
+            if (cmd == QLatin1String("UpgradeOnline")) {
+                r.body = QJsonDocument(QJsonArray{QJsonObject{
+                             {QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 1},
+                             {QStringLiteral("error"), QJsonObject{{QStringLiteral("rspCode"), -17}}}}})
+                             .toJson();
+                return r;
+            }
+            return httpCamera(request);
+        });
+        ReolinkClient::setNetworkFactory(
+            [&server](QObject *owner) { return new RedirectingNetwork(server.port(), owner); });
+        CameraConfig c;
+        c.id = QStringLiteral("update");
+        c.host = QStringLiteral("192.0.2.17");
+        c.password = kPassword;
+        c.caps.known = true;
+        c.caps.https = true;
+        {
+            CameraSettingsDialog dialog(c);
+            dialog.show();
+            QTRY_VERIFY_WITH_TIMEOUT(editorWith(dialog, QStringLiteral("antiFlicker")), 15000);
+            QPushButton *check = button(&dialog, QStringLiteral("Check for updates"));
+            QPushButton *install = button(&dialog, QStringLiteral("Install update"));
+            QPushButton *fromFile = button(&dialog, QStringLiteral("Install from file…"));
+            QVERIFY(check && install && fromFile);
+            QTRY_VERIFY_WITH_TIMEOUT(fromFile->isEnabled(), 5000);
+            check->click();
+            QTRY_VERIFY_WITH_TIMEOUT(install->isEnabled(), 5000);
+
+            QTimer person;
+            connect(&person, &QTimer::timeout, &dialog, [] {
+                if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                    for (QAbstractButton *b : box->buttons())
+                        if (b->text() == QLatin1String("Install"))
+                            b->click();
+            });
+            person.start(30);
+            install->click();
+            person.stop();
+            // Refused: the reason is shown, and the buttons are back.
+            QTRY_VERIFY_WITH_TIMEOUT(check->isEnabled(), 5000);
+            QVERIFY(install->isEnabled());
+            QVERIFY(fromFile->isEnabled());
+        }
+        ReolinkClient::setNetworkFactory(nullptr);
+    }
+
     void applyReportsWhatHappened_data()
     {
         QTest::addColumn<int>("rspCode");

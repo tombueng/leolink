@@ -3,7 +3,9 @@
 
 #include <optional>
 
+#include <QAbstractButton>
 #include <QDialog>
+#include <QSet>
 #include <QHash>
 #include <QMap>
 #include <QJsonArray>
@@ -182,6 +184,9 @@ private:
     void refreshMaskSummary();
     /// Edits a schedule in place, asking which kind of event first on the
     /// cameras that keep one week per kind. Returns true if anything changed.
+    /// Whether `week` is the 168 hours this dialog edits. Says so, and
+    /// leaves it alone, when it is not.
+    bool scheduleUnderstood(const QString &week);
     bool editSchedule(QJsonObject &schedule, const QString &title,
                       const QString &explanation);
     static QString describeAlarmType(const QString &key);
@@ -326,6 +331,14 @@ private:
     QHash<QString, QJsonObject> m_sent;
     void write(const QString &command, const QJsonObject &param);
     void adoptWritten(const QString &command);
+    /// Buttons disabled while their action waits for the camera's answer.
+    /// A failure brings back these, not every button there is.
+    QSet<QAbstractButton *> m_waiting;
+    void waitOn(QAbstractButton *button)
+    {
+        button->setEnabled(false);
+        m_waiting.insert(button);
+    }
     /// A section read, counted in m_readsPending.
     void fetch(const QString &command, const QJsonObject &param = {});
     void readEnded();

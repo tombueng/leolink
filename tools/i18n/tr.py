@@ -164,10 +164,10 @@ STRINGS: dict[str, str] = {
         "Kameranın kendi kartına kendiliğinden kayıt yaptığı haftalık saatler.",
     "%1 — when to record": "%1 — ne zaman kaydetsin",
     "Hours in which the camera records to its own card. This needs a card "
-    "fitted; recording to this computer is set under Cameras → Events and "
-    "works without one.":
+    "fitted; recording to this computer is set under In leolink → Recording "
+    "and works without one.":
         "Kameranın kendi kartına kayıt yaptığı saatler. Bunun için takılı bir "
-        "kart gerekir; bu bilgisayara kayıt Kameralar → Olaylar altından "
+        "kart gerekir; bu bilgisayara kayıt leolink'te → Kayıt altından "
         "ayarlanır ve karta gerek duymaz.",
     "Area, times and sensitivity": "Alan, saatler ve duyarlılık",
     "To": "Bitiş",
@@ -904,12 +904,12 @@ STRINGS: dict[str, str] = {
     "Switched on": "Açık",
     "Higher notices more, including shadows and headlights.":
         "Yüksek değer daha çoğunu fark eder — gölgeleri ve farları da.",
-    "This is the camera's own detection, the one it reports over ONVIF or Baichuan. "
-    "leolink's own analysis of the picture is set separately, under Cameras → "
-    "Events.":
-        "Bu, kameranın kendi algılamasıdır; ONVIF / Baichuan üzerinden bildirdiği de "
-        "budur. leolink'in görüntüyü kendi çözümlemesi ayrıca, Kameralar → "
-        "Olaylar altından ayarlanır.",
+    "This is the camera's own detection, the one it reports over ONVIF or "
+    "Baichuan. leolink's own analysis of the picture is set separately, "
+    "under In leolink → Detection by leolink.":
+        "Bu, kameranın kendi algılamasıdır; ONVIF / Baichuan üzerinden "
+        "bildirdiği de budur. leolink'in görüntüyü kendi çözümlemesi ayrıca, "
+        "leolink'te → leolink tarafından algılama altından ayarlanır.",
     "Recording": "Kayıt",
     "Recording to the camera's card": "Kameranın kartına kayıt",
     "Overwrite when full": "Dolunca üzerine yaz",
@@ -922,11 +922,11 @@ STRINGS: dict[str, str] = {
         "Tetiklemeden önceki saniyeleri saklar; genellikle ilginç olan kısım "
         "odur.",
     "File length": "Dosya uzunluğu",
-    "These govern what the camera writes to its own SD card. Recording to this "
-    "computer is set under Cameras → Events and needs no card.":
+    "These govern what the camera writes to its own SD card. Recording to "
+    "this computer is set under In leolink → Recording and needs no card.":
         "Bunlar kameranın kendi SD kartına ne yazacağını belirler. Bu "
-        "bilgisayara kayıt Kameralar → Olaylar altından ayarlanır ve karta "
-        "gerek duymaz.",
+        "bilgisayara kayıt leolink'te → Kayıt altından ayarlanır ve karta gerek "
+        "duymaz.",
     "Alerts": "Uyarılar",
     "E-mail": "E-posta",
     "FTP": "FTP",
@@ -943,10 +943,10 @@ STRINGS: dict[str, str] = {
     "Schedule": "Zamanlama",
     "Sent by the camera itself, so they keep working when this computer is "
     "switched off. leolink's own reactions — commands, webhooks, MQTT — are "
-    "under Cameras → Events.":
+    "under In leolink → Reactions.":
         "Bunları kameranın kendisi gönderir; dolayısıyla bu bilgisayar "
         "kapalıyken de çalışmayı sürdürürler. leolink'in kendi tepkileri — "
-        "komutlar, webhook'lar, MQTT — Kameralar → Olaylar altındadır.",
+        "komutlar, webhook'lar, MQTT — leolink'te → Tepkiler altındadır.",
     "Time": "Saat",
     "Time server": "Zaman sunucusu",
     "Synchronise the clock": "Saati eşitle",

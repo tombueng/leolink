@@ -220,6 +220,10 @@ CameraSettingsDialog::CameraSettingsDialog(const CameraConfig &camera,
     connect(m_client, &ReolinkClient::failed,
             this, &CameraSettingsDialog::onFailed);
     connect(m_client, &ReolinkClient::rebootAccepted, this, [this] {
+        m_waiting.remove(m_rebootButton);   // and off: see below
+        // Off again, too: a read failing while the request was on its way
+        // gave back every waiting button, this one included.
+        m_rebootButton->setEnabled(false);
         m_status->setStyleSheet(QStringLiteral("color:#27ae60;"));
         m_status->setText(
             tr("Restarting. The camera will be back in about a minute."));
@@ -235,6 +239,7 @@ CameraSettingsDialog::CameraSettingsDialog(const CameraConfig &camera,
     connect(m_client, &ReolinkClient::wifiNetworksReady,
             this, &CameraSettingsDialog::onWifiNetworks);
     connect(m_client, &ReolinkClient::wifiApplied, this, [this] {
+        m_waiting.remove(m_wifiJoinButton);
         m_wifiJoinButton->setEnabled(true);
         m_status->setStyleSheet(QStringLiteral("color:#27ae60;"));
         m_status->setText(
@@ -270,9 +275,16 @@ CameraSettingsDialog::CameraSettingsDialog(const CameraConfig &camera,
                 m_firmware->setStyleSheet(QString());
                 m_firmware->setText(text);
                 m_upgradeButton->setEnabled(available);
+                m_waiting.remove(m_checkFirmwareButton);
                 m_checkFirmwareButton->setEnabled(true);
             });
     connect(m_client, &ReolinkClient::firmwareSent, this, [this] {
+        // The camera has it and is installing: nothing that fails from here on
+        // should offer another install in the middle of this one.
+        m_waiting.remove(m_upgradeButton);
+        m_waiting.remove(m_installFileButton);
+        m_waiting.remove(m_checkFirmwareButton);
+        m_installFileButton->setEnabled(false);
         m_sendingFirmware = false;
         m_checkFirmwareButton->setEnabled(false);
         m_client->awaitFirmware(m_awaitedBuild, firmware::buildOf(m_firmVer));
@@ -332,6 +344,7 @@ CameraSettingsDialog::CameraSettingsDialog(const CameraConfig &camera,
                         ? QStringLiteral("color:#7f8c8d;")
                         : QStringLiteral("color:#c0392b;");
                 if (what == QLatin1String("firmware")) {
+                    m_waiting.remove(m_checkFirmwareButton);
                     m_sendingFirmware = false;
                     m_firmware->setText(reason);
                     m_firmware->setStyleSheet(style);
@@ -1387,6 +1400,7 @@ QString describeBars(int bars)
 
 void CameraSettingsDialog::onWifiNetworks(const QJsonArray &networks)
 {
+    m_waiting.remove(m_wifiScanButton);
     m_wifiScanButton->setEnabled(true);
     m_wifiNetworks->clear();
 
@@ -1477,7 +1491,7 @@ void CameraSettingsDialog::onWifiNetworks(const QJsonArray &networks)
 
 void CameraSettingsDialog::onScanWifi()
 {
-    m_wifiScanButton->setEnabled(false);
+    waitOn(m_wifiScanButton);
     m_wifiNetworks->clear();
     m_wifiNetworks->addItem(tr("scanning…"));
     m_wifiHint->hide();
@@ -1510,7 +1524,7 @@ void CameraSettingsDialog::onJoinWifi()
     if (confirm.clickedButton() != go)
         return;
 
-    m_wifiJoinButton->setEnabled(false);
+    waitOn(m_wifiJoinButton);
     m_status->setText(tr("Testing the password on the camera…"));
     m_client->applyWifi(ssid, m_wifiPassword->text());
 }
@@ -1710,7 +1724,7 @@ void CameraSettingsDialog::buildMaintenanceTab()
     connect(m_checkFirmwareButton, &QPushButton::clicked, this, [this] {
         m_firmware->setStyleSheet(QString());
         m_firmware->setText(tr("Asking Reolink…"));
-        m_checkFirmwareButton->setEnabled(false);
+        waitOn(m_checkFirmwareButton);
         m_client->checkFirmware();
     });
 
@@ -1732,7 +1746,13 @@ void CameraSettingsDialog::buildMaintenanceTab()
         confirm.setDefaultButton(QMessageBox::Cancel);
         confirm.exec();
         if (confirm.clickedButton() == go) {
-            m_upgradeButton->setEnabled(false);
+            // As installing from a file does: two firmware installs at once,
+            // or a check in the middle of one, is not something to offer.
+            // Waiting on the camera's answer: refused, they come back with
+            // the reason; taken, they stay off until the update is in.
+            waitOn(m_upgradeButton);
+            waitOn(m_installFileButton);
+            waitOn(m_checkFirmwareButton);
             m_awaitedBuild = 0;
             m_client->upgradeFirmware();
         }
@@ -1907,7 +1927,7 @@ void CameraSettingsDialog::onReboot()
     if (confirm.clickedButton() != go)
         return;
 
-    m_rebootButton->setEnabled(false);
+    waitOn(m_rebootButton);
     m_status->setStyleSheet(QString());
     m_status->setText(tr("Asking %1 to restart…").arg(m_camera.host));
     m_client->reboot();
@@ -2129,7 +2149,7 @@ void CameraSettingsDialog::buildDetectionTab()
         tr("This is the camera's own detection, the one it reports over ONVIF "
            "or Baichuan. "
            "leolink's own analysis of the picture is set separately, under "
-           "Cameras → Events."),
+           "In leolink → Detection by leolink."),
         page);
     note->setWordWrap(true);
     note->setStyleSheet(QStringLiteral("color:#7f8c8d;"));
@@ -2196,10 +2216,22 @@ void CameraSettingsDialog::onAlarmReady(const QJsonObject &alarm)
         }
         m_sensitivityTable->setCellWidget(row, 0, from);
         m_sensitivityTable->setCellWidget(row, 1, to);
-        m_sensitivityTable->setItem(
-            row, 2,
-            new QTableWidgetItem(QString::number(
-                band.value(QStringLiteral("sensitivity")).toInt())));
+        // A number, as a number. The cell was free text read back with
+        // toInt(), so anything mistyped went to the camera as 0 — the least
+        // sensitive setting there is — without a word. The range holds
+        // whatever the camera reports, so showing it never changes it.
+        const int sensitivity = band.value(QStringLiteral("sensitivity")).toInt();
+        auto *spin = new QSpinBox(m_sensitivityTable);
+        spin->setRange(qMin(1, sensitivity), qMax(100, sensitivity));
+        spin->setValue(sensitivity);
+        spin->setFrame(false);
+        connect(spin, &QSpinBox::valueChanged, this, [this] {
+            if (m_loadingAlarm)
+                return;
+            m_alarmDirty = true;
+            refreshApply();
+        });
+        m_sensitivityTable->setCellWidget(row, 2, spin);
     }
     m_loadingAlarm = false;
 }
@@ -2252,6 +2284,22 @@ QString CameraSettingsDialog::describeAlarmType(const QString &key)
     return key;
 }
 
+bool CameraSettingsDialog::scheduleUnderstood(const QString &week)
+{
+    if (week.size() == ScheduleGrid::kCells)
+        return true;
+    // Not the week of hours this dialog draws. It used to be shown as "every
+    // hour" and, once the dialog was accepted, written back so: whatever the
+    // camera had been doing, it now recorded or alerted round the clock.
+    QMessageBox::information(
+        this, tr("Schedule left as it is"),
+        tr("This camera keeps its schedule in a form leolink does not know "
+           "(%n entries rather than a week of hours), so it is left as it is. "
+           "Change it in Reolink's own app.",
+           nullptr, int(week.size())));
+    return false;
+}
+
 bool CameraSettingsDialog::editSchedule(QJsonObject &schedule,
                                         const QString &title,
                                         const QString &explanation)
@@ -2286,9 +2334,9 @@ bool CameraSettingsDialog::editSchedule(QJsonObject &schedule,
             return false;
         const QString key = keys.at(index);
 
-        QString week = byType.value(key).toString();
-        if (week.size() != ScheduleGrid::kCells)
-            week = QString(ScheduleGrid::kCells, QLatin1Char('1'));
+        const QString week = byType.value(key).toString();
+        if (!scheduleUnderstood(week))
+            return false;
 
         ScheduleDialog dialog(QStringLiteral("%1 — %2").arg(title, chosen),
                               explanation, week, kScheduleFirstDay, this);
@@ -2301,9 +2349,9 @@ bool CameraSettingsDialog::editSchedule(QJsonObject &schedule,
         return true;
     }
 
-    QString week = table.toString();
-    if (week.size() != ScheduleGrid::kCells)
-        week = QString(ScheduleGrid::kCells, QLatin1Char('1'));
+    const QString week = table.toString();
+    if (!scheduleUnderstood(week))
+        return false;
 
     ScheduleDialog dialog(title, explanation, week, kScheduleFirstDay, this);
     if (dialog.exec() != QDialog::Accepted)
@@ -2480,7 +2528,7 @@ void CameraSettingsDialog::onEditRecordingSchedule()
                      tr("%1 — when to record").arg(m_camera.label()),
                      tr("Hours in which the camera records to its own card. "
                         "This needs a card fitted; recording to this computer "
-                        "is set under Cameras → Events and works without one."))) {
+                        "is set under In leolink → Recording and works without one."))) {
         m_recording[QStringLiteral("schedule")] = schedule;
         m_recordingDirty = true;
         refreshApply();
@@ -2534,8 +2582,8 @@ QJsonObject CameraSettingsDialog::collectAlarm() const
             band[QStringLiteral("endHour")] = to->time().hour();
             band[QStringLiteral("endMin")] = to->time().minute();
         }
-        if (QTableWidgetItem *item = m_sensitivityTable->item(row, 2))
-            band[QStringLiteral("sensitivity")] = item->text().toInt();
+        if (auto *spin = qobject_cast<QSpinBox *>(m_sensitivityTable->cellWidget(row, 2)))
+            band[QStringLiteral("sensitivity")] = spin->value();
 
         bands[row] = band;
     }
@@ -2592,7 +2640,7 @@ void CameraSettingsDialog::buildRecordingTab()
 
     auto *note = new QLabel(
         tr("These govern what the camera writes to its own SD card. Recording "
-           "to this computer is set under Cameras → Events and needs no card."),
+           "to this computer is set under In leolink → Recording and needs no card."),
         page);
     note->setWordWrap(true);
     note->setStyleSheet(QStringLiteral("color:#7f8c8d;"));
@@ -2713,7 +2761,7 @@ void CameraSettingsDialog::buildAlertTab()
     auto *note = new QLabel(
         tr("Sent by the camera itself, so they keep working when this computer "
            "is switched off. leolink's own reactions — commands, webhooks, "
-           "MQTT — are under Cameras → Events."),
+           "MQTT — are under In leolink → Reactions."),
         page);
     note->setWordWrap(true);
     note->setStyleSheet(QStringLiteral("color:#7f8c8d;"));
@@ -3242,19 +3290,15 @@ void CameraSettingsDialog::onFailed(const QString &reason)
     // a read failing in the middle of an Apply took a write off the count, so
     // "Saved." could show with writes still under way.
 
-    // Every button that was disabled while waiting comes back. A disabled
-    // control with no explanation is the same as a frozen program from where
-    // the user is sitting, and this dialog disables several of them the moment
-    // it asks the camera anything.
+    // Every button that was disabled while waiting for its answer comes back.
+    // A disabled control with no explanation is the same as a frozen program
+    // from where the user is sitting. Only those, though: switching them all
+    // on after any failure brought Reboot back while the camera was
+    // restarting, and the firmware buttons back in the middle of a flash.
     refreshApply();
-    if (m_rebootButton)
-        m_rebootButton->setEnabled(true);
-    if (m_wifiScanButton)
-        m_wifiScanButton->setEnabled(true);
-    if (m_wifiJoinButton)
-        m_wifiJoinButton->setEnabled(true);
-    if (m_checkFirmwareButton)
-        m_checkFirmwareButton->setEnabled(true);
+    for (QAbstractButton *button : std::as_const(m_waiting))
+        button->setEnabled(true);
+    m_waiting.clear();
 
     m_status->setText(reason);
     m_status->setStyleSheet(QStringLiteral("color:#c0392b;"));

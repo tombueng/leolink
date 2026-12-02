@@ -136,9 +136,9 @@ STRINGS: dict[str, str] = {
         "摄像机自行录到存储卡上的每周时段。",
     "%1 — when to record": "%1 — 何时录像",
     "Hours in which the camera records to its own card. This needs a card "
-    "fitted; recording to this computer is set under Cameras → Events and "
-    "works without one.":
-        "摄像机录到自己存储卡上的时段。这需要装好存储卡；录到本机是在「摄像机 → 事件」下设置的，无需存储卡。",
+    "fitted; recording to this computer is set under In leolink → Recording "
+    "and works without one.":
+        "摄像机录到自己存储卡上的时段。这需要装好存储卡；录到本机是在「在 leolink 中 → 录像」下设置的，无需存储卡。",
     "Area, times and sensitivity": "区域、时段与灵敏度",
     "To": "至",
     "Cameras allow a different sensitivity at different times of day, which is "
@@ -754,10 +754,11 @@ STRINGS: dict[str, str] = {
     "Switched on": "已开启",
     "Higher notices more, including shadows and headlights.":
         "越高察觉得越多，连阴影和车灯也算。",
-    "This is the camera's own detection, the one it reports over ONVIF or Baichuan. "
-    "leolink's own analysis of the picture is set separately, under Cameras → "
-    "Events.":
-        "这是摄像机自己的侦测，也就是它通过 ONVIF / Baichuan 上报的那一种。leolink 自行分析画面是另行设置的，在「摄像机 → 事件」下。",
+    "This is the camera's own detection, the one it reports over ONVIF or "
+    "Baichuan. leolink's own analysis of the picture is set separately, "
+    "under In leolink → Detection by leolink.":
+        "这是摄像机自己的侦测，也就是它通过 ONVIF / Baichuan 上报的那一种。leolink 自行分析画面是另行设置的，在「在 "
+        "leolink 中 → 由 leolink 侦测」下。",
     "Recording": "录像",
     "Recording to the camera's card": "录到摄像机的存储卡",
     "Overwrite when full": "写满后覆盖",
@@ -768,9 +769,9 @@ STRINGS: dict[str, str] = {
     "interesting part.":
         "保留触发之前的那几秒，通常那才是有意思的部分。",
     "File length": "单个文件长度",
-    "These govern what the camera writes to its own SD card. Recording to this "
-    "computer is set under Cameras → Events and needs no card.":
-        "这些决定摄像机往自己存储卡上写什么。录到本机是在「摄像机 → 事件」下设置的，无需存储卡。",
+    "These govern what the camera writes to its own SD card. Recording to "
+    "this computer is set under In leolink → Recording and needs no card.":
+        "这些决定摄像机往自己存储卡上写什么。录到本机是在「在 leolink 中 → 录像」下设置的，无需存储卡。",
     "Alerts": "告警",
     "E-mail": "电子邮件",
     "FTP": "FTP",
@@ -787,9 +788,9 @@ STRINGS: dict[str, str] = {
     "Schedule": "时段",
     "Sent by the camera itself, so they keep working when this computer is "
     "switched off. leolink's own reactions — commands, webhooks, MQTT — are "
-    "under Cameras → Events.":
-        "由摄像机自己发送，因此这台电脑关机时它们照常工作。leolink 自己的反应 — 命令、Webhook、MQTT — 在「摄像机 → "
-        "事件」下。",
+    "under In leolink → Reactions.":
+        "由摄像机自己发送，因此这台电脑关机时它们照常工作。leolink 自己的反应 — 命令、Webhook、MQTT — 在「在 leolink "
+        "中 → 响应」下。",
     "Time": "时间",
     "Time server": "时间服务器",
     "Synchronise the clock": "同步时钟",

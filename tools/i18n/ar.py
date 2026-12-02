@@ -157,10 +157,10 @@ STRINGS: dict[str, str] = {
         "ساعات الأسبوع التي تسجّل فيها الكاميرا على بطاقتها من تلقاء نفسها.",
     "%1 — when to record": "%1 — متى تسجّل",
     "Hours in which the camera records to its own card. This needs a card "
-    "fitted; recording to this computer is set under Cameras → Events and "
-    "works without one.":
+    "fitted; recording to this computer is set under In leolink → Recording "
+    "and works without one.":
         "الساعات التي تسجّل فيها الكاميرا على بطاقتها. ويلزم لذلك وجود بطاقة "
-        "مركّبة؛ أما التسجيل على هذا الحاسوب فيُضبط في «الكاميرات ← الأحداث» "
+        "مركّبة؛ أما التسجيل على هذا الحاسوب فيُضبط في «في leolink ← التسجيل» "
         "ويستغني عنها.",
     "Area, times and sensitivity": "المنطقة والأوقات والحساسية",
     "To": "إلى",
@@ -869,11 +869,12 @@ STRINGS: dict[str, str] = {
     "Switched on": "مشغّل",
     "Higher notices more, including shadows and headlights.":
         "الأعلى يلحظ أكثر، بما في ذلك الظلال وأضواء السيارات.",
-    "This is the camera's own detection, the one it reports over ONVIF or Baichuan. "
-    "leolink's own analysis of the picture is set separately, under Cameras → "
-    "Events.":
-        "هذا هو كشف الكاميرا نفسها، وهو ما تبلّغ عنه عبر ONVIF / Baichuan. أما تحليل "
-        "leolink للصورة فيُضبط على حدة، تحت «الكاميرات ← الأحداث».",
+    "This is the camera's own detection, the one it reports over ONVIF or "
+    "Baichuan. leolink's own analysis of the picture is set separately, "
+    "under In leolink → Detection by leolink.":
+        "هذا هو كشف الكاميرا نفسها، وهو ما تبلّغ عنه عبر ONVIF / Baichuan. أما "
+        "تحليل leolink للصورة فيُضبط على حدة، تحت «في leolink ← الكشف بواسطة "
+        "leolink».",
     "Recording": "التسجيل",
     "Recording to the camera's card": "التسجيل على بطاقة الكاميرا",
     "Overwrite when full": "استبدل عند الامتلاء",
@@ -884,10 +885,10 @@ STRINGS: dict[str, str] = {
     "interesting part.":
         "يحتفظ بالثواني السابقة للحدث، وهي عادةً الجزء المهم.",
     "File length": "طول الملف",
-    "These govern what the camera writes to its own SD card. Recording to this "
-    "computer is set under Cameras → Events and needs no card.":
+    "These govern what the camera writes to its own SD card. Recording to "
+    "this computer is set under In leolink → Recording and needs no card.":
         "تحكم هذه ما تكتبه الكاميرا على بطاقتها. أما التسجيل على هذا الحاسوب "
-        "فيُضبط تحت «الكاميرات ← الأحداث» ولا يحتاج بطاقة.",
+        "فيُضبط تحت «في leolink ← التسجيل» ولا يحتاج بطاقة.",
     "Alerts": "التنبيهات",
     "E-mail": "البريد الإلكتروني",
     "FTP": "FTP",
@@ -904,10 +905,10 @@ STRINGS: dict[str, str] = {
     "Schedule": "الجدولة",
     "Sent by the camera itself, so they keep working when this computer is "
     "switched off. leolink's own reactions — commands, webhooks, MQTT — are "
-    "under Cameras → Events.":
+    "under In leolink → Reactions.":
         "ترسلها الكاميرا نفسها، فتظل تعمل حين يكون هذا الحاسوب مطفأً. أما ردود "
-        "leolink — الأوامر وخطافات الويب وMQTT — فهي تحت «الكاميرات ← "
-        "الأحداث».",
+        "leolink — الأوامر وخطافات الويب وMQTT — فهي تحت «في leolink ← ردود "
+        "الفعل».",
     "Time": "الوقت",
     "Time server": "خادوم الوقت",
     "Synchronise the clock": "زامن الساعة",

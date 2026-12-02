@@ -179,11 +179,11 @@ STRINGS: dict[str, str] = {
         "aufnimmt.",
     "%1 — when to record": "%1 — wann aufnehmen",
     "Hours in which the camera records to its own card. This needs a card "
-    "fitted; recording to this computer is set under Cameras → Events and works "
-    "without one.":
+    "fitted; recording to this computer is set under In leolink → Recording "
+    "and works without one.":
         "Stunden, in denen die Kamera auf ihre eigene Karte aufnimmt. Dafür muss "
         "eine Karte eingesetzt sein; die Aufnahme auf diesen Rechner wird unter "
-        "Kameras → Ereignisse eingestellt und kommt ohne Karte aus.",
+        "In leolink → Aufnahme eingestellt und kommt ohne Karte aus.",
     "Area, times and sensitivity": "Bereich, Zeiten und Empfindlichkeit",
     "To": "Bis",
     "Cameras allow a different sensitivity at different times of day, which is "
@@ -1006,12 +1006,12 @@ STRINGS: dict[str, str] = {
     "Switched on": "Eingeschaltet",
     "Higher notices more, including shadows and headlights.":
         "Höher erkennt mehr — auch Schatten und Scheinwerfer.",
-    "This is the camera's own detection, the one it reports over ONVIF or Baichuan. "
-    "leolink's own analysis of the picture is set separately, under "
-    "Cameras → Events.":
-        "Das ist die Erkennung der Kamera selbst, die sie über ONVIF / Baichuan meldet. "
-        "leolinks eigene Bildanalyse wird getrennt eingestellt, unter "
-        "Kameras → Ereignisse.",
+    "This is the camera's own detection, the one it reports over ONVIF or "
+    "Baichuan. leolink's own analysis of the picture is set separately, "
+    "under In leolink → Detection by leolink.":
+        "Das ist die Erkennung der Kamera selbst, die sie über ONVIF / Baichuan "
+        "meldet. leolinks eigene Bildanalyse wird getrennt eingestellt, unter In "
+        "leolink → Erkennung durch leolink.",
 
     # ── recording on the camera ──
     "Recording": "Aufnahme",
@@ -1025,10 +1025,10 @@ STRINGS: dict[str, str] = {
         "Behält die Sekunden vor dem Auslöser — meist der interessante Teil.",
     "Keep recording after": "Nachlauf aufzeichnen",
     "File length": "Dateilänge",
-    "These govern what the camera writes to its own SD card. Recording to this "
-    "computer is set under Cameras → Events and needs no card.":
+    "These govern what the camera writes to its own SD card. Recording to "
+    "this computer is set under In leolink → Recording and needs no card.":
         "Das steuert, was die Kamera auf ihre eigene SD-Karte schreibt. Die "
-        "Aufnahme auf diesen Rechner wird unter Kameras → Ereignisse "
+        "Aufnahme auf diesen Rechner wird unter In leolink → Aufnahme "
         "eingestellt und braucht keine Karte.",
 
     # ── alerts from the camera ──
@@ -1048,10 +1048,10 @@ STRINGS: dict[str, str] = {
     "Schedule": "Zeitplan",
     "Sent by the camera itself, so they keep working when this computer is "
     "switched off. leolink's own reactions — commands, webhooks, MQTT — are "
-    "under Cameras → Events.":
+    "under In leolink → Reactions.":
         "Verschickt die Kamera selbst, sie funktionieren also auch bei "
         "ausgeschaltetem Rechner. leolinks eigene Reaktionen — Befehle, "
-        "Webhooks, MQTT — stehen unter Kameras → Ereignisse.",
+        "Webhooks, MQTT — stehen unter In leolink → Reaktionen.",
 
     # ── time ──
     "Time": "Zeit",
