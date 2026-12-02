@@ -26,6 +26,44 @@ QString document(const QString &element)
                           "<enable>1</enable>\n</%1>\n</body>\n").arg(element);
 }
 
+/// One picture as a camera sends it: a 24-byte header with `claimed` as its
+/// size, then `actual` bytes of H.264 — a start code, a NAL header, filler
+/// holding no start code and no block magic — padded to eight.
+QByteArray frameBlock(bool key, int claimed, int actual, quint32 timeUs,
+                      int headerLen = 0, const QByteArray &codec = "H264")
+{
+    const auto u32 = [](QByteArray &b, quint32 v) {
+        for (int i = 0; i < 4; ++i)
+            b.append(char((v >> (8 * i)) & 0xff));
+    };
+    QByteArray b(key ? "00dc" : "01dc", 4);
+    b += codec;
+    u32(b, quint32(claimed));
+    u32(b, 0);
+    u32(b, timeUs);
+    u32(b, 0);
+    // The header's length is the camera's business: 24 or 32 bytes on an
+    // RLC-410W, 120 to 152 on an E1 Pro, which carries metadata in it.
+    const int length = headerLen > 0 ? headerLen : (key ? 32 : 24);
+    b.append(QByteArray(length - b.size(), '\0'));
+    QByteArray nal("\x00\x00\x00\x01", 4);
+    if (codec == "H265")
+        nal.append(key ? '\x26' : '\x02');
+    else
+        nal.append(key ? '\x65' : '\x41');
+    nal.append(QByteArray(actual - nal.size(), '\xcc'));
+    b += nal;
+    b.append(QByteArray((8 - b.size() % 8) % 8, '\0'));
+    return b;
+}
+
+/// Feeds `data` in pieces the size a network read hands over.
+void feedInPieces(leolink::BcMediaParser &parser, const QByteArray &data)
+{
+    for (int at = 0; at < data.size(); at += 1400)
+        parser.feed(data.mid(at, 1400));
+}
+
 } // namespace
 
 class TestBaichuanClient : public QObject {
@@ -186,6 +224,94 @@ private slots:
         int status = 0;
         QVERIFY(client.request(56, QString(), kExtension, &status).isEmpty());
         QCOMPARE(status, -1);
+    }
+
+    /// The layouts a camera's blocks come in: the header the parser assumes,
+    /// and one longer than it, as an E1 Pro sends.
+    static void layouts()
+    {
+        QTest::addColumn<int>("keyHeader");
+        QTest::addColumn<int>("header");
+        QTest::addColumn<QByteArray>("codec");
+        QTest::addColumn<int>("claimed");
+        QTest::newRow("RLC-410W, H.264, 3 MB") << 32 << 24 << QByteArray("H264") << 3000000;
+        QTest::newRow("E1 Pro, H.264, 3 MB") << 152 << 120 << QByteArray("H264") << 3000000;
+        QTest::newRow("E1 Pro, H.265, 3 MB") << 152 << 144 << QByteArray("H265") << 3000000;
+        QTest::newRow("E1 Pro, H.264, 200 kB") << 152 << 120 << QByteArray("H264") << 200000;
+    }
+
+    /// A picture whose size field is wrong — damaged, or read from the wrong
+    /// place after a resync — and far larger than anything the stream has
+    /// sent. It was believed up to 4 MiB: the picture stopped until that much
+    /// more had arrived, a minute or more on a sub stream, and the decoder was
+    /// then handed all of it as one frame.
+    void lyingFrameSizeIsGivenUp_data() { layouts(); }
+    void lyingFrameSizeIsGivenUp()
+    {
+        QFETCH(int, keyHeader);
+        QFETCH(int, header);
+        QFETCH(QByteArray, codec);
+        QFETCH(int, claimed);
+        leolink::BcMediaParser parser;
+        int frames = 0;
+        QStringList unknown;
+        parser.onVideo = [&](const QByteArray &, bool, qint64) { ++frames; };
+        parser.onUnknown = [&](const QString &what) { unknown << what; };
+
+        quint32 t = 0;
+        const auto next = [&](bool key, int claim) {
+            t += 40000;
+            return frameBlock(key, claim, 2000, t, key ? keyHeader : header, codec);
+        };
+        QByteArray before, after;
+        for (int i = 0; i < 20; ++i)
+            before += next(i == 0, 2000);
+        feedInPieces(parser, before);
+        // The last may wait for the start of the next block, as it does on an
+        // E1 Pro's longer headers.
+        QVERIFY2(frames >= 19, qPrintable(QString::number(frames)));
+
+        after += next(false, claimed);
+        for (int i = 0; i < 20; ++i)
+            after += next(i == 0, 2000);
+        // A few kilobytes past the twenty, nowhere near what was claimed.
+        after += next(false, 2000) + next(false, 2000);
+        feedInPieces(parser, after);
+
+        // The twenty after it arrive, with the bad one given up and reported.
+        QVERIFY2(frames >= 40, qPrintable(QString::number(frames)));
+        QCOMPARE(unknown.size(), 1);
+        QVERIFY2(unknown.first().contains(QString::number(claimed)), qPrintable(unknown.first()));
+    }
+
+    /// A large frame that is real — a key frame after a scene change, many
+    /// times the size of the ones before — is still waited for and delivered
+    /// whole: being large is not by itself a reason to give one up.
+    void largeRealFrameIsKept_data() { layouts(); }
+    void largeRealFrameIsKept()
+    {
+        QFETCH(int, keyHeader);
+        QFETCH(int, header);
+        QFETCH(QByteArray, codec);
+        leolink::BcMediaParser parser;
+        QList<int> sizes;
+        int unknown = 0;
+        parser.onVideo = [&](const QByteArray &nal, bool, qint64) { sizes << int(nal.size()); };
+        parser.onUnknown = [&](const QString &) { ++unknown; };
+
+        quint32 t = 0;
+        QByteArray all;
+        for (int i = 0; i < 20; ++i)
+            all += frameBlock(i == 0, 2000, 2000, t += 40000, i == 0 ? keyHeader : header, codec);
+        t += 40000;
+        all += frameBlock(true, 900000, 900000, t, keyHeader, codec);
+        all += frameBlock(false, 2000, 2000, t + 40000, header, codec);
+        all += frameBlock(false, 2000, 2000, t + 80000, header, codec);
+        feedInPieces(parser, all);
+
+        QVERIFY2(sizes.size() >= 22, qPrintable(QString::number(sizes.size())));
+        QCOMPARE(sizes.at(20), 900000);
+        QCOMPARE(unknown, 0);
     }
 
 private:

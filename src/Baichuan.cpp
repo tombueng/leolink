@@ -1,5 +1,7 @@
 #include "Baichuan.h"
 
+#include <cstring>
+
 #include <QCryptographicHash>
 #include <QMap>
 #include <QDataStream>
@@ -85,11 +87,13 @@ constexpr int kMaxVideoHeaderLen = 512;
 /// wrong place.
 constexpr int kMaxFrameBytes = 4 * 1024 * 1024;
 
-/// And the most that will be held waiting for one block to complete. A frame
-/// that never finishes arriving is not a frame, and waiting for it for ever is
-/// how a parser falls silent while its log stays perfectly clean — no errors,
-/// no unrecognised blocks, no pictures either.
-constexpr int kMaxHeldBytes = 12 * 1024 * 1024;
+/// A size worth doubting, once the stream has shown what its frames are like:
+/// more than this many times the largest frame seen so far, and more than the
+/// floor below. Doubting costs nothing by itself — a frame is given up only if
+/// a whole block header turns up inside the bytes it claims — so the floor is
+/// low enough to cover a sub stream's frames of a few kilobytes.
+constexpr int kSuspectFrameFactor = 4;
+constexpr int kSuspectFrameFloor = 64 * 1024;
 constexpr int kAudioHeaderLen = 8;
 
 /// Field offsets inside a video block header.
@@ -128,6 +132,28 @@ quint32 readU32(const QByteArray &data, int offset)
 quint16 readU16(const QByteArray &data, int offset)
 {
     return quint16(quint8(data[offset])) | quint16(quint8(data[offset + 1])) << 8;
+}
+
+/// Whether a whole, believable block header starts at `at`: a picture's magic
+/// with its codec named and a size in range, or an info block with a length
+/// in range. A magic alone is four bytes and turns up in compressed video by
+/// chance; with the fields after it as well, it does not.
+bool wellFormedBlockAt(const QByteArray &data, int at)
+{
+    if (at < 0 || at + 16 > data.size())
+        return false;
+    const char *p = data.constData() + at;
+    if (memcmp(p, "00dc", 4) == 0 || memcmp(p, "01dc", 4) == 0) {
+        if (memcmp(p + 4, "H264", 4) != 0 && memcmp(p + 4, "H265", 4) != 0)
+            return false;
+        const quint32 size = readU32(data, at + 8);
+        return size > 0 && size <= quint32(kMaxFrameBytes);
+    }
+    if (memcmp(p, "1001", 4) == 0 || memcmp(p, "1002", 4) == 0) {
+        const quint32 length = readU32(data, at + 4);
+        return length >= 24 && length <= 256;
+    }
+    return false;
 }
 
 /// Fixed obfuscation key. Present verbatim in the vendor's own SDK.
@@ -181,6 +207,12 @@ QString BaichuanClient::md5Trunc(const QString &text)
 
 // ── BcMedia container ───────────────────────────────────────────────────────
 
+void BcMediaParser::dropFront(int bytes)
+{
+    m_buffer.remove(0, bytes);
+    m_scannedTo = 0;   // a different block is at the front now
+}
+
 void BcMediaParser::feed(const QByteArray &data)
 {
     m_buffer += data;
@@ -194,7 +226,7 @@ void BcMediaParser::feed(const QByteArray &data)
             ++skip;
         if (skip > 0) {
             m_skippedBytes += skip;
-            m_buffer.remove(0, skip);
+            dropFront(skip);
             continue;
         }
 
@@ -211,7 +243,7 @@ void BcMediaParser::feed(const QByteArray &data)
                 if (onUnknown)
                     onUnknown(QStringLiteral("info block claiming %1 bytes")
                                   .arg(length));
-                m_buffer.remove(0, 4);
+                dropFront(4);
                 continue;
             }
             if (short_of(length))
@@ -221,7 +253,7 @@ void BcMediaParser::feed(const QByteArray &data)
             const int fps = int(quint8(m_buffer.at(kInfoFpsOffset)));
             if (onFormat && width > 0 && height > 0)
                 onFormat(width, height, fps);
-            m_buffer.remove(0, length);
+            dropFront(length);
             continue;
         }
 
@@ -235,7 +267,7 @@ void BcMediaParser::feed(const QByteArray &data)
                 if (onUnknown)
                     onUnknown(QStringLiteral("%1 claiming a %2 byte frame")
                                   .arg(QString::fromLatin1(magic)).arg(payload));
-                m_buffer.remove(0, 4);
+                dropFront(4);
                 continue;
             }
 
@@ -309,6 +341,46 @@ void BcMediaParser::feed(const QByteArray &data)
                        next == kMagicAac || next == kMagicAdpcm;
             };
 
+            // A size far beyond anything this stream has sent is doubted, but
+            // not on its own: it is given up only once the bytes it claims
+            // turn out to hold another block's whole header, where the real
+            // frame plainly ended. Believed, it held the picture until
+            // megabytes more had arrived — a minute or more on a sub stream —
+            // and then handed the decoder all of it as one frame. Looked at
+            // before anything below waits for the whole frame, and resumed
+            // where the last look stopped rather than started again with
+            // every read off the network.
+            if (m_largestFrame > 0 &&
+                payload > qMax(m_largestFrame * kSuspectFrameFactor, kSuspectFrameFloor)) {
+                const int base = measured >= 0 ? qMin(measured, assumed) : assumed;
+                // The real end is within about one ordinary frame of the header.
+                const int until = qMin(m_buffer.size() - 15,
+                                       base + 2 * m_largestFrame + kMaxVideoHeaderLen);
+                int found = -1;
+                for (int at = qMax(base + 1, m_scannedTo); at < until; ++at) {
+                    const char c = m_buffer.at(at);
+                    if ((c == '0' || c == '1') && wellFormedBlockAt(m_buffer, at)) {
+                        found = at;
+                        break;
+                    }
+                }
+                m_scannedTo = qMax(m_scannedTo, until);
+                if (found >= 0) {
+                    if (onUnknown) {
+                        onUnknown(QStringLiteral("%1 claiming %2 bytes, with another "
+                                                 "block %3 bytes in")
+                                      .arg(QString::fromLatin1(magic))
+                                      .arg(payload).arg(found));
+                    }
+                    // Straight to the block that was found. What lies before it
+                    // is a picture whose size cannot be trusted, so no part of
+                    // it can be handed on either.
+                    m_skippedBytes += found;
+                    dropFront(found);
+                    continue;
+                }
+            }
+
             headerLen = measured >= 0 ? measured : assumed;
             if (measured >= 0 && measured != assumed) {
                 // Judged with everything in hand, or not at all: an answer
@@ -321,19 +393,11 @@ void BcMediaParser::feed(const QByteArray &data)
                     headerLen = assumed;
             }
 
-            if (short_of(headerLen + payload)) {
-                if (m_buffer.size() > kMaxHeldBytes) {
-                    if (onUnknown) {
-                        onUnknown(QStringLiteral("%1 claiming %2 bytes that "
-                                                 "never arrived")
-                                      .arg(QString::fromLatin1(magic))
-                                      .arg(payload));
-                    }
-                    m_buffer.remove(0, 4);
-                    continue;            // rather than hold the stream for ever
-                }
+            // Waited for, however long: a stream that keeps flowing completes
+            // any size up to kMaxFrameBytes, and one that is doubted has been
+            // looked at above.
+            if (short_of(headerLen + payload))
                 return;
-            }
 
             // Counted so a log can say which answer this camera needed. A
             // firmware nobody here owns is then diagnosed from these two
@@ -373,8 +437,9 @@ void BcMediaParser::feed(const QByteArray &data)
             m_lastRawTime = raw;
 
             const QByteArray frame = m_buffer.mid(headerLen, payload);
-            m_buffer.remove(0, headerLen + payload);
+            dropFront(headerLen + payload);
             m_videoBytes += payload;
+            m_largestFrame = qMax(m_largestFrame, payload);
             ++m_frames;
             if (onVideo)
                 onVideo(frame, iFrame, m_timeUs);
@@ -390,7 +455,7 @@ void BcMediaParser::feed(const QByteArray &data)
             // Carried but unused: sound comes from RTSP, and decoding the
             // camera's ADPCM here would add work for no gain until Baichuan is
             // the only transport left.
-            m_buffer.remove(0, kAudioHeaderLen + payload);
+            dropFront(kAudioHeaderLen + payload);
             continue;
         }
 
@@ -408,7 +473,7 @@ void BcMediaParser::feed(const QByteArray &data)
         if (next < 0) {
             // Keep the last three bytes: a magic may be split across reads.
             if (m_buffer.size() > 3)
-                m_buffer.remove(0, m_buffer.size() - 3);
+                dropFront(m_buffer.size() - 3);
             return;
         }
 
@@ -423,7 +488,7 @@ void BcMediaParser::feed(const QByteArray &data)
         } else if (onUnknown) {
             onUnknown(QString::fromLatin1(m_buffer.left(4)));
         }
-        m_buffer.remove(0, next);
+        dropFront(next);
     }
 }
 

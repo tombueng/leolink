@@ -244,6 +244,15 @@ private:
     int m_frames{0};
     int m_measuredHeaders{0};
     int m_assumedHeaders{0};
+    /// The largest frame delivered so far: what a claimed size is weighed
+    /// against. Zero until the first.
+    int m_largestFrame{0};
+    /// How far into the front block a doubted size has been looked at, so
+    /// the look resumes there on the next read.
+    int m_scannedTo{0};
+
+    /// Removes `bytes` from the front of the buffer.
+    void dropFront(int bytes);
 
     /// Presentation time, unwrapped. The camera counts microseconds in 32
     /// bits, which runs out every 71 minutes; what a player wants is a number
