@@ -266,6 +266,30 @@ private slots:
         QVERIFY(tile.m_spinner->isHidden());
     }
 
+    /// Every show of a tile loaded its stream afresh. Leaving one camera's
+    /// full screen shows all the others again, as does restoring the window:
+    /// each reconnected, a new session apiece on cameras that allow a few.
+    /// The first show starts playback; later ones leave it running, and a
+    /// real restart still starts it again.
+    void showingATileAgainDoesNotReload()
+    {
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        tile.start();
+        QVERIFY(!tile.m_playbackBegun);   // not on screen yet
+        tile.show();
+        QVERIFY(tile.m_playbackBegun);
+
+        // beginPlayback() resets the stall count: a marker for "loaded again".
+        tile.m_stalledChecks = 5;
+        tile.hide();
+        tile.show();
+        QCOMPARE(tile.m_stalledChecks, 5);
+
+        tile.restart();
+        QCOMPARE(tile.m_stalledChecks, 0);
+        tile.stop();
+    }
+
     void zoomKeepsStreamsItCannotSwitch()
     {
         CameraConfig own = camera(QStringLiteral("custom"));

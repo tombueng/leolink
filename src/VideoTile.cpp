@@ -524,8 +524,11 @@ void VideoTile::showEvent(QShowEvent *event)
 {
     QWidget::showEvent(event);
     // The GL widget can only build its render context once it is on screen;
-    // MpvWidget holds the URL until then, so calling this repeatedly is safe.
-    if (m_wantPlayback)
+    // MpvWidget holds the URL until then. Only the first show starts it,
+    // though: every show used to load the stream afresh, so leaving one
+    // camera's full screen, or restoring the window, reconnected every other
+    // camera — a new session each, on cameras that allow a handful.
+    if (m_wantPlayback && !m_playbackBegun)
         beginPlayback();
 }
 
@@ -594,6 +597,7 @@ void VideoTile::stopBaichuan()
 
 void VideoTile::beginPlayback()
 {
+    m_playbackBegun = true;
     createPlayer();
 
     if (m_config.effectiveTransport() == QLatin1String("baichuan")) {
@@ -744,6 +748,7 @@ void VideoTile::stop()
     if (m_ptzPad)
         m_ptzPad->release();
     m_wantPlayback = false;
+    m_playbackBegun = false;
     stopBaichuan();
     if (m_watchdog)
         m_watchdog->stop();

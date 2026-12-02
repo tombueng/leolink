@@ -199,6 +199,9 @@ private:
     QTimer *m_zoomStreamTimer{nullptr};
 
     bool m_wantPlayback{false};
+    /// Playback has been started since the last stop(): a later show of the
+    /// tile leaves it running rather than loading the stream again.
+    bool m_playbackBegun{false};
     QString m_hwdec;
     bool m_lowLatency{true};
     bool m_recording{false};
