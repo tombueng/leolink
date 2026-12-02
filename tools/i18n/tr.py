@@ -5,6 +5,17 @@ from __future__ import annotations
 # Source string -> Turkish. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── closing to the tray (A9) ──
+    "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
+        "Pencereyi kapatmak leolink'i bildirim alanında çalışır durumda bırakır: kameralar kaydetmeyi sürdürür ve olaylar size ulaşmaya devam eder.",
+    "Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.":
+        "Üst çubuktaki veya bildirim alanındaki simgesi pencereyi geri getirir; oradaki “Çık” leolink'i kapatır. Pencere her kapandığında çıkmak için Ayarlar'da “Pencereyi kapatmak çıkmak yerine gizler” seçeneğini kapatın.",
+    "Keep running":
+        "Çalışmaya devam et",
+    "Quit leolink":
+        "leolink'ten çık",
+    "Don't show this again":
+        "Bunu bir daha gösterme",
     "Show the whole picture": "Görüntünün tamamını göster",
     "Configuration not readable": "Yapılandırma okunamıyor",
     "%1 could not be read. It was kept as %2, and leolink started without it.":
@@ -386,9 +397,6 @@ STRINGS: dict[str, str] = {
     "Could not run the motion command for %1":
         "%1 için hareket komutu çalıştırılamadı",
     "leolink is still running": "leolink çalışmaya devam ediyor",
-    "Cameras keep recording. Use the tray icon to come back.":
-        "Kameralar kaydetmeyi sürdürüyor. Geri dönmek için bildirim alanındaki "
-        "simgeyi kullanın.",
     "Show window": "Pencereyi göster",
     "Cameras…": "Kameralar…",
     "Quit": "Çık",
@@ -1546,6 +1554,35 @@ STRINGS: dict[str, str] = {
         "Açık tut",
     "Close anyway":
         "Yine de kapat",
+    # ── added with the review fixes, 02Dec2026 ──
+    "Stopped.":
+        "Durduruldu.",
+    "Asking %1 what it offers…":
+        "%1 kamerasına neler sunduğu soruluyor…",
+    "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
+        "Yeni parola sistem anahtarlığına kaydedilemedi: %1\n\nBunun yerine yapılandırma dosyasında tutuldu.",
+    "leolink signs in to %1 as “%2”. Change its password?":
+        "leolink, %1 kamerasına “%2” olarak giriş yapıyor. Bu hesabın parolası değiştirilsin mi?",
+    "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":
+        "Bu kameranın parolası bir komuttan geliyor ve leolink onu değiştiremez. Komutun okuduğu yeri de güncelleyin, yoksa leolink dışarıda kalır.",
+    "leolink will sign in with the new password from now on.":
+        "leolink bundan sonra yeni parolayla giriş yapacak.",
+    "Schedule left as it is":
+        "Zamanlama olduğu gibi bırakıldı",
+    "MQTT broker is not keeping up; an older message for %1 was dropped.":
+        "MQTT aracısı yetişemiyor; %1 için daha eski bir ileti bırakıldı.",
+    "Cannot save to %1: %2":
+        "%1 konumuna kaydedilemiyor: %2",
+    "Report an event again when detection restarts":
+        "Algılama yeniden başlayınca olayı yeniden bildir",
+    "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
+        "Bir kameranın algılama ayarlarını ya da video kod çözmeyi değiştirmek algılamasını yeniden başlatır. Bu açıksa, sürmekte olan hareket bitmiş sayılır ve yeni bir olay başlar — görüntü, ses ve eylemler dahil. Kapalıysa, hareket kaldığı yerden sürer.",
+    "A file called %1 is already there.":
+        "%1 adlı bir dosya zaten var.",
+    "The keyring would not give it up":
+        "Anahtarlık parolayı vermedi",
+    "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
+        "“%1” parolasını yapılandırma dosyasında tutacak, ancak anahtarlık parolayı vermedi: %2\n\nParolayı yeniden girin.",
 }
 
 
@@ -1594,4 +1631,7 @@ PLURALS: dict[str, list[str]] = {
         'Kamera %n dakikadır yanıt vermiyor. Hâlâ kuruyor olabilir; gücünü açık bırakın ve sonra yeniden bakın.'],
     'The camera still reports %1 after %n minute(s).': [
         'Kamera %n dakika sonra hâlâ %1 bildiriyor.'],
+    "This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink's own app.": [
+        "Bu kamera zamanlamasını leolink'in tanımadığı bir biçimde tutuyor (bir haftalık saatler yerine %n giriş), bu yüzden olduğu gibi bırakıldı. Reolink'in kendi uygulamasında değiştirin.",
+    ],
 }

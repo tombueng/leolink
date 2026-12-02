@@ -5,6 +5,17 @@ from __future__ import annotations
 # Source string -> Japanese. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── closing to the tray (A9) ──
+    "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
+        "ウィンドウを閉じても leolink は通知領域で動き続けます。カメラの録画は続き、イベントも引き続き届きます。",
+    "Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.":
+        "トップバーまたは通知領域のアイコンでウィンドウが戻ります。そこにある「終了」で leolink を終了します。ウィンドウを閉じるたびに終了させるには、設定で「ウィンドウを閉じても終了せず隠す」をオフにしてください。",
+    "Keep running":
+        "動かし続ける",
+    "Quit leolink":
+        "leolink を終了",
+    "Don't show this again":
+        "今後表示しない",
     "Show the whole picture": "映像全体を表示",
     "Configuration not readable": "設定を読み込めません",
     "%1 could not be read. It was kept as %2, and leolink started without it.":
@@ -337,8 +348,6 @@ STRINGS: dict[str, str] = {
     "Motion detected": "動きを検知しました",
     "Could not run the motion command for %1": "%1 の動体コマンドを実行できませんでした",
     "leolink is still running": "leolink は動き続けています",
-    "Cameras keep recording. Use the tray icon to come back.":
-        "カメラは録画を続けています。戻るには通知領域のアイコンをお使いください。",
     "Show window": "ウィンドウを表示",
     "Cameras…": "カメラ…",
     "Quit": "終了",
@@ -1369,6 +1378,35 @@ STRINGS: dict[str, str] = {
         "開いたままにする",
     "Close anyway":
         "それでも閉じる",
+    # ── added with the review fixes, 02Dec2026 ──
+    "Stopped.":
+        "停止しました。",
+    "Asking %1 what it offers…":
+        "%1 に何ができるか問い合わせています…",
+    "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
+        "新しいパスワードをシステムのキーリングに保存できませんでした: %1\n\n代わりに設定ファイルに残しています。",
+    "leolink signs in to %1 as “%2”. Change its password?":
+        "leolink は %1 に「%2」としてサインインしています。このアカウントのパスワードを変更しますか？",
+    "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":
+        "このカメラのパスワードはコマンドから取得していますが、leolink はそれを変更できません。コマンドが読む内容も更新してください。そうしないと leolink はサインインできなくなります。",
+    "leolink will sign in with the new password from now on.":
+        "これからは leolink は新しいパスワードでサインインします。",
+    "Schedule left as it is":
+        "スケジュールはそのままにしました",
+    "MQTT broker is not keeping up; an older message for %1 was dropped.":
+        "MQTT ブローカーが追いついていません。%1 の古いメッセージを破棄しました。",
+    "Cannot save to %1: %2":
+        "%1 に保存できません: %2",
+    "Report an event again when detection restarts":
+        "検知が再起動したらイベントを改めて通知する",
+    "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
+        "カメラの検知設定や映像のデコード方法を変えると、その検知は再起動します。オンにすると、続いている動きはそこで終わったものとして扱われ、新しいイベントが始まります（静止画・音・アクションも含む）。オフなら、そのまま続きます。",
+    "A file called %1 is already there.":
+        "%1 という名前のファイルがすでにあります。",
+    "The keyring would not give it up":
+        "キーリングが渡してくれませんでした",
+    "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
+        "「%1」はパスワードを設定ファイルに置くことになっていますが、キーリングが渡してくれませんでした: %2\n\nパスワードをもう一度入力してください。",
 }
 
 
@@ -1415,4 +1453,7 @@ PLURALS: dict[str, list[str]] = {
         'カメラが %n 分間応答していません。まだインストール中かもしれません。電源を入れたまま、後でもう一度確認してください。'],
     'The camera still reports %1 after %n minute(s).': [
         '%n 分経ってもカメラは %1 と報告しています。'],
+    "This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink's own app.": [
+        "このカメラは leolink の知らない形式でスケジュールを持っています（1 週間分の時間ではなく %n 件）。そのままにしておきます。Reolink 純正アプリで変更してください。",
+    ],
 }

@@ -5,6 +5,17 @@ from __future__ import annotations
 # Source string -> Arabic. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── closing to the tray (A9) ──
+    "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
+        "إغلاق النافذة يُبقي ‏leolink يعمل في منطقة التنبيه، فتواصل الكاميرات التسجيل وتظل الأحداث تصلك.",
+    "Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.":
+        "أيقونته في الشريط العلوي أو منطقة التنبيه تعيد النافذة؛ و«خروج» هناك يُنهي ‏leolink. للخروج كلما أُغلقت النافذة، أوقف «إغلاق النافذة يخفيها بدل الخروج» في الإعدادات.",
+    "Keep running":
+        "استمر في العمل",
+    "Quit leolink":
+        "إنهاء ‏leolink",
+    "Don't show this again":
+        "لا تعرض هذا مجددًا",
     "Show the whole picture": "عرض الصورة كاملة",
     "Configuration not readable": "تعذّرت قراءة الإعدادات",
     "%1 could not be read. It was kept as %2, and leolink started without it.":
@@ -373,8 +384,6 @@ STRINGS: dict[str, str] = {
     "Could not run the motion command for %1":
         "تعذّر تنفيذ أمر الحركة الخاص بـ %1",
     "leolink is still running": "‏leolink ما زال يعمل",
-    "Cameras keep recording. Use the tray icon to come back.":
-        "تواصل الكاميرات التسجيل. استخدم أيقونة منطقة التنبيه للعودة.",
     "Show window": "أظهر النافذة",
     "Cameras…": "كاميرات…",
     "Quit": "خروج",
@@ -1491,6 +1500,35 @@ STRINGS: dict[str, str] = {
         "أبقِها مفتوحة",
     "Close anyway":
         "أغلق على أي حال",
+    # ── added with the review fixes, 02Dec2026 ──
+    "Stopped.":
+        "أُوقف.",
+    "Asking %1 what it offers…":
+        "يجري سؤال %1 عمّا يقدّمه…",
+    "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
+        "تعذّر حفظ كلمة المرور الجديدة في حلقة مفاتيح النظام: %1\n\nأُبقيت في ملف الإعدادات بدلًا من ذلك.",
+    "leolink signs in to %1 as “%2”. Change its password?":
+        "يسجّل leolink الدخول إلى %1 باسم «%2». أتغيّر كلمة مروره؟",
+    "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":
+        "تأتي كلمة مرور هذه الكاميرا من أمر لا يستطيع leolink تغييره. حدّث أيضًا ما يقرؤه الأمر، وإلا سيُمنع leolink من الدخول.",
+    "leolink will sign in with the new password from now on.":
+        "سيسجّل leolink الدخول بكلمة المرور الجديدة من الآن فصاعدًا.",
+    "Schedule left as it is":
+        "تُركت الجدولة كما هي",
+    "MQTT broker is not keeping up; an older message for %1 was dropped.":
+        "وسيط MQTT لا يواكب؛ أُسقطت رسالة أقدم لـ %1.",
+    "Cannot save to %1: %2":
+        "تعذّر الحفظ في %1: %2",
+    "Report an event again when detection restarts":
+        "أبلغ عن الحدث مجددًا عند إعادة تشغيل الكشف",
+    "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
+        "تغيير إعدادات الكشف لكاميرا، أو طريقة فك ترميز الفيديو، يعيد تشغيل الكشف فيها. عند تفعيل هذا، تُعدّ الحركة الجارية منتهية ويبدأ حدث جديد — بالصورة والصوت والإجراءات. وعند إيقافه، تستمر ببساطة.",
+    "A file called %1 is already there.":
+        "يوجد ملف باسم %1 بالفعل.",
+    "The keyring would not give it up":
+        "لم تُسلّمها حلقة المفاتيح",
+    "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
+        "يُفترض أن يحفظ «%1» كلمة مروره في ملف الإعدادات، لكن حلقة المفاتيح لم تُسلّمها: %2\n\nاكتب كلمة المرور مجددًا.",
 }
 
 
@@ -1633,4 +1671,12 @@ PLURALS: dict[str, list[str]] = {
         'ما زالت الكاميرا تُبلغ عن %1 بعد %n دقائق.',
         'ما زالت الكاميرا تُبلغ عن %1 بعد %n دقيقة.',
         'ما زالت الكاميرا تُبلغ عن %1 بعد %n دقيقة.'],
+    "This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink's own app.": [
+        "تحفظ هذه الكاميرا جدولتها بصيغة لا يعرفها leolink (لا مدخلات بدل أسبوع من الساعات)، لذا تُركت كما هي. غيّرها في تطبيق Reolink نفسه.",
+        "تحفظ هذه الكاميرا جدولتها بصيغة لا يعرفها leolink (مدخل واحد بدل أسبوع من الساعات)، لذا تُركت كما هي. غيّرها في تطبيق Reolink نفسه.",
+        "تحفظ هذه الكاميرا جدولتها بصيغة لا يعرفها leolink (مدخلان بدل أسبوع من الساعات)، لذا تُركت كما هي. غيّرها في تطبيق Reolink نفسه.",
+        "تحفظ هذه الكاميرا جدولتها بصيغة لا يعرفها leolink (%n مدخلات بدل أسبوع من الساعات)، لذا تُركت كما هي. غيّرها في تطبيق Reolink نفسه.",
+        "تحفظ هذه الكاميرا جدولتها بصيغة لا يعرفها leolink (%n مدخلًا بدل أسبوع من الساعات)، لذا تُركت كما هي. غيّرها في تطبيق Reolink نفسه.",
+        "تحفظ هذه الكاميرا جدولتها بصيغة لا يعرفها leolink (%n مدخل بدل أسبوع من الساعات)، لذا تُركت كما هي. غيّرها في تطبيق Reolink نفسه.",
+    ],
 }

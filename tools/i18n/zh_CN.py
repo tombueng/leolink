@@ -5,6 +5,17 @@ from __future__ import annotations
 # Source string -> Simplified Chinese. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── closing to the tray (A9) ──
+    "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
+        "关闭窗口后 leolink 会在通知区域继续运行：摄像机继续录制，事件仍会通知你。",
+    "Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.":
+        "点击顶栏或通知区域中的图标可让窗口回来；其中的“退出”会结束 leolink。如果希望每次关闭窗口就退出，请在设置中关闭“关闭窗口时隐藏而不退出”。",
+    "Keep running":
+        "继续运行",
+    "Quit leolink":
+        "退出 leolink",
+    "Don't show this again":
+        "不再显示",
     "Show the whole picture": "显示完整画面",
     "Configuration not readable": "无法读取配置",
     "%1 could not be read. It was kept as %2, and leolink started without it.":
@@ -320,8 +331,6 @@ STRINGS: dict[str, str] = {
     "Motion detected": "侦测到移动",
     "Could not run the motion command for %1": "无法为 %1 执行移动命令",
     "leolink is still running": "leolink 仍在运行",
-    "Cameras keep recording. Use the tray icon to come back.":
-        "摄像机仍在录制。用通知区域的图标可以回来。",
     "Show window": "显示窗口",
     "Cameras…": "摄像机…",
     "Quit": "退出",
@@ -1317,6 +1326,35 @@ STRINGS: dict[str, str] = {
         "保持打开",
     "Close anyway":
         "仍然关闭",
+    # ── added with the review fixes, 02Dec2026 ──
+    "Stopped.":
+        "已停止。",
+    "Asking %1 what it offers…":
+        "正在询问 %1 支持哪些功能…",
+    "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
+        "无法把新密码保存到系统密钥环：%1\n\n已改为保存在配置文件中。",
+    "leolink signs in to %1 as “%2”. Change its password?":
+        "leolink 以“%2”的身份登录 %1。要修改这个账户的密码吗？",
+    "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":
+        "这台摄像机的密码来自一条命令，leolink 无法修改它。请同时更新该命令读取的内容，否则 leolink 将无法登录。",
+    "leolink will sign in with the new password from now on.":
+        "从现在起 leolink 将用新密码登录。",
+    "Schedule left as it is":
+        "时段保持不变",
+    "MQTT broker is not keeping up; an older message for %1 was dropped.":
+        "MQTT 代理处理不过来；已丢弃 %1 的一条较早消息。",
+    "Cannot save to %1: %2":
+        "无法保存到 %1：%2",
+    "Report an event again when detection restarts":
+        "侦测重启时重新报告事件",
+    "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
+        "修改摄像机的侦测设置或视频解码方式会让它的侦测重启。开启后，仍在进行的移动会被当作已结束，并开始一个新事件——包括截图、声音和动作。关闭时，它会继续下去。",
+    "A file called %1 is already there.":
+        "已经有一个名为 %1 的文件。",
+    "The keyring would not give it up":
+        "密钥环不肯交出密码",
+    "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
+        "“%1”应把密码保存在配置文件中，但密钥环不肯交出：%2\n\n请重新输入密码。",
 }
 
 
@@ -1363,4 +1401,7 @@ PLURALS: dict[str, list[str]] = {
         '摄像头已 %n 分钟没有响应。它可能仍在安装；请保持通电，稍后再查看。'],
     'The camera still reports %1 after %n minute(s).': [
         '%n 分钟后摄像头仍报告 %1。'],
+    "This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink's own app.": [
+        "这台摄像机以 leolink 不认识的格式保存时段（%n 项，而不是一周的小时表），因此保持不变。请在 Reolink 自己的应用中修改。",
+    ],
 }

@@ -4,6 +4,17 @@ from __future__ import annotations
 
 # Source string -> German. Plain text, no XML escaping: that is applied on write.
 STRINGS: dict[str, str] = {
+    # ── closing to the tray (A9) ──
+    "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
+        "Wenn Sie das Fenster schließen, läuft leolink im Systemabschnitt weiter: Die Kameras nehmen weiter auf, und Ereignisse erreichen Sie weiterhin.",
+    "Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.":
+        "Das Symbol in der oberen Leiste oder im Systemabschnitt holt das Fenster zurück; „Beenden“ dort beendet leolink. Damit leolink beim Schließen des Fensters immer beendet wird, schalten Sie in den Einstellungen „Schließen blendet das Fenster aus, statt zu beenden“ aus.",
+    "Keep running":
+        "Weiterlaufen lassen",
+    "Quit leolink":
+        "leolink beenden",
+    "Don't show this again":
+        "Nicht mehr anzeigen",
     "Show the whole picture": "Ganzes Bild zeigen",
     "Configuration not readable": "Konfiguration nicht lesbar",
     "%1 could not be read. It was kept as %2, and leolink started without it.":
@@ -433,9 +444,6 @@ STRINGS: dict[str, str] = {
     "Could not run the motion command for %1":
         "Der Bewegungsbefehl für %1 ließ sich nicht ausführen",
     "leolink is still running": "leolink läuft weiter",
-    "Cameras keep recording. Use the tray icon to come back.":
-        "Die Kameras nehmen weiter auf. Über das Symbol im Systemabschnitt "
-        "kommen Sie zurück.",
     "Show window": "Fenster anzeigen",
     "Cameras…": "Kameras…",
     "Quit": "Beenden",
@@ -1684,6 +1692,35 @@ STRINGS: dict[str, str] = {
         "Offen lassen",
     "Close anyway":
         "Trotzdem schließen",
+    # ── added with the review fixes, 02Dec2026 ──
+    "Stopped.":
+        "Angehalten.",
+    "Asking %1 what it offers…":
+        "Frage %1, was sie bietet…",
+    "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
+        "Das neue Passwort ließ sich nicht im Schlüsselbund des Systems speichern: %1\n\nEs wurde stattdessen in der Einstellungsdatei behalten.",
+    "leolink signs in to %1 as “%2”. Change its password?":
+        "leolink meldet sich bei %1 als „%2“ an. Dessen Passwort ändern?",
+    "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":
+        "Das Passwort dieser Kamera kommt aus einem Befehl, den leolink nicht ändern kann. Passen Sie auch an, was der Befehl liest, sonst wird leolink ausgesperrt.",
+    "leolink will sign in with the new password from now on.":
+        "leolink meldet sich von nun an mit dem neuen Passwort an.",
+    "Schedule left as it is":
+        "Zeitplan bleibt, wie er ist",
+    "MQTT broker is not keeping up; an older message for %1 was dropped.":
+        "Der MQTT-Broker kommt nicht hinterher; eine ältere Nachricht für %1 wurde verworfen.",
+    "Cannot save to %1: %2":
+        "Speichern unter %1 nicht möglich: %2",
+    "Report an event again when detection restarts":
+        "Ereignis erneut melden, wenn die Erkennung neu startet",
+    "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
+        "Ändern Sie die Erkennung einer Kamera oder die Videodekodierung, startet ihre Erkennung neu. Ist dies an, wird noch andauernde Bewegung dann als beendet gemeldet und beginnt ein neues Ereignis — mit Standbild, Ton und Aktionen. Ist es aus, läuft sie einfach weiter.",
+    "A file called %1 is already there.":
+        "Eine Datei namens %1 gibt es dort schon.",
+    "The keyring would not give it up":
+        "Der Schlüsselbund hat es nicht herausgegeben",
+    "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
+        "„%1“ soll sein Passwort in der Einstellungsdatei halten, aber der Schlüsselbund gab es nicht heraus: %2\n\nGeben Sie das Passwort erneut ein.",
 }
 
 
@@ -1738,4 +1775,8 @@ PLURALS: dict[str, list[str]] = {
     'The camera still reports %1 after %n minute(s).': [
         'Die Kamera meldet nach %n Minute immer noch %1.',
         'Die Kamera meldet nach %n Minuten immer noch %1.'],
+    "This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink's own app.": [
+        "Diese Kamera speichert ihren Zeitplan in einer Form, die leolink nicht kennt (%n Eintrag statt einer Woche in Stunden), daher bleibt er, wie er ist. Ändern Sie ihn in Reolinks eigener App.",
+        "Diese Kamera speichert ihren Zeitplan in einer Form, die leolink nicht kennt (%n Einträge statt einer Woche in Stunden), daher bleibt er, wie er ist. Ändern Sie ihn in Reolinks eigener App.",
+    ],
 }

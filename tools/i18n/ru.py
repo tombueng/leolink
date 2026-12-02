@@ -5,6 +5,17 @@ from __future__ import annotations
 # Source string -> Russian. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── closing to the tray (A9) ──
+    "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
+        "После закрытия окна leolink продолжает работать в области уведомлений: камеры продолжают запись, а события по-прежнему до вас доходят.",
+    "Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.":
+        "Значок в верхней панели или в области уведомлений возвращает окно; «Выход» там завершает leolink. Чтобы программа завершалась при каждом закрытии окна, отключите «Закрытие окна скрывает его, а не завершает программу» в настройках.",
+    "Keep running":
+        "Продолжить работу",
+    "Quit leolink":
+        "Выйти из leolink",
+    "Don't show this again":
+        "Больше не показывать",
     "Show the whole picture": "Показать изображение целиком",
     "Configuration not readable": "Конфигурация не читается",
     "%1 could not be read. It was kept as %2, and leolink started without it.":
@@ -393,9 +404,6 @@ STRINGS: dict[str, str] = {
     "Could not run the motion command for %1":
         "Не удалось выполнить команду при движении для %1",
     "leolink is still running": "leolink продолжает работать",
-    "Cameras keep recording. Use the tray icon to come back.":
-        "Камеры продолжают запись. Чтобы вернуться, воспользуйтесь значком в "
-        "области уведомлений.",
     "Show window": "Показать окно",
     "Cameras…": "Камеры…",
     "Quit": "Выход",
@@ -1557,6 +1565,35 @@ STRINGS: dict[str, str] = {
         "Оставить открытым",
     "Close anyway":
         "Всё равно закрыть",
+    # ── added with the review fixes, 02Dec2026 ──
+    "Stopped.":
+        "Остановлено.",
+    "Asking %1 what it offers…":
+        "Спрашиваем %1, что она умеет…",
+    "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
+        "Не удалось сохранить новый пароль в хранилище ключей системы: %1\n\nВместо этого он оставлен в файле настроек.",
+    "leolink signs in to %1 as “%2”. Change its password?":
+        "leolink входит в %1 как «%2». Сменить его пароль?",
+    "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":
+        "Пароль этой камеры берётся из команды, которую leolink изменить не может. Обновите и то, что читает команда, иначе leolink потеряет доступ.",
+    "leolink will sign in with the new password from now on.":
+        "Теперь leolink будет входить с новым паролем.",
+    "Schedule left as it is":
+        "Расписание оставлено как есть",
+    "MQTT broker is not keeping up; an older message for %1 was dropped.":
+        "Брокер MQTT не успевает; более старое сообщение для %1 отброшено.",
+    "Cannot save to %1: %2":
+        "Не удаётся сохранить в %1: %2",
+    "Report an event again when detection restarts":
+        "Снова сообщать о событии при перезапуске обнаружения",
+    "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
+        "Изменение настроек обнаружения камеры или декодирования видео перезапускает её обнаружение. Если включено, продолжающееся движение считается законченным и начинает новое событие — с кадром, звуком и действиями. Если выключено, оно просто продолжается.",
+    "A file called %1 is already there.":
+        "Файл с именем %1 уже есть.",
+    "The keyring would not give it up":
+        "Хранилище ключей его не отдало",
+    "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
+        "«%1» должна хранить пароль в файле настроек, но хранилище ключей его не отдало: %2\n\nВведите пароль ещё раз.",
 }
 
 
@@ -1645,4 +1682,9 @@ PLURALS: dict[str, list[str]] = {
         'Через %n минуту камера всё ещё сообщает %1.',
         'Через %n минуты камера всё ещё сообщает %1.',
         'Через %n минут камера всё ещё сообщает %1.'],
+    "This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink's own app.": [
+        "Эта камера хранит расписание в виде, который leolink не знает (%n запись вместо недели по часам), поэтому оно оставлено как есть. Измените его в приложении Reolink.",
+        "Эта камера хранит расписание в виде, который leolink не знает (%n записи вместо недели по часам), поэтому оно оставлено как есть. Измените его в приложении Reolink.",
+        "Эта камера хранит расписание в виде, который leolink не знает (%n записей вместо недели по часам), поэтому оно оставлено как есть. Измените его в приложении Reolink.",
+    ],
 }

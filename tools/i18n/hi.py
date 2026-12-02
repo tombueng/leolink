@@ -5,6 +5,17 @@ from __future__ import annotations
 # Source string -> Hindi. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── closing to the tray (A9) ──
+    "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
+        "खिड़की बंद करने पर भी leolink सूचना क्षेत्र में चलता रहता है: कैमरे रिकॉर्ड करते रहते हैं और घटनाएँ आप तक पहुँचती रहती हैं।",
+    "Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.":
+        "ऊपरी पट्टी या सूचना क्षेत्र में उसका चिह्न खिड़की वापस लाता है; वहाँ “बाहर निकलें” leolink को बंद करता है। हर बार खिड़की बंद होने पर बाहर निकलने के लिए, सेटिंग्स में “खिड़की बंद करने पर बाहर निकलने के बजाय उसे छिपाएँ” बंद करें।",
+    "Keep running":
+        "चलने दें",
+    "Quit leolink":
+        "leolink से बाहर निकलें",
+    "Don't show this again":
+        "यह फिर न दिखाएँ",
     "Show the whole picture": "पूरा चित्र दिखाएँ",
     "Configuration not readable": "कॉन्फ़िगरेशन पढ़ा नहीं जा सका",
     "%1 could not be read. It was kept as %2, and leolink started without it.":
@@ -388,9 +399,6 @@ STRINGS: dict[str, str] = {
     "Could not run the motion command for %1":
         "%1 के लिए गति-आदेश नहीं चलाया जा सका",
     "leolink is still running": "leolink अब भी चल रहा है",
-    "Cameras keep recording. Use the tray icon to come back.":
-        "कैमरे रिकॉर्ड करते रहेंगे। लौटने के लिए सूचना क्षेत्र के चिह्न का "
-        "उपयोग करें।",
     "Show window": "खिड़की दिखाएँ",
     "Cameras…": "कैमरे…",
     "Quit": "बाहर निकलें",
@@ -1538,6 +1546,35 @@ STRINGS: dict[str, str] = {
         "खुली रखें",
     "Close anyway":
         "फिर भी बंद करें",
+    # ── added with the review fixes, 02Dec2026 ──
+    "Stopped.":
+        "रोका गया।",
+    "Asking %1 what it offers…":
+        "%1 से पूछा जा रहा है कि वह क्या-क्या देता है…",
+    "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
+        "नया पासवर्ड सिस्टम कीरिंग में सहेजा नहीं जा सका: %1\n\nउसे इसके बजाय सेटिंग फ़ाइल में रखा गया है।",
+    "leolink signs in to %1 as “%2”. Change its password?":
+        "leolink %1 में “%2” के रूप में साइन इन करता है। इसका पासवर्ड बदलें?",
+    "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":
+        "इस कैमरे का पासवर्ड एक कमांड से आता है, जिसे leolink नहीं बदल सकता। कमांड जो पढ़ता है उसे भी बदलें, वरना leolink बाहर रह जाएगा।",
+    "leolink will sign in with the new password from now on.":
+        "अब से leolink नए पासवर्ड से साइन इन करेगा।",
+    "Schedule left as it is":
+        "समय-सारणी जैसी थी वैसी छोड़ी गई",
+    "MQTT broker is not keeping up; an older message for %1 was dropped.":
+        "MQTT ब्रोकर साथ नहीं दे पा रहा; %1 का एक पुराना संदेश छोड़ दिया गया।",
+    "Cannot save to %1: %2":
+        "%1 में सहेजा नहीं जा सका: %2",
+    "Report an event again when detection restarts":
+        "पहचान फिर शुरू होने पर घटना दोबारा बताएँ",
+    "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
+        "किसी कैमरे की पहचान की सेटिंग या वीडियो डिकोडिंग बदलने से उसकी पहचान फिर से शुरू होती है। यह चालू हो तो चल रही हलचल को तब समाप्त माना जाता है और नई घटना शुरू होती है — तस्वीर, ध्वनि और कार्रवाइयों समेत। बंद हो तो वह बस चलती रहती है।",
+    "A file called %1 is already there.":
+        "%1 नाम की फ़ाइल पहले से मौजूद है।",
+    "The keyring would not give it up":
+        "कीरिंग ने इसे नहीं लौटाया",
+    "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
+        "“%1” को अपना पासवर्ड सेटिंग फ़ाइल में रखना है, पर कीरिंग ने उसे नहीं लौटाया: %2\n\nपासवर्ड फिर से लिखें।",
 }
 
 
@@ -1606,4 +1643,8 @@ PLURALS: dict[str, list[str]] = {
     'The camera still reports %1 after %n minute(s).': [
         '%n मिनट बाद भी कैमरा %1 बता रहा है।',
         '%n मिनट बाद भी कैमरा %1 बता रहा है।'],
+    "This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink's own app.": [
+        "यह कैमरा अपनी समय-सारणी ऐसे रूप में रखता है जिसे leolink नहीं जानता (हफ़्ते के घंटों की जगह %n प्रविष्टि), इसलिए उसे जैसा है वैसा छोड़ा गया है। उसे Reolink के अपने ऐप में बदलें।",
+        "यह कैमरा अपनी समय-सारणी ऐसे रूप में रखता है जिसे leolink नहीं जानता (हफ़्ते के घंटों की जगह %n प्रविष्टियाँ), इसलिए उसे जैसा है वैसा छोड़ा गया है। उसे Reolink के अपने ऐप में बदलें।",
+    ],
 }
