@@ -9,6 +9,8 @@
 class QProcess;
 class QTimer;
 
+class TestRecording;
+
 namespace leolink {
 
 struct CameraConfig;
@@ -31,6 +33,8 @@ struct CameraConfig;
 /// processor time and is bit-identical to what the camera sent.
 class SegmentBuffer : public QObject {
     Q_OBJECT
+    /// Reads segments() to check what the names are taken to mean.
+    friend class ::TestRecording;
 
 public:
     explicit SegmentBuffer(QObject *parent = nullptr);
@@ -78,7 +82,8 @@ private:
         QString path;
         QDateTime start;
     };
-    /// Every segment on disk, oldest first, times taken from the names.
+    /// Every segment on disk, oldest first, times taken from the names: UTC
+    /// for "seg-…Z.mkv", local time for the names written before that.
     QList<Segment> segments() const;
     void startProcess();
 

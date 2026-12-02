@@ -1,6 +1,8 @@
 // The buffer behind motion recordings, and the detectors, against real ffmpeg.
 
 #include <QFile>
+#include <QFileInfo>
+#include <QTimeZone>
 #include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -31,12 +33,23 @@ CameraConfig fileCamera(const QString &path)
     return c;
 }
 
-QString segment(const QTemporaryDir &dir, const QDateTime &start)
+/// A segment that began at `start`, named as the buffer names them now (in
+/// UTC, with a Z) or as it did before (local time), and last written
+/// `writtenAgo` seconds ago — by default when the next would have started.
+QString segment(const QTemporaryDir &dir, const QDateTime &start, bool utc = true,
+                int writtenAgo = -1)
 {
-    const QString path = dir.filePath(
-        QStringLiteral("seg-%1.mkv").arg(start.toString(QStringLiteral("yyyyMMdd-HHmmss"))));
+    const QString stamp = utc ? start.toUTC().toString(QStringLiteral("yyyyMMdd-HHmmss")) + 'Z'
+                              : start.toLocalTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+    const QString path = dir.filePath(QStringLiteral("seg-%1.mkv").arg(stamp));
     QFile file(path);
-    return file.open(QIODevice::WriteOnly) ? path : QString();
+    if (!file.open(QIODevice::WriteOnly))
+        return {};
+    const QDateTime written = writtenAgo >= 0
+                                  ? QDateTime::currentDateTime().addSecs(-writtenAgo)
+                                  : start.addSecs(6);
+    file.setFileTime(written, QFileDevice::FileModificationTime);
+    return path;
 }
 
 bool ffmpeg(const QStringList &args)
@@ -81,6 +94,72 @@ private slots:
         b.buffer.prune();
         QVERIFY(!QFile::exists(old));
         QVERIFY(QFile::exists(older));   // runs until the newest, inside the retention
+        QVERIFY(QFile::exists(newest));
+    }
+
+    /// Named in UTC, so a name says when a segment began whatever the local
+    /// clock did since. Before, they were named in local time, and at the
+    /// autumn change the hour repeated: a segment written in the second pass
+    /// was named as if older than the ones from the first, and pruned as
+    /// old, the one being written included.
+    void segmentsAreNamedAndReadInUtc()
+    {
+        Buffer b;
+        const QDateTime now = QDateTime::currentDateTimeUtc();
+        const QString utcName = segment(b.dir, now.addSecs(-120));
+        const QString localName = segment(b.dir, now.addSecs(-60), false);
+        QVERIFY(QFileInfo(utcName).completeBaseName().endsWith(QLatin1Char('Z')));
+        const auto all = b.buffer.segments();
+        QCOMPARE(all.size(), 2);
+        // Each read as what it is, and in the order they began.
+        QCOMPARE(all.at(0).path, utcName);
+        QCOMPARE(all.at(0).start.toSecsSinceEpoch(), now.addSecs(-120).toSecsSinceEpoch());
+        QCOMPARE(all.at(1).path, localName);
+        QCOMPARE(all.at(1).start.toSecsSinceEpoch(), now.addSecs(-60).toSecsSinceEpoch());
+    }
+
+    /// A UTC name whose digits fall in the hour this machine's clock skips in
+    /// spring — a time that does not exist locally — is still read as the
+    /// moment it names. Read as local time first, it was dropped, and the
+    /// segment neither pruned nor found for a clip.
+    void utcNameInsideTheLocalGapIsRead()
+    {
+        const QTimeZone here = QTimeZone::systemTimeZone();
+        const QDateTime soon = QDateTime::currentDateTimeUtc();
+        QTimeZone::OffsetData gap = here.nextTransition(soon.addYears(-1));
+        while (gap.atUtc.isValid() && gap.atUtc < soon.addYears(1) &&
+               gap.offsetFromUtc <= here.offsetFromUtc(gap.atUtc.addSecs(-1)))
+            gap = here.nextTransition(gap.atUtc);   // the spring one: clocks go forward
+        if (!gap.atUtc.isValid() || gap.atUtc >= soon.addYears(1))
+            QSKIP("this machine's time zone has no clock change");
+
+        // The UTC digits that, read as local wall time, fall in the gap.
+        const int skipped = gap.offsetFromUtc - here.offsetFromUtc(gap.atUtc.addSecs(-1));
+        const QDateTime wall = gap.atUtc.toTimeZone(here).addSecs(-skipped / 2);
+        const QDateTime named(wall.date(), wall.time(), QTimeZone::utc());
+
+        Buffer b;
+        const QString path = segment(b.dir, named);
+        const auto all = b.buffer.segments();
+        QCOMPARE(all.size(), 1);
+        QCOMPARE(all.first().path, path);
+        QCOMPARE(all.first().start.toSecsSinceEpoch(), named.toSecsSinceEpoch());
+    }
+
+    /// A file still being written is never pruned, whatever its name claims:
+    /// as the autumn change made a fresh segment's name look an hour old.
+    void aSegmentBeingWrittenIsKept()
+    {
+        Buffer b;
+        const QDateTime now = QDateTime::currentDateTime();
+        const QString written = segment(b.dir, now.addSecs(-7200), true, 1);   // just written
+        const QString old = segment(b.dir, now.addSecs(-3600));
+        const QString later = segment(b.dir, now.addSecs(-1800));
+        const QString newest = segment(b.dir, now.addSecs(-30));
+        b.buffer.prune();
+        QVERIFY(QFile::exists(written));
+        QVERIFY(!QFile::exists(old));   // expired, and the one after it too
+        QVERIFY(QFile::exists(later));  // runs until the newest, inside the retention
         QVERIFY(QFile::exists(newest));
     }
 

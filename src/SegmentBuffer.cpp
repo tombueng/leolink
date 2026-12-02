@@ -1,10 +1,13 @@
 #include "SegmentBuffer.h"
 
+#include <algorithm>
 #include <csignal>
 
 #include <QDir>
 #include <QFileInfo>
 #include <QProcess>
+#include <QTimeZone>
+#include <QProcessEnvironment>
 #include <QStandardPaths>
 #include <QTemporaryFile>
 #include <QTimer>
@@ -27,6 +30,12 @@ QString ffmpegPath()
 
 /// Segments are named by the moment they start, which is the only reason the
 /// buffer can answer "what did you have at 21:42" without opening a file.
+///
+/// In UTC, marked by a trailing Z. Local time repeats an hour every autumn:
+/// the segments written in the second pass through it were named before the
+/// ones from the first, so they sorted wrong, and pruning took them — the
+/// one being written included — for old. Names without the Z were written
+/// before this and are read as local time.
 const char *kStamp = "yyyyMMdd-HHmmss";
 /// Bounds the disk an event that never ends can use.
 constexpr qint64 kMaxHoldSeconds = 3600;
@@ -114,9 +123,13 @@ void SegmentBuffer::startProcess()
     m_process = new QProcess(this);
     dieWithParent(m_process);
 
-    // ffmpeg fills the stamp in itself, once per segment.
+    // ffmpeg fills the stamp in itself, once per segment, from its own clock:
+    // told it is in UTC, it names them in UTC.
     const QString target =
-        m_settings.directory + QStringLiteral("/seg-%Y%m%d-%H%M%S.mkv");
+        m_settings.directory + QStringLiteral("/seg-%Y%m%d-%H%M%SZ.mkv");
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("TZ"), QStringLiteral("UTC"));
+    m_process->setProcessEnvironment(environment);
 
     // Asked for again on every start: a Baichuan stream that ended, because
     // the camera went away, is replaced by a new one on another port.
@@ -215,14 +228,26 @@ QList<SegmentBuffer::Segment> SegmentBuffer::segments() const
         dir.entryInfoList({kPattern()}, QDir::Files, QDir::Name);
     out.reserve(files.size());
     for (const QFileInfo &info : files) {
-        // seg-20260801-214206.mkv
-        const QString stamp = info.completeBaseName().mid(4);
+        // seg-20260801-214206Z.mkv, or seg-20260801-214206.mkv from before.
+        QString stamp = info.completeBaseName().mid(4);
+        const bool utc = stamp.endsWith(QLatin1Char('Z'));
+        if (utc)
+            stamp.chop(1);
+        // A UTC name is read as UTC from the start. Read as local time first,
+        // a stamp inside the hour the local clock skips in spring is a time
+        // that does not exist there: rejected, or moved an hour.
         const QDateTime start =
-            QDateTime::fromString(stamp, QLatin1String(kStamp));
+            utc ? QDateTime(QDate::fromString(stamp.left(8), QStringLiteral("yyyyMMdd")),
+                            QTime::fromString(stamp.mid(9), QStringLiteral("HHmmss")),
+                            QTimeZone::utc())
+                : QDateTime::fromString(stamp, QLatin1String(kStamp));
         if (start.isValid())
             out.append({info.absoluteFilePath(), start});
     }
-    // Sorted by name, which for this stamp is sorted by time.
+    // By the moment each began, not by name: the two kinds of name do not
+    // sort together.
+    std::stable_sort(out.begin(), out.end(),
+                     [](const Segment &a, const Segment &b) { return a.start < b.start; });
     return out;
 }
 
@@ -242,6 +267,12 @@ void SegmentBuffer::prune()
         // long before it will end.
         if (i + 1 >= all.size())
             break;
+        // Nor any file still being written, whatever its name says. A name
+        // is only a claim about when a segment began; that the file changed
+        // a moment ago is a fact about it.
+        if (QFileInfo(all.at(i).path).lastModified().secsTo(now)
+            < m_settings.segmentSeconds + 60)
+            continue;
         // A segment is only past once the one after it has also expired,
         // otherwise the moment the cutoff falls inside a segment its whole
         // span disappears.
