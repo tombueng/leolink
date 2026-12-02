@@ -381,6 +381,51 @@ reads from somewhere already unlocked. leolink says so rather than failing
 quietly — if the keyring will not answer when the password is wanted, the log
 says which camera and why.
 
+#### What the rest of the computer can see
+
+Wherever the password is kept, leolink has to hand it to the camera, and on the
+way some of it is visible to other users of the same computer:
+
+- **The log does not hold it.** Passwords and session tokens are blanked out
+  of every line, wherever they came from, before anything is written. A
+  password shorter than four characters is the exception: blanking it would
+  blank ordinary words too.
+- **The pictures on screen do not expose it.** The player runs inside leolink,
+  and a camera on Baichuan is re-served to it on `127.0.0.1` with no password
+  at all. That relay asks for none either, so another user of the computer who
+  finds its port can watch the picture, though not learn the password.
+- **Recording, the recording buffer, and motion and sound detection do.** Each
+  runs as an `ffmpeg` process, and for a camera on RTSP or HTTP-FLV its address
+  includes the user and password (`rtsp://admin:…@camera/…`), as does a
+  custom address with a password written into it. On Linux any
+  user of the computer can read another user's command lines — with `ps`, for
+  instance. A camera on Baichuan is not affected: its `ffmpeg` reads the
+  `127.0.0.1` relay.
+- **Playing a recording from the camera's card** starts `mpv` with the
+  camera's session token in its address, valid for the session's lease
+  (usually an hour). Without `mpv`, leolink shows that address, token and all,
+  so it can be opened in another player.
+
+On a computer only you use, none of this matters. On a shared one, Linux can
+hide each user's processes from the others: mount `/proc` with `hidepid=2`
+(`sudo mount -o remount,hidepid=2 /proc` to try it; an entry in `/etc/fstab`
+to keep it). Some system services need a group exempted with `gid=`; your
+distribution's notes say which. This is how `ffmpeg` is used by every recorder
+that runs it as a separate program; ffmpeg itself has no way to read an
+address from a file. A future version may serve every camera through a relay
+on `127.0.0.1`, as it already does for Baichuan, which would end this.
+
+#### Encrypted, but not verified
+
+A camera reached over HTTPS — the E1 Zoom, for one — is talked to over an
+encrypted connection, but its certificate is not checked. Reolink cameras ship
+a self-signed certificate, the same generic one on every camera, so there is
+nothing to check it against. The encryption keeps someone listening on the
+network from reading the traffic. It does not stop someone on the network who
+can pretend to be the camera: leolink would sign in to them instead, and so
+hand them the password. Keep cameras on a network you trust — a separate VLAN
+is the usual way.
+
 ### Tray
 
 The tray icon is optional, and closing or minimising can hide the window to it
@@ -586,6 +631,13 @@ in place, but nobody has worked out the messages yet.
 never run against a camera with a modem. Nothing there can do damage: a command
 the camera does not know is simply refused. But it may equally show an empty
 screen. The capability list described above is what would let it be finished.
+
+**Passwords on shared computers** reach `ffmpeg` on its command line for
+cameras on RTSP or HTTP-FLV, where other users can read them — see
+[What the rest of the computer can see](#what-the-rest-of-the-computer-can-see).
+
+**Camera certificates** are not verified over HTTPS — see
+[Encrypted, but not verified](#encrypted-but-not-verified).
 
 **Weekly schedules** are 7×24 and the editor labels the first row Monday. Which
 weekday the camera itself counts from could not be established here: the value
