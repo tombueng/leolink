@@ -351,7 +351,7 @@ void SegmentBuffer::extract(const QDateTime &from, const QDateTime &to,
         QStringLiteral("-t"), QString::number(duration, 'f', 3),
         QStringLiteral("-c"), QStringLiteral("copy"),
         QStringLiteral("-f"), QStringLiteral("matroska"),
-        QStringLiteral("-y"), outPath,
+        QStringLiteral("-n"), outPath,
     };
 
     auto *cut = new QProcess(this);

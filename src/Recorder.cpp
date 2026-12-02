@@ -49,6 +49,16 @@ bool Recorder::start(const CameraConfig &camera, const QString &path)
     if (isRecording())
         return false;
 
+    // Never onto a file that is there already. ffmpeg would refuse (-n), but
+    // the end of the recording is judged by the file existing, so the other
+    // file would be reported as this recording.
+    if (QFileInfo::exists(path)) {
+        LEO_ERROR(Record, camera.label(),
+                  QStringLiteral("Not recording over %1, which exists").arg(path));
+        emit failed(tr("A file called %1 is already there.").arg(QFileInfo(path).fileName()));
+        return false;
+    }
+
     const QString ffmpeg = ffmpegPath();
     if (ffmpeg.isEmpty()) {
         LEO_ERROR(Record, camera.label(),
@@ -88,7 +98,7 @@ bool Recorder::start(const CameraConfig &camera, const QString &path)
         // Matroska survives an abrupt end; MP4 needs its index written on
         // close and is worthless if the machine loses power mid-recording.
         QStringLiteral("-f"), QStringLiteral("matroska"),
-        QStringLiteral("-y"), path,
+        QStringLiteral("-n"), path,
     };
 
     m_label = camera.label();

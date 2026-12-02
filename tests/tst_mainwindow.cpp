@@ -5,6 +5,8 @@
 #include <QAbstractButton>
 #include <QCheckBox>
 #include <QFile>
+#include <QFileInfo>
+#include <QDir>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -259,6 +261,94 @@ private slots:
         QCOMPARE(logged().last(), QStringLiteral("motion off"));
         QTRY_VERIFY_WITH_TIMEOUT(!window.isRecording(a), 12000);
         QVERIFY(!window.m_eventSources.contains(a));
+    }
+
+    /// Two cameras with the same name — or "Front Door" and "Front/Door",
+    /// which spelled the same once made safe for a path — wrote the same
+    /// recording file and pruned one archive folder between them, and ffmpeg
+    /// overwrote without asking. Names now carry the camera's id, a second
+    /// recording in the same second gets its own number, and an archive
+    /// folder from before moves to the new name when it was one camera's.
+    void camerasDoNotShareFiles()
+    {
+        writeConfig();
+        MainWindow window;
+        CameraConfig &a = window.m_config.cameras[0];
+        CameraConfig &b = window.m_config.cameras[1];
+        a.name = QStringLiteral("Front Door");
+        b.name = QStringLiteral("Front/Door");
+
+        QVERIFY(window.recordingPathFor(a) != window.recordingPathFor(b));
+        QVERIFY(window.continuousDirFor(a) != window.continuousDirFor(b));
+
+        // The same camera twice within a second.
+        const QString first = window.recordingPathFor(a);
+        QFile taken(first);
+        QVERIFY(taken.open(QIODevice::WriteOnly));
+        taken.close();
+        const QString second = window.recordingPathFor(a);
+        QVERIFY2(second != first, qPrintable(second));
+        QVERIFY(!QFileInfo::exists(second));
+        QFile::remove(first);
+
+        // A recording the buffer will cut at the end of an event has its name
+        // from the start, and no file yet; a manual one beside it is not
+        // given the same name.
+        const QString reserved = window.recordingPathFor(a);
+        window.m_bufferedPath.insert(a.id, reserved);
+        QVERIFY(window.recordingPathFor(a) != reserved);
+        window.m_bufferedPath.remove(a.id);
+
+        // An archive folder from before: one camera's is moved over...
+        const QString root = window.m_config.effectiveRecordDir() + QStringLiteral("/continuous/");
+        b.name = QStringLiteral("Garage");
+        QVERIFY(QDir().mkpath(root + QStringLiteral("Garage")));
+        window.adoptOldContinuousDir(b);
+        QVERIFY(QFileInfo(window.continuousDirFor(b)).isDir());
+        QVERIFY(!QFileInfo::exists(root + QStringLiteral("Garage")));
+
+        // ...one that two cameras of the same name shared is not moved. Nothing
+        // writes to it any more, so it is pruned here: a segment goes once the
+        // longer of the two retentions has passed since it ended, and the
+        // folder goes once it is empty.
+        b.name = a.name;
+        a.continuousRetentionHours = 2;
+        b.continuousRetentionHours = 10;
+        QVERIFY(QDir().mkpath(root + QStringLiteral("Front_Door")));
+        const QDateTime now = QDateTime::currentDateTime();
+        const auto segment = [&](const QString &name, qint64 ageHours) {
+            const QString path = root + QStringLiteral("Front_Door/") + name;
+            QFile file(path);
+            if (!file.open(QIODevice::WriteOnly))
+                return QString();
+            file.setFileTime(now.addSecs(-ageHours * 3600),
+                             QFileDevice::FileModificationTime);
+            return path;
+        };
+        const QString expired = segment(QStringLiteral("seg-20260101-000000.mkv"), 11);
+        const QString kept = segment(QStringLiteral("seg-20260101-010000.mkv"), 5);
+        QVERIFY(!expired.isEmpty() && !kept.isEmpty());
+        window.adoptOldContinuousDir(a);
+        QVERIFY(QFileInfo(root + QStringLiteral("Front_Door")).isDir());
+        QVERIFY(!QFileInfo::exists(window.continuousDirFor(a)));
+        QVERIFY(!QFileInfo::exists(expired));
+        QVERIFY2(QFileInfo::exists(kept), "pruned by the shorter retention");
+        QFile keptFile(kept);
+        QVERIFY(keptFile.open(QIODevice::Append));
+        keptFile.setFileTime(now.addSecs(-11 * 3600), QFileDevice::FileModificationTime);
+        keptFile.close();
+        window.adoptOldContinuousDir(b);
+        QVERIFY(!QFileInfo::exists(root + QStringLiteral("Front_Door")));
+
+        // A camera named like another's new folder finds that camera's live
+        // archive where its own old one would be, and leaves it.
+        b.name = QStringLiteral("Front Door");
+        a.name = QStringLiteral("Garage");
+        const QString live = window.continuousDirFor(a);
+        QVERIFY(QDir().mkpath(live));
+        b.name = QFileInfo(live).fileName();
+        window.adoptOldContinuousDir(b);
+        QVERIFY(QFileInfo(live).isDir());
     }
 
     void togglingTheFrameLeavesEverythingRunning()

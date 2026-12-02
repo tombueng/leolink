@@ -14,6 +14,7 @@
 #include "ProcessUtil.h"
 #include "Config.h"
 #include "MotionDetector.h"
+#include "Recorder.h"
 #include "SegmentBuffer.h"
 
 using leolink::AudioDetector;
@@ -266,6 +267,27 @@ private slots:
         QVERIFY(heardIt);   // the click was there to be heard
         QCOMPARE(sound.size(), 0);
         detector.stop();
+    }
+
+    /// A recorder is never started onto a file already there. ffmpeg would
+    /// refuse to write it, but the recording's end is judged by the file
+    /// existing, so the other file was reported as this recording.
+    void recorderWillNotTakeAnExistingFile()
+    {
+        QTemporaryDir dir;
+        const QString existing = dir.filePath(QStringLiteral("taken.mkv"));
+        QFile f(existing);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("someone else's");
+        f.close();
+
+        leolink::Recorder recorder;
+        QSignalSpy failed(&recorder, &leolink::Recorder::failed);
+        QVERIFY(!recorder.start(fileCamera(dir.filePath(QStringLiteral("in.mkv"))), existing));
+        QCOMPARE(failed.size(), 1);
+        QVERIFY(!recorder.isRecording());
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll(), QByteArray("someone else's"));
     }
 
     /// The time limit on ffmpeg's reads, by protocol and ffmpeg version. In

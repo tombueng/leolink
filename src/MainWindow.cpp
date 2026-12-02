@@ -101,6 +101,17 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Keep the history from growing without bound on a machine left running.
     m_eventLog->prune(90);
+    // An old archive folder that same-named cameras shared has no buffer to
+    // prune it; it is looked at again each hour until it is gone.
+    auto *oldArchives = new QTimer(this);
+    oldArchives->setInterval(std::chrono::hours(1));
+    connect(oldArchives, &QTimer::timeout, this, [this] {
+        for (const CameraConfig &camera : m_config.active()) {
+            if (camera.continuousRecording)
+                adoptOldContinuousDir(camera);
+        }
+    });
+    oldArchives->start();
     LEO_INFO(App, QString(),
              QStringLiteral("%1 camera(s) configured, %2 active, decoder=%3, "
                             "low latency=%4")
@@ -1481,6 +1492,7 @@ void MainWindow::reconcileBuffers()
             // The archive doubles as the pre-roll buffer, so one connection
             // serves both. Its files are minutes long because a day of
             // six-second segments is a folder nobody can use.
+            adoptOldContinuousDir(camera);
             settings.directory = continuousDirFor(camera);
             settings.segmentSeconds =
                 qBound(1, camera.continuousSegmentMinutes, 60) * 60;
@@ -1633,7 +1645,7 @@ QString MainWindow::activeRecording(const QString &cameraId) const
     return recorder && recorder->isRecording() ? recorder->path() : QString();
 }
 
-QString MainWindow::safeName(const CameraConfig &camera)
+QString MainWindow::labelForPath(const CameraConfig &camera)
 {
     QString safe = camera.label();
     // A camera called "Front / Drive" would otherwise become a directory.
@@ -1642,16 +1654,41 @@ QString MainWindow::safeName(const CameraConfig &camera)
     return safe;
 }
 
+QString MainWindow::safeName(const CameraConfig &camera)
+{
+    QString id = camera.id.left(8);
+    id.replace(QRegularExpression(QStringLiteral("[^\\w.-]")), QStringLiteral("_"));
+    return labelForPath(camera) + QLatin1Char('-') + id;
+}
+
 QString MainWindow::recordingPathFor(const CameraConfig &camera) const
 {
     const QString dir = m_config.effectiveRecordDir();
     if (!QDir().mkpath(dir))
         return {};
 
-    return QStringLiteral("%1/%2-%3.mkv")
-        .arg(dir, safeName(camera),
-             QDateTime::currentDateTime().toString(
-                 QStringLiteral("yyyyMMdd-HHmmss")));
+    // To the second, and one camera can start two recordings in one: a stop
+    // and a fresh start, or a manual one beside an event's. The second gets
+    // a number rather than the first's file.
+    const QString base = QStringLiteral("%1/%2-%3")
+                             .arg(dir, safeName(camera),
+                                  QDateTime::currentDateTime().toString(
+                                      QStringLiteral("yyyyMMdd-HHmmss")));
+    // Taken also when it is only spoken for: a recording made from the
+    // buffer has its name from the start of the event, and its file only
+    // once the event is over.
+    const auto taken = [this](const QString &candidate) {
+        if (QFileInfo::exists(candidate))
+            return true;
+        for (const QString &reserved : std::as_const(m_bufferedPath))
+            if (reserved == candidate)
+                return true;
+        return false;
+    };
+    QString path = base + QStringLiteral(".mkv");
+    for (int n = 2; taken(path); ++n)
+        path = QStringLiteral("%1-%2.mkv").arg(base).arg(n);
+    return path;
 }
 
 QString MainWindow::continuousDirFor(const CameraConfig &camera) const
@@ -1661,6 +1698,63 @@ QString MainWindow::continuousDirFor(const CameraConfig &camera) const
     // thousands of archive files in with them would bury the events.
     return m_config.effectiveRecordDir() + QStringLiteral("/continuous/") +
            safeName(camera);
+}
+
+void MainWindow::adoptOldContinuousDir(const CameraConfig &camera) const
+{
+    const QString root = m_config.effectiveRecordDir() + QStringLiteral("/continuous/");
+    const QString old = root + labelForPath(camera);
+    if (!QFileInfo(old).isDir())
+        return;
+    // A camera named like another's new folder ("Office-cam00001") would
+    // find that camera's live archive here.
+    for (const CameraConfig &other : m_config.cameras) {
+        if (continuousDirFor(other) == old)
+            return;
+    }
+    const auto retentionOf = [](const CameraConfig &c) {
+        return qint64(qBound(1, c.continuousRetentionHours, 720)) * 3600;
+    };
+    bool shared = false;
+    qint64 retention = retentionOf(camera);
+    for (const CameraConfig &other : m_config.cameras) {
+        if (other.id != camera.id && labelForPath(other) == labelForPath(camera)) {
+            shared = true;
+            retention = qMax(retention, retentionOf(other));
+        }
+    }
+
+    if (!shared) {
+        const QString now = continuousDirFor(camera);
+        if (QFileInfo::exists(now))
+            return;
+        if (QDir().rename(old, now))
+            LEO_INFO(Record, camera.label(),
+                     QStringLiteral("Archive folder renamed to %1").arg(now));
+        return;
+    }
+
+    // One that two cameras of the same name wrote into holds both their
+    // segments, and nothing here can tell them apart, so it stays where it
+    // is. Nothing writes to it any more, though, so nothing else would ever
+    // prune it: drop each segment once the longest retention of the cameras
+    // that shared it has passed since its last write (when it ended), so
+    // neither loses footage sooner than it asked. Once empty, it goes.
+    const QDateTime cutoff = QDateTime::currentDateTime().addSecs(-retention);
+    QDir dir(old);
+    int removed = 0;
+    const QFileInfoList files =
+        dir.entryInfoList({QStringLiteral("seg-*.mkv")}, QDir::Files);
+    for (const QFileInfo &file : files) {
+        if (file.lastModified() < cutoff && QFile::remove(file.absoluteFilePath()))
+            ++removed;
+    }
+    if (removed > 0)
+        LEO_DEBUG(Record, camera.label(),
+                  QStringLiteral("Dropped %1 expired segment(s) from %2").arg(removed).arg(old));
+    if (dir.isEmpty() && QDir().rmdir(old))
+        LEO_INFO(Record, camera.label(),
+                 QStringLiteral("Old shared archive folder %1 emptied and removed").arg(old));
 }
 
 void MainWindow::onRecordToggled(const QString &cameraId, bool recording)
@@ -1740,14 +1834,14 @@ QString MainWindow::captureEventStill(const CameraConfig &camera)
     if (!QDir().mkpath(dir))
         return {};
 
-    QString safe = camera.label();
-    safe.replace(QRegularExpression(QStringLiteral("[^\\w.-]")),
-                 QStringLiteral("_"));
-    const QString path =
-        QStringLiteral("%1/%2-%3.jpg")
-            .arg(dir, safe,
-                 QDateTime::currentDateTime().toString(
-                     QStringLiteral("yyyyMMdd-HHmmss")));
+    // A motion and a sound event in the same second each get their own.
+    const QString base = QStringLiteral("%1/%2-%3")
+                             .arg(dir, safeName(camera),
+                                  QDateTime::currentDateTime().toString(
+                                      QStringLiteral("yyyyMMdd-HHmmss")));
+    QString path = base + QStringLiteral(".jpg");
+    for (int n = 2; QFileInfo::exists(path); ++n)
+        path = QStringLiteral("%1-%2.jpg").arg(base).arg(n);
 
     return tile->saveScreenshot(path) ? path : QString();
 }
@@ -2404,11 +2498,8 @@ void MainWindow::snapshotAll()
 
     int saved = 0;
     for (auto it = m_tiles.cbegin(); it != m_tiles.cend(); ++it) {
-        QString safe = it.value()->config().label();
-        safe.replace(QRegularExpression(QStringLiteral("[^\\w.-]")),
-                     QStringLiteral("_"));
-        const QString path =
-            QStringLiteral("%1/%2-%3.jpg").arg(dir, safe, stamp);
+        const QString path = QStringLiteral("%1/%2-%3.jpg")
+                                 .arg(dir, safeName(it.value()->config()), stamp);
         if (it.value()->saveScreenshot(path))
             ++saved;
     }

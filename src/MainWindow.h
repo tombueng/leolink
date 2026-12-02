@@ -214,13 +214,23 @@ private:
     void scheduleRecordingStop(const CameraConfig &camera);
     /// Restores the window per Config::raiseMode.
     void raiseForEvent();
-    /// Builds a recording path for a camera: <recordDir>/<name>-<stamp>.mkv
+    /// Builds a recording path for a camera, <recordDir>/<name>-<stamp>.mkv,
+    /// that no file has yet.
     QString recordingPathFor(const CameraConfig &camera) const;
     /// Where a camera's round-the-clock archive lives:
     /// <recordDir>/continuous/<name>/
     QString continuousDirFor(const CameraConfig &camera) const;
-    /// The camera's name with anything a path would choke on replaced.
+    /// Moves a camera's archive from the folder it had before names carried
+    /// the camera's id, when that folder was its alone, so its segments are
+    /// still found and pruned. One that cameras of the same name shared stays,
+    /// and is pruned here by the longest of their retentions until empty.
+    void adoptOldContinuousDir(const CameraConfig &camera) const;
+    /// The camera's name with anything a path would choke on replaced, and
+    /// its id after it: two cameras can share a name, or two names one
+    /// spelling once "/" and " " are both "_", and their files must not.
     static QString safeName(const CameraConfig &camera);
+    /// The name alone, as files were named before.
+    static QString labelForPath(const CameraConfig &camera);
     /// Saves a still for the event log; returns the path, or empty on failure.
     QString captureEventStill(const CameraConfig &camera);
 
