@@ -66,6 +66,13 @@ private:
 
     Config m_config;
     int m_current{-1};
+    /// The camera the last Test was for. Its answers are about that camera,
+    /// whichever is selected by the time they come back.
+    QString m_testedId;
+    /// Where it is in the list now, or -1 if it has been removed since.
+    int testedIndex() const;
+    /// A Test result, said of the camera it is about.
+    void showTestResult(bool ok, const QString &text);
     /// Stops the form from writing back while it is being populated.
     bool m_loading{false};
 

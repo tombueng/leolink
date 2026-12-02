@@ -57,11 +57,8 @@ SettingsDialog::SettingsDialog(const Config &config, QWidget *parent)
     root->addWidget(tabs, 1);
     root->addWidget(buttons);
 
-    connect(m_tester, &ReolinkClient::testSucceeded, this, [this](const QString &s) {
-        m_testButton->setEnabled(true);
-        m_testResult->setText(QStringLiteral("✓ ") + s);
-        m_testResult->setStyleSheet(QStringLiteral("color:#27ae60;"));
-    });
+    connect(m_tester, &ReolinkClient::testSucceeded, this,
+            [this](const QString &s) { showTestResult(true, s); });
     connect(m_tester, &ReolinkClient::deviceIdentified,
             this, &SettingsDialog::onDeviceIdentified);
     connect(m_tester, &ReolinkClient::channelStatusReady,
@@ -74,11 +71,8 @@ SettingsDialog::SettingsDialog(const Config &config, QWidget *parent)
                 if (what == QLatin1String("channels"))
                     onNvrChannels({});
             });
-    connect(m_tester, &ReolinkClient::testFailed, this, [this](const QString &e) {
-        m_testButton->setEnabled(true);
-        m_testResult->setText(QStringLiteral("✗ ") + e);
-        m_testResult->setStyleSheet(QStringLiteral("color:#c0392b;"));
-    });
+    connect(m_tester, &ReolinkClient::testFailed, this,
+            [this](const QString &e) { showTestResult(false, e); });
 
     rebuildList();
     if (!m_config.cameras.isEmpty())
@@ -568,6 +562,7 @@ void SettingsDialog::onTest()
     // the cameras it now supports. Asked every time, since the address may
     // have changed since; on a LAN it takes a moment.
     const QString id = c.id;
+    m_testedId = id;
     const QString secret = c.secret();
     auto caps = std::make_shared<Capabilities>();
     QThread *worker = QThread::create([c, secret, caps] { *caps = CameraProbe::run(c, secret); });
@@ -590,6 +585,29 @@ void SettingsDialog::onTest()
 }
 
 // ── recorders ───────────────────────────────────────────────────────────────
+
+int SettingsDialog::testedIndex() const
+{
+    for (int i = 0; i < m_config.cameras.size(); ++i)
+        if (m_config.cameras.at(i).id == m_testedId)
+            return i;
+    return -1;
+}
+
+void SettingsDialog::showTestResult(bool ok, const QString &text)
+{
+    m_testButton->setEnabled(true);
+    const int tested = testedIndex();
+    // Said of the camera it is about: the selection may have moved on while
+    // the camera was asked, and a result shown under another camera's form
+    // reads as that one's.
+    QString line = (ok ? QStringLiteral("✓ ") : QStringLiteral("✗ ")) + text;
+    if (tested >= 0 && tested != m_current)
+        line = tr("%1: %2").arg(m_config.cameras.at(tested).label(), line);
+    m_testResult->setText(line);
+    m_testResult->setStyleSheet(ok ? QStringLiteral("color:#27ae60;")
+                                   : QStringLiteral("color:#c0392b;"));
+}
 
 void SettingsDialog::onDeviceIdentified(const QJsonObject &devInfo)
 {
@@ -628,9 +646,27 @@ void SettingsDialog::onNvrChannels(const QJsonArray &channels)
 
 void SettingsDialog::offerNvrChannels(const QJsonArray &channels)
 {
-    if (m_current < 0 || m_current >= m_config.cameras.size())
-        return;
-    const CameraConfig probed = m_config.cameras.at(m_current);
+    // The recorder that was tested, not whichever entry is selected now:
+    // taking that one's address and login made cameras of the wrong device.
+    // And whatever is in the form goes into its entry first, since the list
+    // is rebuilt below.
+    storeFromForm();
+    const int tested = testedIndex();
+    if (tested < 0)
+        return;   // removed while it was being asked
+    // How it was reached is what was tested, even if the form has been
+    // edited since: the channels are made with that address and login.
+    CameraConfig probed = m_config.cameras.at(tested);
+    const CameraConfig &asked = m_tester->camera();
+    if (asked.id == probed.id) {
+        probed.host = asked.host;
+        probed.user = asked.user;
+        probed.password = asked.password;
+        probed.passwordSource = asked.passwordSource;
+        probed.passwordCommand = asked.passwordCommand;
+        probed.baichuanPort = asked.baichuanPort;
+        probed.https = asked.https;
+    }
 
     // A channel already in the list is not offered again, so pressing Test on
     // a recorder that is fully set up asks nothing at all — and pressing it
@@ -638,7 +674,7 @@ void SettingsDialog::offerNvrChannels(const QJsonArray &channels)
     QSet<int> taken;
     for (int i = 0; i < m_config.cameras.size(); ++i) {
         const CameraConfig &c = m_config.cameras.at(i);
-        if (i != m_current && c.host == probed.host)
+        if (i != tested && c.host == probed.host)
             taken.insert(c.channel);
     }
 
@@ -753,7 +789,7 @@ void SettingsDialog::offerNvrChannels(const QJsonArray &channels)
 
         if (consumable && !consumed) {
             c.id = probed.id;
-            m_config.cameras[m_current] = c;
+            m_config.cameras[tested] = c;
             consumed = true;
         } else {
             c.id = Config::newId();

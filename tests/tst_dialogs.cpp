@@ -243,6 +243,93 @@ private slots:
             5000);
     }
 
+    /// A Test's answers are about the camera tested, whichever is selected
+    /// when they come back. Selecting another camera while a recorder was
+    /// being asked used to make the recorder's channels out of the other
+    /// one's address and login.
+    void testResultsStayWithTheTestedCamera()
+    {
+        FakeWebServer server([](const FakeWebServer::Request &request) {
+            const QString cmd = QJsonDocument::fromJson(request.body).array().first().toObject()
+                                    .value(QStringLiteral("cmd")).toString();
+            FakeWebServer::Response r;
+            if (cmd == QLatin1String("GetDevInfo")) {
+                r.body = QJsonDocument(QJsonArray{QJsonObject{
+                             {QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 0},
+                             {QStringLiteral("value"), QJsonObject{{QStringLiteral("DevInfo"),
+                                 QJsonObject{{QStringLiteral("model"), QStringLiteral("RLN8-410")},
+                                             {QStringLiteral("channelNum"), 2}}}}}}})
+                             .toJson();
+                return r;
+            }
+            if (cmd == QLatin1String("GetChannelstatus")) {
+                const QJsonArray status{
+                    QJsonObject{{QStringLiteral("channel"), 0}, {QStringLiteral("online"), 1},
+                                {QStringLiteral("name"), QStringLiteral("Drive")}},
+                    QJsonObject{{QStringLiteral("channel"), 1}, {QStringLiteral("online"), 1},
+                                {QStringLiteral("name"), QStringLiteral("Yard")}}};
+                r.body = QJsonDocument(QJsonArray{QJsonObject{
+                             {QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 0},
+                             {QStringLiteral("value"), QJsonObject{{QStringLiteral("status"), status},
+                                                                   {QStringLiteral("count"), 2}}}}})
+                             .toJson();
+                return r;
+            }
+            return httpCamera(request);
+        });
+
+        Config config;
+        CameraConfig recorder;
+        recorder.id = Config::newId();
+        recorder.host = QStringLiteral("192.0.2.20");
+        recorder.password = kPassword;
+        CameraConfig other;
+        other.id = Config::newId();
+        other.name = QStringLiteral("Porch");
+        other.host = QStringLiteral("192.0.2.21");
+        other.password = QStringLiteral("another-one");
+        config.cameras = {recorder, other};
+        SettingsDialog dialog{config};
+        dialog.show();
+        for (ReolinkClient *client : dialog.findChildren<ReolinkClient *>())
+            client->setNetwork(new RedirectingNetwork(server.port(), client));
+
+        // Accept the channel picker when it comes up, as a person would.
+        bool offered = false;
+        QTimer person;
+        connect(&person, &QTimer::timeout, &dialog, [&] {
+            auto *picker = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            if (picker && picker->windowTitle() == QLatin1String("Cameras on this recorder")) {
+                offered = true;
+                picker->accept();
+            }
+        });
+        person.start(50);
+
+        auto *list = dialog.findChild<QListWidget *>();
+        QVERIFY(list);
+        list->setCurrentRow(0);
+        button(&dialog, QStringLiteral("Test connection"))->click();
+        list->setCurrentRow(1);                  // on to the other camera meanwhile
+
+        QTRY_VERIFY_WITH_TIMEOUT(offered, 15000);
+        QTRY_VERIFY_WITH_TIMEOUT(list->count() >= 3, 5000);
+        const Config result = dialog.result();
+        int channels = 0;
+        for (const CameraConfig &c : result.cameras) {
+            if (c.name == QLatin1String("Drive") || c.name == QLatin1String("Yard")) {
+                ++channels;
+                QCOMPARE(c.host, recorder.host);   // the recorder's, not the porch's
+                QCOMPARE(c.password, kPassword);
+            }
+            if (c.id == other.id) {
+                QCOMPARE(c.host, other.host);      // and the porch left as it was
+                QCOMPARE(c.name, other.name);
+            }
+        }
+        QCOMPARE(channels, 2);
+    }
+
     // ── a camera's own settings, over Baichuan ──────────────────────────────
 
     /// An E1 Pro, which has no web server: the dialog opens on what the camera
