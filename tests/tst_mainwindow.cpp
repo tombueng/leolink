@@ -4,6 +4,8 @@
 
 #include <QAbstractButton>
 #include <QCheckBox>
+#include <QDialog>
+#include <QApplication>
 #include <QFile>
 #include <QFileInfo>
 #include <QDir>
@@ -28,6 +30,7 @@
 #include "MpvWidget.h"
 #include "Recorder.h"
 #include "ReolinkClient.h"
+#include "SettingsDialog.h"
 #include "VideoTile.h"
 
 using leolink::CameraConfig;
@@ -442,6 +445,41 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 7, 5000);
         QCOMPARE(logged().mid(5), (QStringList{QStringLiteral("motion off"),
                                                QStringLiteral("motion on")}));
+    }
+
+    /// The tray menu is outside every window, so an open dialog does not
+    /// stop it. Cameras… opened a second settings dialog over the first, and
+    /// Quit tore the cameras down beneath it. Now the open one comes forward.
+    void trayEntriesWaitForAnOpenDialog()
+    {
+        writeConfig();
+        MainWindow window;
+        bool secondOpened = false;
+        bool quitStarted = true;
+        // A second Cameras dialog, should one open, is noted and closed, so
+        // that a failure here is a failure and not a test that hangs.
+        QTimer closer;
+        connect(&closer, &QTimer::timeout, &window, [&] {
+            if (auto *second = qobject_cast<leolink::SettingsDialog *>(
+                    QApplication::activeModalWidget())) {
+                secondOpened = true;
+                second->reject();
+            }
+        });
+        closer.start(50);
+        QTimer::singleShot(200, &window, [&] {
+            auto *open = qobject_cast<QDialog *>(QApplication::activeModalWidget());
+            QVERIFY(open);
+            window.openSettings();                 // as the tray's "Cameras…"
+            window.quitApplication();              // as the tray's "Quit"
+            quitStarted = window.m_reallyQuit;
+            open->reject();
+        });
+        QDialog modal(&window);
+        modal.setModal(true);
+        modal.exec();
+        QVERIFY(!secondOpened);
+        QVERIFY(!quitStarted);
     }
 
     void togglingTheFrameLeavesEverythingRunning()

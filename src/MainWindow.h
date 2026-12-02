@@ -44,7 +44,8 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
-    /// Shows the window, from the tray or from a second start of leolink.
+    /// Shows the window, from the tray or from a second start of leolink: an
+    /// open dialog is brought forward instead, so nothing opens under it.
     void bringToFront();
 
 protected:
@@ -71,6 +72,9 @@ private slots:
     void onEventSource(const QString &cameraId, const QString &source, bool active);
     /// Really stops the application, from wherever Quit was chosen.
     void quitApplication();
+    /// Brings a modal dialog that is open to the front, and says whether
+    /// there was one: the tray's entries must not open another over it.
+    bool raiseOpenDialog();
     /// The handbook shipped with this build, at `page` ("index.md", …).
     void showHandbook(const QString &page);
     void onRecordToggled(const QString &cameraId, bool recording);

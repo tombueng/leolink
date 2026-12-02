@@ -684,6 +684,8 @@ void MainWindow::buildTray()
             [this](QSystemTrayIcon::ActivationReason reason) {
                 if (reason != QSystemTrayIcon::Trigger)
                     return;
+                if (raiseOpenDialog())
+                    return;   // not hidden from under a dialog that is open
                 if (isVisible())
                     hide();
                 else
@@ -694,6 +696,8 @@ void MainWindow::buildTray()
 
 void MainWindow::bringToFront()
 {
+    if (raiseOpenDialog())
+        return;
     // Minimised or hidden in the tray alike; full screen stays full screen.
     if (isMinimized() || !isVisible())
         setWindowState((windowState() & ~Qt::WindowMinimized) | Qt::WindowActive);
@@ -2020,8 +2024,26 @@ void MainWindow::onEventSource(const QString &cameraId, const QString &source, b
 
 // ── actions ─────────────────────────────────────────────────────────────────
 
+bool MainWindow::raiseOpenDialog()
+{
+    // The tray menu is outside every window, so a modal dialog does not stop
+    // it: a second Cameras dialog opened over the first (two copies of the
+    // settings, the last one saved winning), and Quit tore the cameras down
+    // underneath a dialog still showing one of them. Whatever is open comes
+    // forward instead, to be finished first.
+    QWidget *open = QApplication::activeModalWidget();
+    if (!open)
+        return false;
+    open->show();
+    open->raise();
+    open->activateWindow();
+    return true;
+}
+
 void MainWindow::openSettings()
 {
+    if (raiseOpenDialog())
+        return;
     SettingsDialog dialog(m_config, this);
     // Not held for the dialog's Save: Cancel there would leave everything
     // signing in with the old password, and the next save of anything would
@@ -2034,6 +2056,8 @@ void MainWindow::openSettings()
 
 void MainWindow::openPreferences()
 {
+    if (raiseOpenDialog())
+        return;
     PreferencesDialog dialog(m_config, this);
     if (dialog.exec() != QDialog::Accepted)
         return;
@@ -2627,6 +2651,9 @@ void MainWindow::showHandbook(const QString &page)
 
 void MainWindow::quitApplication()
 {
+    if (raiseOpenDialog())
+        return;   // finished or closed first; then Quit does what it says
+
     // close() alone was not enough. Qt quits when the *last visible window*
     // closes, and by the time someone picks Quit from the tray the window is
     // usually already hidden — so there was no window left to close and
