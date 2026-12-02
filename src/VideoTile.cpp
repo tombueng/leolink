@@ -680,6 +680,11 @@ void VideoTile::setImmersive(bool on)
         child->setMouseTracking(on);
 }
 
+bool VideoTile::ptzHeld() const
+{
+    return m_ptzPad && m_ptzPad->isHeld();
+}
+
 void VideoTile::setControlsVisible(bool visible)
 {
     if (!m_immersive || !m_strip)
@@ -725,6 +730,11 @@ void VideoTile::layoutPtzPad()
 
 void VideoTile::stop()
 {
+    // A tile is stopped before it is deleted, and a deleted pad gets no hide
+    // event: an arrow held through a grid rebuild ran the camera on to the
+    // end of its travel.
+    if (m_ptzPad)
+        m_ptzPad->release();
     m_wantPlayback = false;
     stopBaichuan();
     if (m_watchdog)

@@ -25,11 +25,22 @@ public:
 
     /// Shows or hides the zoom buttons. Only cameras with a zoom lens have it.
     void setZoomAvailable(bool available);
+    /// Whether a button is held, and the camera moving because of it.
+    bool isHeld() const { return !m_held.isEmpty(); }
+    /// Ends a move under way, as letting go of its button would: Stop, once.
+    /// For when the pad goes without being hidden first — its tile torn down
+    /// in a grid rebuild, where no hide event comes.
+    void release();
 
 signals:
     /// `op` is the HTTP API's word for the movement: "Left", "RightUp",
     /// "ZoomInc"… and "Stop" when the button is let go.
     void moveRequested(const QString &op);
+
+protected:
+    /// A hidden button is never released, so the move it started is ended
+    /// here instead: otherwise the camera runs on to the end of its travel.
+    void hideEvent(QHideEvent *event) override;
 
 private:
     QToolButton *button(const QString &op, const QString &glyph,
@@ -37,6 +48,9 @@ private:
 
     QToolButton *m_zoomIn{nullptr};
     QToolButton *m_zoomOut{nullptr};
+    /// The move under way, empty when none is. A Stop is sent once per move,
+    /// whichever ends it first: the release, or the pad going away.
+    QString m_held;
 };
 
 } // namespace leolink

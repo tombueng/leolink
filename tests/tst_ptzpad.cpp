@@ -50,6 +50,67 @@ private slots:
         QCOMPARE(moves.last().first().toString(), QStringLiteral("Stop"));
     }
 
+    /// Hidden while an arrow is held — the full-screen view hides its
+    /// controls after a few idle seconds, and the PTZ toggle hides the pad.
+    /// A hidden button is never released, so no Stop went out and the camera
+    /// ran on to the end of its travel. Once the pad is gone, so is the move.
+    void hiddenWhileHeldStops()
+    {
+        PtzPad pad;
+        pad.show();
+        QSignalSpy moves(&pad, &PtzPad::moveRequested);
+        QToolButton *up = button(pad, QStringLiteral("Up"));
+        QVERIFY(up);
+
+        QTest::mousePress(up, Qt::LeftButton);
+        QCOMPARE(moves.last().first().toString(), QStringLiteral("Up"));
+        pad.hide();
+        QCOMPARE(moves.last().first().toString(), QStringLiteral("Stop"));
+
+        // Once only: the release that may still come is not a second Stop,
+        // and showing the pad again sends nothing.
+        const int sent = moves.count();
+        QTest::mouseRelease(up, Qt::LeftButton);
+        pad.show();
+        QCOMPARE(moves.count(), sent);
+
+        // And a press after that works as ever.
+        QTest::mousePress(up, Qt::LeftButton);
+        QCOMPARE(moves.last().first().toString(), QStringLiteral("Up"));
+        QTest::mouseRelease(up, Qt::LeftButton);
+        QCOMPARE(moves.last().first().toString(), QStringLiteral("Stop"));
+    }
+
+    /// Let go of in code — the tile stopping before it is deleted, which no
+    /// hide event precedes — a held move ends with one Stop, and nothing is
+    /// sent when none is held.
+    void releasedInCodeStops()
+    {
+        PtzPad pad;
+        pad.show();
+        QSignalSpy moves(&pad, &PtzPad::moveRequested);
+        QToolButton *left = button(pad, QStringLiteral("Left"));
+        QVERIFY(left);
+        QTest::mousePress(left, Qt::LeftButton);
+        pad.release();
+        QCOMPARE(moves.count(), 2);
+        QCOMPARE(moves.last().first().toString(), QStringLiteral("Stop"));
+        QVERIFY(!left->isDown());
+        pad.release();
+        QTest::mouseRelease(left, Qt::LeftButton);
+        QCOMPARE(moves.count(), 2);
+    }
+
+    /// Hidden with nothing held sends nothing.
+    void hiddenIdleSendsNothing()
+    {
+        PtzPad pad;
+        pad.show();
+        QSignalSpy moves(&pad, &PtzPad::moveRequested);
+        pad.hide();
+        QCOMPARE(moves.count(), 0);
+    }
+
     /// Zoom is offered only on a camera with a zoom lens.
     void zoomOnlyWhereThereIsOne()
     {

@@ -50,10 +50,35 @@ QToolButton *PtzPad::button(const QString &op, const QString &glyph,
     b->setAutoRaise(true);
     b->setFixedSize(28, 28);
     // Held, not clicked: the camera turns while the button is down.
-    connect(b, &QToolButton::pressed, this, [this, op] { emit moveRequested(op); });
-    connect(b, &QToolButton::released, this,
-            [this] { emit moveRequested(QStringLiteral("Stop")); });
+    connect(b, &QToolButton::pressed, this, [this, op] {
+        m_held = op;
+        emit moveRequested(op);
+    });
+    connect(b, &QToolButton::released, this, [this] {
+        if (m_held.isEmpty())
+            return;   // already stopped when the pad was hidden
+        m_held.clear();
+        emit moveRequested(QStringLiteral("Stop"));
+    });
     return b;
+}
+
+void PtzPad::release()
+{
+    if (m_held.isEmpty())
+        return;
+    m_held.clear();
+    // Let go of the button too, or it would show pressed when the pad comes
+    // back, with nothing moving.
+    for (QToolButton *b : findChildren<QToolButton *>())
+        b->setDown(false);
+    emit moveRequested(QStringLiteral("Stop"));
+}
+
+void PtzPad::hideEvent(QHideEvent *event)
+{
+    release();
+    QFrame::hideEvent(event);
 }
 
 } // namespace leolink

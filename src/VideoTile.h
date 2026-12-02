@@ -93,6 +93,8 @@ public:
     /// Shows or hides the floating strip. Does nothing outside full screen,
     /// where the strip belongs to the layout and is always there.
     void setControlsVisible(bool visible);
+    /// Whether a PTZ button is held down on this tile right now.
+    bool ptzHeld() const;
     bool isImmersive() const { return m_immersive; }
 
 signals:

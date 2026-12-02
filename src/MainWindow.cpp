@@ -1321,6 +1321,15 @@ void MainWindow::hideFullscreenControls()
         m_idleTimer->start();
         return;
     }
+    // Nor while a camera is being turned. The pointer stays still on a held
+    // arrow — that is what holding it means — and hiding the pad under it
+    // would end the move.
+    for (auto *tile : std::as_const(m_tiles)) {
+        if (tile->ptzHeld()) {
+            m_idleTimer->start();
+            return;
+        }
+    }
 
     if (m_controlsVisible) {
         m_controlsVisible = false;
