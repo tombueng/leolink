@@ -189,6 +189,14 @@ called motion; 20‰ is two percent, roughly a person at middle distance. For
 reference, a still camera measures around 0.3‰ from sensor noise alone, and
 busy traffic around 60‰.
 
+**When detection restarts** — after its settings are changed, or how video is
+decoded (hardware decoding, low latency) —
+motion that is still going on simply carries on: no "ended" and no second
+event. What ended in the meantime is reported as ended once detection is back,
+and anything not heard of again within half a minute is ended then. To have
+every restart end the event and report it afresh, tick **Report an event again
+when detection restarts** under Preferences ▸ On motion.
+
 ### Sound
 
 A camera with a microphone can raise events on noise. The threshold is in dBFS:

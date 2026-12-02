@@ -105,6 +105,8 @@ void MotionDetector::start(const CameraConfig &camera, const QString &mask,
     m_buffer.clear();
     m_hits = m_misses = 0;
     m_active = false;
+    m_reported = false;
+    m_quietSinceStart = 0;
     m_level = 0.0;
 
     // Always the sub stream: analysing 640x360 costs a fraction of the main
@@ -273,8 +275,10 @@ void MotionDetector::analyse(const QByteArray &frame)
     // stops for half a second is the same event, not two.
     if (m_level >= m_areaThreshold) {
         m_misses = 0;
+        m_quietSinceStart = 0;
         if (!m_active && ++m_hits >= m_hitsToTrigger) {
             m_active = true;
+            m_reported = true;
             LEO_INFO(Motion, m_label,
                      QStringLiteral("Motion here: %1 %% of the watched area "
                                     "changed")
@@ -286,6 +290,9 @@ void MotionDetector::analyse(const QByteArray &frame)
         if (m_active && ++m_misses >= m_missesToClear) {
             m_active = false;
             LEO_INFO(Motion, m_label, QStringLiteral("Motion ended"));
+            emit motionChanged(false);
+        } else if (!m_active && !m_reported && ++m_quietSinceStart >= m_missesToClear) {
+            m_reported = true;
             emit motionChanged(false);
         }
     }

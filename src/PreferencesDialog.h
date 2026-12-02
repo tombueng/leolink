@@ -57,6 +57,7 @@ private:
     QCheckBox *m_soundOnMotion{nullptr};
     QLineEdit *m_soundFile{nullptr};
     QCheckBox *m_raiseOnMotion{nullptr};
+    QCheckBox *m_reportAgain{nullptr};
     QComboBox *m_raiseMode{nullptr};
 
     // Default reactions

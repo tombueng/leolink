@@ -124,7 +124,10 @@ void MotionWatcher::setHappening(const CameraConfig &camera, const QString &what
     else
         happening.remove(what);
     const bool active = !happening.isEmpty();
-    if (m_activeById.value(camera.id, false) != active) {
+    // The first report of a subscription goes out whatever it says: a
+    // watcher started afresh is how leolink learns that motion carried over
+    // from the last one has ended, which an unchanged "off" never said.
+    if (!m_activeById.contains(camera.id) || m_activeById.value(camera.id) != active) {
         m_activeById.insert(camera.id, active);
         Log::write(Log::Level::Info, m_source->category(), camera.label(),
                    active ? QStringLiteral("Camera reports motion")

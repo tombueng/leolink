@@ -211,6 +211,11 @@ public:
     // ── behaviour on motion ─────────────────────────────────────────────────
     /// Bring the window back when a camera reports motion.
     bool raiseOnMotion{false};
+    /// When detection restarts — a setting changed, the grid rebuilt — end
+    /// what was going on and report it afresh ("motion off", then a new
+    /// event with its still, sound and actions). Off by default: an event
+    /// still going on simply carries on.
+    bool reportAgainOnRestart{false};
     /// "restore" puts the window back the size it had; "fullscreen" takes over
     /// the screen.
     QString raiseMode{QStringLiteral("restore")};

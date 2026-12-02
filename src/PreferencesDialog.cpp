@@ -185,6 +185,16 @@ QWidget *PreferencesDialog::buildAlertTab()
     alertForm->addRow(QString(), m_soundOnMotion);
     alertForm->addRow(tr("Sound file"), soundRow);
 
+    m_reportAgain = new QCheckBox(
+        tr("Report an event again when detection restarts"), page);
+    m_reportAgain->setToolTip(
+        tr("Changing a camera's detection settings, or how video is decoded, "
+           "restarts its detection. With this on, motion still going on then is reported as "
+           "ended and starts a new event — still, sound and actions included. "
+           "Off, it simply carries on."));
+    m_reportAgain->setChecked(m_config.reportAgainOnRestart);
+    alertForm->addRow(QString(), m_reportAgain);
+
     auto *alertBox = new QGroupBox(tr("On the screen"), page);
     alertBox->setLayout(alertForm);
 
@@ -419,6 +429,7 @@ void PreferencesDialog::onAccept()
     m_config.soundOnMotion = m_soundOnMotion->isChecked();
     m_config.soundFile = m_soundFile->text();
     m_config.raiseOnMotion = m_raiseOnMotion->isChecked();
+    m_config.reportAgainOnRestart = m_reportAgain->isChecked();
     m_config.raiseMode = m_raiseMode->currentData().toString();
 
     m_config.actions = m_actions->actions();

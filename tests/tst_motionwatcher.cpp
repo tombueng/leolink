@@ -222,8 +222,8 @@ private slots:
         const QList<FakeWebServer::Request> sent = m_server->requests();
         QCOMPARE(sent.at(1).path, QStringLiteral("/onvif/PullSubManager"));
         QCOMPARE(sent.at(1).query.queryItemValue(QStringLiteral("Idx")), QStringLiteral("153889622"));
-        // A camera at rest says so: nothing to report.
-        QCOMPARE(spy->size(), 0);
+        // A camera at rest says so, once: its starting state, and nothing more.
+        QTRY_COMPARE_WITH_TIMEOUT(states(*spy), QStringList{QStringLiteral("cam:off")}, 3000);
     }
 
     void motionStartsAndEnds()
@@ -232,8 +232,11 @@ private slots:
                    pullReply({notification(kMotion, QStringLiteral("IsMotion"), true)}),
                    pullReply({notification(kMotion, QStringLiteral("IsMotion"), false)})};
         std::unique_ptr<QSignalSpy> spy(watch({camera()}));
-        QTRY_COMPARE_WITH_TIMEOUT(spy->size(), 2, 5000);
-        QCOMPARE(states(*spy), (QStringList{QStringLiteral("cam:on"), QStringLiteral("cam:off")}));
+        // The subscription's first report, "nothing", goes out too: it is how a
+        // watcher started afresh says that motion carried over has ended.
+        QTRY_COMPARE_WITH_TIMEOUT(spy->size(), 3, 5000);
+        QCOMPARE(states(*spy), (QStringList{QStringLiteral("cam:off"), QStringLiteral("cam:on"),
+                                            QStringLiteral("cam:off")}));
         QVERIFY(!m_watcher->isActive());
     }
 
@@ -380,7 +383,9 @@ private slots:
         m_watcher = std::make_unique<MotionWatcher>();
         QSignalSpy spy(m_watcher.get(), &MotionWatcher::motionChanged);
         m_watcher->watch(c);
-        QTRY_COMPARE(states(spy), (QStringList{QStringLiteral("cam:on"), QStringLiteral("cam:off")}));
+        // The first report, "nothing", then the motion starting and ending.
+        QTRY_COMPARE(states(spy), (QStringList{QStringLiteral("cam:off"), QStringLiteral("cam:on"),
+                                               QStringLiteral("cam:off")}));
 
         bool subscribed = false;
         for (const FakeCamera::Request &r : fake.requests())
@@ -498,7 +503,7 @@ private slots:
                   &context, [&entry](const QJsonObject &e) { entry = e; });
         QTRY_VERIFY(!entry.isEmpty());
         QCOMPARE(entry.value(QStringLiteral("code")).toInt(), 0);
-        QTRY_COMPARE(states(spy), QStringList{QStringLiteral("cam:on")});
+        QTRY_COMPARE(states(spy), (QStringList{QStringLiteral("cam:off"), QStringLiteral("cam:on")}));
         QCOMPARE(fake.connections(), 1);
 
         m_watcher->stop();

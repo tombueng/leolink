@@ -93,6 +93,11 @@ private:
     /// as a failure.
     bool m_stopping{false};
     bool m_active{false};
+    /// Whether this run has said anything yet. A run that starts on a quiet
+    /// picture says "off" once, so whoever was told "on" by the last run hears
+    /// that it has ended — as the camera's own watcher does on subscribing.
+    bool m_reported{false};
+    int m_quietSinceStart{0};
     double m_level{0.0};
     /// Which camera this is watching, for the log. The detector outlives the
     /// CameraConfig it was started from, so the name is copied rather than

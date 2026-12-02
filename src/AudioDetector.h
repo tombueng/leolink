@@ -72,6 +72,11 @@ private:
     int m_loudWindows{0};
 
     bool m_active{false};
+    /// Whether this run has said anything yet. A run that starts quiet says
+    /// "off" once, so whoever was told "on" by the last run hears that it has
+    /// ended — as the camera's own watcher does on subscribing.
+    bool m_reported{false};
+    int m_quietSinceStart{0};
     double m_levelDb{-100.0};
 };
 

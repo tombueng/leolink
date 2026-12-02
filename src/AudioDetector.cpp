@@ -26,6 +26,8 @@ constexpr double kSilenceDb = -100.0;
 /// event before, recording, actions and all; motion detection has always
 /// asked for more than one frame.
 constexpr int kLoudWindowsToStart = 2;
+/// Quiet windows after a start before the detector says there is no sound.
+constexpr int kQuietWindowsToReport = 4;
 
 constexpr int kRestartMs = 10000;
 
@@ -86,6 +88,8 @@ void AudioDetector::start(const CameraConfig &camera, double thresholdDb,
     m_quietWindows = 0;
     m_loudWindows = 0;
     m_active = false;
+    m_reported = false;
+    m_quietSinceStart = 0;
     m_levelDb = kSilenceDb;
     m_buffer.clear();
 
@@ -215,12 +219,19 @@ void AudioDetector::analyse(const QByteArray &window)
 
     if (m_levelDb >= m_thresholdDb) {
         m_quietWindows = 0;
+        m_quietSinceStart = 0;
         if (!m_active && ++m_loudWindows >= kLoudWindowsToStart) {
             m_active = true;
+            m_reported = true;
             emit soundChanged(true);
         }
     } else if (!m_active) {
         m_loudWindows = 0;   // in a row, or not at all
+        // A second of quiet after starting: say so, once.
+        if (!m_reported && ++m_quietSinceStart >= kQuietWindowsToReport) {
+            m_reported = true;
+            emit soundChanged(false);
+        }
     } else if (++m_quietWindows >= m_holdWindows) {
         m_active = false;
         m_loudWindows = 0;

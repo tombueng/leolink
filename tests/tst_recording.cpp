@@ -265,7 +265,43 @@ private slots:
         for (const QList<QVariant> &l : levels)
             heardIt |= l.first().toDouble() >= -60.0;
         QVERIFY(heardIt);   // the click was there to be heard
-        QCOMPARE(sound.size(), 0);
+        for (const QList<QVariant> &s : sound)
+            QVERIFY(!s.first().toBool());   // only the first word: quiet
+        detector.stop();
+    }
+
+    /// A detector started on quiet says so, once. Restarting detection
+    /// holds the "on" the last run gave; this is what settles it, rather
+    /// than the hold running out half a minute later.
+    void aQuietStartSaysSoOnce()
+    {
+        QTemporaryDir dir;
+        const QString audio = dir.filePath(QStringLiteral("quiet.wav"));
+        const QString video = dir.filePath(QStringLiteral("still.mkv"));
+        if (!ffmpeg({QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                     QStringLiteral("anullsrc=r=8000:cl=mono"), QStringLiteral("-t"),
+                     QStringLiteral("3"), audio}) ||
+            !ffmpeg({QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                     QStringLiteral("color=c=gray:size=160x90:rate=5"), QStringLiteral("-t"),
+                     QStringLiteral("4"), QStringLiteral("-c:v"), QStringLiteral("ffv1"), video}))
+            QSKIP("ffmpeg cannot make the test files");
+
+        AudioDetector listener;
+        QSignalSpy sound(&listener, &AudioDetector::soundChanged);
+        QSignalSpy windows(&listener, &AudioDetector::levelChanged);
+        listener.start(fileCamera(audio), -60.0, 60);
+        QTRY_VERIFY_WITH_TIMEOUT(windows.size() >= 10, 10000);
+        QCOMPARE(sound.size(), 1);
+        QCOMPARE(sound.at(0).first().toBool(), false);
+        listener.stop();
+
+        MotionDetector detector;
+        QSignalSpy motion(&detector, &MotionDetector::motionChanged);
+        QSignalSpy frames(&detector, &MotionDetector::levelChanged);
+        detector.start(fileCamera(video), QString(), 10, 1);
+        QTRY_VERIFY_WITH_TIMEOUT(frames.size() >= 15, 10000);
+        QCOMPARE(motion.size(), 1);
+        QCOMPARE(motion.at(0).first().toBool(), false);
         detector.stop();
     }
 

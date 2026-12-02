@@ -25,6 +25,8 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QSet>
+#include <utility>
+#include <QScopeGuard>
 #include <QGuiApplication>
 #include <QShortcut>
 #include <QTabWidget>
@@ -60,6 +62,7 @@
 #include "VideoTile.h"
 
 namespace leolink {
+
 
 namespace {
 
@@ -703,6 +706,11 @@ void MainWindow::bringToFront()
 
 void MainWindow::teardownGrid()
 {
+    // Taken note of, so that an event carried across the rebuild can record on.
+    m_cutRecordings = m_motionRecordings;
+    for (auto it = m_bufferedStart.cbegin(); it != m_bufferedStart.cend(); ++it)
+        m_cutRecordings.insert(it.key());
+
     // Their stop timers go below.
     const QStringList buffered = m_bufferedStart.keys();
     for (const QString &id : buffered) {
@@ -824,7 +832,10 @@ VideoTile *MainWindow::createTile(const CameraConfig &camera)
 
 void MainWindow::rebuildGrid()
 {
+    beginRestartHold();
     teardownGrid();
+    // Released however this ends below.
+    const auto released = qScopeGuard([this] { endRestartHold(); });
 
     const QList<CameraConfig> cameras = m_config.active();
     if (cameras.isEmpty()) {
@@ -1911,8 +1922,69 @@ void MainWindow::raiseEvent(const CameraConfig &camera, const QString &type,
         raiseForEvent();
 }
 
+void MainWindow::beginRestartHold()
+{
+    m_holding = !m_config.reportAgainOnRestart;
+}
+
+void MainWindow::endRestartHold()
+{
+    // Taken whatever happens below, so a later restart never acts on it.
+    const QSet<QString> cut = std::exchange(m_cutRecordings, {});
+    if (!m_holding)
+        return;
+    m_holding = false;
+    // A camera no longer shown has nobody left to report for it.
+    QSet<QString> live;
+    for (const CameraConfig &camera : m_config.active())
+        live.insert(camera.id);
+    for (const QString &id : m_heldOff.keys()) {
+        if (!live.contains(id)) {
+            const QSet<QString> sources = m_heldOff.take(id);
+            for (const QString &source : sources)
+                onEventSource(id, source, false);
+        }
+    }
+    // A rebuilt grid stopped every recorder, and an event carried across it
+    // raises nothing that would start one again: it records on in a new file.
+    // Only a recording the rebuild cut short — not one stopped by hand.
+    for (const QString &id : cut) {
+        const CameraConfig *camera = cameraById(id);
+        if (camera && camera->recordOnMotion && m_eventSources.contains(id))
+            beginMotionRecording(*camera);
+    }
+    if (m_heldOff.isEmpty())
+        return;
+    if (!m_holdTimer) {
+        m_holdTimer = new QTimer(this);
+        m_holdTimer->setSingleShot(true);
+        connect(m_holdTimer, &QTimer::timeout, this, &MainWindow::releaseHeld);
+    }
+    m_holdTimer->start(m_restartHoldMs);
+}
+
+void MainWindow::releaseHeld()
+{
+    const auto held = std::exchange(m_heldOff, {});
+    for (auto it = held.cbegin(); it != held.cend(); ++it)
+        for (const QString &source : it.value())
+            onEventSource(it.key(), source, false);
+}
+
 void MainWindow::onEventSource(const QString &cameraId, const QString &source, bool active)
 {
+    // Restarting: an "off" from a source being stopped is held, not acted on.
+    if (m_holding && !active && m_eventSources.value(cameraId).contains(source)) {
+        m_heldOff[cameraId].insert(source);
+        return;
+    }
+    // A fresh report settles what was held: "on" carries the event on as it
+    // was, "off" ends it below.
+    if (auto held = m_heldOff.find(cameraId); held != m_heldOff.end()) {
+        held->remove(source);
+        if (held->isEmpty())
+            m_heldOff.erase(held);
+    }
     QSet<QString> &on = m_eventSources[cameraId];
     const auto motion = [&on] {
         return on.contains(QStringLiteral("camera")) || on.contains(QStringLiteral("local"));
@@ -2410,6 +2482,7 @@ void MainWindow::reconcileWatchers(const QHash<QString, CameraConfig> &previous)
     for (const CameraConfig &camera : m_config.active())
         live.insert(camera.id);
 
+    beginRestartHold();
     for (const QString &id : previous.keys()) {
         const bool gone = !live.contains(id);
         bool changed = gone;
@@ -2452,6 +2525,7 @@ void MainWindow::reconcileWatchers(const QHash<QString, CameraConfig> &previous)
     // startWatchers() creates only what is missing, so the untouched ones stay
     // exactly as they were.
     startWatchers();
+    endRestartHold();
 }
 
 void MainWindow::reconcileClients(const QHash<QString, CameraConfig> &previous)

@@ -256,6 +256,25 @@ private:
     /// "off" ended everything: sound going quiet cleared the motion badge,
     /// and local detection ending stopped a recording the camera still held.
     QHash<QString, QSet<QString>> m_eventSources;
+    /// While detection restarts, the "off" its sources report on stopping is
+    /// held here, per camera, rather than ending the event — unless
+    /// Config::reportAgainOnRestart. The fresh sources settle it: still going
+    /// on, it carries on; ended, it ends. Whatever nobody reports again within
+    /// m_restartHoldMs ends then, so nothing stays on for good.
+    QHash<QString, QSet<QString>> m_heldOff;
+    /// Cameras whose motion recording the last grid teardown cut short. Only
+    /// these are started again: one stopped by hand stays stopped.
+    QSet<QString> m_cutRecordings;
+    bool m_holding{false};
+    QTimer *m_holdTimer{nullptr};
+    /// How long that is: half a minute. A member so a test can shorten it.
+    int m_restartHoldMs{30000};
+    /// Detection is about to restart: hold the "off"s its stopping reports.
+    void beginRestartHold();
+    /// It has restarted: wait for fresh reports, end the rest after a while.
+    void endRestartHold();
+    /// Ends whatever is still held.
+    void releaseHeld();
     /// One ffmpeg process per camera being recorded, keyed by camera id.
     QHash<QString, Recorder *> m_recorders;
     /// Recorders started by motion. Motion ending doesn't stop the others.

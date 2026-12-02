@@ -351,6 +351,98 @@ private slots:
         QVERIFY(QFileInfo(live).isDir());
     }
 
+    /// A rebuilt grid — hardware decoding or low latency changed — stops
+    /// every recorder. An event carried across the rebuild raised nothing
+    /// that would start one again, so the rest of it went unrecorded.
+    void aCarriedEventRecordsOnAfterARebuild()
+    {
+        if (!leolink::MotionDetector::available())
+            QSKIP("no ffmpeg");
+        writeConfig(true, true);
+        MainWindow window;
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(QStringLiteral("a")), 10000);
+        const QString a = QStringLiteral("a");
+
+        window.onEventSource(a, QStringLiteral("camera"), true);
+        QVERIFY(window.isRecording(a));
+        for (int i = 0; i < 2; ++i) {
+            window.rebuildGrid();
+            QVERIFY(window.isRecording(a));
+        }
+        window.onEventSource(a, QStringLiteral("camera"), false);
+        QTRY_VERIFY_WITH_TIMEOUT(!window.isRecording(a), 12000);
+
+        // One stopped by hand mid-event stays stopped through a rebuild.
+        window.onEventSource(a, QStringLiteral("camera"), true);
+        QVERIFY(window.isRecording(a));
+        window.onRecordToggled(a, false);
+        QTRY_VERIFY_WITH_TIMEOUT(!window.isRecording(a), 12000);
+        window.rebuildGrid();
+        QVERIFY(!window.isRecording(a));
+    }
+
+    /// Detection restarting — a setting changed, the grid rebuilt — stops
+    /// its sources, and stopping reports "off". Each was taken at its word:
+    /// the event ended and then began again, actions, still, sound and all.
+    /// By default now what is still going on carries on; what ended in the
+    /// meantime ends; and what nobody reports again ends after a while.
+    /// Config::reportAgainOnRestart brings the old way back.
+    void restartingDetectionIsQuietByDefault()
+    {
+        writeConfig();
+        MainWindow window;
+        const QString a = QStringLiteral("a");
+        const QString log = m_dir.filePath(QStringLiteral("restart"));
+        QFile::remove(log);
+        window.m_config.actions.runCommand = true;
+        window.m_config.actions.command = QStringLiteral("echo %e %s >> '%1'").arg(log);
+        window.m_restartHoldMs = 300;
+        const auto logged = [&log] {
+            QFile f(log);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed()
+                                                     .split(QLatin1Char('\n'), Qt::SkipEmptyParts)
+                                               : QStringList();
+        };
+        const auto restart = [&window, &a](bool stillOn) {
+            window.beginRestartHold();
+            window.onEventSource(a, QStringLiteral("camera"), false);   // the old one stopping
+            window.endRestartHold();
+            window.onEventSource(a, QStringLiteral("camera"), stillOn); // the new one's first word
+        };
+
+        // Still going on: one event, no "off", no second "on".
+        window.onEventSource(a, QStringLiteral("camera"), true);
+        QTRY_COMPARE_WITH_TIMEOUT(logged(), QStringList{QStringLiteral("motion on")}, 5000);
+        restart(true);
+        QTest::qWait(600);
+        QCOMPARE(logged(), QStringList{QStringLiteral("motion on")});
+
+        // Ended meanwhile: it ends, once.
+        restart(false);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 2, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("motion off"));
+
+        // Nobody reports again: it ends when the hold runs out.
+        window.onEventSource(a, QStringLiteral("camera"), true);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 3, 5000);
+        window.beginRestartHold();
+        window.onEventSource(a, QStringLiteral("camera"), false);
+        window.endRestartHold();
+        QTest::qWait(100);
+        QCOMPARE(logged().size(), 3);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 4, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("motion off"));
+
+        // Asked for: ended and reported again, as before.
+        window.m_config.reportAgainOnRestart = true;
+        window.onEventSource(a, QStringLiteral("camera"), true);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 5, 5000);
+        restart(true);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 7, 5000);
+        QCOMPARE(logged().mid(5), (QStringList{QStringLiteral("motion off"),
+                                               QStringLiteral("motion on")}));
+    }
+
     void togglingTheFrameLeavesEverythingRunning()
     {
 #if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
