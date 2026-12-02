@@ -77,6 +77,13 @@ public:
     /// Close the connection, once, right after those alarms: a camera that
     /// drops its alarm session while motion is on.
     std::atomic<bool> dropAfterAlarms{false};
+    /// Written as they are, once, right after the reply to a subscription:
+    /// for a message cut off part-way, or one that is not a message at all.
+    QByteArray rawAfterSubscribe;
+    /// How long a connection may sit with nothing from the client before
+    /// it is closed. Lengthened by a test that needs the client to give up
+    /// first.
+    int idleMs{5000};
     /// Pictures a second, once video has been asked for.
     int videoFps{25};
 

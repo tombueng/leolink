@@ -51,20 +51,20 @@ struct Header {
     quint32 payloadOffset{0};
 };
 
-bool readExactly(QTcpSocket &socket, QByteArray &into, int bytes)
+bool readExactly(QTcpSocket &socket, QByteArray &into, int bytes, int idleMs)
 {
     while (into.size() < bytes) {
-        if (socket.bytesAvailable() == 0 && !socket.waitForReadyRead(5000))
+        if (socket.bytesAvailable() == 0 && !socket.waitForReadyRead(idleMs))
             return false;
         into += socket.read(bytes - into.size());
     }
     return true;
 }
 
-bool readMessage(QTcpSocket &socket, Header &h, QByteArray &body)
+bool readMessage(QTcpSocket &socket, Header &h, QByteArray &body, int idleMs)
 {
     QByteArray head;
-    if (!readExactly(socket, head, 20))
+    if (!readExactly(socket, head, 20, idleMs))
         return false;
     QDataStream s(head);
     s.setByteOrder(QDataStream::LittleEndian);
@@ -75,14 +75,14 @@ bool readMessage(QTcpSocket &socket, Header &h, QByteArray &body)
         return false;
     if (h.msgClass != kClassLegacy) {
         QByteArray tail;
-        if (!readExactly(socket, tail, 4))
+        if (!readExactly(socket, tail, 4, idleMs))
             return false;
         QDataStream t(tail);
         t.setByteOrder(QDataStream::LittleEndian);
         t >> h.payloadOffset;
     }
     body.clear();
-    return readExactly(socket, body, int(h.length));
+    return readExactly(socket, body, int(h.length), idleMs);
 }
 
 QByteArray header(quint32 msg, quint32 length, quint16 handle, quint16 field16, quint16 msgClass)
@@ -279,7 +279,7 @@ void FakeCamera::serve(QTcpSocket &socket)
     while (!m_stop && socket.state() == QAbstractSocket::ConnectedState) {
         Header h;
         QByteArray body;
-        if (!readMessage(socket, h, body) || silent)
+        if (!readMessage(socket, h, body, idleMs) || silent)
             return;
 
         // 1–2: a login asking for an encryption, answered with a nonce.
@@ -386,6 +386,10 @@ void FakeCamera::serve(QTcpSocket &socket)
             send(h.msg, h.handle, 200);
             for (const QString &alarm : std::as_const(alarmsOnSubscribe))
                 send(kAlarm, h.handle, 200, alarm);
+            if (!rawAfterSubscribe.isEmpty()) {
+                socket.write(rawAfterSubscribe);
+                socket.flush();
+            }
             if (dropAfterAlarms.exchange(false)) {
                 socket.disconnectFromHost();
                 return;

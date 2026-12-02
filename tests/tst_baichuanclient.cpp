@@ -1,5 +1,7 @@
 // The Baichuan login and message exchange, against a camera on loopback.
 
+#include <QDataStream>
+#include <QElapsedTimer>
 #include <QTest>
 
 #include "Baichuan.h"
@@ -312,6 +314,54 @@ private slots:
         QVERIFY2(sizes.size() >= 22, qPrintable(QString::number(sizes.size())));
         QCOMPARE(sizes.at(20), 900000);
         QCOMPARE(unknown, 0);
+    }
+
+    /// A message that stops part-way, or a header that is not one, leaves
+    /// the connection out of step: the next read starts inside it. The alarm
+    /// session read on regardless, getting nothing but garbage, until 75 s of
+    /// silence had it reconnect. Such a connection is now closed at once, so
+    /// whoever holds it sees it lost and connects afresh.
+    void brokenMessageClosesTheConnection_data()
+    {
+        QTest::addColumn<QByteArray>("raw");
+        QTest::addColumn<QString>("error");
+        // A whole 20-byte header, of the class that has no offset field,
+        // promising 200 bytes of alarm; then 50 of them.
+        QByteArray cut;
+        QDataStream out(&cut, QIODevice::WriteOnly);
+        out.setByteOrder(QDataStream::LittleEndian);
+        out << quint32(0x0abcdef0) << quint32(33) << quint32(200)
+            << quint8(0) << quint8(0) << quint16(0) << quint16(200) << quint16(0x6614);
+        cut.append(QByteArray(50, 'x'));
+        QTest::newRow("cut off") << cut << QStringLiteral("truncated body");
+        QTest::newRow("not a message") << QByteArray(24, 'x')
+                                       << QStringLiteral("not a Baichuan frame");
+    }
+
+    void brokenMessageClosesTheConnection()
+    {
+        QFETCH(QByteArray, raw);
+        QFETCH(QString, error);
+        m_camera->rawAfterSubscribe = raw;
+        // Longer than the client waits for the rest of a message, so it is
+        // the client that notices, not the camera hanging up on it.
+        m_camera->idleMs = 30000;
+        m_camera->begin();
+        BaichuanClient client(QStringLiteral("127.0.0.1"), kUser, kPassword, m_camera->port());
+        QVERIFY(client.login());
+        QVERIFY(client.subscribeAlarms());
+
+        leolink::BcHeader header;
+        QString text;
+        QElapsedTimer waited;
+        waited.start();
+        // The subscription's own reply first, then the broken one.
+        while (client.lastError().isEmpty() && waited.elapsed() < 15000) {
+            client.pollText(header, text);
+            QTest::qWait(20);
+        }
+        QVERIFY2(client.lastError().contains(error), qPrintable(client.lastError()));
+        QVERIFY(!client.isConnected());
     }
 
 private:

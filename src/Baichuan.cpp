@@ -567,6 +567,16 @@ bool BaichuanClient::readMessage(BcHeader &header, QByteArray &body,
         }
     }
 
+    // From here on the message's bytes are being taken off the connection.
+    // Failing part-way leaves the next read inside it — everything after is
+    // garbage until something closes the connection — so a failure closes it
+    // now, and whoever holds this sees it lost and connects afresh.
+    const auto outOfStep = [this](const QString &why) {
+        m_error = why;
+        m_socket->abort();
+        return false;
+    };
+
     QByteArray head = m_socket->read(20);
     QDataStream s(head);
     s.setByteOrder(QDataStream::LittleEndian);
@@ -576,9 +586,8 @@ bool BaichuanClient::readMessage(BcHeader &header, QByteArray &body,
       >> header.streamId >> header.handle >> header.field16 >> header.msgClass;
 
     if (magic != kMagic) {
-        m_error = QStringLiteral("not a Baichuan frame (magic 0x%1)")
-                      .arg(magic, 8, 16, QLatin1Char('0'));
-        return false;
+        return outOfStep(QStringLiteral("not a Baichuan frame (magic 0x%1)")
+                             .arg(magic, 8, 16, QLatin1Char('0')));
     }
 
     // Header length follows the message class. 0x6614 is the reply to a legacy
@@ -592,27 +601,21 @@ bool BaichuanClient::readMessage(BcHeader &header, QByteArray &body,
 
     if (header.headerLen == 24) {
         while (m_socket->bytesAvailable() < 4) {
-            if (!waitForData(timeoutMs)) {
-                m_error = QStringLiteral("truncated header");
-                return false;
-            }
+            if (!waitForData(timeoutMs))
+                return outOfStep(QStringLiteral("truncated header"));
         }
         const QByteArray tail = m_socket->read(4);
         header.payloadOffset = readU32(tail, 0);
     }
 
-    if (header.bodyLen > kMaxBodyBytes) {
-        m_error = QStringLiteral("message body of %1 bytes").arg(header.bodyLen);
-        return false;
-    }
+    if (header.bodyLen > kMaxBodyBytes)
+        return outOfStep(QStringLiteral("message body of %1 bytes").arg(header.bodyLen));
 
     body.clear();
     const int length = int(header.bodyLen);
     while (body.size() < length) {
-        if (m_socket->bytesAvailable() == 0 && !waitForData(timeoutMs)) {
-            m_error = QStringLiteral("truncated body");
-            return false;
-        }
+        if (m_socket->bytesAvailable() == 0 && !waitForData(timeoutMs))
+            return outOfStep(QStringLiteral("truncated body"));
         body += m_socket->read(length - body.size());
     }
     return true;
