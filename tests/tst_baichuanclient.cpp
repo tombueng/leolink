@@ -286,6 +286,22 @@ private slots:
         QVERIFY2(unknown.first().contains(QString::number(claimed)), qPrintable(unknown.first()));
     }
 
+    /// A camera that switches encoders mid-stream — a profile change from
+    /// H.264 to H.265 — says so in every frame's header. The parser took the
+    /// codec from the first frame only, so the relay kept announcing the old
+    /// one and never changed the programme map.
+    void codecChangeIsFollowed()
+    {
+        leolink::BcMediaParser parser;
+        quint32 t = 0;
+        parser.feed(frameBlock(true, 2000, 2000, t += 40000));
+        parser.feed(frameBlock(false, 2000, 2000, t += 40000));
+        QCOMPARE(parser.videoCodec(), QStringLiteral("H264"));
+        parser.feed(frameBlock(true, 2000, 2000, t += 40000, 0, "H265"));
+        parser.feed(frameBlock(false, 2000, 2000, t += 40000, 0, "H265"));
+        QCOMPARE(parser.videoCodec(), QStringLiteral("H265"));
+    }
+
     /// A large frame that is real — a key frame after a scene change, many
     /// times the size of the ones before — is still waited for and delivered
     /// whole: being large is not by itself a reason to give one up.

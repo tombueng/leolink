@@ -181,6 +181,34 @@ private slots:
         QVERIFY(sawOne);
     }
 
+    /// A demuxer caches the programme map by its version. A camera that
+    /// switches encoders mid-stream — a profile change — now says so: the
+    /// version counts up, and the stream type goes with it. Before, every
+    /// table said version 0, so the change was read as the old codec.
+    void aCodecChangeBumpsThePmtVersion()
+    {
+        const auto pmtVersion = [](TsMuxer &muxer) {
+            const QList<Section> found = sections(muxer.tables());
+            return (quint8(found.at(1).bytes.at(5)) >> 1) & 0x1f;
+        };
+        const auto patVersion = [](TsMuxer &muxer) {
+            const QList<Section> found = sections(muxer.tables());
+            return (quint8(found.at(0).bytes.at(5)) >> 1) & 0x1f;
+        };
+
+        TsMuxer muxer;                          // H.264, nothing has changed
+        QCOMPARE(pmtVersion(muxer), 0);
+        muxer.setCodec(QStringLiteral("H265")); // H.265 after H.264
+        QCOMPARE(pmtVersion(muxer), 1);
+        QCOMPARE(streamsIn(sections(muxer.tables()).at(1)).first().type, 0x24);
+        muxer.setCodec(QStringLiteral("H265")); // the same again: nothing
+        QCOMPARE(pmtVersion(muxer), 1);
+        muxer.setCodec(QStringLiteral("H264")); // and back
+        QCOMPARE(pmtVersion(muxer), 2);
+        // The programme itself never changes, so its table stays at version 0.
+        QCOMPARE(patVersion(muxer), 0);
+    }
+
     /// Every key frame carries the tables, so a player can join at any of them.
     void keyFramesCarryTheTables()
     {

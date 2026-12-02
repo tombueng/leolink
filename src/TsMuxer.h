@@ -49,6 +49,9 @@ private:
                       int *consumed = nullptr);
 
     int m_streamType;      ///< 0x1b for H.264, 0x24 for H.265
+    /// The programme map's version, counted up whenever the stream type
+    /// changes. A demuxer that has read version N holds it until N+1.
+    int m_pmtVersion{0};
     quint8 m_patCounter{0};
     quint8 m_pmtCounter{0};
     quint8 m_videoCounter{0};

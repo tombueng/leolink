@@ -74,9 +74,17 @@ TsMuxer::TsMuxer(const QString &codec)
 
 void TsMuxer::setCodec(const QString &codec)
 {
-    m_streamType =
+    const int streamType =
         codec.compare(QLatin1String("H265"), Qt::CaseInsensitive) == 0 ? 0x24
                                                                       : 0x1b;
+    if (m_streamType == streamType)
+        return;
+    m_streamType = streamType;
+    // A demuxer caches the programme map by its version. The tables go out
+    // with every key frame, but always as version 0, so a camera that switched
+    // encoders mid-stream — a profile change — had its new stream type read as
+    // the old one. The version counts up, mod 32 as the standard has it.
+    m_pmtVersion = (m_pmtVersion + 1) % 32;
 }
 
 QByteArray TsMuxer::packet(int pid, const QByteArray &payload, bool start,
@@ -180,7 +188,7 @@ QByteArray TsMuxer::tables()
     // and on a live stream, with nothing further to scan, never found the video.
     appendU16(pmt, 0xb012);
     appendU16(pmt, 0x0001);                       // programme number
-    pmt.append(char(0xc1));
+    pmt.append(char(0xc1 | quint8(m_pmtVersion << 1)));
     pmt.append(char(0x00));
     pmt.append(char(0x00));
     appendU16(pmt, quint16(0xe000 | kPidVideo));  // the clock rides with video

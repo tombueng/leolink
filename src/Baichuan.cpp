@@ -426,9 +426,16 @@ void BcMediaParser::feed(const QByteArray &data)
             else
                 ++m_assumedHeaders;
 
-            if (m_codec.isEmpty()) {
-                m_codec = QString::fromLatin1(
-                              m_buffer.mid(kVideoCodecOffset, 4)).trimmed();
+            // Followed frame by frame, not taken from the first alone: a
+            // camera can switch encoders mid-stream (a profile change), and the
+            // relay's tables must say so. Only a name this parser knows is
+            // taken, so a damaged header cannot rename the stream.
+            {
+                const QByteArray named = m_buffer.mid(kVideoCodecOffset, 4);
+                if (named == "H264" || named == "H265")
+                    m_codec = QString::fromLatin1(named);
+                else if (m_codec.isEmpty())
+                    m_codec = QString::fromLatin1(named).trimmed();
             }
 
             // When this picture is to be shown. Counted from the first frame
