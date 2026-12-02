@@ -323,24 +323,27 @@ QString ReolinkClient::describeError(int rspCode)
 void ReolinkClient::post(const QString &command, const QJsonObject &param,
                          const std::function<void(const QJsonObject &)> &onOk,
                          const std::function<void(const QString &)> &onErr,
-                         int action, int retriesLeft)
+                         int action, int retriesLeft,
+                         const std::function<bool()> &stillWanted)
 {
     // Most callers want the value and nothing else.
     postRaw(command, param,
             [onOk](const QJsonObject &entry) {
                 onOk(entry.value(QStringLiteral("value")).toObject());
             },
-            onErr, action, retriesLeft);
+            onErr, action, retriesLeft, stillWanted);
 }
 
 void ReolinkClient::postRaw(const QString &command, const QJsonObject &param,
                             const std::function<void(const QJsonObject &)> &onOk,
                             const std::function<void(const QString &)> &onErr,
-                            int action, int retriesLeft)
+                            int action, int retriesLeft,
+                            const std::function<bool()> &stillWanted)
 {
-    m_queue.append([this, command, param, onOk, onErr, action,
-                    retriesLeft](std::shared_ptr<WireSlot> slot) {
-        sendNow(command, param, onOk, onErr, action, retriesLeft, std::move(slot));
+    m_queue.append([this, command, param, onOk, onErr, action, retriesLeft,
+                    stillWanted](std::shared_ptr<WireSlot> slot) {
+        sendNow(command, param, onOk, onErr, action, retriesLeft, std::move(slot),
+                stillWanted);
     });
     pump();
 }
@@ -467,11 +470,23 @@ void ReolinkClient::noteSuccess()
 void ReolinkClient::sendNow(const QString &command, const QJsonObject &param,
                             const std::function<void(const QJsonObject &)> &onOk,
                             const std::function<void(const QString &)> &onErr,
-                            int action, int retriesLeft, std::shared_ptr<WireSlot> slot)
+                            int action, int retriesLeft, std::shared_ptr<WireSlot> slot,
+                            const std::function<bool()> &stillWanted)
 {
     const qint64 startedAt = QDateTime::currentMSecsSinceEpoch();
+    // A retry goes to the back of the queue. For most requests that is only
+    // later; for one that something newer has replaced since — a PTZ move
+    // behind the Stop that followed it — it is wrong, so it is dropped.
+    const auto superseded = [this, command, stillWanted] {
+        if (!stillWanted || stillWanted())
+            return false;
+        LEO_DEBUG(Api, m_camera.label(),
+                  QStringLiteral("%1 not asked again: something newer has been sent since")
+                      .arg(command));
+        return true;
+    };
     const auto handle = [this, startedAt, command, param, onOk, onErr, action,
-                         retriesLeft, slot](bool overHttp, const QString &over,
+                         retriesLeft, slot, stillWanted, superseded](bool overHttp, const QString &over,
                                             const LinkReply &reply) {
         const qint64 elapsed = QDateTime::currentMSecsSinceEpoch() - startedAt;
 
@@ -525,12 +540,14 @@ void ReolinkClient::sendNow(const QString &command, const QJsonObject &param,
             // early refusal was otherwise enough to leave the whole dialog
             // empty: the requests behind it went through perfectly well, but
             // the one that was turned away never came back.
+            if (retriesLeft > 0 && superseded())
+                return;
             if (retriesLeft > 0) {
                 LEO_DEBUG(Api, m_camera.label(),
                           QStringLiteral("Will ask for %1 again once the camera has "
                                          "caught its breath (%2 attempt(s) left)")
                               .arg(command).arg(retriesLeft));
-                postRaw(command, param, onOk, onErr, action, retriesLeft - 1);
+                postRaw(command, param, onOk, onErr, action, retriesLeft - 1, stillWanted);
                 return;
             }
             onErr(tr("The camera is not answering requests just now. It does "
@@ -544,12 +561,15 @@ void ReolinkClient::sendNow(const QString &command, const QJsonObject &param,
             // permanent failure: every later request reused the dead token
             // and the camera looked unreachable. One silent retry with a fresh
             // session is what the user would do by hand.
+            if (retriesLeft > 0 && superseded())
+                return;
             if (retriesLeft > 0) {
                 LEO_INFO(Api, m_camera.label(),
                          QStringLiteral("Session refused during %1, logging in "
                                         "again").arg(command));
-                login([this, command, param, onOk, onErr, action, retriesLeft] {
-                          postRaw(command, param, onOk, onErr, action, retriesLeft - 1);
+                login([this, command, param, onOk, onErr, action, retriesLeft, stillWanted] {
+                          postRaw(command, param, onOk, onErr, action, retriesLeft - 1,
+                                  stillWanted);
                       },
                       onErr);
                 return;
@@ -976,15 +996,44 @@ void ReolinkClient::fetchPtzAbility()
     [this](const QString &) { emit ptzKnown(false, false); });
 }
 
+namespace {
+
+/// PTZ commands issued per camera, counted. A move is only worth sending
+/// again while it is still the latest thing asked of that camera.
+QHash<QString, quint64> &ptzIssued()
+{
+    static QHash<QString, quint64> counts;
+    return counts;
+}
+
+} // namespace
+
+std::function<bool()> ReolinkClient::newPtzCommand() const
+{
+    // By camera: two cameras behind one address on different ports, both on
+    // channel 0, are not one camera. Host and channel only for a camera
+    // that has no id, which a configured one always has.
+    const QString key = !m_camera.id.isEmpty()
+                            ? m_camera.id
+                            : QStringLiteral("%1|%2").arg(m_camera.host).arg(channel());
+    const quint64 mine = ++ptzIssued()[key];
+    return [key, mine] { return ptzIssued().value(key) == mine; };
+}
+
 void ReolinkClient::ptz(const QString &op, int speed)
 {
     QJsonObject param{{QStringLiteral("channel"), channel()},
                       {QStringLiteral("op"), op}};
     if (speed > 0)
         param[QStringLiteral("speed")] = speed;
-    login([this, param] {
+    // A move the camera turned away for now is asked again from the back of
+    // the queue — behind the Stop that has followed it by then. Sent after
+    // its Stop, it set the camera going with nothing left to stop it. So a
+    // PTZ command is asked again only while nothing newer has been.
+    const auto stillWanted = newPtzCommand();
+    login([this, param, stillWanted] {
         post(QStringLiteral("PtzCtrl"), param, [](const QJsonObject &) {},
-             [this](const QString &e) { emit ptzFailed(e); });
+             [this](const QString &e) { emit ptzFailed(e); }, 0, kRetries, stillWanted);
     },
     [this](const QString &e) { emit ptzFailed(e); });
 }
@@ -994,9 +1043,10 @@ void ReolinkClient::ptzToPreset(int id)
     const QJsonObject param{{QStringLiteral("channel"), channel()},
                             {QStringLiteral("op"), QStringLiteral("ToPos")},
                             {QStringLiteral("id"), id}};
-    login([this, param] {
+    const auto stillWanted = newPtzCommand();
+    login([this, param, stillWanted] {
         post(QStringLiteral("PtzCtrl"), param, [](const QJsonObject &) {},
-             [this](const QString &e) { emit ptzFailed(e); });
+             [this](const QString &e) { emit ptzFailed(e); }, 0, kRetries, stillWanted);
     },
     [this](const QString &e) { emit ptzFailed(e); });
 }

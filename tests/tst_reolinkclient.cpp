@@ -376,6 +376,61 @@ private slots:
         QVERIFY(ok.wait(10000));
     }
 
+    /// A move turned away with 502 is asked again from the back of the queue.
+    /// The Stop that followed it went first, the move after it, and the
+    /// camera turned until it reached the end of its travel. A move is now
+    /// asked again only while nothing newer has been asked of the camera.
+    void retriedMoveDoesNotOutliveItsStop()
+    {
+        connectTo(config());
+        QSignalSpy ok(m_client.get(), &ReolinkClient::testSucceeded);
+        m_client->testConnection();
+        QVERIFY(ok.wait(10000));
+
+        const auto ops = [this] {
+            QStringList out;
+            for (const FakeWebServer::Request &r : m_server->requests()) {
+                const QJsonObject entry =
+                    QJsonDocument::fromJson(r.body).array().first().toObject();
+                if (entry.value(QStringLiteral("cmd")).toString() == QLatin1String("PtzCtrl"))
+                    out << entry.value(QStringLiteral("param")).toObject()
+                               .value(QStringLiteral("op")).toString();
+            }
+            return out;
+        };
+
+        m_camera.overloaded = 1;
+        m_client->ptz(QStringLiteral("Left"));
+        m_client->ptz(QStringLiteral("Stop"));
+        QTRY_VERIFY_WITH_TIMEOUT(ops().contains(QStringLiteral("Stop")), 10000);
+        QTest::qWait(3000);   // longer than the pause before a retry
+        QVERIFY2(ops().last() == QLatin1String("Stop"), qPrintable(ops().join(QLatin1Char(' '))));
+
+        // A move that is still the latest is asked again, as before.
+        m_camera.overloaded = 1;
+        m_client->ptz(QStringLiteral("Right"));
+        QTRY_COMPARE_WITH_TIMEOUT(ops().count(QStringLiteral("Right")), 2, 10000);
+    }
+
+    /// Two cameras behind one address — port-forwarded, each on channel 0 —
+    /// are two cameras: a command to one does not count as newer than a
+    /// move waiting to be asked again on the other.
+    void ptzCommandsAreCountedPerCamera()
+    {
+        CameraConfig first = config();
+        first.id = QStringLiteral("cam-a");
+        CameraConfig second = config();
+        second.id = QStringLiteral("cam-b");
+        ReolinkClient a, b;
+        a.setCamera(first);
+        b.setCamera(second);
+        const auto aStill = a.newPtzCommand();
+        b.newPtzCommand();
+        QVERIFY(aStill());
+        a.newPtzCommand();
+        QVERIFY(!aStill());
+    }
+
     void unsupportedSectionIsTold()
     {
         connectTo(config());

@@ -18,6 +18,8 @@
 class QNetworkAccessManager;
 class QNetworkReply;
 
+class TestReolinkClient;
+
 namespace leolink {
 
 /// What one device can stand, shared by every client talking to it.
@@ -58,6 +60,8 @@ class ReolinkClient : public QObject {
     friend struct HostGate;
     /// Hands a place back to its gate.
     friend class WireSlot;
+    /// Checks which commands count as one camera's.
+    friend class ::TestReolinkClient;
 
 public:
     explicit ReolinkClient(QObject *parent = nullptr);
@@ -281,7 +285,8 @@ private:
     void post(const QString &command, const QJsonObject &param,
               const std::function<void(const QJsonObject &value)> &onOk,
               const std::function<void(const QString &error)> &onErr,
-              int action = 0, int retriesLeft = kRetries);
+              int action = 0, int retriesLeft = kRetries,
+              const std::function<bool()> &stillWanted = {});
     /// As post(), but hands the whole reply entry over rather than only its
     /// `value` — needed wherever the `range` document matters. Everything
     /// shares this one path so that logging, the retry when a session expires
@@ -289,13 +294,18 @@ private:
     void postRaw(const QString &command, const QJsonObject &param,
                  const std::function<void(const QJsonObject &entry)> &onOk,
                  const std::function<void(const QString &error)> &onErr,
-                 int action = 0, int retriesLeft = kRetries);
+                 int action = 0, int retriesLeft = kRetries,
+                 const std::function<bool()> &stillWanted = {});
+    /// Counts a new PTZ command for this camera, and answers, later, whether
+    /// it is still the latest one.
+    std::function<bool()> newPtzCommand() const;
     /// Actually puts a request on the wire, in the place pump() took for it.
     /// Only pump() calls this.
     void sendNow(const QString &command, const QJsonObject &param,
                  const std::function<void(const QJsonObject &entry)> &onOk,
                  const std::function<void(const QString &error)> &onErr,
-                 int action, int retriesLeft, std::shared_ptr<WireSlot> slot);
+                 int action, int retriesLeft, std::shared_ptr<WireSlot> slot,
+                 const std::function<bool()> &stillWanted);
     /// A slot has come free on the device: offer it to this client's own queue
     /// first, then to every other client sharing the address.
     void pumpHost();
