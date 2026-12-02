@@ -74,6 +74,7 @@ class TestBaichuanClient : public QObject {
 private slots:
     void init()
     {
+        BaichuanClient::forgetAesCameras();
         m_camera = std::make_unique<FakeCamera>(kUser, kPassword);
         m_camera->setDocument(80, kDeviceInfo);
     }
@@ -472,6 +473,86 @@ private slots:
         }
         QVERIFY2(client.lastError().contains(error), qPrintable(client.lastError()));
         QVERIFY(!client.isConnected());
+    }
+
+    /// A camera that has logged in with AES is not let down to the XOR login
+    /// afterwards: not when it ignores the request for AES, and not when it
+    /// grants XOR instead. Either is what something in the middle would
+    /// arrange to read the session. Before, both were taken in their stride.
+    void aesCameraIsNotDowngraded()
+    {
+        m_camera->begin();
+        {
+            BaichuanClient first(QStringLiteral("127.0.0.1"), kUser, kPassword, m_camera->port());
+            QVERIFY(first.login());
+            QVERIFY(first.usesAes());
+        }
+
+        m_camera->grantAes = false;               // grants XOR when asked for AES
+        BaichuanClient granted(QStringLiteral("127.0.0.1"), kUser, kPassword, m_camera->port());
+        QVERIFY(!granted.login());
+        QVERIFY2(granted.lastError().contains(QLatin1String("refused")),
+                 qPrintable(granted.lastError()));
+
+        m_camera->grantAes = true;
+        m_camera->answerAesRequest = false;       // ignores a request for AES
+        const int before = m_camera->connections();
+        BaichuanClient ignored(QStringLiteral("127.0.0.1"), kUser, kPassword, m_camera->port());
+        QVERIFY(!ignored.login());
+        QVERIFY2(ignored.lastError().contains(QLatin1String("not asking for the XOR")),
+                 qPrintable(ignored.lastError()));
+        QCOMPARE(m_camera->connections(), before + 1);   // no second, XOR, attempt
+    }
+
+    /// A camera never seen with AES still gets the XOR login it asks for.
+    void xorCameraStillLogsIn()
+    {
+        m_camera->grantAes = false;
+        m_camera->begin();
+        BaichuanClient client(QStringLiteral("127.0.0.1"), kUser, kPassword, m_camera->port());
+        QVERIFY2(client.login(), qPrintable(client.lastError()));
+        QVERIFY(!client.usesAes());
+    }
+
+    /// Inside an AES session, a body in XOR is not the camera's: six cameras
+    /// checked send every body after the login in AES. It is not taken.
+    void xorBodyInsideAnAesSessionIsIgnored()
+    {
+        m_camera->alarmsOnSubscribe = {QStringLiteral(
+            "<?xml version=\"1.0\" ?>\n<body>\n<AlarmEventList><alarm>from-the-camera</alarm>"
+            "</AlarmEventList>\n</body>\n")};
+        const QByteArray planted = BaichuanClient::xorCrypt(
+            "<?xml version=\"1.0\" ?>\n<body>\n<AlarmEventList><alarm>planted</alarm>"
+            "</AlarmEventList>\n</body>\n",
+            0);
+        QByteArray raw;
+        QDataStream out(&raw, QIODevice::WriteOnly);
+        out.setByteOrder(QDataStream::LittleEndian);
+        out << quint32(0x0abcdef0) << quint32(33) << quint32(planted.size())
+            << quint8(0) << quint8(0) << quint16(0) << quint16(200) << quint16(0x0000)
+            << quint32(0);
+        raw += planted;
+        m_camera->rawAfterSubscribe = raw;
+        m_camera->begin();
+
+        BaichuanClient client(QStringLiteral("127.0.0.1"), kUser, kPassword, m_camera->port());
+        QVERIFY(client.login());
+        QVERIFY(client.usesAes());
+        QVERIFY(client.subscribeAlarms());
+        QStringList texts;
+        leolink::BcHeader header;
+        QString text;
+        QElapsedTimer waited;
+        waited.start();
+        while (waited.elapsed() < 1500) {
+            if (client.pollText(header, text) && header.msgType == 33)
+                texts << text;
+            QTest::qWait(20);
+        }
+        QVERIFY2(texts.join(QString()).contains(QLatin1String("from-the-camera")),
+                 qPrintable(texts.join(QLatin1Char('|'))));
+        QVERIFY2(!texts.join(QString()).contains(QLatin1String("planted")),
+                 "an XOR body was taken inside an AES session");
     }
 
 private:

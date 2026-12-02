@@ -58,6 +58,8 @@ private:
 private slots:
     void init()
     {
+        // Each case's fake is a new camera, whatever port it was given.
+        BaichuanClient::forgetAesCameras();
         m_camera = std::make_unique<FakeCamera>(kUser, kPassword);
         m_camera->setDocument(80, kDeviceInfo);
     }

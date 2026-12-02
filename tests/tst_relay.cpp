@@ -8,10 +8,12 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include "Baichuan.h"
 #include "BaichuanStream.h"
 #include "Config.h"
 #include "FakeCamera.h"
 
+using leolink::BaichuanClient;
 using leolink::BaichuanStream;
 using leolink::CameraConfig;
 
@@ -120,6 +122,8 @@ private:
 private slots:
     void init()
     {
+        // Each case's fake is a new camera, whatever port it was given.
+        BaichuanClient::forgetAesCameras();
         m_camera = std::make_unique<FakeCamera>(kUser, kPassword);
         m_camera->begin();
     }

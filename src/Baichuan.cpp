@@ -1,8 +1,12 @@
 #include "Baichuan.h"
 
+#include "Log.h"
+
 #include <cstring>
 
 #include <QCryptographicHash>
+#include <QMutex>
+#include <QSet>
 #include <QMap>
 #include <QDataStream>
 #include <QDeadlineTimer>
@@ -59,6 +63,22 @@ struct UploadLimits {
     int pieceMs{kUpgradeReplyTimeoutMs};
     int totalMs{kUpgradeTotalMs};
 };
+
+/// The cameras, by address and port, that have logged in with AES since
+/// leolink started. One of them asking for, or settling for, the XOR login
+/// instead is not a camera that cannot do better: it is the downgrade an
+/// attacker in the middle would arrange, and is refused.
+QMutex &aesLock()
+{
+    static QMutex lock;
+    return lock;
+}
+
+QSet<QString> &aesCameras()
+{
+    static QSet<QString> cameras;
+    return cameras;
+}
 
 UploadLimits &uploadLimits()
 {
@@ -681,6 +701,23 @@ QString BaichuanClient::bodyText(const BcHeader &header, const QByteArray &body)
 {
     if (body.isEmpty())
         return {};
+    if (m_aesOnly) {
+        // Once logged in with AES, every body the cameras send is AES. One in
+        // plain text or XOR inside such a session is not the camera — six of
+        // them checked never send one — but something in between writing to
+        // the connection, and is not taken.
+        const QByteArray plain =
+            m_aes->decrypt(body, QByteArray::fromRawData(kAesIv, 16));
+        if (plain.startsWith("<?xml") || plain.contains("<body"))
+            return QString::fromUtf8(plain);
+        // Said, so that firmware which does send one is found from the log
+        // rather than by a setting that silently never reads.
+        LEO_DEBUG(Baichuan, m_host,
+                  QStringLiteral("Not AES inside an AES session, so not taken "
+                                 "(message %1, %2 bytes)")
+                      .arg(header.msgType).arg(body.size()));
+        return {};
+    }
     if (body.startsWith("<?xml"))
         return QString::fromUtf8(body);
     if (m_aes) {
@@ -702,9 +739,20 @@ QByteArray BaichuanClient::encryptXml(const QString &xml, quint8 xorOffset) cons
     return xorCrypt(xml.toUtf8(), xorOffset);
 }
 
+void BaichuanClient::forgetAesCameras()
+{
+    const QMutexLocker lock(&aesLock());
+    aesCameras().clear();
+}
+
 bool BaichuanClient::login()
 {
     m_refused = false;
+    const QString self = QStringLiteral("%1:%2").arg(m_host).arg(m_port);
+    const auto usedAes = [&self] {
+        const QMutexLocker lock(&aesLock());
+        return aesCameras().contains(self);
+    };
     // AES first: an E1 Pro answers nothing else, and firmware that grants XOR
     // instead says so in its reply. leolink asked for XOR until the E1 Pro
     // came along, so a camera that knows only that, and ignores a request for
@@ -712,6 +760,10 @@ bool BaichuanClient::login()
     // nothing at all is therefore asked again, for XOR, on a new connection.
     switch (loginAsking(kEncAes)) {
     case Attempt::Done:
+        if (m_aes) {
+            const QMutexLocker lock(&aesLock());
+            aesCameras().insert(self);
+        }
         return true;
     case Attempt::Failed:
         return false;
@@ -722,6 +774,11 @@ bool BaichuanClient::login()
     // nothing more is sent once stopped.
     if (stopping())
         return false;
+    if (usedAes()) {
+        m_error = QStringLiteral("%1; not asking for the XOR login instead: this camera "
+                                 "has used AES before").arg(m_error);
+        return false;
+    }
     const QString unanswered = m_error;
     if (loginAsking(kEncXor) == Attempt::Done)
         return true;
@@ -744,6 +801,7 @@ BaichuanClient::Attempt BaichuanClient::loginAsking(quint16 encryption)
     // 1. Legacy login, asking for an encryption. Firmware that grants another
     //    says so in the reply, and the rest of the session follows suit.
     m_aes.reset();
+    m_aesOnly = false;
     QByteArray body;
     body += md5Trunc(m_user).toLatin1().leftJustified(32, '\0');
     body += md5Trunc(m_password).toLatin1().leftJustified(32, '\0');
@@ -764,6 +822,14 @@ BaichuanClient::Attempt BaichuanClient::loginAsking(quint16 encryption)
     }
 
     const bool aesGranted = header.field16 == kGrantedAes;
+    if (encryption == kEncAes && !aesGranted) {
+        const QMutexLocker lock(&aesLock());
+        if (aesCameras().contains(QStringLiteral("%1:%2").arg(m_host).arg(m_port))) {
+            m_error = QStringLiteral("asked for AES and granted only XOR, by a camera that "
+                                     "has used AES before: refused");
+            return Attempt::Failed;
+        }
+    }
 
     // 3. Modern login. Binding the credentials to the nonce is what stops a
     //    captured login from being replayed. XOR'd even when AES was granted:
@@ -782,7 +848,8 @@ BaichuanClient::Attempt BaichuanClient::loginAsking(quint16 encryption)
     m_socket->write(modernHeader(kLogin, encrypted.size()) + encrypted);
     m_socket->flush();
 
-    // AES starts here, with the reply. The key is the first sixteen characters
+    // AES starts with what follows the reply — the reply itself still comes
+    // XOR'd, on every camera checked. The key is the first sixteen characters
     // of the upper-case MD5 of "<nonce>-<password>", used as text.
     if (aesGranted) {
         const QByteArray keyPhrase = (nonce + QLatin1Char('-') + m_password).toUtf8();
@@ -801,6 +868,7 @@ BaichuanClient::Attempt BaichuanClient::loginAsking(quint16 encryption)
         return Attempt::Failed;
     }
     m_deviceInfo = bodyText(header, reply);
+    m_aesOnly = m_aes.has_value();
     return Attempt::Done;
 }
 

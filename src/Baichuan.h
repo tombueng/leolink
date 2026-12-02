@@ -124,6 +124,9 @@ public:
     /// false with lastError() filled if the request could not be sent.
     bool subscribeAlarms();
 
+    /// Forgets which cameras have used AES. For tests.
+    static void forgetAesCameras();
+
     /// Sends a firmware package and leaves the camera to install it.
     ///
     /// Message 67 twice over: once with the file's name and size, then the
@@ -196,6 +199,10 @@ private:
     QString m_deviceInfo;
     QString m_error;
     std::optional<Aes128Cfb> m_aes;
+    /// Set once the login is complete in an AES session: from then on only
+    /// AES bodies are taken. The login's own reply comes XOR'd, even with AES
+    /// granted — on every one of six cameras checked — so not before.
+    bool m_aesOnly{false};
     quint16 m_handle{0};
     const std::atomic_bool *m_stop{nullptr};
     bool m_stopConnecting{false};
