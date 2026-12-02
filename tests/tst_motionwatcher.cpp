@@ -390,6 +390,42 @@ private slots:
         m_watcher.reset();
     }
 
+    /// Stopped in the middle of motion — the camera removed, switched off, or
+    /// watched afresh after a change. The motion was never heard to end, so
+    /// its recording, badge and actions stayed on with nobody left to end
+    /// them. Stopping ends it, once; watching again starts from the camera's
+    /// state as it reports it.
+    void stoppingEndsMotion()
+    {
+        FakeCamera fake(QStringLiteral("admin"), kPassword);
+        fake.alarmsOnSubscribe = {alarm(QStringLiteral("MD"), QStringLiteral("none"))};
+        fake.begin();
+
+        CameraConfig c = camera();
+        c.host = QStringLiteral("127.0.0.1");
+        c.baichuanPort = fake.port();
+        c.caps.known = true;
+        c.caps.baichuan = true;
+
+        m_watcher = std::make_unique<MotionWatcher>();
+        QSignalSpy spy(m_watcher.get(), &MotionWatcher::motionChanged);
+        m_watcher->watch(c);
+        QTRY_COMPARE(states(spy), QStringList{QStringLiteral("cam:on")});
+
+        m_watcher->stop();
+        QCOMPARE(states(spy), (QStringList{QStringLiteral("cam:on"), QStringLiteral("cam:off")}));
+        QVERIFY(!m_watcher->isActive());
+        m_watcher->stop();   // a second stop has nothing more to end
+        QCOMPARE(spy.count(), 2);
+
+        // Watched again: the camera says motion is on, and it is on again.
+        m_watcher->watch(c);
+        QTRY_COMPARE(states(spy), (QStringList{QStringLiteral("cam:on"), QStringLiteral("cam:off"),
+                                               QStringLiteral("cam:on")}));
+        m_watcher->stop();
+        m_watcher.reset();
+    }
+
     /// A camera that drops the session in the middle of motion: the motion
     /// ends here rather than staying on with nobody to say when it stops, and
     /// the subscription comes back by itself with the camera's state.

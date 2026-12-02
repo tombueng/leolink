@@ -53,6 +53,15 @@ void MotionWatcher::stop()
 {
     if (!m_source)
         return;
+    // Whatever was happening is over as far as anyone listening can tell:
+    // nothing will be heard from here to end it. Left on, it held a recording
+    // open, a badge lit and actions running for a camera no longer watched —
+    // or, watched again, stuck on if the new subscription found it had ended.
+    for (const CameraConfig &camera : std::as_const(m_cameras)) {
+        const QSet<QString> happening = m_happening.value(camera.id);
+        for (const QString &what : happening)
+            setHappening(camera, what, false);
+    }
     m_source->stop();
     m_source->disconnect(this);
     m_source->deleteLater();
