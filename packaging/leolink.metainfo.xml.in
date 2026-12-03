@@ -515,6 +515,72 @@
   <content_rating type="oars-1.1"/>
 
   <releases>
+    <release version="0.4.0" date="2026-12-03">
+      <description>
+        <p>Zooming into the picture, a fix for the crash and black window when a camera is enabled, and many fixes that keep detection, recordings and settings working.</p>
+        <p xml:lang="ar">تقريب الصورة، وإصلاح للانهيار والنافذة السوداء عند تفعيل كاميرا، وإصلاحات كثيرة تُبقي الكشف والتسجيل والإعدادات تعمل.</p>
+        <p xml:lang="de">Ins Bild zoomen, eine Korrektur für den Absturz und das schwarze Fenster beim Einschalten einer Kamera, und viele Korrekturen, die Erkennung, Aufnahmen und Einstellungen am Laufen halten.</p>
+        <p xml:lang="es">Acercar la imagen, una corrección del cierre y la ventana negra al activar una cámara, y muchas correcciones que mantienen en marcha la detección, las grabaciones y los ajustes.</p>
+        <p xml:lang="fr">Zoomer dans l'image, une correction du plantage et de la fenêtre noire à l'activation d'une caméra, et de nombreuses corrections qui gardent détection, enregistrements et réglages en marche.</p>
+        <p xml:lang="hi">तस्वीर में ज़ूम करना, कैमरा चालू करने पर क्रैश और काली विंडो का सुधार, और कई सुधार जो पहचान, रिकॉर्डिंग और सेटिंग को चालू रखते हैं।</p>
+        <p xml:lang="it">Zoom nell'immagine, una correzione del crash e della finestra nera all'attivazione di una telecamera, e molte correzioni che mantengono attivi rilevamento, registrazioni e impostazioni.</p>
+        <p xml:lang="ja">映像へのズーム、カメラを有効にしたときのクラッシュと黒いウィンドウの修正、そして検知・録画・設定を動かし続けるための多数の修正。</p>
+        <p xml:lang="pt_BR">Zoom na imagem, uma correção da falha e da janela preta ao ativar uma câmera, e muitas correções que mantêm detecção, gravações e configurações funcionando.</p>
+        <p xml:lang="ru">Увеличение изображения, исправление сбоя и чёрного окна при включении камеры и множество исправлений, благодаря которым детекция, запись и настройки продолжают работать.</p>
+        <p xml:lang="tr">Görüntüye yakınlaşma, bir kamera etkinleştirildiğinde çökme ve siyah pencere düzeltmesi ve algılamanın, kayıtların ve ayarların çalışmasını sürdüren birçok düzeltme.</p>
+        <p xml:lang="zh_CN">画面缩放、修复启用摄像机时的崩溃和黑窗口，以及许多让检测、录像和设置持续工作的修复。</p>
+        <ul>
+          <li>Zoom into the picture with the mouse wheel or a dragged rectangle, in the grid and in full screen; a zoomed tile plays the main stream for the detail</li>
+          <li xml:lang="ar">تقريب الصورة بعجلة الفأرة أو بمستطيل مسحوب، في الشبكة وفي ملء الشاشة؛ ويشغّل المربع المقرَّب البثّ الرئيسي لإظهار التفاصيل</li>
+          <li xml:lang="de">Ins Bild zoomen mit dem Mausrad oder einem aufgezogenen Rechteck, im Gitter und im Vollbild; eine vergrößerte Kachel spielt für die Details den Hauptstream</li>
+          <li xml:lang="es">Acercar la imagen con la rueda del ratón o un rectángulo arrastrado, en la cuadrícula y a pantalla completa; un mosaico ampliado reproduce el flujo principal para el detalle</li>
+          <li xml:lang="fr">Zoomer dans l'image avec la molette ou un rectangle tracé, dans la grille et en plein écran ; une vignette agrandie lit le flux principal pour le détail</li>
+          <li xml:lang="hi">माउस व्हील या खींचे गए आयत से तस्वीर में ज़ूम करना, जाली में और पूर्ण स्क्रीन में; ज़ूम की गई टाइल ब्योरे के लिए मुख्य स्ट्रीम चलाती है</li>
+          <li xml:lang="it">Zoom nell'immagine con la rotella del mouse o con un rettangolo trascinato, nella griglia e a schermo intero; un riquadro ingrandito riproduce il flusso principale per il dettaglio</li>
+          <li xml:lang="ja">マウスホイールまたはドラッグした矩形で映像をズームでき、グリッドでも全画面でも使えます。ズーム中のタイルは細部のためにメインストリームを再生します</li>
+          <li xml:lang="pt_BR">Zoom na imagem com a roda do mouse ou um retângulo arrastado, na grade e em tela cheia; um bloco ampliado toca o fluxo principal para o detalhe</li>
+          <li xml:lang="ru">Увеличение изображения колесом мыши или выделенным прямоугольником, в сетке и на весь экран; увеличенная плитка воспроизводит основной поток ради деталей</li>
+          <li xml:lang="tr">Fare tekerleğiyle ya da çizilen bir dikdörtgenle görüntüye yakınlaşma, ızgarada ve tam ekranda; yakınlaştırılan kutucuk ayrıntı için ana akışı oynatır</li>
+          <li xml:lang="zh_CN">用鼠标滚轮或拖出的矩形缩放画面，网格和全屏均可；放大的画面格会播放主码流以显示细节</li>
+          <li>Enabling a camera no longer crashes the program, and with NVIDIA's driver the window no longer stays black</li>
+          <li xml:lang="ar">لم يعد تفعيل كاميرا يُسقط البرنامج، ومع مشغّل NVIDIA لم تعد النافذة تبقى سوداء</li>
+          <li xml:lang="de">Das Einschalten einer Kamera bringt das Programm nicht mehr zum Absturz, und mit NVIDIAs Treiber bleibt das Fenster nicht mehr schwarz</li>
+          <li xml:lang="es">Activar una cámara ya no cierra el programa y, con el controlador de NVIDIA, la ventana ya no se queda negra</li>
+          <li xml:lang="fr">Activer une caméra ne fait plus planter le programme, et avec le pilote NVIDIA la fenêtre ne reste plus noire</li>
+          <li xml:lang="hi">कैमरा चालू करने से अब प्रोग्राम क्रैश नहीं होता, और NVIDIA के ड्राइवर के साथ विंडो अब काली नहीं रहती</li>
+          <li xml:lang="it">Attivare una telecamera non manda più in crash il programma e, con il driver NVIDIA, la finestra non resta più nera</li>
+          <li xml:lang="ja">カメラを有効にしてもプログラムがクラッシュしなくなり、NVIDIA のドライバーでもウィンドウが黒いままになりません</li>
+          <li xml:lang="pt_BR">Ativar uma câmera não derruba mais o programa e, com o driver da NVIDIA, a janela não fica mais preta</li>
+          <li xml:lang="ru">Включение камеры больше не приводит к сбою программы, а с драйвером NVIDIA окно больше не остаётся чёрным</li>
+          <li xml:lang="tr">Bir kamerayı etkinleştirmek artık programı çökertmiyor ve NVIDIA'nın sürücüsüyle pencere artık siyah kalmıyor</li>
+          <li xml:lang="zh_CN">启用摄像机不再导致程序崩溃，使用 NVIDIA 驱动时窗口也不再一片黑</li>
+          <li>Detection and recordings keep running when a camera's address or login changes, ffmpeg exits, or the window frame is toggled; requests that get no answer time out</li>
+          <li xml:lang="ar">يستمر الكشف والتسجيل عند تغيّر عنوان الكاميرا أو بيانات دخولها، أو عند خروج ffmpeg، أو عند تبديل إطار النافذة؛ والطلبات التي لا تلقى ردًّا تنتهي مهلتها</li>
+          <li xml:lang="de">Erkennung und Aufnahmen laufen weiter, wenn sich Adresse oder Login einer Kamera ändern, ffmpeg endet oder der Fensterrahmen umgeschaltet wird; Anfragen ohne Antwort laufen in eine Zeitüberschreitung</li>
+          <li xml:lang="es">La detección y las grabaciones siguen funcionando cuando cambia la dirección o el acceso de una cámara, termina ffmpeg o se alterna el marco de la ventana; las solicitudes sin respuesta caducan</li>
+          <li xml:lang="fr">La détection et les enregistrements continuent quand l'adresse ou l'identifiant d'une caméra change, que ffmpeg se termine ou que le cadre de la fenêtre est basculé ; les requêtes sans réponse expirent</li>
+          <li xml:lang="hi">कैमरे का पता या लॉगिन बदलने, ffmpeg के बंद होने या विंडो का फ़्रेम बदलने पर भी पहचान और रिकॉर्डिंग चलती रहती हैं; जिन अनुरोधों का उत्तर नहीं आता वे समय-सीमा पर रुक जाते हैं</li>
+          <li xml:lang="it">Rilevamento e registrazioni continuano quando cambiano l'indirizzo o l'accesso di una telecamera, ffmpeg termina o si alterna la cornice della finestra; le richieste senza risposta scadono</li>
+          <li xml:lang="ja">カメラのアドレスやログインの変更、ffmpeg の終了、ウィンドウ枠の切り替えがあっても、検知と録画は動き続けます。応答のない要求はタイムアウトします</li>
+          <li xml:lang="pt_BR">A detecção e as gravações continuam quando o endereço ou o login de uma câmera muda, o ffmpeg termina ou a moldura da janela é alternada; solicitações sem resposta expiram</li>
+          <li xml:lang="ru">Детекция и запись продолжаются, когда меняются адрес или логин камеры, завершается ffmpeg или переключается рамка окна; запросы без ответа завершаются по тайм-ауту</li>
+          <li xml:lang="tr">Bir kameranın adresi ya da girişi değiştiğinde, ffmpeg sona erdiğinde veya pencere çerçevesi değiştirildiğinde algılama ve kayıtlar çalışmaya devam eder; yanıt alınamayan istekler zaman aşımına uğrar</li>
+          <li xml:lang="zh_CN">摄像机地址或登录信息变更、ffmpeg 退出或切换窗口边框时，检测和录像会继续运行；没有应答的请求会超时</li>
+          <li>The RPM installs on stock Fedora, which has only ffmpeg-free</li>
+          <li xml:lang="ar">تُثبَّت حزمة RPM على Fedora القياسية، التي فيها ffmpeg-free فقط</li>
+          <li xml:lang="de">Das RPM lässt sich auf einem unveränderten Fedora installieren, das nur ffmpeg-free hat</li>
+          <li xml:lang="es">El RPM se instala en un Fedora estándar, que solo tiene ffmpeg-free</li>
+          <li xml:lang="fr">Le RPM s'installe sur un Fedora standard, qui n'a que ffmpeg-free</li>
+          <li xml:lang="hi">RPM सामान्य Fedora पर इंस्टॉल हो जाता है, जिसमें केवल ffmpeg-free होता है</li>
+          <li xml:lang="it">L'RPM si installa su una Fedora standard, che ha solo ffmpeg-free</li>
+          <li xml:lang="ja">ffmpeg-free しかない標準の Fedora にも RPM をインストールできます</li>
+          <li xml:lang="pt_BR">O RPM instala no Fedora padrão, que só tem o ffmpeg-free</li>
+          <li xml:lang="ru">RPM устанавливается на обычную Fedora, где есть только ffmpeg-free</li>
+          <li xml:lang="tr">RPM, yalnızca ffmpeg-free bulunan standart Fedora'ya kurulabilir</li>
+          <li xml:lang="zh_CN">RPM 可安装在只有 ffmpeg-free 的标准 Fedora 上</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-10-31">
       <description>
         <p>A large release: cameras without a web server, a transport chosen by itself, turning the camera from its tile, and a handbook that comes with the program.</p>

@@ -1,6 +1,6 @@
 pkgbase = leolink
 	pkgdesc = Native Linux client for Reolink cameras: live view, motion alerts, recording
-	pkgver = 0.3.0
+	pkgver = 0.4.0
 	pkgrel = 1
 	url = https://github.com/tombueng/leolink
 	arch = x86_64
@@ -17,7 +17,7 @@ pkgbase = leolink
 	depends = qtkeychain-qt6
 	optdepends = ffmpeg: recording to disk, and motion and sound detection
 	optdepends = qt6-translations: Qt's own dialog buttons in the twelve interface languages
-	source = leolink-0.3.0.tar.gz::https://github.com/tombueng/leolink/archive/refs/tags/v0.3.0.tar.gz
+	source = leolink-0.4.0.tar.gz::https://github.com/tombueng/leolink/archive/refs/tags/v0.4.0.tar.gz
 	sha256sums = 15538c5e8a827ccde20f759224f612b20f22235e7cfc416f40a3c8bc68de3c38
 
 pkgname = leolink
