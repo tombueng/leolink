@@ -18,6 +18,6 @@ pkgbase = leolink
 	optdepends = ffmpeg: recording to disk, and motion and sound detection
 	optdepends = qt6-translations: Qt's own dialog buttons in the twelve interface languages
 	source = leolink-0.4.0.tar.gz::https://github.com/tombueng/leolink/archive/refs/tags/v0.4.0.tar.gz
-	sha256sums = 15538c5e8a827ccde20f759224f612b20f22235e7cfc416f40a3c8bc68de3c38
+	sha256sums = 324ef4d1a275eb598367b6e724c5f2390783caa5c45d7beeb1a4b85f087681a2
 
 pkgname = leolink
