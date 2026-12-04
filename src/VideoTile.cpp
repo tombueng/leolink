@@ -459,6 +459,12 @@ void VideoTile::createPlayer()
     }
     set("cache", QStringLiteral("yes"));
     set("demuxer-max-bytes", QStringLiteral("16MiB"));
+    // What has been played is kept too, for seeking back — up to 50 MiB by
+    // default, per tile. A live picture is never sought back in, so that was
+    // memory filling for nothing: a main stream fills it in under a minute,
+    // a sub stream within the hour, and then holds it for as long as the
+    // window is open.
+    set("demuxer-max-back-bytes", QStringLiteral("0"));
     set("demuxer-readahead-secs",
         m_lowLatency ? QStringLiteral("0.3") : QStringLiteral("1.0"));
     set("rtsp-transport", QStringLiteral("tcp"));   // UDP loses packets
