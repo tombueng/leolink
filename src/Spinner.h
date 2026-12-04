@@ -28,6 +28,10 @@ protected:
     void hideEvent(QHideEvent *event) override;
 
 private:
+    /// Where the ring is drawn, and how thick: the only part that moves.
+    QRectF ringRect() const;
+    int ringThickness() const;
+
     QTimer *m_timer;
     int m_angle{0};
     QString m_text;

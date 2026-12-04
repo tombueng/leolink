@@ -20,8 +20,30 @@ Spinner::Spinner(QWidget *parent)
     m_timer->setInterval(kFrameMs);
     connect(m_timer, &QTimer::timeout, this, [this] {
         m_angle = (m_angle + kStepDegrees) % 360;
-        update();
+        // Only the ring turns. Repainting the whole tile 25 times a second —
+        // backdrop, ring and text — was a full tile's worth of antialiased
+        // painting for as long as a camera stayed unreachable, which can be
+        // all night; the ring is a few per cent of that area.
+        const int pad = ringThickness();
+        update(ringRect().toAlignedRect().adjusted(-pad, -pad, pad, pad));
     });
+}
+
+int Spinner::ringThickness() const
+{
+    const int side = qMin(width(), height());
+    const int diameter = qBound(24, side / 5, 64);
+    return qMax(3, diameter / 8);
+}
+
+QRectF Spinner::ringRect() const
+{
+    const int side = qMin(width(), height());
+    const int diameter = qBound(24, side / 5, 64);
+    QRectF rect(0, 0, diameter, diameter);
+    rect.moveCenter(QPointF(width() / 2.0,
+                            height() / 2.0 - (m_text.isEmpty() ? 0 : 12)));
+    return rect;
 }
 
 void Spinner::setText(const QString &text)
@@ -52,13 +74,8 @@ void Spinner::paintEvent(QPaintEvent *)
     // rectangle on some drivers.
     painter.fillRect(rect(), QColor(0x10, 0x12, 0x14));
 
-    const int side = qMin(width(), height());
-    const int diameter = qBound(24, side / 5, 64);
-    const int thickness = qMax(3, diameter / 8);
-
-    QRectF arcRect(0, 0, diameter, diameter);
-    arcRect.moveCenter(QPointF(width() / 2.0,
-                               height() / 2.0 - (m_text.isEmpty() ? 0 : 12)));
+    const int thickness = ringThickness();
+    const QRectF arcRect = ringRect();
 
     // Faint full ring, then a bright sweep rotating over it.
     QPen track(QColor(255, 255, 255, 28), thickness, Qt::SolidLine, Qt::RoundCap);
