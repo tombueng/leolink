@@ -299,9 +299,38 @@ private slots:
         QSignalSpy motion(&detector, &MotionDetector::motionChanged);
         QSignalSpy frames(&detector, &MotionDetector::levelChanged);
         detector.start(fileCamera(video), QString(), 10, 1);
+        // A custom address may be a main stream, so ffmpeg keeps its choice
+        // of threads. Read before anything runs: a short file is done, and
+        // its process gone, within the wait below.
+        const auto *process = detector.findChild<QProcess *>();
+        QVERIFY(process);
+        QVERIFY(!process->arguments().contains(QStringLiteral("-threads")));
+
         QTRY_VERIFY_WITH_TIMEOUT(frames.size() >= 15, 10000);
         QCOMPARE(motion.size(), 1);
         QCOMPARE(motion.at(0).first().toBool(), false);
+        detector.stop();
+    }
+
+    /// The sub stream is decoded on one thread: a thread per core held
+    /// pictures of its own, 10 MB more per watched camera, for a picture one
+    /// thread decodes with ease. Asked of the decoder, so ahead of -i. The
+    /// camera is on a documentation address: only the arguments are read.
+    void motionDetectionDecodesTheSubStreamOnOneThread()
+    {
+        CameraConfig camera;
+        camera.id = QStringLiteral("rtsp");
+        camera.host = QStringLiteral("192.0.2.1");
+        camera.transport = QStringLiteral("rtsp");
+        MotionDetector detector;
+        detector.start(camera, QString(), 10, 1);
+        const auto *process = detector.findChild<QProcess *>();
+        QVERIFY(process);
+        const QStringList args = process->arguments();
+        const int threads = args.indexOf(QStringLiteral("-threads"));
+        QVERIFY(threads >= 0);
+        QCOMPARE(args.value(threads + 1), QStringLiteral("1"));
+        QVERIFY(threads < args.indexOf(QStringLiteral("-i")));
         detector.stop();
     }
 

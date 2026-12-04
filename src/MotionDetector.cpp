@@ -132,6 +132,14 @@ void MotionDetector::start(const CameraConfig &camera, const QString &mask,
     };
     args += rtspTransportArgs(url);
     args += ioTimeoutArgs(url);
+    // One decoding thread for the sub stream. Left to choose, ffmpeg took one
+    // per core, each holding pictures of its own: measured on a 640x360
+    // stream, 77 MB for the process against 67 MB on one thread, at the same
+    // CPU. A custom address can point at anything, a 5-megapixel main stream
+    // included, and every picture is decoded before fps= drops most of them,
+    // so it keeps ffmpeg's choice rather than fall behind the camera.
+    if (analysis.transport != QLatin1String("custom"))
+        args += QStringList{QStringLiteral("-threads"), QStringLiteral("1")};
     args += QStringList{
         QStringLiteral("-i"), url,
         QStringLiteral("-an"),
