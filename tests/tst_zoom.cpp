@@ -14,6 +14,8 @@
 #include <QToolButton>
 #include <QWheelEvent>
 
+#include <mpv/client.h>
+
 #include "Log.h"
 #include "MpvWidget.h"
 #include "Spinner.h"
@@ -348,6 +350,42 @@ private slots:
         QCOMPARE(gaveUp.count(), 0);
         QCOMPARE(tile.m_statusText, tile.tr("connecting over Baichuan…"));
         tile.stop();
+    }
+
+    /// A sub stream is decoded on one thread: the default, one per core and
+    /// one more, held each picture back a frame per extra thread and kept
+    /// pictures of its own in each. A main stream — the zoom's included —
+    /// and a custom address still get the threads.
+    void subStreamsDecodeOnOneThread()
+    {
+        // Read back once mpv is initialised, which offscreen it never is by
+        // itself: set before then, an option is kept and applies from then.
+        const auto threads = [](VideoTile &tile) {
+            if (!tile.m_surface->m_initialized) {
+                mpv_initialize(tile.m_surface->m_mpv);
+                tile.m_surface->m_initialized = true;
+            }
+            char *value = mpv_get_property_string(tile.m_surface->m_mpv, "vd-lavc-threads");
+            const QString out = QString::fromUtf8(value);
+            mpv_free(value);
+            return out;
+        };
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        tile.createPlayer();
+        tile.load(tile.playbackUrl());
+        QCOMPARE(threads(tile), QStringLiteral("1"));
+        tile.m_zoom.zoomBy(2.0, QPointF(10, 10), kWide, k169);
+        tile.applyZoom();
+        QCOMPARE(tile.shownConfig().stream, QStringLiteral("main"));
+        tile.load(tile.playbackUrl());
+        QCOMPARE(threads(tile), QStringLiteral("0"));
+
+        CameraConfig own = camera(QStringLiteral("custom"));
+        own.customUrl = QStringLiteral("rtsp://192.0.2.1/own");
+        VideoTile custom(own, QStringLiteral("no"), true);
+        custom.createPlayer();
+        custom.load(custom.playbackUrl());
+        QCOMPARE(threads(custom), QStringLiteral("0"));
     }
 
     void zoomKeepsStreamsItCannotSwitch()

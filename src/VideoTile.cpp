@@ -182,7 +182,7 @@ void VideoTile::buildUi()
         QTimer::singleShot(1500, this, [this] {
             const QString url = playbackUrl();
             if (m_wantPlayback && m_surface && !url.isEmpty())
-                m_surface->play(url);
+                load(url);
         });
     });
     connect(m_surface, &MpvWidget::logMessage, this,
@@ -601,7 +601,7 @@ void VideoTile::startBaichuan()
             return;
         m_baichuanUrl = url;
         if (m_wantPlayback && m_surface)
-            m_surface->play(url);
+            load(url);
     };
     connect(m_baichuan, &BaichuanStream::ready, this, play);
     // Already serving, for someone else: nothing more will be announced.
@@ -659,7 +659,7 @@ void VideoTile::beginPlayback()
                  .arg(playbackUrl(), m_config.effectiveTransport(), stream,
                       m_hwdec.isEmpty() ? QStringLiteral("vaapi,nvdec,no") : m_hwdec,
                       m_lowLatency ? QStringLiteral("yes") : QStringLiteral("no")));
-    m_surface->play(playbackUrl());
+    load(playbackUrl());
     setStatusText(m_config.transport == QLatin1String("custom")
                       ? tr("custom stream")
                       : (stream == QLatin1String("main")
@@ -1006,7 +1006,7 @@ void VideoTile::expectDisruption(int seconds)
             // stream that has just recovered starts over, and a recovery that
             // takes a couple of seconds could keep meeting the next reload.
             if (m_settleSecondsLeft % 4 == 0 && m_settleProgress == 0)
-                m_surface->play(playbackUrl());
+                load(playbackUrl());
 
             if (--m_settleSecondsLeft <= 0) {
                 endSettling();
@@ -1132,7 +1132,7 @@ void VideoTile::checkAlive()
 
     // A plain loadfile is enough; the render context stays valid, which is the
     // whole point of not handing mpv a window of its own.
-    m_surface->play(playbackUrl());
+    load(playbackUrl());
 }
 
 void VideoTile::refreshStreamInfo()
@@ -1320,6 +1320,26 @@ void VideoTile::wheelEvent(QWheelEvent *event)
     m_zoom.zoomBy(std::pow(kWheelStep, delta / 120.0), at, QSizeF(m_surface->size()), aspect);
     applyZoom();
     event->accept();
+}
+
+void VideoTile::load(const QString &url)
+{
+    // A sub stream is decoded on one thread. Left to choose, the decoder
+    // took one per core and one more, and decoding pictures side by side
+    // holds each one back a frame for every thread past the first: on four
+    // cores, four frames, about a quarter of a second at 15 fps, on a stream
+    // one thread decodes with room to spare. Each thread also keeps pictures
+    // of its own — measured, 11 MB per tile. A main stream, and anything a
+    // custom address points at, still gets the threads: a 5-megapixel H.265
+    // picture decoded in software may need them. Hardware decoding uses
+    // none either way. A property, not an option: set at run time, it takes
+    // effect when the stream loaded next opens its decoder.
+    const CameraConfig shown = shownConfig();
+    const bool small = shown.stream == QLatin1String("sub") &&
+                       shown.effectiveTransport() != QLatin1String("custom");
+    m_surface->setProperty(QStringLiteral("vd-lavc-threads"),
+                           small ? QStringLiteral("1") : QStringLiteral("0"));
+    m_surface->play(url);
 }
 
 // ── digital zoom ────────────────────────────────────────────────────────────

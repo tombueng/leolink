@@ -124,6 +124,9 @@ protected:
     /// What to hand the player: the camera's own address, or the loopback port
     /// Baichuan video is re-served on.
     QString playbackUrl() const;
+    /// Loads `url`, the stream shownConfig() names, with a decoder set up for
+    /// it. Every load goes through here.
+    void load(const QString &url);
     void startBaichuan();
     void stopBaichuan();
 
