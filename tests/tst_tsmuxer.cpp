@@ -1,5 +1,6 @@
 // The transport stream that carries Baichuan video to the player.
 
+#include <QElapsedTimer>
 #include <QTest>
 
 #include "TsMuxer.h"
@@ -218,6 +219,60 @@ private slots:
         QCOMPARE(sections(muxer.frame(frame, false, 40000)).size(), 0);
         const QByteArray big = muxer.frame(QByteArray(5000, '\x11'), false, 80000);
         QCOMPARE(big.size() % 188, 0);
+    }
+
+    /// A large frame comes out whole, in order, in 188-byte packets whose
+    /// continuity counter steps by one — whatever the packets were cut from.
+    void aLargeFrameComesOutWhole()
+    {
+        QByteArray frame(700 * 1024, Qt::Uninitialized);
+        for (int i = 0; i < frame.size(); ++i)
+            frame[i] = char((i * 131 + (i >> 9)) & 0xff);
+        frame.replace(0, 5, QByteArray("\x00\x00\x00\x01\x65", 5));
+
+        TsMuxer muxer;
+        const QByteArray ts = muxer.frame(frame, true, 40000);
+        QCOMPARE(ts.size() % 188, 0);
+
+        QByteArray pes;
+        int counter = -1;
+        for (int at = 0; at < ts.size(); at += 188) {
+            const QByteArray p = ts.mid(at, 188);
+            QCOMPARE(quint8(p.at(0)), quint8(0x47));
+            const int pid = ((quint8(p.at(1)) & 0x1f) << 8) | quint8(p.at(2));
+            if (pid != 0x0100)
+                continue;
+            const int cc = quint8(p.at(3)) & 0x0f;
+            if (counter >= 0)
+                QCOMPARE(cc, (counter + 1) & 0x0f);
+            counter = cc;
+            int start = 4;
+            if (quint8(p.at(3)) & 0x20)
+                start += 1 + quint8(p.at(4));
+            pes += p.mid(start);
+        }
+        // The PES header: start code, stream, length, flags, and a PTS.
+        QVERIFY(pes.startsWith(QByteArray("\x00\x00\x01\xe0", 4)));
+        QCOMPARE(pes.mid(14), frame);
+    }
+
+    /// Cutting a frame into packets copied what was left of it for every
+    /// packet, so the work grew with the square of the frame: a 2 MB key
+    /// frame took 0.4 s, and held the relay's thread that long, for each
+    /// reader. Five of them now take about 15 ms, against 2 s the old way;
+    /// the bound leaves room for a slow machine either side.
+    void muxingTakesTimeInProportionToTheFrame()
+    {
+        const QByteArray frame(2 * 1024 * 1024, '\x22');
+        TsMuxer muxer;
+        QElapsedTimer timer;
+        timer.start();
+        qsizetype total = 0;
+        for (int i = 0; i < 5; ++i)
+            total += muxer.frame(frame, true, i * 40000).size();
+        QVERIFY(total > 5 * frame.size());
+        QVERIFY2(timer.elapsed() < 250,
+                 qPrintable(QStringLiteral("%1 ms").arg(timer.elapsed())));
     }
 };
 

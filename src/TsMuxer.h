@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QByteArrayView>
 #include <QString>
 
 namespace leolink {
@@ -42,9 +43,11 @@ public:
     QByteArray frame(const QByteArray &annexB, bool keyFrame, qint64 ptsUs);
 
 private:
-    /// One 188-byte packet. `consumed` reports how much of `payload` went in,
-    /// which varies with how much room the adaptation field took.
-    QByteArray packet(int pid, const QByteArray &payload, bool start,
+    /// One 188-byte packet, appended to `out`. `consumed` reports how much of
+    /// `payload` went in, which varies with how much room the adaptation field
+    /// took. A view, so a frame is cut into packets without copying what is
+    /// left of it for each one.
+    void appendPacket(QByteArray &out, int pid, QByteArrayView payload, bool start,
                       bool wantPcr = false, qint64 pcrBase = 0,
                       int *consumed = nullptr);
 

@@ -87,7 +87,7 @@ void TsMuxer::setCodec(const QString &codec)
     m_pmtVersion = (m_pmtVersion + 1) % 32;
 }
 
-QByteArray TsMuxer::packet(int pid, const QByteArray &payload, bool start,
+void TsMuxer::appendPacket(QByteArray &out, int pid, QByteArrayView payload, bool start,
                            bool wantPcr, qint64 pcrBase, int *consumed)
 {
     quint8 &counter = pid == kPidPat  ? m_patCounter
@@ -120,7 +120,7 @@ QByteArray TsMuxer::packet(int pid, const QByteArray &payload, bool start,
 
     bool haveField = !field.isEmpty();
     int capacity = kPacketSize - 4 - (haveField ? 1 + field.size() : 0);
-    int take = qMin(payload.size(), capacity);
+    int take = int(qMin(payload.size(), qsizetype(capacity)));
     int fill = capacity - take;
 
     if (fill > 0) {
@@ -140,11 +140,10 @@ QByteArray TsMuxer::packet(int pid, const QByteArray &payload, bool start,
                 field.append(QByteArray(fill, '\xff'));
         }
         capacity = kPacketSize - 4 - (1 + field.size());
-        take = qMin(payload.size(), capacity);
+        take = int(qMin(payload.size(), qsizetype(capacity)));
     }
 
-    QByteArray out;
-    out.reserve(kPacketSize);
+    [[maybe_unused]] const qsizetype before = out.size();
     out.append(char(0x47));
     out.append(char((start ? 0x40 : 0x00) | ((pid >> 8) & 0x1f)));
     out.append(char(pid & 0xff));
@@ -154,15 +153,14 @@ QByteArray TsMuxer::packet(int pid, const QByteArray &payload, bool start,
         out.append(char(field.size()));
         out.append(field);
     }
-    out.append(payload.left(take));
+    out.append(payload.first(take));
 
     // Anything left over is a mistake in the arithmetic above, not something to
     // paper over at run time: a packet that is not 188 bytes desynchronises
     // every packet after it.
-    Q_ASSERT(out.size() == kPacketSize);
+    Q_ASSERT(out.size() - before == kPacketSize);
     if (consumed)
         *consumed = take;
-    return out;
 }
 
 QByteArray TsMuxer::tables()
@@ -198,8 +196,9 @@ QByteArray TsMuxer::tables()
     appendU16(pmt, 0xf000);                       // no stream descriptors
 
     QByteArray out;
-    out += packet(kPidPat, withCrc(pat), true);
-    out += packet(kPidPmt, withCrc(pmt), true);
+    out.reserve(2 * kPacketSize);
+    appendPacket(out, kPidPat, withCrc(pat), true);
+    appendPacket(out, kPidPmt, withCrc(pmt), true);
     return out;
 }
 
@@ -212,6 +211,7 @@ QByteArray TsMuxer::frame(const QByteArray &annexB, bool keyFrame, qint64 ptsUs)
     const qint64 pcr = (ptsUs * kPtsHz) / 1000000;
 
     QByteArray pes;
+    pes.reserve(14 + annexB.size());
     pes.append(QByteArray("\x00\x00\x01", 3));    // packet start code
     pes.append(char(0xe0));                       // video stream 0
     // Length 0 means "until the next start", which is the only thing a stream
@@ -223,16 +223,23 @@ QByteArray TsMuxer::frame(const QByteArray &annexB, bool keyFrame, qint64 ptsUs)
     appendTimestamp(pes, 0x02, pts);
     pes.append(annexB);
 
+    // Cut into packets from a view of what is left. A copy of the rest for
+    // each packet — which is what this was — made a frame's cost grow with the
+    // square of its size, for every reader: a 300 kB key frame held the
+    // relay's thread 6 ms, a 1 MB one 80 ms and a 2 MB one 0.4 s.
     QByteArray out;
+    out.reserve((keyFrame ? 2 * kPacketSize : 0) +
+                (pes.size() / (kPacketSize - 4) + 2) * kPacketSize);
     if (keyFrame)
         out += tables();                          // joinable at every key frame
 
+    const QByteArrayView whole(pes);
     bool first = true;
-    int at = 0;
-    while (at < pes.size()) {
+    qsizetype at = 0;
+    while (at < whole.size()) {
         int took = 0;
-        out += packet(kPidVideo, pes.mid(at), first, first && keyFrame, pcr,
-                      &took);
+        appendPacket(out, kPidVideo, whole.sliced(at), first, first && keyFrame, pcr,
+                     &took);
         if (took <= 0)
             break;              // cannot happen; refuses to spin if it does
         at += took;
