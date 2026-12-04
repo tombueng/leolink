@@ -329,6 +329,53 @@ private slots:
         QVERIFY(c.secret().isEmpty());
     }
 
+    /// Every Save compares each camera with what it was several times over,
+    /// and each comparison ran the password command twice on the interface
+    /// thread. Declared the same way, nothing need be run; declared
+    /// differently, the answers are still compared.
+    void sameLoginRunsNoCommandForTheSameDeclaration()
+    {
+        QTemporaryDir dir;
+        const QString counter = dir.filePath(QStringLiteral("runs"));
+        CameraConfig a = camera(QStringLiteral("Hall"), QStringLiteral("192.0.2.10"));
+        a.passwordSource = QStringLiteral("command");
+        a.passwordCommand =
+            QStringLiteral("echo x >> '%1'; printf secret").arg(counter);
+        const auto runs = [&counter] {
+            QFile f(counter);
+            return f.open(QIODevice::ReadOnly) ? int(f.readAll().count('\n')) : 0;
+        };
+
+        CameraConfig b = a;
+        b.name = QStringLiteral("Hall, renamed");
+        for (int i = 0; i < 10; ++i) {
+            QVERIFY(a.sameLogin(b));
+            QVERIFY(a.sameStream(b));
+        }
+        QCOMPARE(runs(), 0);   // before: 40
+
+        // Another command that gives the same password is the same login,
+        // and finding that out takes running both.
+        b.passwordCommand = QStringLiteral("echo x >> '%1'; printf '%2'")
+                                .arg(counter, QStringLiteral("secret"));
+        QVERIFY(a.sameLogin(b));
+        QCOMPARE(runs(), 2);
+        b.passwordCommand = QStringLiteral("printf other");
+        QVERIFY(!a.sameLogin(b));
+
+        // One keyring entry is named by the camera: two cameras with nothing
+        // typed are two entries, and are asked.
+        CameraConfig k1 = camera(QStringLiteral("Hall"), QStringLiteral("192.0.2.10"));
+        k1.passwordSource = QStringLiteral("keyring");
+        CameraConfig k2 = k1;
+        QVERIFY(k1.samePasswordDeclared(k2));
+        k2.id = QStringLiteral("another-camera");
+        QVERIFY(!k1.samePasswordDeclared(k2));
+        // A password typed and waiting is the password, whoever it is for.
+        k1.password = k2.password = QStringLiteral("typed");
+        QVERIFY(k1.samePasswordDeclared(k2));
+    }
+
     // ── the grid ────────────────────────────────────────────────────────────
 
     void gridGrowsWithTheCameras_data()

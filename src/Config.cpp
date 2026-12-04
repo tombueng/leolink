@@ -154,13 +154,39 @@ QString CameraConfig::secret() const
     return remember(QString::fromUtf8(proc.readAllStandardOutput()).trimmed());
 }
 
+bool CameraConfig::samePasswordDeclared(const CameraConfig &other) const
+{
+    // Where the password comes from, said the same way on both sides. Resolved
+    // now, both would ask the same place the same question: the same field,
+    // the same command, or the same keyring entry — which is named by the
+    // camera's id, unless a password typed for it is still waiting in the
+    // field.
+    if (passwordSource != other.passwordSource || password != other.password ||
+        passwordCommand != other.passwordCommand)
+        return false;
+    const bool fromKeyring =
+        passwordSource == QLatin1String("keyring") && password.isEmpty();
+    return !fromKeyring || id == other.id;
+}
+
 bool CameraConfig::sameLogin(const CameraConfig &other) const
 {
-    return host == other.host && user == other.user &&
-           baichuanPort == other.baichuanPort &&
-           effectiveHttps() == other.effectiveHttps() &&
-           passwordEpoch == other.passwordEpoch &&
-           secret() == other.secret();
+    if (host != other.host || user != other.user ||
+        baichuanPort != other.baichuanPort ||
+        effectiveHttps() != other.effectiveHttps() ||
+        passwordEpoch != other.passwordEpoch)
+        return false;
+    // Resolved only when the two say it differently. Every Save compares each
+    // camera with what it was, several times over (the grid, the watchers, the
+    // clients, the buffers), and resolving is a keyring round trip or a shell
+    // run on the interface thread each time: some fifty of them on a Save with
+    // six cameras whose password comes from a command, for an answer the
+    // declarations already give. Both sides would ask the same place at the
+    // same moment, so a password changed there was never told apart this way
+    // either; one changed in leolink moves the epoch, compared above.
+    if (samePasswordDeclared(other))
+        return true;
+    return secret() == other.secret();
 }
 
 bool CameraConfig::sameStream(const CameraConfig &other) const

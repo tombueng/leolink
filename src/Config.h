@@ -162,8 +162,12 @@ struct CameraConfig {
     /// certificate and failing every login.
     bool effectiveHttps() const;
 
-    /// Same device, same credentials.
+    /// Same device, same credentials. The password is resolved only when the
+    /// two declare it differently (see samePasswordDeclared()).
     bool sameLogin(const CameraConfig &other) const;
+    /// The password is kept in the same place on both sides — the same field,
+    /// command or keyring entry — so resolving it would give the same answer.
+    bool samePasswordDeclared(const CameraConfig &other) const;
     /// sameLogin(), and the same picture from it. streamUrl() can't tell: it
     /// is empty for Baichuan.
     bool sameStream(const CameraConfig &other) const;
