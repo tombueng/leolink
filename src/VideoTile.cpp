@@ -152,6 +152,15 @@ void VideoTile::buildUi()
         if (!m_wantPlayback || reason == QLatin1String("stop") ||
             reason == QLatin1String("quit"))
             return;
+        // A Baichuan camera's address exists only while its relay is serving.
+        // With the relay down there is nothing to reload: an empty address
+        // failed at once and came straight back here, so the tile retried
+        // twice a second, a log line each time, for as long as the camera
+        // stayed away. The relay's "ready" starts playback once it is back.
+        if (playbackUrl().isEmpty()) {
+            setStatusText(tr("connecting over Baichuan…"));
+            return;
+        }
         LEO_WARN(Stream, m_config.label(),
                  QStringLiteral("Stream ended (%1) after %2 decoded frames, "
                                 "reloading %3")
@@ -160,8 +169,9 @@ void VideoTile::buildUi()
                      .arg(playbackUrl()));
         setStatusText(tr("stream ended (%1) — reconnecting").arg(reason));
         QTimer::singleShot(1500, this, [this] {
-            if (m_wantPlayback && m_surface)
-                m_surface->play(playbackUrl());
+            const QString url = playbackUrl();
+            if (m_wantPlayback && m_surface && !url.isEmpty())
+                m_surface->play(url);
         });
     });
     connect(m_surface, &MpvWidget::logMessage, this, [this](const QString &text) {
@@ -1041,6 +1051,16 @@ void VideoTile::checkAlive()
     if (++m_stalledChecks < 5)
         return;
     m_stalledChecks = 0;
+
+    // A Baichuan camera's address exists only while its relay is serving.
+    // With the camera away there is nothing to reload: loading the empty
+    // address failed at once, logged a reconnect every 15 s for as long as
+    // the camera stayed away, and counted towards giving up on Baichuan for
+    // the session. The relay's "ready" starts playback once it is back.
+    if (playbackUrl().isEmpty()) {
+        setStatusText(tr("connecting over Baichuan…"));
+        return;
+    }
 
     // Not the transport's fault: the main stream may be more than this machine
     // or link manages.

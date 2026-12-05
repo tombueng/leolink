@@ -5,6 +5,7 @@
 #include <QApplication>
 #include <QProcess>
 #include <QSet>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
@@ -287,6 +288,32 @@ private slots:
 
         tile.restart();
         QCOMPARE(tile.m_stalledChecks, 0);
+        tile.stop();
+    }
+
+    /// A Baichuan tile's address is the relay's, and exists only while the
+    /// relay serves. With the camera away, the end of the stream reloaded the
+    /// empty address, which failed at once and ended the stream again: twice
+    /// a second, a log line each time, for as long as the camera was gone.
+    /// Now the tile waits for the relay to say it is serving again.
+    void aTileWithNoRelayWaitsInsteadOfReloading()
+    {
+        VideoTile tile(camera(QStringLiteral("baichuan")), QStringLiteral("no"), true);
+        tile.start();
+        QVERIFY(tile.m_baichuanUrl.isEmpty());   // TEST-NET: never serves
+        for (int i = 0; i < 3; ++i) {
+            emit tile.m_surface->endOfFile(QStringLiteral("error"));
+            QCOMPARE(tile.m_statusText, tile.tr("connecting over Baichuan…"));
+        }
+
+        // Nor does the stall watchdog reload it, or count the wait towards
+        // giving up on Baichuan.
+        QSignalSpy gaveUp(&tile, &VideoTile::transportFailed);
+        for (int i = 0; i < 5 * 4; ++i)
+            tile.checkAlive();
+        QCOMPARE(tile.m_reconnectAttempts, 0);
+        QCOMPARE(gaveUp.count(), 0);
+        QCOMPARE(tile.m_statusText, tile.tr("connecting over Baichuan…"));
         tile.stop();
     }
 
