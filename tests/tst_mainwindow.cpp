@@ -409,6 +409,49 @@ private slots:
         window.askAboutPtz();
         QVERIFY(!window.m_ptzClients.isEmpty());
     }
+
+    /// Full screen hides the controls once the pointer has rested a while.
+    /// The countdown ran from the last move or press, not a release, so a
+    /// PTZ arrow held past it hid everything the moment it was let go; and a
+    /// pointer resting on the strip or the pad counted as idle, so a click or
+    /// two there took the controls away. Repeated: release, then rest.
+    void fullScreenControlsStayWhileInUse()
+    {
+#if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
+        // Qt 6.4 crashes in rhiFlush() showing a GL widget offscreen. 6.10 doesn't.
+        if (QGuiApplication::platformName() == QLatin1String("offscreen"))
+            QSKIP("needs a display on this Qt");
+#endif
+        writeConfig();
+        MainWindow window;
+        window.show();
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(QStringLiteral("a")), 10000);
+        leolink::VideoTile *tile = window.m_tiles.value(QStringLiteral("a"));
+        window.enterFullscreen(QStringLiteral("a"));
+        QTRY_VERIFY(window.m_fullscreen);
+        QVERIFY(window.m_controlsVisible);
+        window.m_idleTimer->setInterval(300);
+        window.m_idleTimer->start();
+
+        // A release starts the countdown again, each time.
+        for (int i = 0; i < 3; ++i) {
+            QTest::qWait(200);
+            QTest::mouseRelease(tile, Qt::LeftButton, Qt::NoModifier, QPoint(10, 10));
+        }
+        QTest::qWait(200);
+        QVERIFY2(window.m_controlsVisible, "hidden 200 ms after a release");
+        QTRY_VERIFY_WITH_TIMEOUT(!window.m_controlsVisible, 2000);
+
+        // Resting on the strip keeps it, for as long as the pointer is there.
+        QTest::mouseMove(tile);
+        QTRY_VERIFY(window.m_controlsVisible);
+        tile->m_strip->setAttribute(Qt::WA_UnderMouse, true);
+        QTest::qWait(1000);
+        QVERIFY2(window.m_controlsVisible, "hidden under a resting pointer");
+        // Off the controls, they go as before.
+        tile->m_strip->setAttribute(Qt::WA_UnderMouse, false);
+        QTRY_VERIFY_WITH_TIMEOUT(!window.m_controlsVisible, 2000);
+    }
 };
 
 QTEST_MAIN(TestMainWindow)

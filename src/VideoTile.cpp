@@ -685,6 +685,14 @@ bool VideoTile::ptzHeld() const
     return m_ptzPad && m_ptzPad->isHeld();
 }
 
+bool VideoTile::pointerOnControls() const
+{
+    // underMouse() holds for a widget whose child is under the pointer too,
+    // so a button on the strip counts as the strip.
+    return (m_strip && m_strip->isVisible() && m_strip->underMouse())
+        || (m_ptzPad && m_ptzPad->isVisible() && m_ptzPad->underMouse());
+}
+
 void VideoTile::setControlsVisible(bool visible)
 {
     if (!m_immersive || !m_strip)

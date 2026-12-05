@@ -14,6 +14,7 @@ class QSlider;
 class QTimer;
 class QToolButton;
 class TestZoom;
+class TestMainWindow;
 
 namespace leolink {
 
@@ -95,6 +96,9 @@ public:
     void setControlsVisible(bool visible);
     /// Whether a PTZ button is held down on this tile right now.
     bool ptzHeld() const;
+    /// Whether the pointer is on the floating strip or the PTZ pad: someone
+    /// about to press something there, however still the pointer is.
+    bool pointerOnControls() const;
     bool isImmersive() const { return m_immersive; }
 
 signals:
@@ -144,6 +148,7 @@ private slots:
 
 private:
     friend class ::TestZoom;
+    friend class ::TestMainWindow;
 
     void buildUi();
     void createPlayer();

@@ -1324,8 +1324,12 @@ void MainWindow::hideFullscreenControls()
     // Nor while a camera is being turned. The pointer stays still on a held
     // arrow — that is what holding it means — and hiding the pad under it
     // would end the move.
+    // Nor while the pointer rests on the controls themselves: it is there to
+    // press something, and a click or two on the pad is no reason to take
+    // the pad away. Over the picture, the countdown runs from the last
+    // thing done, a release included.
     for (auto *tile : std::as_const(m_tiles)) {
-        if (tile->ptzHeld()) {
+        if (tile->ptzHeld() || tile->pointerOnControls()) {
             m_idleTimer->start();
             return;
         }
@@ -2484,6 +2488,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
         switch (event->type()) {
         case QEvent::MouseMove:
         case QEvent::MouseButtonPress:
+        case QEvent::MouseButtonRelease:
         case QEvent::MouseButtonDblClick:
         case QEvent::Wheel:
         case QEvent::KeyPress:
