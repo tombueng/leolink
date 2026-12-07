@@ -256,6 +256,7 @@ STRINGS: dict[str, str] = {
         "los modelos con batería lo hacen — y no consume ninguna de las pocas "
         "sesiones web de la cámara. Solo vídeo: el sonido sigue llegando por "
         "RTSP.",
+    "unreachable since %1 · next try %2": "inaccesible desde %1 · próximo intento %2",
     "connecting over Baichuan…": "conectando por Baichuan…",
     "Cannot open a local port: %1": "No se puede abrir un puerto local: %1",
     "Baichuan login failed: %1": "Falló el inicio de sesión de Baichuan: %1",

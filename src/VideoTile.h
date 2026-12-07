@@ -1,8 +1,10 @@
 // One camera in the grid: video surface, title bar, volume, motion indicator.
 #pragma once
 
+#include <QDateTime>
 #include <QImage>
 #include <QPointer>
+#include <QSet>
 #include <QWidget>
 
 #include "Config.h"
@@ -11,6 +13,7 @@
 class QLabel;
 class QRubberBand;
 class QSlider;
+class QTcpSocket;
 class QTimer;
 class QToolButton;
 class TestZoom;
@@ -176,6 +179,23 @@ private:
     void endSettling();
     void checkAlive();
 
+    /// A camera that has failed a few quick reloads is probably away (power,
+    /// network, a reboot), and reloading every 15 s for as long as it stays
+    /// away costs a decoder, a repaint 25 times a second and memory the C
+    /// library keeps after each failed open. Instead the player is stopped,
+    /// the tile shows a still card saying since when and when next, and the
+    /// camera's port is tried with a plain TCP connect, after 30 s, then 1, 2
+    /// and at most 5 minutes, each with some jitter so a houseful of cameras
+    /// that went down together do not all knock at once. The stream is loaded
+    /// again only once the port answers; its first frame resets all of this.
+    void goOffline(const QString &why);
+    void probe();
+    void leaveOffline();
+    void showOfflineCard();
+    /// The wait before try `step` (0 = first) after going offline, without
+    /// the jitter: 30, 60, 120, then 300 s.
+    static int backoffSeconds(int step);
+
     /// What is played: the camera's configuration, with the main stream while
     /// zoomed in.
     CameraConfig shownConfig() const;
@@ -219,6 +239,26 @@ private:
     quint64 m_lastFrameCount{0};
     int m_stalledChecks{0};
     int m_reconnectAttempts{0};
+    /// Decoded frames when the last load began: a stream that ends with no
+    /// new ones is a failed open, not a stream that ran and stopped.
+    quint64 m_framesAtLoad{0};
+    /// The reload after a stream ends. One timer, not a single shot per end:
+    /// ends that came faster than the delay each queued a reload of their
+    /// own, and the reloads multiplied against an address that refused.
+    QTimer *m_reloadTimer{nullptr};
+    /// Waits for the next try while the camera is away; see goOffline().
+    QTimer *m_probeTimer{nullptr};
+    QTcpSocket *m_probe{nullptr};
+    bool m_offline{false};
+    int m_offlineStep{0};
+    QDateTime m_offlineSince;
+    QDateTime m_nextTry;
+    /// Transports the automatic choice has already given up on for this tile.
+    /// Without a camera's capabilities the choice falls back to RTSP whatever
+    /// failed, so "the next transport" could be the same one, round and round.
+    QSet<QString> m_gaveUpOn;
+    /// Watchdog periods spent waiting for a Baichuan relay that isn't serving.
+    int m_relayWaits{0};
     /// Whether this stream has shown anything since it was opened. A transport
     /// that never has is a candidate for giving up on; one that worked and then
     /// stalled is a camera having a bad minute.

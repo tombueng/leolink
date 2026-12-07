@@ -5,12 +5,21 @@
 #include "Log.h"
 
 #include <cmath>
+#include <iterator>
+
+#if defined(__GLIBC__)
+#include <malloc.h>
+#endif
 
 #include <QFrame>
+#include <QRandomGenerator>
+#include <QTcpSocket>
 #include <QTimer>
+#include <QUrl>
 #include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLocale>
 #include <QMouseEvent>
 #include <QIcon>
 #include <QPainter>
@@ -39,6 +48,12 @@ constexpr int kAlertBorder = 6;
 /// on: about forty-five seconds, enough for a camera that is merely slow to
 /// open a stream, short of leaving a black tile for minutes.
 constexpr int kFallbackAttempts = 3;
+/// Failed reloads, quick ones, before a tile stops reloading and waits for the
+/// camera to answer: with the watchdog's 15 s, about a minute of trying, which
+/// covers a camera rebooting or switching day and night mode.
+constexpr int kQuickTries = 3;
+/// How long a try at the camera's port may take before it counts as no answer.
+constexpr int kProbeTimeoutMs = 5000;
 
 /// A drag shorter than this on either side is a click, not a selection.
 constexpr int kMinSelection = 12;
@@ -172,6 +187,17 @@ void VideoTile::buildUi()
             setStatusText(tr("connecting over Baichuan…"));
             return;
         }
+        if (m_offline)
+            return;
+        // Ended without a single new frame: the open failed. An address that
+        // refuses fails within milliseconds, so these count as tries too, or
+        // a refusing camera was reloaded every second and a half for ever.
+        if (m_surface->decodedFrames() == m_framesAtLoad &&
+            ++m_reconnectAttempts > kQuickTries) {
+            goOffline(QStringLiteral("stream ended (%1) %2 times without a picture")
+                          .arg(reason).arg(m_reconnectAttempts));
+            return;
+        }
         LEO_WARN(Stream, m_config.label(),
                  QStringLiteral("Stream ended (%1) after %2 decoded frames, "
                                 "reloading %3")
@@ -179,12 +205,19 @@ void VideoTile::buildUi()
                      .arg(m_surface->decodedFrames())
                      .arg(playbackUrl()));
         setStatusText(tr("stream ended (%1) — reconnecting").arg(reason));
-        QTimer::singleShot(1500, this, [this] {
-            const QString url = playbackUrl();
-            if (m_wantPlayback && m_surface && !url.isEmpty())
-                load(url);
-        });
+        m_reloadTimer->start();
     });
+    m_reloadTimer = new QTimer(this);
+    m_reloadTimer->setSingleShot(true);
+    m_reloadTimer->setInterval(1500);
+    connect(m_reloadTimer, &QTimer::timeout, this, [this] {
+        const QString url = playbackUrl();
+        if (m_wantPlayback && m_surface && !url.isEmpty() && !m_offline)
+            load(url);
+    });
+    m_probeTimer = new QTimer(this);
+    m_probeTimer->setSingleShot(true);
+    connect(m_probeTimer, &QTimer::timeout, this, &VideoTile::probe);
     connect(m_surface, &MpvWidget::logMessage, this,
             [this](const QString &text, bool warning) {
         // mpv's own warnings, verbatim. They name the codec, the decoder and
@@ -600,6 +633,9 @@ void VideoTile::startBaichuan()
         if (m_baichuanUrl == url)
             return;
         m_baichuanUrl = url;
+        m_relayWaits = 0;
+        if (m_spinner)
+            m_spinner->setAnimated(true);
         if (m_wantPlayback && m_surface)
             load(url);
     };
@@ -789,6 +825,21 @@ void VideoTile::stop()
         m_watchdog->stop();
     if (m_infoTimer)
         m_infoTimer->stop();
+    if (m_reloadTimer)
+        m_reloadTimer->stop();
+    if (m_probeTimer)
+        m_probeTimer->stop();
+    if (m_probe) {
+        m_probe->abort();
+        m_probe->deleteLater();
+        m_probe = nullptr;
+    }
+    m_offline = false;
+    m_offlineStep = 0;
+    m_offlineSince = QDateTime();
+    m_relayWaits = 0;
+    if (m_spinner)
+        m_spinner->setAnimated(true);
     if (m_surface)
         m_surface->stop();
 }
@@ -1046,7 +1097,7 @@ void VideoTile::endSettling()
 
 void VideoTile::checkAlive()
 {
-    if (!m_surface || !m_wantPlayback)
+    if (!m_surface || !m_wantPlayback || m_offline)
         return;
 
     // Changing resolution, frame rate or profile makes the camera tear its
@@ -1066,6 +1117,9 @@ void VideoTile::checkAlive()
         m_stalledChecks = 0;
         m_reconnectAttempts = 0;
         m_everDecoded = true;
+        m_offlineStep = 0;
+        m_offlineSince = QDateTime();
+        m_gaveUpOn.clear();
         return;
     }
 
@@ -1084,6 +1138,10 @@ void VideoTile::checkAlive()
     // the session. The relay's "ready" starts playback once it is back.
     if (playbackUrl().isEmpty()) {
         setStatusText(tr("connecting over Baichuan…"));
+        // Its relay retries the camera on its own, backing off; the tile only
+        // stops turning its ring once that has gone on a while.
+        if (++m_relayWaits >= kQuickTries)
+            m_spinner->setAnimated(false);
         return;
     }
 
@@ -1101,6 +1159,12 @@ void VideoTile::checkAlive()
     ++m_reconnectAttempts;
     if (m_config.transport == QLatin1String("auto") && !m_everDecoded &&
         m_reconnectAttempts >= kFallbackAttempts) {
+        const QString transport = m_config.effectiveTransport();
+        if (m_gaveUpOn.contains(transport)) {
+            goOffline(QStringLiteral("no picture over %1 again").arg(transport));
+            return;
+        }
+        m_gaveUpOn.insert(transport);
         LEO_WARN(Stream, m_config.label(),
                  QStringLiteral("No picture over %1 in %2 attempts — trying the "
                                 "next transport")
@@ -1110,6 +1174,12 @@ void VideoTile::checkAlive()
         emit transportFailed(m_config.id, m_config.effectiveTransport());
         return;
     }
+    if (m_reconnectAttempts > kQuickTries) {
+        goOffline(QStringLiteral("no new frames after %1 reloads")
+                      .arg(m_reconnectAttempts - 1));
+        return;
+    }
+
     // Logged at warning level with everything needed to tell the two causes
     // apart: a camera that stopped sending, and a decoder that stopped
     // accepting what it sends.
@@ -1339,6 +1409,7 @@ void VideoTile::load(const QString &url)
                        shown.effectiveTransport() != QLatin1String("custom");
     m_surface->setProperty(QStringLiteral("vd-lavc-threads"),
                            small ? QStringLiteral("1") : QStringLiteral("0"));
+    m_framesAtLoad = m_surface->decodedFrames();
     m_surface->play(url);
 }
 
@@ -1417,6 +1488,123 @@ void VideoTile::mouseDoubleClickEvent(QMouseEvent *event)
 {
     emit fullscreenRequested(m_config.id);
     event->accept();
+}
+
+// ── a camera that is away ───────────────────────────────────────────────────
+
+int VideoTile::backoffSeconds(int step)
+{
+    static constexpr int kSteps[] = {30, 60, 120, 300};
+    return kSteps[qBound(0, step, int(std::size(kSteps)) - 1)];
+}
+
+void VideoTile::goOffline(const QString &why)
+{
+    if (!m_wantPlayback || !m_surface)
+        return;
+    const QDateTime now = QDateTime::currentDateTime();
+    if (!m_offline) {
+        // Nothing loaded, no decoder held, nothing redrawn.
+        m_offline = true;
+        m_watchdog->stop();
+        m_reloadTimer->stop();
+        m_firstFrameTimer->stop();
+        m_surface->stop();
+        if (!m_offlineSince.isValid())
+            m_offlineSince = now;
+    }
+    // Up to a fifth either way, so cameras that went down together spread out.
+    const int base = backoffSeconds(m_offlineStep);
+    const int jitter = int(QRandomGenerator::global()->bounded(base * 2 / 5 + 1)) - base / 5;
+    const int wait = base + jitter;
+    ++m_offlineStep;
+    m_nextTry = now.addSecs(wait);
+    m_probeTimer->start(wait * 1000);
+    LEO_WARN(Stream, m_config.label(),
+             QStringLiteral("Away (%1); trying it again in %2 s").arg(why).arg(wait));
+    showOfflineCard();
+#if defined(__GLIBC__)
+    // Each failed open leaves memory freed on a worker thread, which glibc
+    // keeps in that thread's arena rather than handing back: measured, about
+    // 10 MB per failed reload of an unreachable camera. Hand it back.
+    malloc_trim(0);
+#endif
+}
+
+void VideoTile::showOfflineCard()
+{
+    const QLocale locale;
+    const QString since = locale.toString(m_offlineSince.time(), QLocale::ShortFormat);
+    const QString next = locale.toString(m_nextTry.time(), QLocale::ShortFormat);
+    const QString text = tr("unreachable since %1 · next try %2").arg(since, next);
+    setStatusText(text);
+    m_spinner->setAnimated(false);
+    m_spinner->setText(text);
+    m_spinner->setGeometry(m_surface->geometry());
+    m_spinner->show();
+    m_spinner->raise();
+}
+
+void VideoTile::probe()
+{
+    if (!m_offline || !m_wantPlayback || m_probe)
+        return;
+    const QUrl url(playbackUrl());
+    int port = url.port();
+    if (port < 0) {
+        const QString scheme = url.scheme().toLower();
+        port = scheme == QLatin1String("rtsp")    ? 554
+             : scheme == QLatin1String("rtsps")   ? 322
+             : scheme == QLatin1String("https")   ? 443
+             : scheme == QLatin1String("rtmp")    ? 1935
+                                                  : 80;
+    }
+    if (url.host().isEmpty()) {
+        // Nothing to knock on: load it and let the watchdog judge.
+        leaveOffline();
+        return;
+    }
+
+    m_probe = new QTcpSocket(this);
+    auto *socket = m_probe;
+    auto *deadline = new QTimer(socket);
+    deadline->setSingleShot(true);
+    const auto finish = [this, socket, port](bool answered) {
+        if (m_probe != socket)
+            return;   // stopped meanwhile
+        m_probe = nullptr;
+        socket->abort();
+        socket->deleteLater();
+        if (answered)
+            leaveOffline();
+        else
+            goOffline(QStringLiteral("no answer on port %1").arg(port));
+    };
+    connect(socket, &QTcpSocket::connected, this, [finish] { finish(true); });
+    connect(socket, &QTcpSocket::errorOccurred, this, [finish] { finish(false); });
+    connect(deadline, &QTimer::timeout, this, [finish] { finish(false); });
+    deadline->start(kProbeTimeoutMs);
+    socket->connectToHost(url.host(), quint16(port));
+}
+
+void VideoTile::leaveOffline()
+{
+    if (!m_offline)
+        return;
+    m_offline = false;
+    LEO_INFO(Stream, m_config.label(),
+             QStringLiteral("Answering again; loading %1").arg(playbackUrl()));
+    // One more failed load and it is away again, with the next longer wait:
+    // the port answering says the camera is up, not that it serves video yet.
+    m_reconnectAttempts = kQuickTries;
+    m_stalledChecks = 0;
+    m_lastFrameCount = m_surface->decodedFrames();
+    m_spinner->setAnimated(true);
+    m_spinner->setText(tr("connecting…"));
+    setStatusText(tr("connecting…"));
+    m_watchdog->start();
+    m_firstFrameTimer->start();
+    load(playbackUrl());
 }
 
 } // namespace leolink

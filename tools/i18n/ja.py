@@ -212,6 +212,7 @@ STRINGS: dict[str, str] = {
         "が塞がれている環境で役立ちます。\n\nBaichuan は Reolink 純正アプリが話すものです。RTSP を切ったままのカメラ — "
         "電池式の機種がそうです — にはこれが答えで、カメラのわずかな Web セッションを消費しません。映像のみで、音声は引き続き RTSP "
         "から届きます。",
+    "unreachable since %1 · next try %2": "%1 から接続できません · 次の試行 %2",
     "connecting over Baichuan…": "Baichuan で接続中…",
     "Cannot open a local port: %1": "ローカルポートを開けません: %1",
     "Baichuan login failed: %1": "Baichuan のログインに失敗しました: %1",

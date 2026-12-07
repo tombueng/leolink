@@ -246,6 +246,7 @@ STRINGS: dict[str, str] = {
         "जो कैमरे RTSP बंद रखते हैं — बैटरी वाले मॉडल ऐसा करते हैं — उनके लिए "
         "यही उत्तर है, और यह कैमरे के गिने-चुने वेब सत्रों में से एक भी नहीं "
         "लेता। केवल वीडियो: ध्वनि अब भी RTSP से आती है।",
+    "unreachable since %1 · next try %2": "%1 से पहुँच से बाहर · अगला प्रयास %2",
     "connecting over Baichuan…": "Baichuan से जुड़ रहे हैं…",
     "Cannot open a local port: %1": "स्थानीय पोर्ट नहीं खुल सका: %1",
     "Baichuan login failed: %1": "Baichuan लॉगिन विफल: %1",

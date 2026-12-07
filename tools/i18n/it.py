@@ -259,6 +259,7 @@ STRINGS: dict[str, str] = {
         "risposta per le telecamere che tengono RTSP spento — i modelli a "
         "batteria lo fanno — e non occupa nessuna delle poche sessioni web "
         "della telecamera. Solo video: l'audio continua ad arrivare via RTSP.",
+    "unreachable since %1 · next try %2": "irraggiungibile dalle %1 · prossimo tentativo %2",
     "connecting over Baichuan…": "connessione via Baichuan…",
     "Cannot open a local port: %1": "Impossibile aprire una porta locale: %1",
     "Baichuan login failed: %1": "Accesso Baichuan non riuscito: %1",

@@ -52,10 +52,23 @@ void Spinner::setText(const QString &text)
     update();
 }
 
+void Spinner::setAnimated(bool animated)
+{
+    if (m_animated == animated)
+        return;
+    m_animated = animated;
+    if (m_animated && isVisible())
+        m_timer->start();
+    else
+        m_timer->stop();
+    update();
+}
+
 void Spinner::showEvent(QShowEvent *event)
 {
     QWidget::showEvent(event);
-    m_timer->start();
+    if (m_animated)
+        m_timer->start();
 }
 
 void Spinner::hideEvent(QHideEvent *event)
@@ -82,10 +95,12 @@ void Spinner::paintEvent(QPaintEvent *)
     painter.setPen(track);
     painter.drawArc(arcRect, 0, 360 * 16);
 
-    QPen sweep(QColor(0x4a, 0x90, 0xd9), thickness, Qt::SolidLine, Qt::RoundCap);
-    painter.setPen(sweep);
-    // Negative span so it turns clockwise, matching every other spinner.
-    painter.drawArc(arcRect, (90 - m_angle) * 16, -110 * 16);
+    if (m_animated) {
+        QPen sweep(QColor(0x4a, 0x90, 0xd9), thickness, Qt::SolidLine, Qt::RoundCap);
+        painter.setPen(sweep);
+        // Negative span so it turns clockwise, matching every other spinner.
+        painter.drawArc(arcRect, (90 - m_angle) * 16, -110 * 16);
+    }
 
     if (!m_text.isEmpty()) {
         painter.setPen(QColor(0x7f, 0x8c, 0x8d));

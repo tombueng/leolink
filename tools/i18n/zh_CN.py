@@ -202,6 +202,7 @@ STRINGS: dict[str, str] = {
         "RTSP 适合大多数摄像机，也是首先该试的。\n\nHTTP-FLV 只需要 80 端口，在 RTSP "
         "被封的地方很有用。\n\nBaichuan 是 Reolink 自家应用所讲的协议。对于把 RTSP 关掉的摄像机 — 电池款就是如此 — "
         "它就是答案，而且不占用摄像机那少得可怜的 Web 会话。仅限视频：声音仍走 RTSP。",
+    "unreachable since %1 · next try %2": "自 %1 起无法连接 · 下次尝试 %2",
     "connecting over Baichuan…": "正通过 Baichuan 连接…",
     "Cannot open a local port: %1": "无法打开本地端口：%1",
     "Baichuan login failed: %1": "Baichuan 登录失败：%1",

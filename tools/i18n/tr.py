@@ -246,6 +246,7 @@ STRINGS: dict[str, str] = {
         "modeller böyledir — doğru yanıttır ve kameranın az sayıdaki web "
         "oturumundan birini harcamaz. Yalnızca video: ses yine RTSP üzerinden "
         "gelir.",
+    "unreachable since %1 · next try %2": "%1 itibarıyla erişilemiyor · sonraki deneme %2",
     "connecting over Baichuan…": "Baichuan üzerinden bağlanılıyor…",
     "Cannot open a local port: %1": "Yerel bağlantı noktası açılamıyor: %1",
     "Baichuan login failed: %1": "Baichuan oturum açma başarısız: %1",

@@ -237,6 +237,7 @@ STRINGS: dict[str, str] = {
         "تُبقي RTSP مطفأً — والطرازات العاملة بالبطارية تفعل ذلك — ولا يستهلك "
         "أياً من جلسات الويب القليلة لدى الكاميرا. فيديو فقط: أما الصوت فما "
         "زال يأتي عبر RTSP.",
+    "unreachable since %1 · next try %2": "غير متاحة منذ %1 · المحاولة التالية %2",
     "connecting over Baichuan…": "يجري الاتصال عبر Baichuan…",
     "Cannot open a local port: %1": "تعذّر فتح منفذ محلي: %1",
     "Baichuan login failed: %1": "فشل تسجيل الدخول عبر Baichuan: %1",

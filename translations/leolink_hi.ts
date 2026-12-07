@@ -39,8 +39,8 @@
 <context>
     <name>TestZoom</name>
     <message>
-        <location filename="../tests/tst_zoom.cpp" line="339"/>
-        <location filename="../tests/tst_zoom.cpp" line="349"/>
+        <location filename="../tests/tst_zoom.cpp" line="342"/>
+        <location filename="../tests/tst_zoom.cpp" line="352"/>
         <source>connecting over Baichuan…</source>
         <translation>Baichuan से जुड़ रहे हैं…</translation>
     </message>
@@ -3021,12 +3021,12 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
         <translation>%1 के लिए कोई स्ट्रीम पता नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="159"/>
+        <location filename="../src/MotionDetector.cpp" line="167"/>
         <source>Motion detection stopped: %1</source>
         <translation>गति-पहचान रुक गई: %1</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="184"/>
+        <location filename="../src/MotionDetector.cpp" line="192"/>
         <source>Could not start ffmpeg for motion detection.</source>
         <translation>गति-पहचान के लिए ffmpeg चालू नहीं हो सका।</translation>
     </message>
@@ -4426,22 +4426,22 @@ Its password has been left in the configuration file.</source>
 <context>
     <name>leolink::VideoTile</name>
     <message>
-        <location filename="../src/VideoTile.cpp" line="170"/>
+        <location filename="../src/VideoTile.cpp" line="196"/>
         <source>stream ended (%1) — reconnecting</source>
         <translation>स्ट्रीम समाप्त (%1) — दोबारा जुड़ रहे हैं</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="239"/>
+        <location filename="../src/VideoTile.cpp" line="272"/>
         <source>WEAK SIGNAL</source>
         <translation>कमज़ोर संकेत</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="239"/>
+        <location filename="../src/VideoTile.cpp" line="272"/>
         <source>BAD STREAM</source>
         <translation>खराब स्ट्रीम</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/VideoTile.cpp" line="246"/>
+        <location filename="../src/VideoTile.cpp" line="279"/>
         <source>%n damaged frame(s) in the last ten seconds.
 
 Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolink repairs what it can — this is what it could not.</source>
@@ -4452,131 +4452,138 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
 आमतौर पर कमज़ोर वाई-फ़ाई संकेत, या रिज़ॉल्यूशन के हिसाब से बहुत कम रखी गई बिटरेट। leolink जो सुधार सकता है सुधारता है — यह वही है जो वह नहीं सुधार सका।</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="258"/>
-        <location filename="../src/VideoTile.cpp" line="289"/>
-        <location filename="../src/VideoTile.cpp" line="335"/>
-        <location filename="../src/VideoTile.cpp" line="1026"/>
+        <location filename="../src/VideoTile.cpp" line="291"/>
+        <location filename="../src/VideoTile.cpp" line="322"/>
+        <location filename="../src/VideoTile.cpp" line="368"/>
+        <location filename="../src/VideoTile.cpp" line="1083"/>
+        <location filename="../src/VideoTile.cpp" line="1592"/>
+        <location filename="../src/VideoTile.cpp" line="1593"/>
         <source>connecting…</source>
         <translation>जुड़ रहे हैं…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="264"/>
+        <location filename="../src/VideoTile.cpp" line="297"/>
         <source>Show the whole picture</source>
         <translation>पूरा चित्र दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="350"/>
-        <location filename="../src/VideoTile.cpp" line="842"/>
+        <location filename="../src/VideoTile.cpp" line="383"/>
+        <location filename="../src/VideoTile.cpp" line="899"/>
         <source>Mute this camera</source>
         <translation>इस कैमरे को मौन करें</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="361"/>
+        <location filename="../src/VideoTile.cpp" line="394"/>
         <source>Volume</source>
         <translation>ध्वनि-मात्रा</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="366"/>
-        <location filename="../src/VideoTile.cpp" line="1221"/>
+        <location filename="../src/VideoTile.cpp" line="399"/>
+        <location filename="../src/VideoTile.cpp" line="1297"/>
         <source>Record this camera</source>
         <translation>यह कैमरा रिकॉर्ड करें</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="377"/>
-        <location filename="../src/VideoTile.cpp" line="1199"/>
+        <location filename="../src/VideoTile.cpp" line="410"/>
+        <location filename="../src/VideoTile.cpp" line="1275"/>
         <source>Speak through the camera</source>
         <translation>कैमरे के ज़रिए बोलें</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="388"/>
+        <location filename="../src/VideoTile.cpp" line="421"/>
         <source>Turn the camera</source>
         <translation>कैमरा घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="410"/>
+        <location filename="../src/VideoTile.cpp" line="443"/>
         <source>Camera settings</source>
         <translation>कैमरा सेटिंग</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="532"/>
+        <location filename="../src/VideoTile.cpp" line="571"/>
         <source>no host configured</source>
         <translation>कोई पता दर्ज नहीं</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="161"/>
-        <location filename="../src/VideoTile.cpp" line="622"/>
-        <location filename="../src/VideoTile.cpp" line="1069"/>
+        <location filename="../src/VideoTile.cpp" line="176"/>
+        <location filename="../src/VideoTile.cpp" line="664"/>
+        <location filename="../src/VideoTile.cpp" line="1129"/>
         <source>connecting over Baichuan…</source>
         <translation>Baichuan से जुड़ रहे हैं…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="647"/>
-        <location filename="../src/VideoTile.cpp" line="1141"/>
+        <location filename="../src/VideoTile.cpp" line="689"/>
+        <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
         <translation>अपनी स्ट्रीम</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="649"/>
-        <location filename="../src/VideoTile.cpp" line="1143"/>
+        <location filename="../src/VideoTile.cpp" line="691"/>
+        <location filename="../src/VideoTile.cpp" line="1219"/>
         <source>main stream</source>
         <translation>मुख्य स्ट्रीम</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="650"/>
-        <location filename="../src/VideoTile.cpp" line="1144"/>
+        <location filename="../src/VideoTile.cpp" line="692"/>
+        <location filename="../src/VideoTile.cpp" line="1220"/>
         <source>sub stream</source>
         <translation>उप-स्ट्रीम</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="841"/>
+        <location filename="../src/VideoTile.cpp" line="898"/>
         <source>Unmute this camera</source>
         <translation>इस कैमरे का मौन हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="859"/>
+        <location filename="../src/VideoTile.cpp" line="916"/>
         <source>MOTION</source>
         <translation>गति</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="983"/>
-        <location filename="../src/VideoTile.cpp" line="1006"/>
+        <location filename="../src/VideoTile.cpp" line="1040"/>
+        <location filename="../src/VideoTile.cpp" line="1063"/>
         <source>camera is reconfiguring… %1 s</source>
         <translation>कैमरा फिर से सज रहा है… %1 से</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1008"/>
+        <location filename="../src/VideoTile.cpp" line="1065"/>
         <source>camera is reconfiguring…</source>
         <translation>कैमरा फिर से सज रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1110"/>
+        <location filename="../src/VideoTile.cpp" line="1186"/>
         <source>stream lost — reconnecting (%1)</source>
         <translation>स्ट्रीम टूटी — दोबारा जुड़ रहे हैं (%1)</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1147"/>
+        <location filename="../src/VideoTile.cpp" line="1223"/>
         <source>%1 fps</source>
         <translation>%1 fps</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1150"/>
+        <location filename="../src/VideoTile.cpp" line="1226"/>
         <source>%1 Mbit/s</source>
         <translation>%1 Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1151"/>
+        <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1198"/>
+        <location filename="../src/VideoTile.cpp" line="1274"/>
         <source>Stop speaking</source>
         <translation>बोलना बंद करें</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1220"/>
+        <location filename="../src/VideoTile.cpp" line="1296"/>
         <source>Stop recording</source>
         <translation>रिकॉर्डिंग रोकें</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1528"/>
+        <source>unreachable since %1 · next try %2</source>
+        <translation>%1 से पहुँच से बाहर · अगला प्रयास %2</translation>
     </message>
 </context>
 <context>

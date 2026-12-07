@@ -21,6 +21,12 @@ public:
 
     void setText(const QString &text);
     QString text() const { return m_text; }
+    /// Still: the ring stops and stays as a faint circle, and nothing is
+    /// repainted until the text changes. For a camera that will be away a
+    /// while, where a turning ring promises progress that isn't happening and
+    /// costs a repaint 25 times a second for as long as it is up.
+    void setAnimated(bool animated);
+    bool isAnimated() const { return m_animated; }
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -34,6 +40,7 @@ private:
 
     QTimer *m_timer;
     int m_angle{0};
+    bool m_animated{true};
     QString m_text;
 };
 

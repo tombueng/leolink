@@ -8,6 +8,7 @@
 #include <QSet>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTcpServer>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
@@ -386,6 +387,133 @@ private slots:
         custom.createPlayer();
         custom.load(custom.playbackUrl());
         QCOMPARE(threads(custom), QStringLiteral("0"));
+    }
+
+    /// A camera that is away (power, network, a reboot) was reloaded every
+    /// 15 s for as long as it stayed away, with a turning ring over it: a
+    /// decoder, 25 repaints a second and about 10 MB the C library kept per
+    /// failed open, all night for a camera switched off. After a few quick
+    /// tries the tile now stops the player, shows a still card and knocks on
+    /// the camera's port after 30 s, then 1, 2 and at most 5 minutes.
+    void backoffSpreadsOut()
+    {
+        QCOMPARE(VideoTile::backoffSeconds(0), 30);
+        QCOMPARE(VideoTile::backoffSeconds(1), 60);
+        QCOMPARE(VideoTile::backoffSeconds(2), 120);
+        QCOMPARE(VideoTile::backoffSeconds(3), 300);
+        QCOMPARE(VideoTile::backoffSeconds(9), 300);
+    }
+
+    void aCameraThatStaysAwayIsLeftAlone()
+    {
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        tile.start();
+        tile.m_watchdog->start();
+        // Three quick reloads, a stall period (five checks) each.
+        for (int i = 0; i < 5 * 3; ++i)
+            tile.checkAlive();
+        QCOMPARE(tile.m_reconnectAttempts, 3);
+        QVERIFY(!tile.m_offline);
+
+        for (int i = 0; i < 5; ++i)
+            tile.checkAlive();
+        QVERIFY(tile.m_offline);
+        QVERIFY(!tile.m_watchdog->isActive());
+        QVERIFY(tile.m_probeTimer->isActive());
+        // 30 s, give or take a fifth.
+        QVERIFY2(tile.m_probeTimer->interval() >= 24000 &&
+                     tile.m_probeTimer->interval() <= 36000,
+                 qPrintable(QString::number(tile.m_probeTimer->interval())));
+        QVERIFY(!tile.m_spinner->isAnimated());
+        QCOMPARE(tile.m_spinner->text(), tile.m_statusText);
+
+        // Nothing more is reloaded while it waits.
+        for (int i = 0; i < 5 * 4; ++i)
+            tile.checkAlive();
+        QCOMPARE(tile.m_reconnectAttempts, 4);
+
+        tile.stop();
+        QVERIFY(!tile.m_offline);
+        QVERIFY(!tile.m_probeTimer->isActive());
+        QVERIFY(tile.m_spinner->isAnimated());
+    }
+
+    /// An address that refuses fails the open within milliseconds and ends the
+    /// stream; each end reloaded after a second and a half, for ever, and ends
+    /// faster than that each queued a reload of their own.
+    void opensThatFailAtOnceCountAsTries()
+    {
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        tile.start();
+        for (int i = 0; i < 3; ++i) {
+            emit tile.m_surface->endOfFile(QStringLiteral("error"));
+            QVERIFY(tile.m_reloadTimer->isActive());
+        }
+        QVERIFY(!tile.m_offline);
+        emit tile.m_surface->endOfFile(QStringLiteral("error"));
+        QVERIFY(tile.m_offline);
+        QVERIFY(!tile.m_reloadTimer->isActive());
+        tile.stop();
+    }
+
+    /// Without the camera's capabilities the automatic choice falls back to
+    /// RTSP whatever failed, so "trying the next transport" tried RTSP again,
+    /// round and round, never stopping.
+    void theSameTransportIsGivenUpOnOnce()
+    {
+        VideoTile tile(camera(QStringLiteral("auto")), QStringLiteral("no"), true);
+        QSignalSpy gaveUp(&tile, &VideoTile::transportFailed);
+        tile.start();
+        for (int i = 0; i < 5 * 3; ++i)
+            tile.checkAlive();
+        QCOMPARE(gaveUp.count(), 1);
+        QVERIFY(!tile.m_offline);
+        for (int i = 0; i < 5 * 3; ++i)
+            tile.checkAlive();
+        QCOMPARE(gaveUp.count(), 1);
+        QVERIFY(tile.m_offline);
+        tile.stop();
+    }
+
+    /// The port is what is tried: no answer, the next wait is longer; an
+    /// answer, the stream is loaded and watched again.
+    void theCamerasPortDecidesWhenToLoadAgain()
+    {
+        QTcpServer server;
+        QVERIFY(server.listen(QHostAddress::LocalHost));
+        const quint16 port = server.serverPort();
+        CameraConfig own = camera(QStringLiteral("custom"));
+        own.customUrl = QStringLiteral("rtsp://127.0.0.1:%1/own").arg(port);
+
+        VideoTile tile(own, QStringLiteral("no"), true);
+        tile.start();
+        for (int i = 0; i < 4; ++i)
+            emit tile.m_surface->endOfFile(QStringLiteral("error"));
+        QVERIFY(tile.m_offline);
+        QCOMPARE(tile.m_offlineStep, 1);
+
+        // Refused: still away, and the next wait is the minute.
+        server.close();
+        tile.m_probeTimer->stop();
+        tile.probe();
+        QTRY_VERIFY(!tile.m_probe);
+        QVERIFY(tile.m_offline);
+        QCOMPARE(tile.m_offlineStep, 2);
+        QVERIFY(tile.m_probeTimer->interval() >= 48000 &&
+                tile.m_probeTimer->interval() <= 72000);
+
+        // Answered: loaded and watched again, ring turning.
+        QVERIFY(server.listen(QHostAddress::LocalHost, port));
+        tile.m_probeTimer->stop();
+        tile.probe();
+        QTRY_VERIFY(!tile.m_offline);
+        QVERIFY(tile.m_watchdog->isActive());
+        QVERIFY(tile.m_spinner->isAnimated());
+        // One more failed open and it is away again, with the longer wait.
+        emit tile.m_surface->endOfFile(QStringLiteral("error"));
+        QVERIFY(tile.m_offline);
+        QCOMPARE(tile.m_offlineStep, 3);
+        tile.stop();
     }
 
     void zoomKeepsStreamsItCannotSwitch()
