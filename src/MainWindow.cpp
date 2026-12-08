@@ -832,6 +832,8 @@ VideoTile *MainWindow::createTile(const CameraConfig &camera)
 
 void MainWindow::rebuildGrid()
 {
+    // The camera filling the screen, if one is, fills it again afterwards.
+    const QString expanded = m_fullscreenId;
     beginRestartHold();
     teardownGrid();
     // Released however this ends below.
@@ -848,7 +850,7 @@ void MainWindow::rebuildGrid()
     for (const CameraConfig &camera : cameras)
         createTile(camera);
 
-    applyLayout();
+    showOnly(expanded);   // the grid, or still the one camera
 
     for (auto *tile : std::as_const(m_tiles))
         tile->start();
@@ -2095,10 +2097,9 @@ void MainWindow::applyConfig(const Config &next)
     // What the cameras offer lives here, not in the file the dialog edited,
     // so it is put back on every camera before anything below looks at it.
     attachCapabilities(m_config);
-    // Back to the grid before anything is reconciled: the single camera on
-    // screen may be the one that was just deleted, and forgetting its id
-    // without showing the others again would leave them hidden for good.
-    showOnly(QString());
+    // Not back to the grid here: the camera filling the screen stays, once
+    // the grid is reconciled below. If it is the one just deleted, that brings
+    // the others back instead, so none is left hidden for good.
 
     if (m_menuBarAction)
         m_menuBarAction->setChecked(m_config.showMenuBar);
@@ -2456,7 +2457,10 @@ void MainWindow::reconcileGrid(const Config &previous)
         }
     }
 
-    applyLayout();
+    // Not the whole grid if one camera fills the screen: closing any settings
+    // dialog comes through here, and used to bring every camera back. Should
+    // that camera have gone, the grid it came from is shown.
+    showOnly(m_fullscreenId);
     LEO_DEBUG(Ui, QString(),
               QStringLiteral("Settings applied: %1 tile(s) kept running, %2 in "
                              "total").arg(kept).arg(cameras.size()));

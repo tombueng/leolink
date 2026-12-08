@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QDir>
 #include <QGuiApplication>
+#include <QGridLayout>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -652,6 +653,57 @@ private slots:
     /// PTZ arrow held past it hid everything the moment it was let go; and a
     /// pointer resting on the strip or the pad counted as idle, so a click or
     /// two there took the controls away. Repeated: release, then rest.
+    /// One camera double-clicked to fill the screen stays the one showing
+    /// when a settings dialog closes. Every OK there applies the settings, and
+    /// that laid the whole grid out again: all the cameras came back.
+    void closingSettingsKeepsTheExpandedCamera()
+    {
+#if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
+        // Qt 6.4 crashes in rhiFlush() showing a GL widget offscreen. 6.10 doesn't.
+        if (QGuiApplication::platformName() == QLatin1String("offscreen"))
+            QSKIP("needs a display on this Qt");
+#endif
+        writeConfig();
+        MainWindow window;
+        window.show();
+        const QString a = QStringLiteral("a"), b = QStringLiteral("b");
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(a) && window.m_tiles.contains(b), 10000);
+        window.toggleFullscreenTile(a);
+        QTRY_VERIFY(window.m_fullscreen);
+        auto expandedAlone = [&] {
+            return window.m_fullscreenId == a && window.m_tiles.value(a)->isVisible() &&
+                   !window.m_tiles.value(b)->isVisible() &&
+                   window.m_grid->indexOf(window.m_tiles.value(b)) < 0;
+        };
+        QVERIFY(expandedAlone());
+
+        // OK in a dialog with nothing changed, then with a camera renamed.
+        window.applyConfig(window.m_config);
+        QVERIFY2(expandedAlone(), "the grid came back after an unchanged save");
+        Config renamed = window.m_config;
+        renamed.cameras[1].name = QStringLiteral("b renamed");
+        window.applyConfig(renamed);
+        QVERIFY2(expandedAlone(), "the grid came back after a rename");
+
+        // Decoding changed: every player is made again, the same one fills
+        // the screen.
+        Config decoding = window.m_config;
+        decoding.hwdec = decoding.hwdec == QLatin1String("no") ? QStringLiteral("hw")
+                                                               : QStringLiteral("no");
+        window.applyConfig(decoding);
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(a) && window.m_tiles.contains(b), 10000);
+        QVERIFY2(expandedAlone(), "the grid came back after the players were rebuilt");
+
+        // The camera itself removed: back to the grid of what is left.
+        Config without = window.m_config;
+        without.cameras.removeFirst();
+        window.applyConfig(without);
+        QTRY_VERIFY_WITH_TIMEOUT(!window.m_tiles.contains(a), 10000);
+        QVERIFY(window.m_fullscreenId.isEmpty());
+        QVERIFY(window.m_tiles.value(b)->isVisible());
+        QVERIFY(window.m_grid->indexOf(window.m_tiles.value(b)) >= 0);
+    }
+
     void fullScreenControlsStayWhileInUse()
     {
 #if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
