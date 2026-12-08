@@ -20,6 +20,9 @@ namespace leolink {
 /// stream starts, and an answer that arrives later is of no use to the caller.
 namespace Keyring {
 
+/// How long to wait for the keyring; 0 puts back the usual 20 s. For tests.
+void setTimeoutForTests(int ms);
+
 /// Whether this build can talk to a keyring at all.
 bool compiledIn();
 /// Whether one actually answers. Costs a round trip, so ask once and remember.

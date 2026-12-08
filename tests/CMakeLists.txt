@@ -45,6 +45,19 @@ foreach(name aes baichuanclient baichuanapi transport tsmuxer alarmmerge
         TIMEOUT 120)
 endforeach()
 
+# The keyring against a stand-in Secret Service on a private bus of its own.
+find_package(Qt6 QUIET COMPONENTS DBus)
+if(Qt6Keychain_FOUND AND TARGET Qt6::DBus)
+    qt_add_executable(tst_keyring tst_keyring.cpp)
+    target_link_libraries(tst_keyring PRIVATE leolink_testable Qt6::DBus)
+    add_test(NAME keyring COMMAND tst_keyring)
+    # Freed memory filled with junk, so a late answer to a deleted job
+    # crashes every time instead of now and then.
+    set_tests_properties(keyring PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MALLOC_PERTURB_=165"
+        TIMEOUT 120)
+endif()
+
 # The program itself starts and answers. --version and --help leave through
 # exit(), which once ran static destructors under a live Qt and crashed.
 add_test(NAME version COMMAND leolink --version)
