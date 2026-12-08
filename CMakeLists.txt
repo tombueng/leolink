@@ -246,6 +246,7 @@ set(leolink_deb_depends
     "libqt6network6 (>= 6.4.0) | libqt6network6t64 (>= 6.4.0)"
     "libqt6widgets6 (>= 6.4.0) | libqt6widgets6t64 (>= 6.4.0)"
     "libqt6openglwidgets6 (>= 6.4.0) | libqt6openglwidgets6t64 (>= 6.4.0)"
+    "libqt6xml6 (>= 6.4.0) | libqt6xml6t64 (>= 6.4.0)"
     # The application and tray icons are vector art, and so are the menu icons
     # every desktop theme ships, so the SVG icon engine is not optional — but
     # it is a plugin, loaded by name at run time, which means nothing links it
