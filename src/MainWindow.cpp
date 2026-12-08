@@ -67,6 +67,17 @@ namespace {
 /// window twice over, and a Baichuan login on a slow network.
 constexpr int kProbeWaitMs = 6000;
 
+/// Whether leolink may talk to a camera's host as a Reolink device. A stream
+/// of the user's own address can come from anything libmpv opens, so it is
+/// taken for a Reolink only once its host has answered like one; until then
+/// a status login every half minute, an event subscription, or a question
+/// about its motors or loudspeaker is only a refusal sent to someone else's
+/// device.
+bool speaksReolink(const CameraConfig &camera)
+{
+    return camera.transport != QLatin1String("custom") || camera.caps.known;
+}
+
 } // namespace
 
 MainWindow::MainWindow(QWidget *parent)
@@ -880,6 +891,7 @@ void MainWindow::startWatchers()
         // nothing to subscribe to, only a refusal to retry every few seconds.
         const bool useCamera = (source == QLatin1String("camera") ||
                                 source == QLatin1String("both")) &&
+                               speaksReolink(camera) &&
                                route(Feature::CameraMotion, camera.caps) != Protocol::None;
         const bool useLocal = source == QLatin1String("local") ||
                               source == QLatin1String("both");
@@ -930,6 +942,7 @@ void MainWindow::startWatchers()
             const QString source = camera.motionSource;
             const bool useCamera = (source == QLatin1String("camera") ||
                                     source == QLatin1String("both")) &&
+                                   speaksReolink(camera) &&
                                    route(Feature::CameraMotion, camera.caps) != Protocol::None;
             if (useCamera && camera.host == host)
                 onThisHost.append(camera);
@@ -1051,11 +1064,15 @@ void MainWindow::pollCameraStatus()
         bool hasMeter = true;
         for (const CameraConfig &camera : active) {
             if (camera.host == host &&
-                route(Feature::WifiSignal, camera.caps) == Protocol::None)
+                (!speaksReolink(camera) ||
+                 route(Feature::WifiSignal, camera.caps) == Protocol::None))
                 hasMeter = false;
         }
-        if (!hasMeter)
+        if (!hasMeter) {
+            // One that had a session before is let go of, not left open.
+            delete m_statusClients.take(host);
             continue;
+        }
 
         bool recorder = ReolinkClient::isRecorder(host);
         for (const CameraConfig &camera : active) {
@@ -2060,7 +2077,7 @@ void MainWindow::askAboutPtz()
     for (const CameraConfig &camera : m_config.active()) {
         if (camera.channel != 0 || ReolinkClient::isRecorder(camera.host))
             continue;
-        if (route(Feature::Ptz, camera.caps) == Protocol::None)
+        if (!speaksReolink(camera) || route(Feature::Ptz, camera.caps) == Protocol::None)
             continue;
         ptzClient(camera)->fetchPtzAbility();
     }
@@ -2093,7 +2110,7 @@ void MainWindow::askAboutSpeakers()
     for (const CameraConfig &camera : m_config.active()) {
         // A camera with no protocol for it cannot answer — and would be asked
         // again every time the grid is built.
-        if (route(Feature::Talk, camera.caps) != Protocol::None)
+        if (speaksReolink(camera) && route(Feature::Talk, camera.caps) != Protocol::None)
             m_speakerQueue[camera.host].append(camera);
     }
 

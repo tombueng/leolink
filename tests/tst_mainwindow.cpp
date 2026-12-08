@@ -379,6 +379,36 @@ private slots:
         // Quitting is not "I know it keeps running": still asked next time.
         QVERIFY(!Config::load().trayNoticeDismissed);
     }
+
+    /// A stream of the user's own address may not come from a Reolink at all:
+    /// its host gets no status login until it has answered like one.
+    void aCustomAddressIsNotPolledUntilItAnswers()
+    {
+        writeConfig();
+        MainWindow window;
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(QStringLiteral("a")), 10000);
+        const QString host = QStringLiteral("127.0.0.1");
+        for (CameraConfig &camera : window.m_config.cameras)
+            camera.caps = {};
+        window.m_statusClients.insert(host, new ReolinkClient);
+
+        window.pollCameraStatus();
+        QVERIFY(!window.m_statusClients.contains(host));
+        // Nor is it asked about motors or a loudspeaker.
+        window.askAboutPtz();
+        QVERIFY(window.m_ptzClients.isEmpty());
+        window.askAboutSpeakers();
+        QVERIFY(window.m_speakerQueue.isEmpty());
+
+        for (CameraConfig &camera : window.m_config.cameras) {
+            camera.caps.known = true;
+            camera.caps.http = true;
+        }
+        window.pollCameraStatus();
+        QVERIFY(window.m_statusClients.contains(host));
+        window.askAboutPtz();
+        QVERIFY(!window.m_ptzClients.isEmpty());
+    }
 };
 
 QTEST_MAIN(TestMainWindow)
