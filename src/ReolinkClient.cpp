@@ -1,4 +1,5 @@
 #include "ReolinkClient.h"
+#include "TestTime.h"
 
 #include <memory>
 #include <utility>
@@ -529,7 +530,7 @@ void ReolinkClient::sendNow(const QString &command, const QJsonObject &param,
             // that has already said it has had enough.
             m_lastErrorCode = kCameraOverloaded;
             if (m_host)
-                m_host->backOffUntil = QDateTime::currentMSecsSinceEpoch() + kBackOffMs;
+                m_host->backOffUntil = QDateTime::currentMSecsSinceEpoch() + TestTime::scaled(kBackOffMs);
             noteRefusal();
             LEO_WARN(Api, m_camera.label(),
                      QStringLiteral("← %1 HTTP %2 after %3 ms — the camera "

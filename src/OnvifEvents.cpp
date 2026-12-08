@@ -1,4 +1,5 @@
 #include "OnvifEvents.h"
+#include "TestTime.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -253,7 +254,8 @@ void OnvifEvents::subscribe()
         const QDateTime now = QDateTime::fromString(xml::text(answer, QStringLiteral("CurrentTime")), Qt::ISODate);
         const QDateTime end = QDateTime::fromString(xml::text(answer, QStringLiteral("TerminationTime")), Qt::ISODate);
         const qint64 granted = now.isValid() && end.isValid() ? now.secsTo(end) : 10;
-        m_renewTimer->start(int(qBound(qint64(1), granted / 2, qint64(kLifetimeSeconds / 2))) * 1000);
+        m_renewTimer->start(TestTime::scaled(
+            int(qBound(qint64(1), granted / 2, qint64(kLifetimeSeconds / 2))) * 1000));
 
         LEO_INFO(Onvif, m_camera.label(),
                  QStringLiteral("Subscribed for %1 s, polling %2").arg(granted).arg(address));
@@ -295,13 +297,13 @@ void OnvifEvents::pull()
                 m_failures = 0;
                 m_subscription.clear();
                 emit lost(tr("ONVIF subscription failed."));
-                QTimer::singleShot(5000, this, &OnvifEvents::subscribe);
+                QTimer::singleShot(TestTime::scaled(5000), this, &OnvifEvents::subscribe);
                 return;
             }
             LEO_DEBUG(Onvif, m_camera.label(),
                       QStringLiteral("Poll %1 failed: %2")
                           .arg(m_failures).arg(reply->errorString()));
-            QTimer::singleShot(2000, this, &OnvifEvents::pull);
+            QTimer::singleShot(TestTime::scaled(2000), this, &OnvifEvents::pull);
             return;
         }
         m_failures = 0;

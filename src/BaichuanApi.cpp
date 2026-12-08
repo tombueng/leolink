@@ -1,4 +1,5 @@
 #include "BaichuanApi.h"
+#include "TestTime.h"
 
 #include <atomic>
 
@@ -118,7 +119,7 @@ struct BaichuanApi::Worker : QObject {
     QElapsedTimer heard;
     QElapsedTimer sinceKeepAlive;
     /// Before the next attempt at a session that went, doubling.
-    int retryMs{kAlarmRetryFirstMs};
+    int retryMs{TestTime::scaled(kAlarmRetryFirstMs)};
 
     /// The last login that failed, why, and for how long that stands; see
     /// kRefusedLoginStandsMs.
@@ -245,7 +246,7 @@ struct BaichuanApi::Worker : QObject {
                 lost(why);
                 return;
             }
-            retryMs = kAlarmRetryFirstMs;
+            retryMs = TestTime::scaled(kAlarmRetryFirstMs);
         }
 
         BcHeader header;
@@ -284,7 +285,7 @@ struct BaichuanApi::Worker : QObject {
         }
         retryPending = true;
         QTimer::singleShot(retryMs, this, [this] { retryPending = false; });
-        retryMs = qMin(retryMs * 2, kAlarmRetryLastMs);
+        retryMs = qMin(retryMs * 2, TestTime::scaled(kAlarmRetryLastMs));
     }
 
     QJsonObject run(int channel, const QString &command, const QJsonObject &param,

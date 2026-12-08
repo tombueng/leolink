@@ -1,4 +1,5 @@
 #include "CameraProbe.h"
+#include "TestTime.h"
 
 #include <QDeadlineTimer>
 #include <QList>
@@ -34,7 +35,7 @@ void probePorts(const QString &host, QList<Port> &ports)
         sockets.append(socket);
     }
 
-    const QDeadlineTimer deadline(kPortTimeoutMs);
+    const QDeadlineTimer deadline(TestTime::scaled(kPortTimeoutMs));
     for (int i = 0; i < sockets.size(); ++i) {
         QTcpSocket *socket = sockets[i];
         if (socket->state() != QAbstractSocket::ConnectedState)

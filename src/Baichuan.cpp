@@ -1,4 +1,5 @@
 #include "Baichuan.h"
+#include "TestTime.h"
 
 #include "Log.h"
 
@@ -587,7 +588,7 @@ bool BaichuanClient::waitForConnection()
     if (stopping())
         return false;
     if (!m_stop || !m_stopConnecting)
-        return m_socket->waitForConnected(kTimeoutMs);
+        return m_socket->waitForConnected(TestTime::scaled(kTimeoutMs));
 
     // Not in slices, as reads are: a waitForConnected() that times out
     // abandons the attempt. Waited for in an event loop of its own instead,
@@ -599,7 +600,7 @@ bool BaichuanClient::waitForConnection()
     waited.start();
     QTimer tick;
     QObject::connect(&tick, &QTimer::timeout, &loop, [&] {
-        if (m_stop->load() || waited.elapsed() >= kTimeoutMs)
+        if (m_stop->load() || waited.elapsed() >= TestTime::scaled(kTimeoutMs))
             loop.quit();
     });
     tick.start(100);
@@ -612,6 +613,9 @@ bool BaichuanClient::waitForConnection()
 
 bool BaichuanClient::waitForData(int timeoutMs)
 {
+    // Every read of a reply comes through here: its wait is scaled once.
+    if (timeoutMs > 0)
+        timeoutMs = TestTime::scaled(timeoutMs);
     if (!m_stop)
         return m_socket->waitForReadyRead(timeoutMs);
 
@@ -904,7 +908,7 @@ bool BaichuanClient::requestVideo(int channel, bool mainStream)
     // call then returns false because there is nothing left to wait for. Taking
     // that as failure reported a working request as broken.
     while (m_socket->bytesToWrite() > 0) {
-        if (!m_socket->waitForBytesWritten(kTimeoutMs)) {
+        if (!m_socket->waitForBytesWritten(TestTime::scaled(kTimeoutMs))) {
             m_error = QStringLiteral("could not send the video request: %1")
                           .arg(m_socket->errorString());
             return false;

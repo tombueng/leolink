@@ -4,6 +4,7 @@
 #include <QElapsedTimer>
 #include <QTest>
 
+#include "TestTime.h"
 #include "Baichuan.h"
 #include "FakeCamera.h"
 
@@ -72,6 +73,12 @@ class TestBaichuanClient : public QObject {
     Q_OBJECT
 
 private slots:
+    void initTestCase()
+    {
+        // The waits these tests run out are seconds long: a tenth of each.
+        leolink::TestTime::setScale(0.1);
+    }
+
     void init()
     {
         BaichuanClient::forgetAesCameras();
@@ -501,6 +508,9 @@ private slots:
         QVERIFY(!ignored.login());
         QVERIFY2(ignored.lastError().contains(QLatin1String("not asking for the XOR")),
                  qPrintable(ignored.lastError()));
+        // The fake camera counts a connection when its own thread gets to it.
+        QTRY_COMPARE(m_camera->connections(), before + 1);
+        QTest::qWait(200);
         QCOMPARE(m_camera->connections(), before + 1);   // no second, XOR, attempt
     }
 

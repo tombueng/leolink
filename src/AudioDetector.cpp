@@ -1,4 +1,5 @@
 #include "AudioDetector.h"
+#include "TestTime.h"
 
 #include "Log.h"
 
@@ -44,7 +45,7 @@ AudioDetector::AudioDetector(QObject *parent) : QObject(parent)
 {
     m_restart = new QTimer(this);
     m_restart->setSingleShot(true);
-    m_restart->setInterval(kRestartMs);
+    m_restart->setInterval(TestTime::scaled(kRestartMs));
     connect(m_restart, &QTimer::timeout, this, [this] {
         const auto startAgain = m_startAgain;   // start() replaces m_startAgain
         m_restarting = true;

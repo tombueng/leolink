@@ -11,6 +11,7 @@
 #include <QTest>
 #include <QTimer>
 
+#include "TestTime.h"
 #include "FakeWebServer.h"
 #include "HttpApiLink.h"
 #include "ReolinkClient.h"
@@ -136,6 +137,12 @@ private:
     }
 
 private slots:
+    void initTestCase()
+    {
+        // The waits these tests run out are seconds long: a tenth of each.
+        leolink::TestTime::setScale(0.1);
+    }
+
     void init()
     {
         m_camera = HttpCamera{};
@@ -403,7 +410,7 @@ private slots:
         m_client->ptz(QStringLiteral("Left"));
         m_client->ptz(QStringLiteral("Stop"));
         QTRY_VERIFY_WITH_TIMEOUT(ops().contains(QStringLiteral("Stop")), 10000);
-        QTest::qWait(3000);   // longer than the pause before a retry
+        QTest::qWait(leolink::TestTime::scaled(3000));   // longer than the pause before a retry
         QVERIFY2(ops().last() == QLatin1String("Stop"), qPrintable(ops().join(QLatin1Char(' '))));
 
         // A move that is still the latest is asked again, as before.

@@ -24,6 +24,7 @@
 #include <QTest>
 #include <QTimer>
 
+#include "TestTime.h"
 #include "Log.h"
 #include "MainWindow.h"
 #include "MotionDetector.h"
@@ -528,6 +529,7 @@ private slots:
         f.close();
 
         leolink::Log::start();
+        leolink::TestTime::setScale(0.1);   // the probe's port window: a tenth
         QStringList answers;
         auto c = connect(&leolink::Log::instance(), &leolink::Log::lineWritten, this,
                          [&answers](const QString &line) {
@@ -540,7 +542,8 @@ private slots:
             QTest::qWait(200);
         }
         // Longer than the probe's port window, so it finishes meanwhile.
-        QTest::qWait(4000);
+        QTest::qWait(leolink::TestTime::scaled(4000));
+        leolink::TestTime::setScale(1);
         disconnect(c);
         leolink::Log::stop();
         QVERIFY2(answers.isEmpty(), qPrintable(answers.join(QLatin1Char('\n'))));

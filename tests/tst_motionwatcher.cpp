@@ -8,6 +8,7 @@
 #include <QSignalSpy>
 #include <QTest>
 
+#include "TestTime.h"
 #include "BaichuanApi.h"
 #include "FakeCamera.h"
 #include "FakeWebServer.h"
@@ -192,6 +193,12 @@ private:
     }
 
 private slots:
+    void initTestCase()
+    {
+        // The waits these tests run out are seconds long: a tenth of each.
+        leolink::TestTime::setScale(0.1);
+    }
+
     void init()
     {
         m_polls.clear();
@@ -292,8 +299,9 @@ private slots:
         m_lifetimeMs = 2000;   // the fixture's 17:11:41 to 17:11:43
         m_holdMs = 1500;
         std::unique_ptr<QSignalSpy> spy(watch({camera()}));
-        QTest::qWait(7000);
-        QVERIFY2(m_renewals >= 4, qPrintable(QString::number(m_renewals)));
+        // Renewed every second at full scale, so four renewals are the
+        // subscription kept alive across several of its 2 s lifetimes.
+        QTRY_VERIFY2_WITH_TIMEOUT(m_renewals >= 4, qPrintable(QString::number(m_renewals)), 7000);
         QVERIFY(m_server->requests().first().body.contains("<tev:InitialTerminationTime>PT120S"));
         int subscriptions = 0;
         for (const FakeWebServer::Request &r : m_server->requests())

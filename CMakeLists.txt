@@ -72,6 +72,7 @@ set(LEOLINK_SOURCES
     src/CameraProbe.cpp       src/CameraProbe.h
     src/Keyring.cpp           src/Keyring.h
     src/SingleInstance.cpp    src/SingleInstance.h
+    src/TestTime.cpp          src/TestTime.h
     src/TsMuxer.cpp           src/TsMuxer.h
     src/Log.cpp               src/Log.h
     src/DiagnosticsDialog.cpp src/DiagnosticsDialog.h

@@ -10,6 +10,7 @@
 #include <QTcpSocket>
 #include <QTest>
 
+#include "TestTime.h"
 #include "AudioDetector.h"
 #include "ProcessUtil.h"
 #include "Config.h"
@@ -79,6 +80,12 @@ private:
     };
 
 private slots:
+    void initTestCase()
+    {
+        // The waits these tests run out are seconds long: a tenth of each.
+        leolink::TestTime::setScale(0.1);
+    }
+
     void init()
     {
         if (!SegmentBuffer::available())
