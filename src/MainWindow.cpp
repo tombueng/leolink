@@ -646,11 +646,7 @@ void MainWindow::buildTray()
 
     auto *menu = new QMenu(this);
     auto *showAction = menu->addAction(tr("Show window"));
-    connect(showAction, &QAction::triggered, this, [this] {
-        showNormal();
-        raise();
-        activateWindow();
-    });
+    connect(showAction, &QAction::triggered, this, &MainWindow::bringToFront);
     auto *settingsAction = menu->addAction(tr("Cameras…"));
     connect(settingsAction, &QAction::triggered, this, &MainWindow::openSettings);
     menu->addSeparator();
@@ -662,15 +658,22 @@ void MainWindow::buildTray()
             [this](QSystemTrayIcon::ActivationReason reason) {
                 if (reason != QSystemTrayIcon::Trigger)
                     return;
-                if (isVisible()) {
+                if (isVisible())
                     hide();
-                } else {
-                    showNormal();
-                    raise();
-                    activateWindow();
-                }
+                else
+                    bringToFront();
             });
     m_tray->show();
+}
+
+void MainWindow::bringToFront()
+{
+    // Minimised or hidden in the tray alike; full screen stays full screen.
+    if (isMinimized() || !isVisible())
+        setWindowState((windowState() & ~Qt::WindowMinimized) | Qt::WindowActive);
+    show();
+    raise();
+    activateWindow();
 }
 
 // ── grid ────────────────────────────────────────────────────────────────────

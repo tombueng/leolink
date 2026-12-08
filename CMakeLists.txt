@@ -71,6 +71,7 @@ set(LEOLINK_SOURCES
     src/BaichuanStream.cpp    src/BaichuanStream.h
     src/CameraProbe.cpp       src/CameraProbe.h
     src/Keyring.cpp           src/Keyring.h
+    src/SingleInstance.cpp    src/SingleInstance.h
     src/TsMuxer.cpp           src/TsMuxer.h
     src/Log.cpp               src/Log.h
     src/DiagnosticsDialog.cpp src/DiagnosticsDialog.h

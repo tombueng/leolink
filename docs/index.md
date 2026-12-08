@@ -376,6 +376,11 @@ says which camera and why.
 The tray icon is optional, and closing or minimising can hide the window to it
 rather than quitting. Cameras keep recording while hidden.
 
+Starting leolink while it is already running — from the menu, with its window
+hidden — brings that window back instead of starting a second copy, which
+would log in to every camera again. A copy with a different `LEOLINK_CONFIG`
+is separate and runs beside it.
+
 **Bring the window up when motion is detected** either restores the previous
 size or takes over the screen, whichever you pick.
 
@@ -458,7 +463,7 @@ back and reports which build it is running.
 | Variable | What it does |
 |---|---|
 | `LEOLINK_DEBUG=1` | Detailed logging for one run, without touching the settings. Use it when the problem stops leolink from starting far enough to reach a dialog. |
-| `LEOLINK_CONFIG=<path>` | Use a different configuration file. A second set of cameras, a kiosk profile, or trying a setting without disturbing one that works. |
+| `LEOLINK_CONFIG=<path>` | Use a different configuration file. A second set of cameras, a kiosk profile, or trying a setting without disturbing one that works. Each configuration file runs once: starting it again brings up the copy already running. |
 | `LEOLINK_MPV_DEBUG=1` | libmpv's own log, for a tile that stays black. |
 
 ---

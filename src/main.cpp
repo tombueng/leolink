@@ -21,6 +21,7 @@
 #include "Log.h"
 #include "MainWindow.h"
 #include "MpvWidget.h"
+#include "SingleInstance.h"
 #include "TalkSession.h"
 
 namespace {
@@ -381,11 +382,22 @@ int main(int argc, char *argv[])
         return QApplication::exec();
     }
 
+    // Started again while running — typically from the menu, with the window
+    // hidden in the tray: show that one instead of logging in to every camera
+    // a second time. The probes and test modes above never get here.
+    leolink::SingleInstance instance(leolink::SingleInstance::keyFor(leolink::Config::path()));
+    if (!instance.claim()) {
+        leolink::Log::stop();
+        return 0;
+    }
+
     installSignalHandling(&app);
 
     int result = 0;
     {
         leolink::MainWindow window;
+        QObject::connect(&instance, &leolink::SingleInstance::activationRequested,
+                         &window, &leolink::MainWindow::bringToFront);
         window.show();
         result = QApplication::exec();
     }

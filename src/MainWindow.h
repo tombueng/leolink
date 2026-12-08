@@ -41,6 +41,9 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+    /// Shows the window, from the tray or from a second start of leolink.
+    void bringToFront();
+
 protected:
     void closeEvent(QCloseEvent *event) override;
     /// Catches the minimise so the window can go to the tray instead, and

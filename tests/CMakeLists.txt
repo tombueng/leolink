@@ -68,3 +68,11 @@ set_tests_properties(version PROPERTIES
 set_tests_properties(help PROPERTIES
     PASS_REGULAR_EXPRESSION "--baichuan-api"
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# A second start hands over to the first, through files in a temporary folder.
+qt_add_executable(tst_singleinstance tst_singleinstance.cpp)
+target_link_libraries(tst_singleinstance PRIVATE leolink_testable)
+add_test(NAME singleinstance COMMAND tst_singleinstance)
+set_tests_properties(singleinstance PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    TIMEOUT 120)
