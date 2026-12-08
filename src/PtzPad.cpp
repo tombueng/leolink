@@ -47,6 +47,7 @@ QToolButton *PtzPad::button(const QString &op, const QString &glyph,
     auto *b = new QToolButton(this);
     b->setText(glyph);
     b->setToolTip(tip);
+    b->setAccessibleName(tip);   // a screen reader would say "up arrow", or nothing
     b->setAutoRaise(true);
     b->setFixedSize(28, 28);
     // Held, not clicked: the camera turns while the button is down.

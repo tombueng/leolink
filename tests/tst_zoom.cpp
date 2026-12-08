@@ -454,6 +454,26 @@ private slots:
         QCOMPARE(shown(0.3, 0.8), blue);
         QCOMPARE(shown(0.05, 0.05), blue);
     }
+
+    /// The strip's buttons and the PTZ pad's arrows show an icon or a glyph
+    /// and nothing else: a screen reader announced them as "button", or by an
+    /// emoji's name. Each now carries its tooltip as its accessible name, and
+    /// keeps it in step.
+    void stripButtonsHaveAccessibleNames()
+    {
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        const auto buttons = tile.findChildren<QToolButton *>();
+        QVERIFY(!buttons.isEmpty());
+        for (QToolButton *b : buttons) {
+            if (b->toolTip().isEmpty())
+                continue;
+            QVERIFY2(b->accessibleName() == b->toolTip(), qPrintable(b->toolTip()));
+        }
+        tile.m_muteButton->click();
+        QCOMPARE(tile.m_muteButton->accessibleName(), tile.m_muteButton->toolTip());
+        tile.setRecording(true);
+        QCOMPARE(tile.m_recordButton->accessibleName(), QStringLiteral("Stop recording"));
+    }
 };
 
 QTEST_MAIN(TestZoom)

@@ -16,6 +16,7 @@
 #include <QPainter>
 #include <QRubberBand>
 #include <QSlider>
+#include <QAbstractButton>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QWheelEvent>
@@ -57,6 +58,16 @@ QString motionStyle()
 
 /// Builds one of the small buttons in the control strip.
 ///
+/// What a strip button does, said both ways: as the tooltip, and as the name a
+/// screen reader reads. The buttons show an icon (or, without an icon theme,
+/// a glyph such as 🔊), so without the name a screen reader had only
+/// "button" or an emoji's name to say.
+void setTip(QAbstractButton *button, const QString &tip)
+{
+    button->setToolTip(tip);
+    button->setAccessibleName(tip);
+}
+
 /// Theme icons rather than text glyphs wherever the desktop provides them:
 /// they follow the icon theme, scale properly, and look like the rest of the
 /// system. The glyph stays as a fallback for bare setups with no icon theme.
@@ -69,7 +80,7 @@ QToolButton *stripButton(QWidget *parent, const QString &themeIcon,
 {
     auto *button = new QToolButton(parent);
     button->setAutoRaise(true);
-    button->setToolTip(tip);
+    setTip(button, tip);
     button->setFocusPolicy(Qt::NoFocus);
 
     const int side = qMax(22, parent->fontMetrics().height() + 8);
@@ -838,8 +849,8 @@ void VideoTile::updateMuteButton()
     else
         m_muteButton->setText(m_config.muted ? QStringLiteral("🔇")
                                              : QStringLiteral("🔊"));
-    m_muteButton->setToolTip(m_config.muted ? tr("Unmute this camera")
-                                            : tr("Mute this camera"));
+    setTip(m_muteButton, m_config.muted ? tr("Unmute this camera")
+                                        : tr("Mute this camera"));
 }
 
 void VideoTile::onMuteToggled()
@@ -1195,8 +1206,8 @@ void VideoTile::setTalking(bool talking)
         return;
     const QSignalBlocker block(m_talkButton);
     m_talkButton->setChecked(talking);
-    m_talkButton->setToolTip(talking ? tr("Stop speaking")
-                                     : tr("Speak through the camera"));
+    setTip(m_talkButton, talking ? tr("Stop speaking")
+                                 : tr("Speak through the camera"));
 }
 
 void VideoTile::setRecording(bool recording)
@@ -1217,8 +1228,8 @@ void VideoTile::setRecording(bool recording)
                                                 : QStringLiteral("media-record"));
         if (!icon.isNull())
             m_recordButton->setIcon(icon);
-        m_recordButton->setToolTip(recording ? tr("Stop recording")
-                                             : tr("Record this camera"));
+        setTip(m_recordButton, recording ? tr("Stop recording")
+                                         : tr("Record this camera"));
     }
 }
 
