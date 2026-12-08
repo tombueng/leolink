@@ -174,10 +174,17 @@ void VideoTile::buildUi()
                 m_surface->play(url);
         });
     });
-    connect(m_surface, &MpvWidget::logMessage, this, [this](const QString &text) {
+    connect(m_surface, &MpvWidget::logMessage, this,
+            [this](const QString &text, bool warning) {
         // mpv's own warnings, verbatim. They name the codec, the decoder and
         // the frame that failed, which is most of a diagnosis on its own.
-        LEO_WARN(Stream, m_config.label(), text);
+        // What detailed logging adds (every property set, every stage of
+        // opening a stream) is mpv thinking aloud, not a warning: filed as
+        // one, hundreds of lines a minute buried the real ones.
+        if (warning)
+            LEO_WARN(Stream, m_config.label(), text);
+        else
+            LEO_DEBUG(Stream, m_config.label(), text);
 
         // One case is worth translating from mpv's language into advice,
         // because it is invisible, common, and fixable in ten seconds.
@@ -201,11 +208,12 @@ void VideoTile::buildUi()
                          "profile to High under camera settings usually "
                          "restores hardware decoding at identical quality."));
         }
-        // Anything the decoder complains about counts towards stream health.
-        if (text.contains(QLatin1String("decoding"), Qt::CaseInsensitive) ||
+        // Anything the decoder complains about counts towards stream health;
+        // only complaints, not the "using software decoding" of detailed logs.
+        if (warning && (text.contains(QLatin1String("decoding"), Qt::CaseInsensitive) ||
             text.contains(QLatin1String("corrupt"), Qt::CaseInsensitive) ||
             text.contains(QLatin1String("no frame"), Qt::CaseInsensitive) ||
-            text.contains(QLatin1String("out of range"), Qt::CaseInsensitive))
+            text.contains(QLatin1String("out of range"), Qt::CaseInsensitive)))
             ++m_errorsThisWindow;
     });
 

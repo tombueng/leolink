@@ -103,7 +103,8 @@ void MpvWidget::drainEvents()
             auto *message = static_cast<mpv_event_log_message *>(event->data);
             emit logMessage(QStringLiteral("[%1] %2")
                                 .arg(QString::fromUtf8(message->prefix),
-                                     QString::fromUtf8(message->text).trimmed()));
+                                     QString::fromUtf8(message->text).trimmed()),
+                             message->log_level <= MPV_LOG_LEVEL_WARN);
             break;
         }
         case MPV_EVENT_END_FILE: {

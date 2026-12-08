@@ -4,14 +4,17 @@
 
 #include <QApplication>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QSet>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
 #include <QToolButton>
 #include <QWheelEvent>
 
+#include "Log.h"
 #include "MpvWidget.h"
 #include "Spinner.h"
 #include "VideoTile.h"
@@ -184,6 +187,36 @@ private slots:
         v.clamp(QSizeF(1920, 1080), 0.0);
         QCOMPARE(v.factor(), 4.0);
         QVERIFY(near(v.center(), QPointF(0.375, 0.375)));
+    }
+
+    /// With detailed logging on, mpv's informational and verbose messages
+    /// reach the log too. They are not warnings and must not be filed or
+    /// counted as ones: hundreds a minute buried the real warnings, and the
+    /// ones that mention decoding raised a "WEAK SIGNAL" badge.
+    void mpvChatterIsNotAWarning()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        leolink::Log::setDebugEnabled(true);
+        leolink::Log::start();
+        QStringList lines;
+        auto c = connect(&leolink::Log::instance(), &leolink::Log::lineWritten, this,
+                         [&lines](const QString &line) { lines << line; },
+                         Qt::DirectConnection);
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        for (int i = 0; i < 5; ++i)
+            emit tile.m_surface->logMessage(QStringLiteral("[vd] Using software decoding."), false);
+        emit tile.m_surface->logMessage(QStringLiteral("[ffmpeg/video] h264: corrupt input"), true);
+        disconnect(c);
+        leolink::Log::stop();
+        leolink::Log::setDebugEnabled(false);
+
+        // Only mpv's lines: the tile logs its own as it starts.
+        lines = lines.filter(QRegularExpression(QStringLiteral("\\[(vd|ffmpeg/video)\\]")));
+        QCOMPARE(lines.size(), 6);
+        for (int i = 0; i < 5; ++i)
+            QVERIFY2(lines[i].contains(QLatin1String(" DEBUG ")), qPrintable(lines[i]));
+        QVERIFY2(lines[5].contains(QLatin1String(" WARN ")), qPrintable(lines[5]));
+        QCOMPARE(tile.m_errorsThisWindow, 1);
     }
 
     void zoomPlaysTheMainStream()

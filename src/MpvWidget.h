@@ -100,8 +100,10 @@ signals:
     void eventsPending();
     /// Playback ended, with mpv's own reason ("eof", "error", …).
     void endOfFile(const QString &reason);
-    /// Anything mpv logged at warning level or worse.
-    void logMessage(const QString &text);
+    /// A message mpv logged: everything at warning level or worse, and with
+    /// detailed logging on its informational and verbose messages too, which
+    /// are not warnings and come with \a warning false.
+    void logMessage(const QString &text, bool warning);
 
 protected:
     void initializeGL() override;
