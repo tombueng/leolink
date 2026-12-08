@@ -16,6 +16,7 @@
 #include <QTest>
 #include <QTimer>
 
+#include "Log.h"
 #include "MainWindow.h"
 #include "MotionDetector.h"
 #include "MpvWidget.h"
@@ -198,6 +199,45 @@ private slots:
         QVERIFY(window.windowFlags() & Qt::FramelessWindowHint);
         QVERIFY(window.isRecording(a));
         QCOMPARE(window.m_tiles.value(a), tile);
+    }
+
+    /// The cameras are asked what they offer on worker threads. A window
+    /// closed while a slow one was still being asked had the answer posted to
+    /// it after it was gone: under load, a crash in the next test.
+    void aWindowClosedMidProbeIsNotAnswered()
+    {
+        QFile f(qEnvironmentVariable("LEOLINK_CONFIG"));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QJsonDocument(QJsonObject{
+            {QStringLiteral("cameras"), QJsonArray{QJsonObject{
+                 {QStringLiteral("id"), QStringLiteral("slow")},
+                 {QStringLiteral("name"), QStringLiteral("slow")},
+                 // TEST-NET: nothing answers, so every port waits out its time.
+                 {QStringLiteral("host"), QStringLiteral("192.0.2.1")},
+                 {QStringLiteral("transport"), QStringLiteral("custom")},
+                 {QStringLiteral("customUrl"),
+                  QStringLiteral("tcp://127.0.0.1:%1").arg(m_silent.serverPort())},
+                 {QStringLiteral("motionSource"), QStringLiteral("off")}}}},
+            {QStringLiteral("recordDir"), m_dir.filePath(QStringLiteral("rec"))}}).toJson());
+        f.close();
+
+        leolink::Log::start();
+        QStringList answers;
+        auto c = connect(&leolink::Log::instance(), &leolink::Log::lineWritten, this,
+                         [&answers](const QString &line) {
+                             if (line.contains(QLatin1String("[slow]")) &&
+                                 line.contains(QLatin1String("answer")))
+                                 answers << line;
+                         }, Qt::DirectConnection);
+        {
+            MainWindow window;
+            QTest::qWait(200);
+        }
+        // Longer than the probe's port window, so it finishes meanwhile.
+        QTest::qWait(4000);
+        disconnect(c);
+        leolink::Log::stop();
+        QVERIFY2(answers.isEmpty(), qPrintable(answers.join(QLatin1Char('\n'))));
     }
 
     void firstCameraStartsTheStatusPoll()

@@ -1918,23 +1918,30 @@ void MainWindow::probeCameras(const std::function<void()> &then)
         // Resolved here, not on the worker: a keyring or a password command
         // wants the interface thread.
         const QString secret = camera.secret();
-        QThread *worker = QThread::create([this, camera, secret, remaining, done, then] {
-            const Capabilities caps = CameraProbe::run(camera, secret);
-            QMetaObject::invokeMethod(this, [this, camera, caps, remaining, done, then] {
-                m_caps.insert(camera.host, caps);
-                CameraConfig described = camera;
-                described.caps = caps;
-                LEO_INFO(App, camera.label(), CameraProbe::describe(described));
-                if (*done) {
-                    attachCapabilities(m_config);
-                    return;
-                }
-                if (--*remaining == 0) {
-                    *done = true;
-                    attachCapabilities(m_config);
-                    then();
-                }
-            }, Qt::QueuedConnection);
+        // The worker only asks; the answer is collected here, through its
+        // finished signal. Posting it back from the worker to `this` would
+        // reach a window already destroyed if it closed while a slow camera
+        // was still being asked, and crash.
+        auto answer = std::make_shared<Capabilities>();
+        QThread *worker = QThread::create([camera, secret, answer] {
+            *answer = CameraProbe::run(camera, secret);
+        });
+        connect(worker, &QThread::finished, this,
+                [this, camera, answer, remaining, done, then] {
+            const Capabilities caps = *answer;
+            m_caps.insert(camera.host, caps);
+            CameraConfig described = camera;
+            described.caps = caps;
+            LEO_INFO(App, camera.label(), CameraProbe::describe(described));
+            if (*done) {
+                attachCapabilities(m_config);
+                return;
+            }
+            if (--*remaining == 0) {
+                *done = true;
+                attachCapabilities(m_config);
+                then();
+            }
         });
         connect(worker, &QThread::finished, worker, &QObject::deleteLater);
         worker->start();
