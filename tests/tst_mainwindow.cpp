@@ -2,11 +2,14 @@
 
 #include <clocale>
 
+#include <QAbstractButton>
+#include <QCheckBox>
 #include <QFile>
 #include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMessageBox>
 #include <QPointer>
 #include <QProcess>
 #include <QSet>
@@ -270,6 +273,84 @@ private slots:
         changed.cameras[0].password = QStringLiteral("new");
         window.applyConfig(changed);
         QTRY_VERIFY_WITH_TIMEOUT(!window.m_statusClients.contains(host), 10000);
+    }
+
+    // Closing with "Close to tray" on (the default) used to hide the window
+    // and send one desktop notification, easy to miss: leolink then seemed
+    // gone while it kept running. Now it says so with the window still up,
+    // until "Don't show this again" is ticked; Quit leolink quits.
+    static QAbstractButton *button(QMessageBox *box, const QString &text)
+    {
+        for (QAbstractButton *b : box->buttons()) {
+            if (b->text() == text)
+                return b;
+        }
+        return nullptr;
+    }
+
+    static void withTray(MainWindow &window)
+    {
+        // No tray on the offscreen platform, and a QSystemTrayIcon made
+        // there anyway crashes on Qt 6.4: closing only asks whether one shows.
+        window.m_trayShowingForTests = true;
+    }
+
+    void closingSaysLeolinkKeepsRunningUntilDismissed()
+    {
+        // Disabled cameras get no video widget: Qt 6.4 crashes in rhiFlush()
+        // showing a GL widget offscreen, and closing needs none.
+        writeConfig(false);
+        MainWindow window;
+        withTray(window);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        // Keep running, not ticked: hidden, and asked again next time.
+        window.close();
+        QVERIFY(window.m_trayNotice);
+        QVERIFY(window.isVisible());   // asked with the window still up
+        window.close();                // a second X while asking: one notice
+        QVERIFY(window.m_trayNotice);
+        button(window.m_trayNotice, QStringLiteral("Keep running"))->click();
+        QTRY_VERIFY(!window.isVisible());
+        QVERIFY(!window.m_reallyQuit);
+        QVERIFY(!window.m_config.trayNoticeDismissed);
+
+        // Ticked: hidden, remembered, saved.
+        window.show();
+        window.close();
+        QVERIFY(window.m_trayNotice);
+        window.m_trayNotice->checkBox()->setChecked(true);
+        button(window.m_trayNotice, QStringLiteral("Keep running"))->click();
+        QTRY_VERIFY(!window.isVisible());
+        QVERIFY(window.m_config.trayNoticeDismissed);
+        QVERIFY(Config::load().trayNoticeDismissed);
+
+        // From then on closing just hides.
+        window.show();
+        window.close();
+        QVERIFY(!window.m_trayNotice);
+        QTRY_VERIFY(!window.isVisible());
+        QVERIFY(!window.m_reallyQuit);
+    }
+
+    void closingCanQuitInstead()
+    {
+        // Disabled cameras get no video widget: Qt 6.4 crashes in rhiFlush()
+        // showing a GL widget offscreen, and closing needs none.
+        writeConfig(false);
+        MainWindow window;
+        withTray(window);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        window.close();
+        QVERIFY(window.m_trayNotice);
+        window.m_trayNotice->checkBox()->setChecked(true);
+        button(window.m_trayNotice, QStringLiteral("Quit leolink"))->click();
+        QTRY_VERIFY(window.m_reallyQuit);
+        QTRY_VERIFY(!window.isVisible());
+        // Quitting is not "I know it keeps running": still asked next time.
+        QVERIFY(!Config::load().trayNoticeDismissed);
     }
 };
 

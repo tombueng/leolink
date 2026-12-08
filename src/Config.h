@@ -191,6 +191,9 @@ public:
     bool trayEnabled{true};
     bool closeToTray{true};
     bool minimizeToTray{false};
+    /// "Don't show this again" was ticked on the notice that closing the
+    /// window leaves leolink running in the tray.
+    bool trayNoticeDismissed{false};
 
     // ── behaviour on motion ─────────────────────────────────────────────────
     /// Bring the window back when a camera reports motion.

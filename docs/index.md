@@ -376,6 +376,15 @@ says which camera and why.
 The tray icon is optional, and closing or minimising can hide the window to it
 rather than quitting. Cameras keep recording while hidden.
 
+**Closing the window hides it instead of quitting** (Settings) is on by
+default, so closing the window (its ✕) does not
+quit: leolink keeps watching and recording, and its icon in the top bar or
+system tray is the way back. The dock or task bar shows nothing running while
+the window is hidden. The first times you close it, leolink says so and offers
+**Keep running** or **Quit leolink**; tick **Don't show this again** once you
+know. To quit, use **File → Quit** or **Quit** in the tray icon's menu; to
+have the window's ✕ quit too, turn that setting off.
+
 Starting leolink while it is already running — from the menu, with its window
 hidden — brings that window back instead of starting a second copy, which
 would log in to every camera again. A copy with a different `LEOLINK_CONFIG`

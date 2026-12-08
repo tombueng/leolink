@@ -16,6 +16,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
+#include <QCheckBox>
 #include <QMessageBox>
 #include <QMetaEnum>
 #include <QOpenGLContext>
@@ -2455,18 +2456,51 @@ bool MainWindow::event(QEvent *event)
 
 void MainWindow::closeEvent(QCloseEvent *event)
 {
-    if (!m_reallyQuit && m_tray && m_config.closeToTray && m_tray->isVisible()) {
-        hide();
+    const bool trayShowing = m_trayShowingForTests || (m_tray && m_tray->isVisible());
+    if (!m_reallyQuit && trayShowing && m_config.closeToTray) {
         event->ignore();
-        // Say so once, otherwise closing looks like the application crashed.
-        static bool told = false;
-        if (!told) {
-            told = true;
-            m_tray->showMessage(
-                tr("leolink is still running"),
-                tr("Cameras keep recording. Use the tray icon to come back."),
-                QSystemTrayIcon::Information, 4000);
+        if (m_trayNotice)
+            return;   // already asking
+        if (m_config.trayNoticeDismissed) {
+            hide();
+            return;
         }
+        // Asked with the window still showing. It used to hide first and then
+        // send a desktop notification, once per run: easy to miss, and then
+        // the window, the dock's running mark and leolink all seemed gone —
+        // while it went on logging in to every camera, and starting it again
+        // started a second copy. Closing is the default, so say what it does
+        // until someone says they know.
+        auto *box = new QMessageBox(this);
+        m_trayNotice = box;
+        box->setAttribute(Qt::WA_DeleteOnClose);
+        box->setIcon(QMessageBox::Information);
+        box->setWindowTitle(tr("leolink is still running"));
+        box->setText(tr("Closing the window keeps leolink running in the tray, so "
+                        "cameras go on recording and events still reach you."));
+        box->setInformativeText(tr("Its icon in the top bar or system tray brings the "
+                                   "window back; Quit there ends leolink. To quit "
+                                   "whenever the window closes, turn off “Closing the "
+                                   "window hides it instead of quitting” in Settings."));
+        auto *keep = box->addButton(tr("Keep running"), QMessageBox::AcceptRole);
+        box->addButton(tr("Quit leolink"), QMessageBox::DestructiveRole);
+        box->setDefaultButton(keep);
+        box->setEscapeButton(keep);
+        auto *dontAsk = new QCheckBox(tr("Don't show this again"), box);
+        box->setCheckBox(dontAsk);
+        connect(box, &QMessageBox::finished, this, [this, box, keep, dontAsk] {
+            m_trayNotice = nullptr;   // deleted later; not "still asking"
+            const bool quit = box->clickedButton() && box->clickedButton() != keep;
+            if (dontAsk->isChecked() && !quit) {
+                m_config.trayNoticeDismissed = true;
+                m_config.save();
+            }
+            if (quit)
+                quitApplication();
+            else
+                hide();
+        });
+        box->open();
         return;
     }
     teardownGrid();

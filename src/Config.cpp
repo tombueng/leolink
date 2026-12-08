@@ -283,6 +283,7 @@ Config Config::load()
     cfg.trayEnabled = root.value(QStringLiteral("trayEnabled")).toBool(true);
     cfg.closeToTray = root.value(QStringLiteral("closeToTray")).toBool(true);
     cfg.minimizeToTray = root.value(QStringLiteral("minimizeToTray")).toBool(false);
+    cfg.trayNoticeDismissed = root.value(QStringLiteral("trayNoticeDismissed")).toBool(false);
     cfg.raiseOnMotion = root.value(QStringLiteral("raiseOnMotion")).toBool(false);
     cfg.raiseMode = root.value(QStringLiteral("raiseMode"))
                         .toString(QStringLiteral("restore"));
@@ -435,6 +436,7 @@ bool Config::save() const
     root[QStringLiteral("trayEnabled")] = trayEnabled;
     root[QStringLiteral("closeToTray")] = closeToTray;
     root[QStringLiteral("minimizeToTray")] = minimizeToTray;
+    root[QStringLiteral("trayNoticeDismissed")] = trayNoticeDismissed;
     root[QStringLiteral("raiseOnMotion")] = raiseOnMotion;
     root[QStringLiteral("raiseMode")] = raiseMode;
     root[QStringLiteral("language")] = language;

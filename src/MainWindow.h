@@ -5,6 +5,7 @@
 #include <QHash>
 #include <functional>
 #include <QMainWindow>
+#include <QPointer>
 
 #include "Config.h"
 
@@ -12,6 +13,7 @@ class QAction;
 class QGridLayout;
 class QLabel;
 class QMenu;
+class QMessageBox;
 class QSystemTrayIcon;
 class QTimer;
 
@@ -290,6 +292,11 @@ private:
     QTimer *m_hintTimer{nullptr};
     /// Set while quitting so closeEvent does not hide to tray instead.
     bool m_reallyQuit{false};
+    /// The notice that closing leaves leolink running, while it is open.
+    QPointer<QMessageBox> m_trayNotice;
+    /// Tests stand in for a tray icon with this: a real one on a platform
+    /// without a tray falls back to an X11 one that crashes offscreen (Qt 6.4).
+    bool m_trayShowingForTests{false};
 };
 
 } // namespace leolink
