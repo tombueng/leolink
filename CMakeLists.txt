@@ -11,6 +11,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(APP_ID "io.github.tombueng.leolink" CACHE STRING "Reverse-DNS application id")
+set(LEOLINK_BUILD_TAG "" CACHE STRING
+    "Optional name for this build, shown after the version in About, --version and the log")
+
+# The version people see: 0.4.0, or 0.4.0+tag for a tagged build. The plain
+# PROJECT_VERSION stays the one links to the release on GitHub are made from.
+set(LEOLINK_FULL_VERSION "${PROJECT_VERSION}")
+if(LEOLINK_BUILD_TAG)
+    string(APPEND LEOLINK_FULL_VERSION "+${LEOLINK_BUILD_TAG}")
+endif()
 
 include(GNUInstallDirs)
 
@@ -90,6 +99,7 @@ qt_add_executable(leolink
 
 target_compile_definitions(leolink PRIVATE
     LEOLINK_VERSION="${PROJECT_VERSION}"
+    LEOLINK_FULL_VERSION="${LEOLINK_FULL_VERSION}"
     LEOLINK_APP_ID="${APP_ID}"
 )
 

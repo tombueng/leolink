@@ -125,7 +125,7 @@ int main(int argc, char *argv[])
 
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("leolink"));
-    QApplication::setApplicationVersion(QStringLiteral(LEOLINK_VERSION));
+    QApplication::setApplicationVersion(QStringLiteral(LEOLINK_FULL_VERSION));
     // No organisation name on purpose: it would push the config into
     // ~/.config/leolink/leolink/ instead of ~/.config/leolink/.
     QApplication::setDesktopFileName(QStringLiteral(LEOLINK_APP_ID));

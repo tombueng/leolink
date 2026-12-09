@@ -138,6 +138,10 @@ cmake --build build
 ./build/leolink
 ```
 
+To tell a build of your own apart from a release, name it with
+`-DLEOLINK_BUILD_TAG=mytest`: About, `leolink --version` and the log then say
+`0.4.0+mytest`.
+
 Install system-wide, with the desktop entry and AppStream metadata:
 
 ```bash
