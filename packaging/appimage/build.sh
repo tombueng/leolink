@@ -31,10 +31,22 @@ work=${WORK:-$PWD/appimage-work}
 app_id=io.github.tombueng.leolink
 arch=$(uname -m)
 
-# quick-sharun is pinned: it decides what every AppImage user runs, and it
-# changes often. appimagetool only packs the result.
+# Both tools are pinned, and checked against the hash recorded here before
+# either is run: they run inside the release job, which can write to the
+# repository's releases. quick-sharun decides what every AppImage user runs and
+# changes often; appimagetool came from the moving "continuous" tag, so a
+# release could be packed by whatever was uploaded there that day.
+# To update one, change its URL and put the new file's sha256sum here.
+# quick-sharun in turn checks what it fetches (sharun, appimagetool, onelf,
+# cross-libc-dlopen) against hashes in that pinned copy, unless told not to.
 quick_sharun=https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/75237dbb2e50a7b1cd11c2c3711fb39718f49822/useful-tools/quick-sharun.sh
-appimagetool=https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$arch.AppImage
+quick_sharun_sha256=8026711b271c0d67d37075cd7e8c50dbd9fa635c012f9edb92a2c0d41573664b
+appimagetool=https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-$arch.AppImage
+case $arch in
+    x86_64)  appimagetool_sha256=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0 ;;
+    aarch64) appimagetool_sha256=f0837e7448a0c1e4e650a93bb3e85802546e60654ef287576f46c71c126a9158 ;;
+    *) echo "no appimagetool hash recorded for $arch" >&2; exit 1 ;;
+esac
 
 rm -rf "$work"
 mkdir -p "$work"
@@ -45,11 +57,16 @@ rsvg-convert -w 256 -h 256 "$root/resources/icons/leolink.svg" -o "$app_id.png"
 
 wget -q "$quick_sharun" -O quick-sharun
 wget -q "$appimagetool" -O appimagetool
+sha256sum -c - <<EOF
+$quick_sharun_sha256  quick-sharun
+$appimagetool_sha256  appimagetool
+EOF
 chmod +x quick-sharun appimagetool
 
 export APPDIR="$work/AppDir"
 export DESKTOP=/usr/share/applications/$app_id.desktop
 export ICON="$work/$app_id.png"
+export SKIP_INTEGRITY_CHECKS=0
 export DEPLOY_QT=1
 export DEPLOY_OPENGL=1
 export DEPLOY_PIPEWIRE=1
