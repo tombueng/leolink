@@ -85,7 +85,9 @@ private:
     /// Asks every camera not yet asked what it offers (CameraProbe), all at
     /// once and off the interface thread, then runs `then`. Runs it at once if
     /// there is nobody to ask.
-    void probeCameras(const std::function<void()> &then);
+    void probeCameras(const std::function<void()> &then, bool unknownCustomOnly = false);
+    /// A custom address that did not answer at start may be a camera that was off.
+    void reprobeCustomCameras();
     /// Copies what is known about each address onto the cameras in `config`,
     /// which is where everything else looks for it.
     void attachCapabilities(Config &config) const;

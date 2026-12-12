@@ -632,6 +632,42 @@ private slots:
         QCOMPARE(canonical(camera.document(44)), osd);
     }
 
+    /// The motion form above the bands kept what it was first read with, and
+    /// a second Apply wrote those old bands back over the new ones.
+    void aSecondApplyKeepsTheNewBands()
+    {
+        FakeCamera camera(QStringLiteral("admin"), kPassword);
+        camera.loadDocuments(QStringLiteral(LEOLINK_FIXTURES "/e1pro"));
+        camera.begin();
+
+        CameraSettingsDialog dialog(e1Pro(camera.port()));
+        dialog.show();
+        waitUntilLoaded(dialog);
+        if (QTest::currentTestFailed())
+            return;
+        QTableWidget *bands = nullptr;
+        for (QTableWidget *t : dialog.findChildren<QTableWidget *>())
+            if (t->columnCount() == 3 && t->horizontalHeaderItem(2) &&
+                t->horizontalHeaderItem(2)->text() == QLatin1String("Sensitivity"))
+                bands = t;
+        QVERIFY(bands);
+        QTRY_VERIFY_WITH_TIMEOUT(bands->rowCount() > 0, 5000);
+        auto *spin = qobject_cast<QSpinBox *>(bands->cellWidget(0, 2));
+        QVERIFY(spin);
+        const QString before = canonical(camera.document(46));
+        spin->setValue(spin->value() == 25 ? 30 : 25);
+
+        QPushButton *apply = button(&dialog, QStringLiteral("Apply to camera"));
+        apply->click();
+        QTRY_VERIFY_WITH_TIMEOUT(canonical(camera.document(46)) != before, 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(apply->isEnabled(), 10000);
+        const QString written = canonical(camera.document(46));
+
+        apply->click();
+        QTest::qWait(2000);
+        QCOMPARE(canonical(camera.document(46)), written);
+    }
+
     // ── a camera's own settings, over its web server ─────────────────────────
 
     /// An E1 Zoom over HTTPS. Asked the older GetPush, it takes its web server

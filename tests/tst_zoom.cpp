@@ -475,6 +475,20 @@ private slots:
         tile.stop();
     }
 
+    /// A stream that is refused at once never reaches the watchdog's count,
+    /// and still has to move on to the next transport.
+    void aRefusedStreamStillFallsBack()
+    {
+        VideoTile tile(camera(QStringLiteral("auto")), QStringLiteral("no"), true);
+        QSignalSpy gaveUp(&tile, &VideoTile::transportFailed);
+        tile.start();
+        for (int i = 0; i < 3; ++i)
+            emit tile.m_surface->endOfFile(QStringLiteral("error"));
+        QCOMPARE(gaveUp.count(), 1);
+        QVERIFY(!tile.m_offline);
+        tile.stop();
+    }
+
     /// The port is what is tried: no answer, the next wait is longer; an
     /// answer, the stream is loaded and watched again.
     void theCamerasPortDecidesWhenToLoadAgain()

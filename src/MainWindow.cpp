@@ -54,6 +54,7 @@
 #include "MotionWatcher.h"
 #include "PlaybackBrowser.h"
 #include "Protocols.h"
+#include "HttpApiLink.h"
 #include "Recorder.h"
 #include "SegmentBuffer.h"
 #include "ReolinkClient.h"
@@ -116,6 +117,10 @@ MainWindow::MainWindow(QWidget *parent)
         }
     });
     oldArchives->start();
+    auto *customProbe = new QTimer(this);
+    customProbe->setInterval(std::chrono::minutes(2));
+    connect(customProbe, &QTimer::timeout, this, &MainWindow::reprobeCustomCameras);
+    customProbe->start();
     LEO_INFO(App, QString(),
              QStringLiteral("%1 camera(s) configured, %2 active, decoder=%3, "
                             "low latency=%4")
@@ -2090,6 +2095,9 @@ void MainWindow::keepCredentials(const CameraConfig &changed)
     for (CameraConfig &camera : next.cameras) {
         if (camera.id != changed.id)
             continue;
+        // Not onto an entry since pointed at another device or account.
+        if (camera.host != changed.host || camera.user != changed.user)
+            return;
         camera.password = changed.password;
         camera.passwordSource = changed.passwordSource;
         camera.passwordEpoch = changed.passwordEpoch;
@@ -2160,12 +2168,31 @@ bool MainWindow::applyConfig(const Config &next)
     return saved;
 }
 
-void MainWindow::probeCameras(const std::function<void()> &then)
+void MainWindow::reprobeCustomCameras()
+{
+    bool wanted = false;
+    for (const CameraConfig &camera : m_config.active())
+        wanted = wanted || (camera.transport == QLatin1String("custom") &&
+                            !m_caps.value(camera.host).known);
+    if (!wanted)
+        return;
+    probeCameras([this] {
+        startWatchers();
+        askAboutPtz();
+        askAboutSpeakers();
+    }, true);
+}
+
+void MainWindow::probeCameras(const std::function<void()> &then, bool unknownCustomOnly)
 {
     // One camera per address is enough to ask: it is the same device.
     QHash<QString, CameraConfig> toAsk;
     for (const CameraConfig &camera : m_config.active()) {
         const Capabilities &caps = m_caps.value(camera.host);
+        // The retry leaves refused logins alone, so as not to repeat them.
+        if (unknownCustomOnly &&
+            (camera.transport != QLatin1String("custom") || caps.known))
+            continue;
         if ((!caps.known || caps.unconfirmed) && !toAsk.contains(camera.host))
             toAsk.insert(camera.host, camera);
     }
@@ -2674,6 +2701,9 @@ void MainWindow::quitApplication()
     // process actually exits.
     if (m_tray)
         m_tray->hide();
+
+    // aboutToQuit comes too late for the logouts below; they must be waited for.
+    HttpApiLink::setQuitting(true);
 
     teardownGrid();          // stops recordings properly
     releaseStatusClients();  // and hands every session back to the cameras

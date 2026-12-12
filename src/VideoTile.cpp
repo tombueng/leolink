@@ -189,14 +189,19 @@ void VideoTile::buildUi()
         }
         if (m_offline)
             return;
+        // A camera rebuilding its encoder refuses for a while: not counted.
+        if (m_settling) {
+            m_reloadTimer->start();
+            return;
+        }
         // Ended without a single new frame: the open failed. An address that
         // refuses fails within milliseconds, so these count as tries too, or
         // a refusing camera was reloaded every second and a half for ever.
-        if (m_surface->decodedFrames() == m_framesAtLoad &&
-            ++m_reconnectAttempts > kQuickTries) {
-            goOffline(QStringLiteral("stream ended (%1) %2 times without a picture")
-                          .arg(reason).arg(m_reconnectAttempts));
-            return;
+        if (m_surface->decodedFrames() == m_framesAtLoad) {
+            ++m_reconnectAttempts;
+            if (giveUp(QStringLiteral("stream ended (%1) %2 times without a picture")
+                           .arg(reason).arg(m_reconnectAttempts)))
+                return;
         }
         LEO_WARN(Stream, m_config.label(),
                  QStringLiteral("Stream ended (%1) after %2 decoded frames, "
@@ -636,6 +641,11 @@ void VideoTile::startBaichuan()
         m_relayWaits = 0;
         if (m_spinner)
             m_spinner->setAnimated(true);
+        // The relay is back: the "unreachable" card must not cover it.
+        if (m_offline) {
+            leaveOffline();
+            return;
+        }
         if (m_wantPlayback && m_surface)
             load(url);
     };
@@ -1148,37 +1158,14 @@ void VideoTile::checkAlive()
     // Not the transport's fault: the main stream may be more than this machine
     // or link manages.
     if (m_zoomStream && !m_everDecoded) {
-        LEO_WARN(Stream, m_config.label(),
-                 QStringLiteral("The main stream showed nothing in 15 s; zooming on "
-                                "the %1 stream").arg(m_config.stream));
-        m_zoomStreamFailed = true;
-        setZoomStream(false);
+        dropZoomStream();
         return;
     }
 
     ++m_reconnectAttempts;
-    if (m_config.transport == QLatin1String("auto") && !m_everDecoded &&
-        m_reconnectAttempts >= kFallbackAttempts) {
-        const QString transport = m_config.effectiveTransport();
-        if (m_gaveUpOn.contains(transport)) {
-            goOffline(QStringLiteral("no picture over %1 again").arg(transport));
-            return;
-        }
-        m_gaveUpOn.insert(transport);
-        LEO_WARN(Stream, m_config.label(),
-                 QStringLiteral("No picture over %1 in %2 attempts — trying the "
-                                "next transport")
-                     .arg(m_config.effectiveTransport())
-                     .arg(m_reconnectAttempts));
-        m_reconnectAttempts = 0;
-        emit transportFailed(m_config.id, m_config.effectiveTransport());
+    if (giveUp(QStringLiteral("no new frames after %1 reloads")
+                   .arg(m_reconnectAttempts - 1)))
         return;
-    }
-    if (m_reconnectAttempts > kQuickTries) {
-        goOffline(QStringLiteral("no new frames after %1 reloads")
-                      .arg(m_reconnectAttempts - 1));
-        return;
-    }
 
     // Logged at warning level with everything needed to tell the two causes
     // apart: a camera that stopped sending, and a decoder that stopped
@@ -1498,6 +1485,45 @@ int VideoTile::backoffSeconds(int step)
     return kSteps[qBound(0, step, int(std::size(kSteps)) - 1)];
 }
 
+void VideoTile::dropZoomStream()
+{
+    LEO_WARN(Stream, m_config.label(),
+             QStringLiteral("The main stream showed nothing; zooming on the %1 stream")
+                 .arg(m_config.stream));
+    m_zoomStreamFailed = true;
+    setZoomStream(false);
+}
+
+bool VideoTile::giveUp(const QString &why)
+{
+    if (m_zoomStream && !m_everDecoded && m_reconnectAttempts >= kFallbackAttempts) {
+        dropZoomStream();
+        return true;
+    }
+    if (m_config.transport == QLatin1String("auto") && !m_everDecoded &&
+        m_reconnectAttempts >= kFallbackAttempts) {
+        const QString transport = m_config.effectiveTransport();
+        if (m_gaveUpOn.contains(transport)) {
+            goOffline(QStringLiteral("no picture over %1 again").arg(transport));
+            return true;
+        }
+        m_gaveUpOn.insert(transport);
+        LEO_WARN(Stream, m_config.label(),
+                 QStringLiteral("No picture over %1 in %2 attempts — trying the "
+                                "next transport")
+                     .arg(transport)
+                     .arg(m_reconnectAttempts));
+        m_reconnectAttempts = 0;
+        emit transportFailed(m_config.id, transport);
+        return true;
+    }
+    if (m_reconnectAttempts > kQuickTries) {
+        goOffline(why);
+        return true;
+    }
+    return false;
+}
+
 void VideoTile::goOffline(const QString &why)
 {
     if (!m_wantPlayback || !m_surface)
@@ -1559,7 +1585,9 @@ void VideoTile::probe()
              : scheme == QLatin1String("rtmp")    ? 1935
                                                   : 80;
     }
-    if (url.host().isEmpty()) {
+    const QString scheme = url.scheme().toLower();
+    if (url.host().isEmpty() || scheme == QLatin1String("udp") ||
+        scheme == QLatin1String("rtp") || scheme == QLatin1String("srt")) {
         // Nothing to knock on: load it and let the watchdog judge.
         leaveOffline();
         return;

@@ -345,8 +345,13 @@ void BaichuanStream::run()
         LEO_DEBUG(Baichuan, m_camera.label(),
                   QStringLiteral("Waiting %1 s before logging in again")
                       .arg((waitMs + 999) / 1000));
-        while (!m_stop && waited.elapsed() < waitMs)
+        while (!m_stop && waited.elapsed() < waitMs) {
             QThread::msleep(100);
+            // A login that succeeded meanwhile ends the pause for the rest.
+            const QMutexLocker lock(&backOffLock());
+            if (!backOffs().contains(key))
+                break;
+        }
         if (m_stop) {
             m_ending = true;
             return;

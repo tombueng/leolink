@@ -189,6 +189,10 @@ private:
     /// that went down together do not all knock at once. The stream is loaded
     /// again only once the port answers; its first frame resets all of this.
     void goOffline(const QString &why);
+    /// After another try without a picture: falls back to another stream or
+    /// transport, or goes offline. False to simply try again.
+    bool giveUp(const QString &why);
+    void dropZoomStream();
     void probe();
     void leaveOffline();
     void showOfflineCard();

@@ -3190,6 +3190,10 @@ void CameraSettingsDialog::adoptWritten(const QString &command)
     } else if (command == QLatin1String("SetMdAlarm") || command == QLatin1String("SetAlarm")) {
         m_alarm = section;
         m_alarmDirty = false;
+        // The motion form above keeps its own original: left old, its values
+        // looked like edits on the next Apply and overwrote the new ones.
+        if (SectionEditor *editor = m_sections.value(QStringLiteral("GetMdAlarm")))
+            editor->setOriginal(section);
     } else if (SectionEditor *editor =
                    m_sections.value(QStringLiteral("Get") + command.mid(3))) {
         editor->setOriginal(section);
