@@ -579,7 +579,7 @@ void MainWindow::buildMenus()
                "<p><a href=\"%2\">Handbook</a> · "
                "<a href=\"https://github.com/tombueng/leolink\">Source</a></p>"
                "<p>Not affiliated with or endorsed by Reolink.</p>")
-                .arg(QStringLiteral(LEOLINK_VERSION),
+                .arg(QStringLiteral(LEOLINK_FULL_VERSION),
                      HandbookWindow::webUrl(QStringLiteral("docs/index.md")).toString()));
     });
 

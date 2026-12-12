@@ -23,6 +23,9 @@
 #ifndef LEOLINK_VERSION
 #define LEOLINK_VERSION "0.0.0"
 #endif
+#ifndef LEOLINK_FULL_VERSION
+#define LEOLINK_FULL_VERSION LEOLINK_VERSION
+#endif
 
 namespace leolink {
 
@@ -216,7 +219,7 @@ void Log::start()
 
     LEO_INFO(App, QString(),
              QStringLiteral("──── leolink %1 started ────")
-                 .arg(QStringLiteral(LEOLINK_VERSION)));
+                 .arg(QStringLiteral(LEOLINK_FULL_VERSION)));
     LEO_INFO(App, QString(),
              QStringLiteral("%1, Qt %2, %3, GL integration %4, session %5 / %6")
                  .arg(osRelease(), QString::fromLatin1(qVersion()),
@@ -439,7 +442,7 @@ QString Log::report()
     }
 
     QStringList lines;
-    lines << QStringLiteral("leolink %1").arg(QStringLiteral(LEOLINK_VERSION))
+    lines << QStringLiteral("leolink %1").arg(QStringLiteral(LEOLINK_FULL_VERSION))
           << QStringLiteral("Report taken %1")
                  .arg(QDateTime::currentDateTime().toString(Qt::ISODate))
           << QString()
