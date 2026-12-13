@@ -52,6 +52,12 @@ If one shows no picture after three tries, the next is used for the rest of the
 session. Choosing a transport by hand overrides all of this, and cameras added
 before Automatic existed keep the one they had.
 
+A camera that stays away, switched off or cut from the network, is not reloaded
+for ever. After about a minute of quick tries its tile says **unreachable**,
+with the time of the next try, and leolink knocks on its port after 30 seconds,
+one, two and then every five minutes. A custom address whose device did not
+answer when leolink started is asked again every two minutes.
+
 **RTSP** works everywhere. **HTTP-FLV** is the path the camera's own web
 interface uses: slightly lower latency, and it only needs port 80, which helps
 when RTSP is filtered.
@@ -213,7 +219,9 @@ card in them.
 
 The stream is muxed, not re-encoded: the recording is bit-identical to what the
 camera sent, and the processor stays nearly idle. Files are Matroska, which
-survives an abrupt end far better than MP4.
+survives an abrupt end far better than MP4. A file is named after the camera,
+a few characters of its id and the local time, so two cameras with the same
+name keep their recordings apart.
 
 **Keep recording after** adds a tail so an event does not stop mid-scene.
 Motion that resumes during that tail continues the same file instead of starting
