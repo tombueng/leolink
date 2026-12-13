@@ -8,6 +8,9 @@
 #include <QStandardPaths>
 #include <QString>
 #include <QStringList>
+#include <QUrl>
+
+#include "OldFfmpegRelay.h"
 
 #ifdef Q_OS_LINUX
 #include <sys/prctl.h>
@@ -130,6 +133,90 @@ inline QStringList ioTimeoutArgs(const QString &url, int ffmpegMajor)
 inline QStringList ioTimeoutArgs(const QString &url)
 {
     return ioTimeoutArgs(url, ffmpegMajorVersion());
+}
+
+/// UDP, RTP and SRT without a login or passphrase hold nothing to hide. They
+/// go to ffmpeg as they are: through its list it would not correct a jump of
+/// their clock.
+inline bool openDatagram(const QString &url)
+{
+    static const QRegularExpression datagram(
+        QStringLiteral("^(udp|rtp|srt)://"), QRegularExpression::CaseInsensitiveOption);
+    return datagram.match(url).hasMatch() && QUrl(url).userInfo().remove(u':').isEmpty() &&
+           !url.contains(QLatin1String("pass"), Qt::CaseInsensitive) &&
+           !url.contains(QLatin1String("streamid="), Qt::CaseInsensitive);
+}
+
+/// Whether an address may stand on a command line, where any user of the
+/// computer can read it: leolink's own loopback relay, local files, and
+/// openDatagram().
+/// Anything on a network may carry a password or a token, in forms of its
+/// maker's choosing, so none is guessed at.
+inline bool mayBeSeen(const QString &url)
+{
+    return url.startsWith(QLatin1String("tcp://127.0.0.1:")) ||
+           url.startsWith(QLatin1String("file:"), Qt::CaseInsensitive) ||
+           !url.contains(QLatin1String("://")) || openDatagram(url);
+}
+
+/// How to hand ffmpeg a camera's address.
+struct FfmpegInput {
+    QStringList args;      ///< up to and including -i
+    QByteArray script;     ///< for ffmpeg's stdin, holding the address
+};
+
+/// A camera's address goes to ffmpeg's stdin, as a one-line list for its
+/// concat demuxer. From ffmpeg 5 on the list carries the input options too.
+/// Before that it cannot, and the camera is reached through an OldFfmpegRelay,
+/// which lives and ends with `owner` and sees to both.
+inline FfmpegInput ffmpegInput(const QString &url, int ffmpegMajor, QObject *owner)
+{
+    const QStringList options =
+        rtspTransportArgs(url) + ioTimeoutArgs(url, ffmpegMajor);
+    FfmpegInput input;
+    if (mayBeSeen(url)) {
+        input.args = options + QStringList{QStringLiteral("-i"), url};
+        return input;
+    }
+
+    QString address = url;
+    address.remove(QLatin1Char('\r')).remove(QLatin1Char('\n'));
+    const bool carries = ffmpegMajor >= 5;
+    const QUrl camera(address);
+    if (!carries && OldFfmpegRelay::carries(camera))
+        address = (new OldFfmpegRelay(camera, ioTimeoutSeconds() * 1000, owner))->url();
+    address.replace(QLatin1Char('\''), QStringLiteral("'\\''"));
+    QString script = QStringLiteral("ffconcat version 1.0\nfile '%1'\n").arg(address);
+    if (carries) {
+        for (int i = 0; i + 1 < options.size(); i += 2)
+            script += QStringLiteral("option %1 %2\n").arg(options.at(i).mid(1),
+                                                          options.at(i + 1));
+    }
+    input.script = script.toUtf8();
+    // No "file": nothing a camera sends may make ffmpeg read this disk.
+    input.args = {QStringLiteral("-protocol_whitelist"),
+                  QStringLiteral("pipe,fd,crypto,tcp,tls,udp,rtp,rtsp,rtsps,http,"
+                                 "https,httpproxy,rtmp,rtmps,rtmpt,rtmpts,rtmpe,rtmpte,"
+                                 "srt,srtp,rist,sctp,udplite,unix,ftp,sftp,mmsh,mmst,"
+                                 "smb,gopher,gophers,amqp,zmq"),
+                  QStringLiteral("-f"), QStringLiteral("concat"),
+                  QStringLiteral("-safe"), QStringLiteral("0"),
+                  QStringLiteral("-i"), QStringLiteral("pipe:0")};
+    return input;
+}
+
+inline FfmpegInput ffmpegInput(const QString &url, QObject *owner)
+{
+    return ffmpegInput(url, ffmpegMajorVersion(), owner);
+}
+
+/// Hands a started ffmpeg its address.
+inline void feed(QProcess *process, const FfmpegInput &input)
+{
+    if (input.script.isEmpty())
+        return;
+    process->write(input.script);
+    process->closeWriteChannel();
 }
 
 } // namespace leolink

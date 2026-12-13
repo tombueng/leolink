@@ -254,6 +254,9 @@ void MpvWidget::initializeGL()
     // Once: this runs again if making the render context failed, and libmpv
     // aborts on a second call.
     if (!m_initialized) {
+        // A failed load would hand the address, password and all, to yt-dlp
+        // on its command line, for any user of the computer to read.
+        mpv_set_option_string(m_mpv, "ytdl", "no");
         if (mpv_initialize(m_mpv) < 0)
             return;
         m_initialized = true;

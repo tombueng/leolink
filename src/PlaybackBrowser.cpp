@@ -19,6 +19,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QStandardPaths>
+#include <QTemporaryFile>
 #include <QTableWidget>
 #include <QVBoxLayout>
 
@@ -229,7 +230,25 @@ void PlaybackBrowser::onPlay()
                 .arg(url.toString()));
         return;
     }
-    QProcess::startDetached(player, {url.toString()});
+    // The address holds the session token, so mpv reads it from its stdin and
+    // not from its command line. The file is owner-only and gone once mpv has
+    // it open.
+    QTemporaryFile list(QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation) +
+                        QStringLiteral("/leolink-play-XXXXXX"));
+    if (!list.open() || list.write(url.toEncoded() + '\n') < 0 || !list.flush()) {
+        m_status->setText(tr("No player"));
+        return;
+    }
+    QProcess mpv;
+    mpv.setProgram(player);
+    // No yt-dlp: a failed load would put the address on its command line. No
+    // output: mpv prints the address it cannot open, into leolink's journal.
+    mpv.setArguments({QStringLiteral("--ytdl=no"), QStringLiteral("--playlist=-")});
+    mpv.setStandardOutputFile(QProcess::nullDevice());
+    mpv.setStandardErrorFile(QProcess::nullDevice());
+    mpv.setStandardInputFile(list.fileName());
+    if (!mpv.startDetached())
+        m_status->setText(tr("No player"));
 }
 
 void PlaybackBrowser::onDownload()

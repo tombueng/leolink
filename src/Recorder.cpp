@@ -87,10 +87,9 @@ bool Recorder::start(const CameraConfig &camera, const QString &path)
     // TCP for the same reason the viewer uses it: UDP loses packets and a
     // recording with holes is worse than a slightly later one. Only for RTSP
     // — see rtspTransportArgs().
-    args += rtspTransportArgs(url);
-    args += ioTimeoutArgs(url);
+    const FfmpegInput input = ffmpegInput(url, m_process);
+    args += input.args;
     args += QStringList{
-        QStringLiteral("-i"), url,
         // Copy the packets through. No re-encoding means no quality loss and
         // almost no CPU, which is what makes recording several cameras at
         // once practical.
@@ -167,6 +166,7 @@ bool Recorder::start(const CameraConfig &camera, const QString &path)
         m_path.clear();
         return false;
     }
+    feed(m_process, input);
 
     emit started(path);
     return true;

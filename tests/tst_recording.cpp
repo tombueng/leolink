@@ -3,6 +3,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QTimeZone>
+#include <QDir>
 #include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -382,6 +383,155 @@ private slots:
         QVERIFY(ioTimeoutArgs(QStringLiteral("tcp://127.0.0.1:41234"), 4).isEmpty());
         QVERIFY(ioTimeoutArgs(QStringLiteral("/tmp/a.mkv"), 6).isEmpty());
         QCOMPARE(ioTimeoutArgs(rtsp, 6).value(1), QStringLiteral("15000000"));
+    }
+
+    /// Any user of the computer can read a process's command line, so no
+    /// camera address goes on one: ffmpeg reads it from its stdin.
+    void addressesGoToStdin_data()
+    {
+        QTest::addColumn<QString>("url");
+        QTest::newRow("rtsp") << "rtsp://admin:s3cret@192.0.2.1:554/h264Preview_01_sub";
+        QTest::newRow("flv") << "http://192.0.2.1/flv?user=admin&password=s3cret";
+        QTest::newRow("in the path") << "rtsp://192.0.2.1/user=admin_password=s3cret_channel=1";
+        QTest::newRow("unnamed") << "rtmp://192.0.2.1/live/s3cret";
+    }
+
+    void addressesGoToStdin()
+    {
+        QFETCH(QString, url);
+        for (int version : {0, 4, 5, 8}) {
+            QObject owner;
+            const leolink::FfmpegInput input = leolink::ffmpegInput(url, version, &owner);
+            QVERIFY(!input.args.join(QLatin1Char(' ')).contains(QLatin1String("s3cret")));
+            QVERIFY(input.script.contains("s3cret"));
+            // Before ffmpeg 5 the list takes no options: it would refuse them.
+            QCOMPARE(input.script.contains("\noption "),
+                     version >= 5 && !url.startsWith(QLatin1String("rtmp")));
+            // Before ffmpeg 5, the camera is reached through the relay.
+            QCOMPARE(input.script.contains("@127.0.0.1:") ||
+                         input.script.contains("//127.0.0.1:"),
+                     version < 5 && !url.startsWith(QLatin1String("rtmp")));
+        }
+    }
+
+    void whatMayBeOnTheCommandLine()
+    {
+        using leolink::mayBeSeen;
+        QVERIFY(mayBeSeen(QStringLiteral("udp://@239.0.0.1:1234")));
+        QVERIFY(mayBeSeen(QStringLiteral("srt://192.0.2.1:9000?latency=200")));
+        QVERIFY(!mayBeSeen(QStringLiteral("srt://192.0.2.1:9000?passphrase=s3cret")));
+        QVERIFY(!mayBeSeen(QStringLiteral("rtp://admin:s3cret@192.0.2.1:5004")));
+        // An old ffmpeg goes past the relay only where a TLS server has a name.
+        using Relay = leolink::OldFfmpegRelay;
+        QVERIFY(Relay::carries(QUrl(QStringLiteral("https://192.0.2.1/flv"))));
+        QVERIFY(!Relay::carries(QUrl(QStringLiteral("https://cam.example/flv"))));
+        QVERIFY(Relay::carries(QUrl(QStringLiteral("tcp://cam.example:1234"))));
+
+        for (const char *url : {"tcp://127.0.0.1:4000", "/tmp/a.mkv", "file:///tmp/a.mkv"}) {
+            const leolink::FfmpegInput input =
+                leolink::ffmpegInput(QLatin1String(url), 6, this);
+            QVERIFY(input.script.isEmpty());
+            QCOMPARE(input.args.last(), QLatin1String(url));
+        }
+        // A quote in an address must not end the line early.
+        QVERIFY(leolink::ffmpegInput(QStringLiteral("http://h/a'b"), 6, this)
+                    .script.contains("file 'http://h/a'\\''b'\n"));
+    }
+
+    /// The real thing: ffmpeg reaches the camera with the password, and its
+    /// command line, as /proc shows it to everybody, does not hold it.
+    void theRunningFfmpegShowsNoPassword()
+    {
+#ifndef Q_OS_LINUX
+        QSKIP("reads /proc");
+#endif
+        QTcpServer camera;
+        QVERIFY(camera.listen(QHostAddress::LocalHost));
+        QByteArray request;
+        connect(&camera, &QTcpServer::newConnection, this, [&] {
+            QTcpSocket *s = camera.nextPendingConnection();
+            connect(s, &QTcpSocket::readyRead, this, [&request, s] { request += s->readAll(); });
+        });
+        AudioDetector detector;
+        detector.start(fileCamera(QStringLiteral("http://127.0.0.1:%1/flv?password=s3cret")
+                                      .arg(camera.serverPort())),
+                       -60.0, 60);
+        QTRY_VERIFY_WITH_TIMEOUT(request.contains("password=s3cret"), 5000);
+
+        int children = 0;
+        const QStringList pids = QDir(QStringLiteral("/proc")).entryList(QDir::Dirs);
+        for (const QString &pid : pids) {
+            QFile stat(QStringLiteral("/proc/%1/stat").arg(pid));
+            if (!stat.open(QIODevice::ReadOnly))
+                continue;
+            const QByteArray line = stat.readAll();
+            const QList<QByteArray> fields = line.mid(line.lastIndexOf(')') + 2).split(' ');
+            if (fields.value(1).toLongLong() != QCoreApplication::applicationPid())
+                continue;
+            QFile cmdline(QStringLiteral("/proc/%1/cmdline").arg(pid));
+            QVERIFY(cmdline.open(QIODevice::ReadOnly));
+            const QByteArray args = cmdline.readAll();
+            QVERIFY2(!args.contains("s3cret"), args.constData());
+            ++children;
+        }
+        QVERIFY(children > 0);
+        detector.stop();
+    }
+
+    /// An old ffmpeg asks for UDP first; told no, it asks again for TCP.
+    void theRelayLetsOnlyTcpThrough()
+    {
+        QTcpServer camera;
+        QVERIFY(camera.listen(QHostAddress::LocalHost));
+        QByteArray heard;
+        connect(&camera, &QTcpServer::newConnection, this, [&] {
+            QTcpSocket *s = camera.nextPendingConnection();
+            connect(s, &QTcpSocket::readyRead, this, [&heard, s] {
+                heard += s->readAll();
+                s->write("RTSP/1.0 200 OK\r\n\r\n");
+            });
+        });
+        leolink::OldFfmpegRelay relay(
+            QUrl(QStringLiteral("rtsp://127.0.0.1:%1/t").arg(camera.serverPort())), 5000, nullptr);
+        QTcpSocket ffmpeg;
+        QByteArray told;
+        connect(&ffmpeg, &QTcpSocket::readyRead, this, [&] { told += ffmpeg.readAll(); });
+        ffmpeg.connectToHost(QHostAddress::LocalHost, quint16(QUrl(relay.url()).port()));
+        ffmpeg.write("SETUP rtsp://x/t RTSP/1.0\r\nCSeq: 3\r\n"
+                     "Transport: RTP/AVP/UDP;unicast\r\n\r\n");
+        QTRY_VERIFY_WITH_TIMEOUT(told.startsWith("RTSP/1.0 461 "), 5000);
+        QVERIFY(told.contains("CSeq: 3"));
+        QVERIFY(heard.isEmpty());
+        const QByteArray tcp = "SETUP rtsp://x/t RTSP/1.0\r\nCSeq: 4\r\n"
+                               "Transport: RTP/AVP/TCP;interleaved=0-1\r\n\r\n";
+        ffmpeg.write(tcp);
+        QTRY_COMPARE_WITH_TIMEOUT(heard, tcp, 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(told.contains("200 OK"), 5000);
+    }
+
+    /// An old ffmpeg has no time limit of its own: the relay hangs up on a
+    /// camera that goes quiet, and ffmpeg ends as with any stream that stops.
+    void theRelayHangsUpOnASilentCamera()
+    {
+        QTcpServer camera;
+        QVERIFY(camera.listen(QHostAddress::LocalHost));
+        QByteArray heard;
+        connect(&camera, &QTcpServer::newConnection, this, [&] {
+            QTcpSocket *s = camera.nextPendingConnection();
+            connect(s, &QTcpSocket::readyRead, this, [&heard, s] { heard += s->readAll(); });
+        });
+        leolink::OldFfmpegRelay relay(
+            QUrl(QStringLiteral("http://localhost:%1/flv").arg(camera.serverPort())), 500,
+            nullptr);
+        const quint16 door = quint16(QUrl(relay.url()).port());
+        QTcpSocket ffmpeg;
+        ffmpeg.connectToHost(QHostAddress::LocalHost, door);
+        ffmpeg.write("GET /flv HTTP/1.1\r\nHost: 127.0.0.1:" + QByteArray::number(door) +
+                     "\r\n\r\n");
+        // The web server hears its own name, not the relay's address.
+        QTRY_VERIFY_WITH_TIMEOUT(
+            heard.contains("Host: localhost:" + QByteArray::number(camera.serverPort())), 5000);
+        QTRY_VERIFY_WITH_TIMEOUT(ffmpeg.state() == QAbstractSocket::UnconnectedState, 5000);
     }
 
     /// A camera that went off the network mid-stream: the connection stays

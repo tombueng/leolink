@@ -131,8 +131,7 @@ void MotionDetector::start(const CameraConfig &camera, const QString &mask,
         QStringLiteral("-nostdin"),
         QStringLiteral("-loglevel"), QStringLiteral("error"),
     };
-    args += rtspTransportArgs(url);
-    args += ioTimeoutArgs(url);
+    const FfmpegInput input = ffmpegInput(url, m_process);
     // One decoding thread for the sub stream. Left to choose, ffmpeg took one
     // per core, each holding pictures of its own: measured on a 640x360
     // stream, 77 MB for the process against 67 MB on one thread, at the same
@@ -141,12 +140,18 @@ void MotionDetector::start(const CameraConfig &camera, const QString &mask,
     // so it keeps ffmpeg's choice rather than fall behind the camera.
     if (analysis.transport != QLatin1String("custom"))
         args += QStringList{QStringLiteral("-threads"), QStringLiteral("1")};
+    args += input.args;
     args += QStringList{
-        QStringLiteral("-i"), url,
         QStringLiteral("-an"),
         QStringLiteral("-vf"),
-        QStringLiteral("fps=%1,scale=%2:%3,format=gray")
-            .arg(kFramesPerSecond).arg(kWidth).arg(kHeight),
+        // A custom source read through ffmpeg's list keeps any jump of its
+        // clock, which fps= would fill with millions of copies: its pictures
+        // are timed by their arrival instead.
+        (analysis.transport == QLatin1String("custom") && !input.script.isEmpty()
+             ? QStringLiteral("setpts=(RTCTIME-RTCSTART)/(TB*1000000),")
+             : QString()) +
+            QStringLiteral("fps=%1,scale=%2:%3,format=gray")
+                .arg(kFramesPerSecond).arg(kWidth).arg(kHeight),
         QStringLiteral("-f"), QStringLiteral("rawvideo"),
         QStringLiteral("-"),
     };
@@ -195,7 +200,9 @@ void MotionDetector::start(const CameraConfig &camera, const QString &mask,
         m_process = nullptr;
         if (m_restarting)
             m_restart->start();
+        return;
     }
+    feed(m_process, input);
 }
 
 void MotionDetector::onExited(QProcess *process, int exitCode)

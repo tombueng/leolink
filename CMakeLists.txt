@@ -64,6 +64,7 @@ set(LEOLINK_SOURCES
     src/MqttPublisher.cpp     src/MqttPublisher.h
     src/SoundPlayer.cpp       src/SoundPlayer.h
     src/Recorder.cpp          src/Recorder.h
+    src/OldFfmpegRelay.cpp    src/OldFfmpegRelay.h
     src/SegmentBuffer.cpp     src/SegmentBuffer.h
     src/MotionDetector.cpp    src/MotionDetector.h
     src/AudioDetector.cpp     src/AudioDetector.h

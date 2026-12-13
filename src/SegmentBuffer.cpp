@@ -138,10 +138,9 @@ void SegmentBuffer::startProcess()
         QStringLiteral("-nostdin"),
         QStringLiteral("-loglevel"), QStringLiteral("error"),
     };
-    args += rtspTransportArgs(url);
-    args += ioTimeoutArgs(url);
+    const FfmpegInput input = ffmpegInput(url, m_process);
+    args += input.args;
     args += QStringList{
-        QStringLiteral("-i"), url,
         QStringLiteral("-c"), QStringLiteral("copy"),
         QStringLiteral("-f"), QStringLiteral("segment"),
         QStringLiteral("-segment_time"),
@@ -200,7 +199,9 @@ void SegmentBuffer::startProcess()
         m_process->deleteLater();
         m_process = nullptr;
         m_restart->start();
+        return;
     }
+    feed(m_process, input);
 }
 
 void SegmentBuffer::stop()

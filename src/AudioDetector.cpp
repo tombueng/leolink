@@ -114,10 +114,9 @@ void AudioDetector::start(const CameraConfig &camera, double thresholdDb,
         QStringLiteral("-nostdin"),
         QStringLiteral("-loglevel"), QStringLiteral("error"),
     };
-    args += rtspTransportArgs(url);
-    args += ioTimeoutArgs(url);
+    const FfmpegInput input = ffmpegInput(url, m_process);
+    args += input.args;
     args += QStringList{
-        QStringLiteral("-i"), url,
         QStringLiteral("-vn"),
         QStringLiteral("-ac"), QStringLiteral("1"),
         QStringLiteral("-ar"), QString::number(kSampleRate),
@@ -146,7 +145,9 @@ void AudioDetector::start(const CameraConfig &camera, double thresholdDb,
         m_process = nullptr;
         if (m_restarting)
             m_restart->start();
+        return;
     }
+    feed(m_process, input);
 }
 
 void AudioDetector::onExited(QProcess *process, int exitCode)
