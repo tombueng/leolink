@@ -745,13 +745,18 @@ private slots:
     void changingLeolinksOwnPassword_data()
     {
         QTest::addColumn<bool>("confirm");
-        QTest::newRow("cancelled") << false;
-        QTest::newRow("confirmed") << true;
+        QTest::addColumn<bool>("elsewhere");
+        QTest::newRow("cancelled") << false << false;
+        QTest::newRow("confirmed") << true << false;
+        // The entry's Host was changed in the Cameras list, not saved yet, and
+        // this is the other camera's password: not for the entry in the file.
+        QTest::newRow("entry pointed at another camera") << true << true;
     }
 
     void changingLeolinksOwnPassword()
     {
         QFETCH(bool, confirm);
+        QFETCH(bool, elsewhere);
         QStringList modified;
         FakeWebServer server([&](const FakeWebServer::Request &request) {
             const QJsonObject entry = QJsonDocument::fromJson(request.body).array().first().toObject();
@@ -793,6 +798,8 @@ private slots:
         {
             Config onDisk;
             onDisk.cameras = {c};
+            if (elsewhere)
+                onDisk.cameras[0].host = QStringLiteral("192.0.2.9");
             QVERIFY(onDisk.save());
         }
         {
@@ -824,7 +831,15 @@ private slots:
             button(&dialog, QStringLiteral("Change password…"))->click();
             QCOMPARE(asked, 1);
 
-            if (confirm) {
+            if (elsewhere) {
+                QTRY_COMPARE_WITH_TIMEOUT(modified, QStringList{QStringLiteral("admin")}, 10000);
+                QTRY_COMPARE_WITH_TIMEOUT(dialog.cameraConfig().password,
+                                          QStringLiteral("the new one"), 10000);
+                // Held for the Cameras list's Save, and the user is told so.
+                QTRY_COMPARE_WITH_TIMEOUT(asked, 2, 5000);
+                QCOMPARE(Config::load().cameras.value(0).password, kPassword);
+                QCOMPARE(Config::load().cameras.value(0).host, QStringLiteral("192.0.2.9"));
+            } else if (confirm) {
                 QTRY_COMPARE_WITH_TIMEOUT(modified, QStringList{QStringLiteral("admin")}, 10000);
                 QTRY_COMPARE_WITH_TIMEOUT(dialog.cameraConfig().password,
                                           QStringLiteral("the new one"), 10000);
