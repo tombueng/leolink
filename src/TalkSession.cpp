@@ -28,6 +28,11 @@ constexpr int kPacketBytes = kSampleRate * kPacketMs / 1000;
 /// Enough to ride out a stutter from ffmpeg without letting the camera run dry.
 constexpr int kPrimePackets = 5;
 
+/// Packets sent at once to catch up after a stall: 200 ms. Further behind than
+/// that, the rest of the sound comes late rather than in a flood the camera
+/// might drop.
+constexpr int kMaxBurst = 10;
+
 constexpr int kConnectTimeoutMs = 8000;
 
 } // namespace
@@ -346,7 +351,9 @@ void TalkSession::handleResponse(const QString &head, const QString &body)
         emit ready();
 
         m_pacer = new QTimer(this);
+        m_pacer->setTimerType(Qt::PreciseTimer);
         m_pacer->setInterval(kPacketMs);
+        m_clock.invalidate();
         connect(m_pacer, &QTimer::timeout, this, &TalkSession::pumpAudio);
         m_pacer->start();
         break;
@@ -408,16 +415,37 @@ void TalkSession::pumpAudio()
         return;
     }
 
+    // Paced by the clock, not by the timer's ticks. The timer fires late
+    // whenever this thread is busy — mpv holds it until each picture is due —
+    // and one packet a tick then sent 3 s of sound in 10. Every packet that is
+    // due goes out now.
+    if (!m_clock.isValid()) {
+        m_clock.start();
+        m_clockBase = m_packetsSent;
+    }
+    qint64 due = m_clockBase + m_clock.elapsed() / kPacketMs + 1;
+    if (due - m_packetsSent > kMaxBurst) {
+        m_clockBase -= due - m_packetsSent - kMaxBurst;
+        due = m_packetsSent + kMaxBurst;
+    }
+    while (m_packetsSent < due) {
+        if (!sendPacket())
+            return;
+    }
+}
+
+bool TalkSession::sendPacket()
+{
     if (m_audio.size() < kPacketBytes) {
         if (!m_encoderDone)
-            return;   // ffmpeg is simply behind
+            return false;   // ffmpeg is simply behind
         LEO_INFO(Stream, m_camera.label(),
                  QStringLiteral("Finished talking: %1 packet(s), %2 s")
                      .arg(m_packetsSent)
                      .arg(m_packetsSent * kPacketMs / 1000.0, 0, 'f', 1));
         emit finished();
         stop();
-        return;
+        return false;
     }
 
     const QByteArray payload = m_audio.left(kPacketBytes);
@@ -447,6 +475,7 @@ void TalkSession::pumpAudio()
     ++m_sequence;
     m_timestamp += kPacketBytes;   // one sample per byte in G.711
     ++m_packetsSent;
+    return true;
 }
 
 void TalkSession::stop()
