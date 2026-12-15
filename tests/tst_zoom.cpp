@@ -530,6 +530,26 @@ private slots:
         tile.stop();
     }
 
+    /// Zoomed in, and the picture goes (the main stream refused, the camera
+    /// away): the wheel did nothing without a picture's shape to work with,
+    /// and only the button on the tile went back to the whole picture.
+    void theWheelZoomsOutWithNoPicture()
+    {
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        tile.resize(kWide.toSize());
+        tile.m_lastAspect = 16.0 / 9.0;   // it had a picture once
+        tile.m_zoom.zoomBy(4.0, QPointF(10, 10), QSizeF(tile.m_surface->size()), 16.0 / 9.0);
+        QVERIFY(tile.m_zoom.isZoomed());
+        QCOMPARE(tile.m_surface->videoAspect(), 0.0);   // none now
+        const QPointF middle = QRectF(tile.m_surface->geometry()).center();
+        for (int i = 0; i < 20 && tile.m_zoom.isZoomed(); ++i) {
+            QWheelEvent out(middle, tile.mapToGlobal(middle), QPoint(), QPoint(0, -120), Qt::NoButton,
+                            Qt::NoModifier, Qt::NoScrollPhase, false);
+            QApplication::sendEvent(&tile, &out);
+        }
+        QVERIFY(!tile.m_zoom.isZoomed());
+    }
+
     void zoomKeepsStreamsItCannotSwitch()
     {
         CameraConfig own = camera(QStringLiteral("custom"));
