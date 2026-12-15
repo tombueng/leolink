@@ -323,6 +323,7 @@ QWidget *SettingsDialog::buildLayoutTab()
     placeBox->setLayout(placeForm);
 
     m_gridPreview = new QTableWidget(page);
+    m_gridPreview->setTabKeyNavigation(false);   // Tab goes on to the next widget, not the next cell
     m_gridPreview->horizontalHeader()->setVisible(false);
     m_gridPreview->verticalHeader()->setVisible(false);
     m_gridPreview->setEditTriggers(QAbstractItemView::NoEditTriggers);

@@ -31,6 +31,8 @@
 #include "CameraSettingsDialog.h"
 #include "Config.h"
 #include "Discovery.h"
+#include "EventLog.h"
+#include "EventLogDialog.h"
 #include "FakeCamera.h"
 #include "FakeWebServer.h"
 #include "HttpApiLink.h"
@@ -109,6 +111,42 @@ class TestDialogs : public QObject {
     Q_OBJECT
 
 private slots:
+    /// A table takes Tab for moving between its own cells unless told not
+    /// to, and none was: Tab and Shift+Tab went round the cells for ever, and
+    /// Apply or Close could not be reached from the keyboard.
+    void tabLeavesEveryTable()
+    {
+        CameraConfig c;
+        c.id = QStringLiteral("tab");
+        c.name = QStringLiteral("tab");
+        c.host = QStringLiteral("192.0.2.17");
+        Config config;
+        config.cameras = {c};
+        EventLog log;
+        EventLogDialog events(config, &log);
+        SettingsDialog settings(config);
+        CameraSettingsDialog camera(c);
+        PlaybackBrowser playback(c);
+        int tables = 0;
+        for (QWidget *w : {static_cast<QWidget *>(&events), static_cast<QWidget *>(&settings),
+                           static_cast<QWidget *>(&camera), static_cast<QWidget *>(&playback)}) {
+            for (QTableWidget *t : w->findChildren<QTableWidget *>()) {
+                ++tables;
+                QVERIFY2(!t->tabKeyNavigation(), qPrintable(w->metaObject()->className()));
+            }
+        }
+        QCOMPARE(tables, 5);   // events, grid, users, sensitivity bands, recordings
+
+        // And what that means, in the event log.
+        events.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&events));
+        auto *table = events.findChild<QTableWidget *>();
+        table->setFocus();
+        QTRY_VERIFY(table->hasFocus());
+        QTest::keyClick(table, Qt::Key_Tab);
+        QVERIFY(!table->hasFocus());
+    }
+
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
