@@ -1007,6 +1007,87 @@ private slots:
         QVERIFY(!editor.isChanged());
     }
 
+    /// A network picked from the scanned list is shown with its signal,
+    /// "name — strong (4/4)", and that whole text was sent as the network's
+    /// name: the camera's own test refused it every time.
+    void aScannedNetworkIsJoinedByItsName()
+    {
+        QStringList joined;
+        FakeWebServer server([&](const FakeWebServer::Request &request) {
+            const QJsonObject entry = QJsonDocument::fromJson(request.body).array().first().toObject();
+            const QString cmd = entry.value(QStringLiteral("cmd")).toString();
+            FakeWebServer::Response r;
+            if (cmd == QLatin1String("ScanWifi")) {
+                const QJsonArray found{QJsonObject{{QStringLiteral("ssid"), QStringLiteral("made-up net")},
+                                                   {QStringLiteral("signal"), 4}}};
+                r.body = QJsonDocument(QJsonArray{QJsonObject{
+                             {QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 0},
+                             {QStringLiteral("value"), QJsonObject{{QStringLiteral("Wifi"), found}}}}}).toJson();
+                return r;
+            }
+            if (cmd == QLatin1String("TestWifi") || cmd == QLatin1String("SetWifi")) {
+                joined << entry.value(QStringLiteral("param")).toObject().value(QStringLiteral("Wifi"))
+                              .toObject().value(QStringLiteral("ssid")).toString();
+                r.body = QJsonDocument(QJsonArray{QJsonObject{{QStringLiteral("cmd"), cmd},
+                                                              {QStringLiteral("code"), 0}}}).toJson();
+                return r;
+            }
+            return httpCamera(request);
+        });
+        ReolinkClient::setNetworkFactory(
+            [&server](QObject *owner) { return new RedirectingNetwork(server.port(), owner); });
+        CameraConfig c;
+        c.id = QStringLiteral("wifi");
+        c.host = QStringLiteral("192.0.2.16");
+        c.password = kPassword;
+        c.caps.known = true;
+        c.caps.https = true;
+        {
+            CameraSettingsDialog dialog(c);
+            dialog.show();
+            QPushButton *scan = button(&dialog, QStringLiteral("Scan"));
+            QVERIFY(scan);
+            QTRY_VERIFY_WITH_TIMEOUT(scan->isEnabled(), 15000);
+            scan->click();
+            QComboBox *networks = nullptr;
+            QTRY_VERIFY_WITH_TIMEOUT((networks = [&dialog]() -> QComboBox * {
+                for (QComboBox *box : dialog.findChildren<QComboBox *>())
+                    if (box->isEditable() && box->findData(QStringLiteral("made-up net")) >= 0)
+                        return box;
+                return nullptr;
+            }()), 10000);
+            networks->setCurrentIndex(networks->findData(QStringLiteral("made-up net")));
+            QVERIFY(networks->currentText() != QLatin1String("made-up net"));   // the label, with its signal
+            for (QLineEdit *edit : dialog.findChildren<QLineEdit *>())
+                if (edit->echoMode() == QLineEdit::Password)
+                    edit->setText(QStringLiteral("made-up-Wifi1"));
+            QTimer person;
+            connect(&person, &QTimer::timeout, &dialog, [&] {
+                if (auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                    for (QAbstractButton *b : box->buttons())
+                        if (b->text().remove(QLatin1Char('&')) == QLatin1String("Join"))
+                            b->click();
+                }
+            });
+            person.start(30);
+            button(&dialog, QStringLiteral("Join network"))->click();
+            QTRY_COMPARE_WITH_TIMEOUT(joined.size(), 2, 10000);   // TestWifi, then SetWifi
+            person.stop();
+            QCOMPARE(joined, QStringList({QStringLiteral("made-up net"), QStringLiteral("made-up net")}));
+
+            // Typed by hand, a hidden network's name is sent as typed.
+            joined.clear();
+            networks->setEditText(QStringLiteral("hidden one"));
+            person.start(30);
+            QTRY_VERIFY_WITH_TIMEOUT(button(&dialog, QStringLiteral("Join network"))->isEnabled(), 15000);
+            button(&dialog, QStringLiteral("Join network"))->click();
+            QTRY_COMPARE_WITH_TIMEOUT(joined.size(), 2, 10000);
+            person.stop();
+            QCOMPARE(joined, QStringList({QStringLiteral("hidden one"), QStringLiteral("hidden one")}));
+        }
+        ReolinkClient::setNetworkFactory(nullptr);
+    }
+
     /// Two small ways the dialog changed what it never meant to. A
     /// sensitivity cell was free text read back with toInt(), so a typo went
     /// to the camera as 0; it is a number field now. And a schedule that is
