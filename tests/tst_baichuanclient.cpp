@@ -4,6 +4,12 @@
 #include <QElapsedTimer>
 #include <QTest>
 
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <thread>
+#include <unistd.h>
+
 #include "TestTime.h"
 #include "Baichuan.h"
 #include "FakeCamera.h"
@@ -141,6 +147,35 @@ private slots:
         BaichuanClient client(QStringLiteral("127.0.0.1"), kUser, kPassword, m_camera->port());
         QVERIFY(!client.login());
         QVERIFY2(client.lastError().contains(QLatin1String("truncated body")),
+                 qPrintable(client.lastError()));
+    }
+
+    /// The camera hangs up instead of answering: that is what happens when a
+    /// firmware upload is cut off. Said as "timed out waiting for a reply",
+    /// after a quarter of a second, it sent people looking for a slow camera.
+    void aHangUpIsNotATimeout()
+    {
+        const int server = ::socket(AF_INET, SOCK_STREAM, 0);
+        sockaddr_in at{};
+        at.sin_family = AF_INET;
+        at.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        QVERIFY(::bind(server, reinterpret_cast<sockaddr *>(&at), sizeof at) == 0);
+        socklen_t size = sizeof at;
+        ::getsockname(server, reinterpret_cast<sockaddr *>(&at), &size);
+        QVERIFY(::listen(server, 1) == 0);
+        std::thread camera([server] {
+            const int c = ::accept(server, nullptr, nullptr);
+            char buffer[256];
+            (void)::recv(c, buffer, sizeof buffer, 0);   // the first request, and then nothing
+            ::close(c);
+        });
+        BaichuanClient client(QStringLiteral("127.0.0.1"), kUser, kPassword, ntohs(at.sin_port));
+        QVERIFY(!client.login());
+        camera.join();
+        ::close(server);
+        // The first answer is what this is about; leolink then asks once more
+        // for the older encryption, and nobody is there to answer that.
+        QVERIFY2(client.lastError().startsWith(QLatin1String("the camera closed the connection")),
                  qPrintable(client.lastError()));
     }
 
