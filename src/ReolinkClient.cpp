@@ -286,6 +286,7 @@ void ReolinkClient::setCamera(const CameraConfig &camera)
     Log::addSecret(camera.password);
     if (!camera.uid.isEmpty())
         Log::addSecret(camera.uid);
+    Log::addHost(camera.host);
 }
 
 QString ReolinkClient::describeError(int rspCode)

@@ -255,8 +255,11 @@ int main(int argc, char *argv[])
         leolink::Log::addSecret(camera.password);
         leolink::Log::addSecret(camera.uid);
         leolink::Log::addSecret(camera.actions.mqttPassword);
+        leolink::Log::addHost(camera.host);
+        leolink::Log::addHost(camera.actions.mqttHost);
     }
     leolink::Log::addSecret(config.actions.mqttPassword);
+    leolink::Log::addHost(config.actions.mqttHost);
     leolink::Log::start();
     LEO_INFO(App, QString(),
              QStringLiteral("Primary GPU driver: %1")
