@@ -31,6 +31,8 @@
 #include "CameraSettingsDialog.h"
 #include "Config.h"
 #include "Discovery.h"
+#include "EventLog.h"
+#include "EventLogDialog.h"
 #include "FakeCamera.h"
 #include "FakeWebServer.h"
 #include "HttpApiLink.h"
@@ -109,6 +111,46 @@ class TestDialogs : public QObject {
     Q_OBJECT
 
 private slots:
+    /// The newest event is picked when the window opens. Filtered to another
+    /// camera, that camera's event is row 0 in its place: the row picked did
+    /// not change, and the pane went on showing the first camera's event.
+    void eventLogPaneFollowsTheFilter()
+    {
+        EventLog log;
+        log.clear();
+        Config config;
+        for (const QString &name : {QStringLiteral("Beta"), QStringLiteral("Alpha")}) {
+            CameraConfig c;
+            c.id = name.toLower();
+            c.name = name;
+            config.cameras.append(c);
+            EventEntry e;
+            e.time = QDateTime::currentDateTime().addSecs(name == QLatin1String("Alpha") ? 10 : 0);
+            e.cameraId = c.id;
+            e.cameraName = name;
+            e.type = QStringLiteral("motion");
+            e.message = QStringLiteral("%1 moved").arg(name);
+            log.append(e);
+        }
+        EventLogDialog dialog(config, &log);
+        const auto pane = [&dialog] {
+            QString text;
+            for (QLabel *label : dialog.findChildren<QLabel *>())
+                if (label->wordWrap())
+                    text += label->text();
+            return text;
+        };
+        QVERIFY2(pane().contains(QLatin1String("Alpha")), qPrintable(pane()));
+
+        auto *camera = dialog.findChildren<QComboBox *>().value(0);
+        QVERIFY(camera);
+        camera->setCurrentIndex(camera->findData(QStringLiteral("beta")));
+        auto *table = dialog.findChild<QTableWidget *>();
+        QCOMPARE(table->rowCount(), 1);
+        QVERIFY2(pane().contains(QLatin1String("Beta")) && !pane().contains(QLatin1String("Alpha")), qPrintable(pane()));
+        log.clear();
+    }
+
     void initTestCase()
     {
         QStandardPaths::setTestModeEnabled(true);
