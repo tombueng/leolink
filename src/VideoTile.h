@@ -178,6 +178,8 @@ private:
     /// and its spinner goes.
     void endSettling();
     void checkAlive();
+    /// The player's count of decoded pictures, from which a new stream's are counted.
+    quint64 framesSoFar() const;
 
     /// A camera that has failed a few quick reloads is probably away (power,
     /// network, a reboot), and reloading every 15 s for as long as it stays
