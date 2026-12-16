@@ -302,6 +302,7 @@ private:
     QToolButton *m_muteButton{nullptr};
     QToolButton *m_recordButton{nullptr};
     QToolButton *m_talkButton{nullptr};
+    QLabel *m_micOn{nullptr};   ///< beside it, while the microphone is live
     void offerTalk();
     bool silenced() const { return m_config.muted || m_hushed; }
     bool m_microphoneLive{false};

@@ -4520,6 +4520,11 @@ Genellikle zayıf bir Wi-Fi sinyali ya da çözünürlük için fazla düşük a
         <translation>Baichuan üzerinden bağlanılıyor…</translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation>MİKROFON AÇIK</translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4579,12 +4584,12 @@ Genellikle zayıf bir Wi-Fi sinyali ya da çözünürlük için fazla düşük a
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Microphone</source>
         <translation>Mikrofon</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Sound file…</source>
         <translation>Ses dosyası…</translation>
     </message>

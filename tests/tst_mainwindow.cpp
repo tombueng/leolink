@@ -14,6 +14,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPointer>
 #include <QProcess>
@@ -849,7 +850,9 @@ private slots:
         tile.setTalking(true, true);
         QVERIFY(tile.silenced());
         QVERIFY(tile.m_muteButton->isChecked());
+        QVERIFY(!tile.m_micOn->isHidden());   // and it says so
         tile.setTalking(false);
+        QVERIFY(tile.m_micOn->isHidden());
         QVERIFY(!tile.silenced());
         QVERIFY(!tile.m_config.muted);
 
@@ -858,6 +861,7 @@ private slots:
         QVERIFY(!tile.silenced());
         QVERIFY(tile.microphoneLive());
         tile.setTalking(true, false);   // a sound file doesn't echo
+        QVERIFY(tile.m_micOn->isHidden());
         QVERIFY(!tile.silenced());
     }
 };

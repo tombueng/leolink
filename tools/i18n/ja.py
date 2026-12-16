@@ -390,6 +390,7 @@ STRINGS: dict[str, str] = {
     "libmpv unavailable": "libmpv が使えません",
     "player init failed": "プレーヤーを起動できませんでした",
     "MOTION": "動体",
+    "MIC ON": "マイク オン",
     "Mute this camera": "このカメラを消音",
     "Unmute this camera": "このカメラの消音を解除",
     "Volume": "音量",

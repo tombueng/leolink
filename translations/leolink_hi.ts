@@ -4522,6 +4522,11 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <translation>Baichuan से जुड़ रहे हैं…</translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation>माइक चालू</translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4581,12 +4586,12 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Microphone</source>
         <translation>माइक्रोफ़ोन</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Sound file…</source>
         <translation>ध्वनि फ़ाइल…</translation>
     </message>

@@ -427,6 +427,7 @@ STRINGS: dict[str, str] = {
     "libmpv unavailable": "‏libmpv غير متاحة",
     "player init failed": "تعذّر إقلاع المشغّل",
     "MOTION": "حركة",
+    "MIC ON": "الميكروفون يعمل",
     "Mute this camera": "اكتم هذه الكاميرا",
     "Unmute this camera": "ألغِ كتم هذه الكاميرا",
     "Volume": "شدة الصوت",

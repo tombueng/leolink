@@ -4522,6 +4522,11 @@ Meist ein schwaches WLAN-Signal oder eine für die Auflösung zu niedrige Bitrat
         <translation>verbinde über Baichuan…</translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation>MIKRO AN</translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4581,12 +4586,12 @@ Meist ein schwaches WLAN-Signal oder eine für die Auflösung zu niedrige Bitrat
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Microphone</source>
         <translation>Mikrofon</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Sound file…</source>
         <translation>Tondatei…</translation>
     </message>

@@ -4520,6 +4520,11 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <translation>Baichuan で接続中…</translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation>マイク オン</translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4579,12 +4584,12 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Microphone</source>
         <translation>マイク</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Sound file…</source>
         <translation>音声ファイル…</translation>
     </message>

@@ -435,6 +435,10 @@ void VideoTile::buildUi()
         m_talkButton->setChecked(false);   // until something is chosen
         offerTalk();
     });
+    m_micOn = new QLabel(QStringLiteral("\u25cf ") + tr("MIC ON"), bar);
+    m_micOn->setStyleSheet(motionStyle());
+    m_micOn->hide();
+    row->addWidget(m_micOn);
     row->addWidget(m_talkButton);
 
     // Turning the camera. Hidden, like talking, until the camera has said it
@@ -1300,6 +1304,11 @@ void VideoTile::setTalking(bool talking, bool microphone)
     // the mute button brings the sound back.
     m_microphoneLive = talking && microphone;
     m_hushed = m_microphoneLive;
+    m_micOn->setVisible(m_microphoneLive);
+    m_talkButton->setStyleSheet(
+        m_microphoneLive ? QStringLiteral("QToolButton { background:%1; color:white; border-radius:3px; }")
+                               .arg(kAlertRed.name())
+                         : QString());
     m_muteButton->setChecked(silenced());
     updateMuteButton();
     pushVolume();

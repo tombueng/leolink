@@ -146,8 +146,8 @@ A camera with a speaker gets a **Speak through the camera** button in its tile's
 strip. Press it and choose what to send:
 
 - **Microphone** — what you say comes out of the camera until you press the
-  button again. Recording starts once the camera is listening, and leolink says
-  so at the foot of the window. It uses the default input of the system's sound
+  button again. Recording starts once the camera is listening: then a red
+  **MIC ON** stands beside the button, which turns red too. It uses the default input of the system's sound
   settings. The camera's own sound is muted meanwhile, because out of your
   speakers it would go back into the microphone; with headphones, the mute
   button turns it on again. Hiding the window in the tray ends it.

@@ -4522,6 +4522,11 @@ D'habitude un signal Wi-Fi faible, ou un débit réglé trop bas pour la résolu
         <translation>connexion via Baichuan…</translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation>MICRO ACTIVÉ</translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4581,12 +4586,12 @@ D'habitude un signal Wi-Fi faible, ou un débit réglé trop bas pour la résolu
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Microphone</source>
         <translation>Microphone</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Sound file…</source>
         <translation>Fichier son…</translation>
     </message>

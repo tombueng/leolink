@@ -4519,6 +4519,11 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4578,12 +4583,12 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Microphone</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
         <source>Sound file…</source>
         <translation type="unfinished"></translation>
     </message>

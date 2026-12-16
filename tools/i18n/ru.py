@@ -450,6 +450,7 @@ STRINGS: dict[str, str] = {
     "libmpv unavailable": "libmpv недоступна",
     "player init failed": "не удалось запустить проигрыватель",
     "MOTION": "ДВИЖЕНИЕ",
+    "MIC ON": "МИКРОФОН ВКЛ.",
     "Mute this camera": "Приглушить эту камеру",
     "Unmute this camera": "Вернуть звук этой камеры",
     "Volume": "Громкость",
