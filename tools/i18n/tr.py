@@ -1562,6 +1562,10 @@ STRINGS: dict[str, str] = {
         "%1 kamerasına neler sunduğu soruluyor…",
     "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
         "Yeni parola sistem anahtarlığına kaydedilemedi: %1\n\nBunun yerine yapılandırma dosyasında tutuldu.",
+    "The new password is not saved yet":
+        "Yeni parola henüz kaydedilmedi",
+    "This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.":
+        "Bu kayıt %1 için kaydedilmiş, yeni parola ise %2 için. Kamera listesi kaydedildiğinde saklanır; iptal edilirse %2 bir dahaki sefere yeni parolayı ister.",
     "leolink signs in to %1 as “%2”. Change its password?":
         "leolink, %1 kamerasına “%2” olarak giriş yapıyor. Bu hesabın parolası değiştirilsin mi?",
     "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":

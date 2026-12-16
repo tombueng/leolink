@@ -1554,6 +1554,10 @@ STRINGS: dict[str, str] = {
         "%1 से पूछा जा रहा है कि वह क्या-क्या देता है…",
     "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
         "नया पासवर्ड सिस्टम कीरिंग में सहेजा नहीं जा सका: %1\n\nउसे इसके बजाय सेटिंग फ़ाइल में रखा गया है।",
+    "The new password is not saved yet":
+        "नया पासवर्ड अभी सहेजा नहीं गया है",
+    "This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.":
+        "यह प्रविष्टि %1 के लिए सहेजी गई है, और नया पासवर्ड %2 के लिए है। कैमरों की सूची सहेजने पर यह रखा जाएगा; उसे रद्द करने पर %2 अगली बार नया पासवर्ड माँगेगा।",
     "leolink signs in to %1 as “%2”. Change its password?":
         "leolink %1 में “%2” के रूप में साइन इन करता है। इसका पासवर्ड बदलें?",
     "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":

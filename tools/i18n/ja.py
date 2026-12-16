@@ -1386,6 +1386,10 @@ STRINGS: dict[str, str] = {
         "%1 に何ができるか問い合わせています…",
     "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
         "新しいパスワードをシステムのキーリングに保存できませんでした: %1\n\n代わりに設定ファイルに残しています。",
+    "The new password is not saved yet":
+        "新しいパスワードはまだ保存されていません",
+    "This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.":
+        "この項目は %1 用に保存されていますが、新しいパスワードは %2 のものです。カメラ一覧を保存すると保持されます。キャンセルすると、次回 %2 で新しいパスワードが必要になります。",
     "leolink signs in to %1 as “%2”. Change its password?":
         "leolink は %1 に「%2」としてサインインしています。このアカウントのパスワードを変更しますか？",
     "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":

@@ -812,6 +812,16 @@ It has been kept in the configuration file instead.</source>
 已改为保存在配置文件中。</translation>
     </message>
     <message>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1151"/>
+        <source>The new password is not saved yet</source>
+        <translation>新密码尚未保存</translation>
+    </message>
+    <message>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
+        <source>This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.</source>
+        <translation>此条目保存的是 %1，而新密码属于 %2。保存摄像机列表时会一并保留；如果取消，下次 %2 将需要新密码。</translation>
+    </message>
+    <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="1164"/>
         <source>Cannot delete this account</source>
         <translation>无法删除此账号</translation>

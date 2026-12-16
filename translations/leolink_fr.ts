@@ -812,6 +812,16 @@ It has been kept in the configuration file instead.</source>
 Il a été conservé dans le fichier de configuration à la place.</translation>
     </message>
     <message>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1151"/>
+        <source>The new password is not saved yet</source>
+        <translation>Le nouveau mot de passe n'est pas encore enregistré</translation>
+    </message>
+    <message>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
+        <source>This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.</source>
+        <translation>Cette entrée est enregistrée pour %1 et le nouveau mot de passe est celui de %2. Il sera conservé à l'enregistrement de la liste des caméras ; si vous annulez, %2 demandera le nouveau mot de passe la prochaine fois.</translation>
+    </message>
+    <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="1164"/>
         <source>Cannot delete this account</source>
         <translation>Impossible de supprimer ce compte</translation>
