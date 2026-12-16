@@ -143,10 +143,18 @@ in. Either way the same commands go to the camera.
 ## Speaking through the camera
 
 A camera with a speaker gets a **Speak through the camera** button in its tile's
-strip. Press it, pick a
-sound file — WAV, MP3, Ogg, Opus, FLAC or M4A — and it plays through the
-camera; press it again to stop early. leolink converts the file with ffmpeg and
-sends it over the camera's ONVIF audio backchannel, inside an RTSP connection,
+strip. Press it and choose what to send:
+
+- **Microphone** — what you say comes out of the camera until you press the
+  button again. Recording starts once the camera is listening, and leolink says
+  so at the foot of the window. It uses the default input of the system's sound
+  settings. The camera's own sound is muted meanwhile, because out of your
+  speakers it would go back into the microphone; with headphones, the mute
+  button turns it on again. Hiding the window in the tray ends it.
+- **Sound file…** — WAV, MP3, Ogg, Opus, FLAC or M4A. It plays to its end;
+  press the button again to stop early.
+
+leolink converts the sound with ffmpeg and sends it over the camera's ONVIF audio backchannel, inside an RTSP connection,
 so it needs RTSP, whichever way the picture comes.
 
 The button appears only on a camera that says it has a backchannel. leolink asks

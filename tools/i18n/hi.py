@@ -256,6 +256,11 @@ STRINGS: dict[str, str] = {
     "The camera stopped sending.": "कैमरे ने भेजना बंद कर दिया।",
     "custom stream": "अपनी स्ट्रीम",
     "Speak through the camera": "कैमरे के ज़रिए बोलें",
+    "Microphone": "माइक्रोफ़ोन",
+    "Sound file…": "ध्वनि फ़ाइल…",
+    "Microphone on: speaking through %1": "माइक्रोफ़ोन चालू है: %1 के ज़रिए बोल रहे हैं",
+    "No sound from the microphone. Is one connected and chosen in the system's sound settings?":
+        "माइक्रोफ़ोन से कोई आवाज़ नहीं आ रही। क्या वह जुड़ा है और सिस्टम की ध्वनि सेटिंग में चुना गया है?",
     "Stop speaking": "बोलना बंद करें",
     "Play through %1": "%1 के ज़रिए बजाएँ",
     "Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)":

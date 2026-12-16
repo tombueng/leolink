@@ -2702,6 +2702,11 @@ Use “Cameras…” to add one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <source>Microphone on: speaking through %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="2759"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation type="unfinished"></translation>
@@ -4406,6 +4411,11 @@ Cameras only reply if ONVIF is switched on, and the probe does not cross routers
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../src/TalkSession.cpp" line="126"/>
+        <source>No sound from the microphone. Is one connected and chosen in the system&apos;s sound settings?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/TalkSession.cpp" line="278"/>
         <source>The camera rejected the user name or password.</source>
         <translation type="unfinished"></translation>
@@ -4565,6 +4575,16 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
     <message>
         <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 kbit/s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <source>Microphone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <source>Sound file…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

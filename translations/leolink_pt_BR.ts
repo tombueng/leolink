@@ -2795,6 +2795,11 @@ Se o problema for algo que você consegue provocar, ligue antes o registro detal
         <translation>Gravando %1</translation>
     </message>
     <message>
+        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <source>Microphone on: speaking through %1</source>
+        <translation>Microfone ligado: falando por %1</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="2759"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>Fechar a janela mantém o leolink em execução na área de notificação: as câmeras continuam gravando e os eventos continuam chegando a você.</translation>
@@ -4408,6 +4413,11 @@ A senha dela foi mantida no arquivo de configuração.</translation>
         <translation>Para enviar som é preciso o ffmpeg, e ele não pôde ser iniciado.</translation>
     </message>
     <message>
+        <location filename="../src/TalkSession.cpp" line="126"/>
+        <source>No sound from the microphone. Is one connected and chosen in the system&apos;s sound settings?</source>
+        <translation>Nenhum som do microfone. Há um conectado e escolhido nas configurações de som do sistema?</translation>
+    </message>
+    <message>
         <location filename="../src/TalkSession.cpp" line="278"/>
         <source>The camera rejected the user name or password.</source>
         <translation>A câmera recusou o usuário ou a senha.</translation>
@@ -4569,6 +4579,16 @@ Geralmente um sinal Wi-Fi fraco, ou um bitrate baixo demais para a resolução. 
         <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <source>Microphone</source>
+        <translation>Microfone</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <source>Sound file…</source>
+        <translation>Arquivo de som…</translation>
     </message>
     <message>
         <location filename="../src/VideoTile.cpp" line="1274"/>

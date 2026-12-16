@@ -692,10 +692,11 @@ void MainWindow::buildTray()
                     return;
                 if (raiseOpenDialog())
                     return;   // not hidden from under a dialog that is open
-                if (isVisible())
-                    hide();
-                else
+                if (isVisible()) {
+                    hideToTray();
+                } else {
                     bringToFront();
+                }
             });
     m_tray->show();
 }
@@ -763,6 +764,10 @@ void MainWindow::teardownGrid()
     }
     m_recorders.clear();
     m_motionRecordings.clear();
+
+    const QStringList talking = m_talkers.keys();
+    for (const QString &id : talking)
+        stopTalking(id);
 
     for (auto *tile : std::as_const(m_tiles)) {
         tile->stop();
@@ -1296,6 +1301,7 @@ void MainWindow::showOnly(const QString &cameraId)
     for (int r = 0; r < m_grid->rowCount(); ++r)
         m_grid->setRowStretch(r, r == 0 ? 1 : 0);
 
+    stopMicrophones(m_fullscreenId);   // their buttons are hidden
     for (auto it = m_tiles.cbegin(); it != m_tiles.cend(); ++it)
         it.value()->setVisible(it.key() == m_fullscreenId);
     m_grid->addWidget(m_tiles.value(m_fullscreenId), 0, 0);
@@ -1367,7 +1373,8 @@ void MainWindow::hideFullscreenControls()
     // the pad away. Over the picture, the countdown runs from the last
     // thing done, a release included.
     for (auto *tile : std::as_const(m_tiles)) {
-        if (tile->ptzHeld() || tile->pointerOnControls()) {
+        // Nor while the microphone is on: its button says so, and turns it off.
+        if (tile->ptzHeld() || tile->pointerOnControls() || tile->microphoneLive()) {
             m_idleTimer->start();
             return;
         }
@@ -2159,6 +2166,20 @@ bool MainWindow::applyConfig(const Config &next)
     // they were simply never asked.
     // A camera on an address not asked yet — just added, or moved — is asked
     // first, so its tile opens over what it actually has.
+    //
+    // That can take seconds. What is being said through a camera that is gone,
+    // or is another one now, ends before it.
+    const QStringList talking = m_talkers.keys();
+    for (const QString &id : talking) {
+        bool same = false;
+        for (const CameraConfig &camera : m_config.active()) {
+            for (const CameraConfig &was : previous.cameras)
+                same = same || (camera.id == id && was.id == id && camera.sameLogin(was) &&
+                                camera.channel == was.channel);
+        }
+        if (!same)
+            stopTalking(id);
+    }
     probeCameras([this, previous, watched] {
         reconcileGrid(previous);
         reconcileWatchers(watched);
@@ -2409,58 +2430,93 @@ void MainWindow::probeNextSpeaker(const QString &host)
     probe->probe(camera);
 }
 
-void MainWindow::onTalkToggled(const QString &cameraId, bool talking)
+void MainWindow::stopTalking(const QString &cameraId)
 {
+    TalkSession *session = m_talkers.take(cameraId);
+    if (!session)
+        return;
+    const bool microphone = session->usesMicrophone();
+    session->stop();
+    session->deleteLater();
+    if (auto *tile = m_tiles.value(cameraId))
+        tile->setTalking(false);
+    if (microphone)
+        statusBar()->clearMessage();
+}
+
+void MainWindow::stopMicrophones(const QString &except)
+{
+    const QStringList talking = m_talkers.keys();
+    for (const QString &id : talking) {
+        if (id != except && m_talkers.value(id)->usesMicrophone())
+            stopTalking(id);
+    }
+}
+
+void MainWindow::hideToTray()
+{
+    stopMicrophones();
+    hide();
+}
+
+void MainWindow::onTalkToggled(const QString &cameraId, bool talking, bool microphone)
+{
+    stopTalking(cameraId);
     VideoTile *tile = m_tiles.value(cameraId);
     const CameraConfig *camera = cameraById(cameraId);
     if (!tile || !camera)
         return;
-
     if (!talking) {
-        if (TalkSession *session = m_talkers.take(cameraId)) {
-            session->stop();
-            session->deleteLater();
-        }
         tile->setTalking(false);
         return;
     }
 
-    // What to send. A microphone is the obvious thing and comes next; a sound
-    // file is what can be tested without standing in front of the machine, and
-    // is what an announcement usually is anyway.
-    const QString file = QFileDialog::getOpenFileName(
-        this, tr("Play through %1").arg(camera->label()), QDir::homePath(),
-        tr("Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)"));
-    if (file.isEmpty()) {
-        tile->setTalking(false);
-        return;
+    // A copy: the list may be replaced while the file is being chosen.
+    const CameraConfig target = *camera;
+    QString source = QStringLiteral("mic");
+    if (!microphone) {
+        source = QFileDialog::getOpenFileName(
+            this, tr("Play through %1").arg(target.label()), QDir::homePath(),
+            tr("Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)"));
+        tile = m_tiles.value(cameraId);
+        if (!tile)
+            return;
+        if (source.isEmpty()) {
+            tile->setTalking(false);
+            return;
+        }
     }
 
     auto *session = new TalkSession(this);
     m_talkers.insert(cameraId, session);
 
-    connect(session, &TalkSession::ready, this, [this, cameraId] {
+    const auto over = [this, cameraId, session] {
+        if (m_talkers.value(cameraId) == session) {
+            m_talkers.remove(cameraId);
+            if (auto *t = m_tiles.value(cameraId))
+                t->setTalking(false);
+        }
+        session->deleteLater();
+    };
+    connect(session, &TalkSession::ready, this, [this, cameraId, microphone, target] {
         if (auto *t = m_tiles.value(cameraId))
-            t->setTalking(true);
-        statusBar()->showMessage(tr("Speaking through the camera…"), 5000);
+            t->setTalking(true, microphone);
+        if (microphone)   // there for as long as the microphone is on
+            statusBar()->showMessage(
+                tr("Microphone on: speaking through %1").arg(target.label()));
+        else
+            statusBar()->showMessage(tr("Speaking through the camera…"), 5000);
     });
-    connect(session, &TalkSession::finished, this, [this, cameraId] {
-        if (auto *t = m_tiles.value(cameraId))
-            t->setTalking(false);
-        if (TalkSession *s = m_talkers.take(cameraId))
-            s->deleteLater();
+    connect(session, &TalkSession::finished, this, [this, over] {
+        over();
         statusBar()->showMessage(tr("Finished."), 4000);
     });
-    connect(session, &TalkSession::failed, this,
-            [this, cameraId](const QString &why) {
-                if (auto *t = m_tiles.value(cameraId))
-                    t->setTalking(false);
-                if (TalkSession *s = m_talkers.take(cameraId))
-                    s->deleteLater();
-                statusBar()->showMessage(why, 8000);
-            });
+    connect(session, &TalkSession::failed, this, [this, over](const QString &why) {
+        over();
+        statusBar()->showMessage(why, 8000);
+    });
 
-    session->start(*camera, file);
+    session->start(target, source);
 }
 
 void MainWindow::reconcileGrid(const Config &previous)
@@ -2773,7 +2829,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
         if (m_trayNotice)
             return;   // already asking
         if (m_config.trayNoticeDismissed) {
-            hide();
+            hideToTray();
             return;
         }
         // Asked with the window still showing. It used to hide first and then
@@ -2809,7 +2865,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
             if (quit)
                 quitApplication();
             else
-                hide();
+                hideToTray();
         });
         box->open();
         return;

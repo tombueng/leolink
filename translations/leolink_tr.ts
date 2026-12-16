@@ -2795,6 +2795,11 @@ Sorunu kendiniz tetikleyebiliyorsanız, önce tanılama penceresinde ayrıntıl�
         <translation>%1 kaydediliyor</translation>
     </message>
     <message>
+        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <source>Microphone on: speaking through %1</source>
+        <translation>Mikrofon açık: %1 üzerinden konuşuyorsunuz</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="2759"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>Pencereyi kapatmak leolink'i bildirim alanında çalışır durumda bırakır: kameralar kaydetmeyi sürdürür ve olaylar size ulaşmaya devam eder.</translation>
@@ -4408,6 +4413,11 @@ Parolası yapılandırma dosyasında bırakıldı.</translation>
         <translation>Ses göndermek için ffmpeg gerekir ve başlatılamadı.</translation>
     </message>
     <message>
+        <location filename="../src/TalkSession.cpp" line="126"/>
+        <source>No sound from the microphone. Is one connected and chosen in the system&apos;s sound settings?</source>
+        <translation>Mikrofondan ses gelmiyor. Bir mikrofon bağlı ve sistemin ses ayarlarında seçili mi?</translation>
+    </message>
+    <message>
         <location filename="../src/TalkSession.cpp" line="278"/>
         <source>The camera rejected the user name or password.</source>
         <translation>Kamera kullanıcı adını veya parolayı reddetti.</translation>
@@ -4567,6 +4577,16 @@ Genellikle zayıf bir Wi-Fi sinyali ya da çözünürlük için fazla düşük a
         <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <source>Microphone</source>
+        <translation>Mikrofon</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <source>Sound file…</source>
+        <translation>Ses dosyası…</translation>
     </message>
     <message>
         <location filename="../src/VideoTile.cpp" line="1274"/>

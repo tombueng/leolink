@@ -49,6 +49,8 @@ public:
     /// `source` is anything ffmpeg can open: a sound file, or "mic" for this
     /// machine's default input.
     void start(const CameraConfig &camera, const QString &source);
+    /// True while the source is this machine's microphone.
+    bool usesMicrophone() const { return m_microphone; }
 
     /// Asks whether the camera has a speaker to lend, without sending
     /// anything or starting ffmpeg. Answers through available().
@@ -69,7 +71,8 @@ public:
 signals:
     /// Result of probe(): whether this camera offers a backchannel at all.
     void available(bool yes);
-    /// The camera is listening; audio is on its way.
+    /// The camera is listening; audio is on its way. With the microphone, it
+    /// is recording by now.
     void ready();
     /// The clip ran out, or stop() was called.
     void finished();
@@ -77,7 +80,7 @@ signals:
 
 private:
     friend class ::TestTalk;
-    enum class State { Idle, Options, Describe, Setup, Play, Streaming };
+    enum class State { Idle, Microphone, Options, Describe, Setup, Play, Streaming };
 
     void begin(const CameraConfig &camera);
     bool m_probeOnly{false};
@@ -89,6 +92,11 @@ private:
     QString authorisation(const QString &method, const QString &url) const;
     void parseBackchannel(const QString &sdp);
     void startEncoder(const QString &source);
+    /// Asks the sound server whether there is a microphone, before the camera
+    /// is bothered.
+    void checkMicrophone();
+    /// The end of a talk whose microphone gave nothing, or nothing more.
+    void microphoneFailed();
     void pumpAudio();
     /// One packet out, if there is one. False when there is nothing to send
     /// yet, or the clip is over (then the session has stopped).
@@ -116,6 +124,8 @@ private:
     QByteArray m_incoming;   ///< RTSP bytes not yet forming a whole response
     QByteArray m_audio;      ///< µ-law waiting to be paced out
     bool m_encoderDone{false};
+    bool m_microphone{false};
+    QElapsedTimer m_silence; ///< since the microphone last gave anything
     quint16 m_sequence{1};
     quint32 m_timestamp{0};
     quint32 m_ssrc{0};

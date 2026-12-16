@@ -2795,6 +2795,11 @@ Si vous savez provoquer le problème, activez d'abord la journalisation détaill
         <translation>Enregistrement de %1</translation>
     </message>
     <message>
+        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <source>Microphone on: speaking through %1</source>
+        <translation>Microphone activé : vous parlez à travers %1</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="2759"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>Fermer la fenêtre laisse leolink tourner dans la zone de notification : les caméras continuent d'enregistrer et les événements vous parviennent toujours.</translation>
@@ -4408,6 +4413,11 @@ Son mot de passe est resté dans le fichier de configuration.</translation>
         <translation>ffmpeg est nécessaire pour envoyer du son et n'a pas pu être lancé.</translation>
     </message>
     <message>
+        <location filename="../src/TalkSession.cpp" line="126"/>
+        <source>No sound from the microphone. Is one connected and chosen in the system&apos;s sound settings?</source>
+        <translation>Aucun son du microphone. Y en a-t-il un de branché et de choisi dans les réglages de son du système ?</translation>
+    </message>
+    <message>
         <location filename="../src/TalkSession.cpp" line="278"/>
         <source>The camera rejected the user name or password.</source>
         <translation>La caméra a rejeté le nom d'utilisateur ou le mot de passe.</translation>
@@ -4569,6 +4579,16 @@ D'habitude un signal Wi-Fi faible, ou un débit réglé trop bas pour la résolu
         <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <source>Microphone</source>
+        <translation>Microphone</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1279"/>
+        <source>Sound file…</source>
+        <translation>Fichier son…</translation>
     </message>
     <message>
         <location filename="../src/VideoTile.cpp" line="1274"/>

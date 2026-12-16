@@ -260,6 +260,11 @@ STRINGS: dict[str, str] = {
     "The camera stopped sending.": "A câmera parou de enviar.",
     "custom stream": "fluxo personalizado",
     "Speak through the camera": "Falar pela câmera",
+    "Microphone": "Microfone",
+    "Sound file…": "Arquivo de som…",
+    "Microphone on: speaking through %1": "Microfone ligado: falando por %1",
+    "No sound from the microphone. Is one connected and chosen in the system's sound settings?":
+        "Nenhum som do microfone. Há um conectado e escolhido nas configurações de som do sistema?",
     "Stop speaking": "Parar de falar",
     "Play through %1": "Reproduzir por %1",
     "Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)":

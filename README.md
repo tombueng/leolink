@@ -30,7 +30,7 @@ camera and no vendor software is involved. See
 - **Turns the camera**: buttons over the picture pan and tilt it for as long
   as they are held, and zoom it where it has a zoom lens. Offered only on a
   camera that says it has a motor.
-- **Plays sound through the camera's speaker**: an announcement or any sound
+- **Speaks through the camera's speaker**: your microphone, or any sound
   file, over the camera's ONVIF audio backchannel. Offered only on a camera
   that has one.
 - **Changes settings on the camera**: resolution, frame rate, bit rate, H.264

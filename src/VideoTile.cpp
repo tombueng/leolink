@@ -20,6 +20,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QIcon>
 #include <QPainter>
@@ -427,7 +428,12 @@ void VideoTile::buildUi()
     m_talkButton->setCheckable(true);
     m_talkButton->hide();
     connect(m_talkButton, &QToolButton::clicked, this, [this](bool on) {
-        emit talkToggled(m_config.id, on);
+        if (!on) {
+            emit talkToggled(m_config.id, false, false);
+            return;
+        }
+        m_talkButton->setChecked(false);   // until something is chosen
+        offerTalk();
     });
     row->addWidget(m_talkButton);
 
@@ -875,7 +881,7 @@ void VideoTile::applyConfig(const CameraConfig &config)
 
     m_title->setText(m_config.label());
     m_volumeSlider->setValue(m_config.volume);
-    m_muteButton->setChecked(m_config.muted);
+    m_muteButton->setChecked(silenced());
     updateMuteButton();
     if (streamChanged)
         restart();
@@ -888,15 +894,16 @@ void VideoTile::pushVolume()
     if (!m_surface)
         return;
     m_surface->setPropertyDouble(QStringLiteral("volume"), m_config.volume);
-    m_surface->setPropertyFlag(QStringLiteral("mute"), m_config.muted);
+    m_surface->setPropertyFlag(QStringLiteral("mute"), silenced());
 }
 
 void VideoTile::onVolumeSlider(int value)
 {
     m_config.volume = value;
     // Nudging the slider up is an unambiguous "let me hear it".
-    if (value > 0 && m_config.muted) {
+    if (value > 0 && silenced()) {
         m_config.muted = false;
+        m_hushed = false;
         m_muteButton->setChecked(false);
         updateMuteButton();
     }
@@ -908,21 +915,22 @@ void VideoTile::updateMuteButton()
 {
     if (!m_muteButton)
         return;
-    const QString name = m_config.muted ? QStringLiteral("audio-volume-muted")
+    const QString name = silenced() ? QStringLiteral("audio-volume-muted")
                                         : QStringLiteral("audio-volume-high");
     const QIcon icon = QIcon::fromTheme(name);
     if (!icon.isNull())
         m_muteButton->setIcon(icon);
     else
-        m_muteButton->setText(m_config.muted ? QStringLiteral("🔇")
+        m_muteButton->setText(silenced() ? QStringLiteral("🔇")
                                              : QStringLiteral("🔊"));
-    setTip(m_muteButton, m_config.muted ? tr("Unmute this camera")
+    setTip(m_muteButton, silenced() ? tr("Unmute this camera")
                                         : tr("Mute this camera"));
 }
 
 void VideoTile::onMuteToggled()
 {
     m_config.muted = m_muteButton->isChecked();
+    m_hushed = false;
     updateMuteButton();
     pushVolume();
     emit volumeChanged(m_config.id, m_config.volume, m_config.muted);
@@ -1263,7 +1271,22 @@ void VideoTile::setPtzAvailable(bool canMove, bool canZoom)
     layoutPtzPad();
 }
 
-void VideoTile::setTalking(bool talking)
+void VideoTile::offerTalk()
+{
+    auto *menu = new QMenu(this);
+    menu->setAttribute(Qt::WA_DeleteOnClose);
+    for (const bool microphone : {true, false}) {
+        menu->addAction(microphone ? tr("Microphone") : tr("Sound file…"), this,
+                        [this, microphone] {
+                            m_talkButton->setChecked(true);
+                            emit talkToggled(m_config.id, true, microphone);
+                        });
+    }
+    // Above it: the strip is at the foot of the tile, often of the screen.
+    menu->popup(m_talkButton->mapToGlobal(QPoint(0, -menu->sizeHint().height())));
+}
+
+void VideoTile::setTalking(bool talking, bool microphone)
 {
     if (!m_talkButton)
         return;
@@ -1271,6 +1294,15 @@ void VideoTile::setTalking(bool talking)
     m_talkButton->setChecked(talking);
     setTip(m_talkButton, talking ? tr("Stop speaking")
                                  : tr("Speak through the camera"));
+
+    // The camera hears its own speaker: out of this machine's speakers and
+    // into the microphone again, that howls. With headphones it doesn't, and
+    // the mute button brings the sound back.
+    m_microphoneLive = talking && microphone;
+    m_hushed = m_microphoneLive;
+    m_muteButton->setChecked(silenced());
+    updateMuteButton();
+    pushVolume();
 }
 
 void VideoTile::setRecording(bool recording)

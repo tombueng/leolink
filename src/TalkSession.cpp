@@ -33,6 +33,16 @@ constexpr int kPrimePackets = 5;
 /// might drop.
 constexpr int kMaxBurst = 10;
 
+/// What may wait to be sent while someone is speaking. Whatever piles up is
+/// delay, and stays for as long as the talk lasts, so the oldest goes: above
+/// 300 ms, down to 100.
+constexpr int kLiveLimitBytes = kPacketBytes * 15;
+constexpr int kLiveKeepBytes = kPacketBytes * kPrimePackets;
+
+/// A microphone gives sound without a break, silence included.
+constexpr int kMicrophoneTimeoutMs = 5000;
+constexpr int kMicrophoneCheckMs = 3000;
+
 constexpr int kConnectTimeoutMs = 8000;
 
 } // namespace
@@ -48,6 +58,7 @@ void TalkSession::probe(const CameraConfig &camera)
 {
     stop();
     m_probeOnly = true;
+    m_microphone = false;
     begin(camera);
 }
 
@@ -55,12 +66,66 @@ void TalkSession::start(const CameraConfig &camera, const QString &source)
 {
     stop();
     m_probeOnly = false;
+    m_microphone = source == QLatin1String("mic");
+    if (m_microphone) {
+        // Recording starts once the camera listens: what was recorded while
+        // it was being asked would be a delay for the whole talk.
+        m_camera = camera;
+        checkMicrophone();
+        return;
+    }
     begin(camera);
     if (m_state == State::Idle)
         return;
     startEncoder(source);
     if (!m_encoder)
         stop();
+}
+
+void TalkSession::checkMicrophone()
+{
+    // Without a microphone, PulseAudio and PipeWire make the default input a
+    // monitor: whatever this machine plays, the cameras' own sound included.
+    // That must not go to a camera's speaker as if it had been said.
+    m_state = State::Microphone;
+    m_encoder = new QProcess(this);
+    dieWithParent(m_encoder);
+    connect(m_encoder, &QProcess::errorOccurred, this,
+            [this](QProcess::ProcessError error) {
+                if (error != QProcess::FailedToStart)
+                    return;
+                emit failed(tr("ffmpeg is needed to send sound and could not be started."));
+                stop();
+            });
+    connect(m_encoder, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+            this, [this] {
+                const QString list = QString::fromUtf8(m_encoder->readAllStandardOutput());
+                m_encoder->deleteLater();
+                m_encoder = nullptr;
+                static const QRegularExpression monitorRe(
+                    QStringLiteral("^\\*\\s+\\S+\\.monitor\\s"),
+                    QRegularExpression::MultilineOption);
+                if (monitorRe.match(list).hasMatch()) {
+                    LEO_WARN(Stream, m_camera.label(),
+                             QStringLiteral("No microphone: the default input is "
+                                            "a monitor of this machine's own sound"));
+                    microphoneFailed();
+                    return;
+                }
+                // No answer, or one that reads differently: recording will tell.
+                begin(CameraConfig(m_camera));
+            });
+    QTimer::singleShot(kMicrophoneCheckMs, m_encoder, &QProcess::kill);
+    m_encoder->start(QStringLiteral("ffmpeg"),
+                     {QStringLiteral("-hide_banner"), QStringLiteral("-sources"),
+                      QStringLiteral("pulse")});
+}
+
+void TalkSession::microphoneFailed()
+{
+    emit failed(tr("No sound from the microphone. Is one connected and chosen "
+                   "in the system's sound settings?"));
+    stop();
 }
 
 void TalkSession::begin(const CameraConfig &camera)
@@ -134,7 +199,7 @@ void TalkSession::startEncoder(const QString &source)
 
     QStringList args{QStringLiteral("-nostdin"),
                      QStringLiteral("-loglevel"), QStringLiteral("error")};
-    if (source == QLatin1String("mic")) {
+    if (m_microphone) {
         // PulseAudio and PipeWire both answer to this.
         args << QStringLiteral("-f") << QStringLiteral("pulse")
              << QStringLiteral("-i") << QStringLiteral("default");
@@ -147,10 +212,14 @@ void TalkSession::startEncoder(const QString &source)
          << QStringLiteral("-ac") << QStringLiteral("1")
          << QStringLiteral("-ar") << QString::number(kSampleRate)
          << QStringLiteral("-f") << QStringLiteral("mulaw")
+         << QStringLiteral("-flush_packets") << QStringLiteral("1")
          << QStringLiteral("-");
 
     connect(m_encoder, &QProcess::readyReadStandardOutput, this, [this] {
         m_audio += m_encoder->readAllStandardOutput();
+        m_silence.restart();
+        if (m_microphone && m_audio.size() > kLiveLimitBytes)
+            m_audio = m_audio.right(kLiveKeepBytes);
     });
     connect(m_encoder, &QProcess::readyReadStandardError, this, [this] {
         const QString text =
@@ -348,7 +417,16 @@ void TalkSession::handleResponse(const QString &head, const QString &body)
         LEO_INFO(Stream, m_camera.label(),
                  QStringLiteral("Backchannel open (session %1), sending audio")
                      .arg(m_session));
-        emit ready();
+        if (m_microphone) {
+            startEncoder(QStringLiteral("mic"));
+            if (!m_encoder) {
+                stop();
+                return;
+            }
+            m_silence.start();
+        } else {
+            emit ready();
+        }
 
         m_pacer = new QTimer(this);
         m_pacer->setTimerType(Qt::PreciseTimer);
@@ -408,6 +486,11 @@ void TalkSession::pumpAudio()
     if (!m_socket || m_state != State::Streaming)
         return;
 
+    if (m_microphone && !m_encoderDone && m_silence.elapsed() > kMicrophoneTimeoutMs) {
+        microphoneFailed();
+        return;
+    }
+
     // Wait for a little to build up before starting, or the first second
     // arrives in fragments and the camera clicks.
     if (m_packetsSent == 0 && m_audio.size() < kPacketBytes * kPrimePackets &&
@@ -422,6 +505,8 @@ void TalkSession::pumpAudio()
     if (!m_clock.isValid()) {
         m_clock.start();
         m_clockBase = m_packetsSent;
+        if (m_microphone && !m_audio.isEmpty())
+            emit ready();
     }
     qint64 due = m_clockBase + m_clock.elapsed() / kPacketMs + 1;
     if (due - m_packetsSent > kMaxBurst) {
@@ -439,6 +524,10 @@ bool TalkSession::sendPacket()
     if (m_audio.size() < kPacketBytes) {
         if (!m_encoderDone)
             return false;   // ffmpeg is simply behind
+        if (m_microphone) {
+            microphoneFailed();   // unplugged, or never there
+            return false;
+        }
         LEO_INFO(Stream, m_camera.label(),
                  QStringLiteral("Finished talking: %1 packet(s), %2 s")
                      .arg(m_packetsSent)
@@ -498,6 +587,7 @@ void TalkSession::stop()
         m_socket = nullptr;
     }
     if (m_encoder) {
+        m_encoder->disconnect(this);
         m_encoder->kill();
         m_encoder->waitForFinished(1000);
         m_encoder->deleteLater();
