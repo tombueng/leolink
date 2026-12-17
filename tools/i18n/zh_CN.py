@@ -1334,6 +1334,10 @@ STRINGS: dict[str, str] = {
         "正在询问 %1 支持哪些功能…",
     "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
         "无法把新密码保存到系统密钥环：%1\n\n已改为保存在配置文件中。",
+    "The new password is not saved yet":
+        "新密码尚未保存",
+    "This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.":
+        "此条目保存的是 %1，而新密码属于 %2。保存摄像机列表时会一并保留；如果取消，下次 %2 将需要新密码。",
     "leolink signs in to %1 as “%2”. Change its password?":
         "leolink 以“%2”的身份登录 %1。要修改这个账户的密码吗？",
     "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":

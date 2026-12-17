@@ -1508,6 +1508,10 @@ STRINGS: dict[str, str] = {
         "يجري سؤال %1 عمّا يقدّمه…",
     "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
         "تعذّر حفظ كلمة المرور الجديدة في حلقة مفاتيح النظام: %1\n\nأُبقيت في ملف الإعدادات بدلًا من ذلك.",
+    "The new password is not saved yet":
+        "لم تُحفظ كلمة المرور الجديدة بعد",
+    "This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.":
+        "هذا المدخل محفوظ لـ %1، وكلمة المرور الجديدة تخص %2. تُحفظ عند حفظ قائمة الكاميرات؛ وإذا أُلغي ذلك فسيطلب %2 كلمة المرور الجديدة في المرة القادمة.",
     "leolink signs in to %1 as “%2”. Change its password?":
         "يسجّل leolink الدخول إلى %1 باسم «%2». أتغيّر كلمة مروره؟",
     "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":

@@ -1625,6 +1625,10 @@ STRINGS: dict[str, str] = {
         "Chiedo a %1 che cosa offre…",
     "The new password could not be saved in the system keyring: %1\n\nIt has been kept in the configuration file instead.":
         "Non è stato possibile salvare la nuova password nel portachiavi di sistema: %1\n\nÈ stata conservata nel file di configurazione.",
+    "The new password is not saved yet":
+        "La nuova password non è ancora salvata",
+    "This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.":
+        "Questa voce è salvata per %1 e la nuova password è per %2. Verrà conservata quando si salva l'elenco delle telecamere; se si annulla, %2 chiederà la nuova password la prossima volta.",
     "leolink signs in to %1 as “%2”. Change its password?":
         "leolink accede a %1 come «%2». Cambiarne la password?",
     "This camera's password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.":
