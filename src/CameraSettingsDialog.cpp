@@ -976,6 +976,7 @@ void CameraSettingsDialog::buildUserTab()
     auto *page = new QWidget(this);
 
     m_userTable = new QTableWidget(page);
+    m_userTable->setTabKeyNavigation(false);   // Tab goes on to the next widget, not the next cell
     m_userTable->setColumnCount(2);
     m_userTable->setHorizontalHeaderLabels({tr("User"), tr("Rights")});
     m_userTable->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -2100,6 +2101,7 @@ void CameraSettingsDialog::buildDetectionTab()
     scheduleLayout->addWidget(m_detectionScheduleButton, 0, Qt::AlignLeft);
 
     m_sensitivityTable = new QTableWidget(0, 3, page);
+    m_sensitivityTable->setTabKeyNavigation(false);   // Tab goes on to the next widget, not the next cell
     m_sensitivityTable->setHorizontalHeaderLabels(
         {tr("From"), tr("To"), tr("Sensitivity")});
     m_sensitivityTable->horizontalHeader()->setStretchLastSection(true);

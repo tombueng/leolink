@@ -52,6 +52,7 @@ EventLogDialog::EventLogDialog(const Config &config, EventLog *log,
 
     // ── table ───────────────────────────────────────────────────────────────
     m_table = new QTableWidget(this);
+    m_table->setTabKeyNavigation(false);   // Tab goes on to the next widget, not the next cell
     m_table->setColumnCount(4);
     m_table->setHorizontalHeaderLabels(
         {tr("When"), tr("Camera"), tr("Event"), tr("Media")});
