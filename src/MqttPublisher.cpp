@@ -1,5 +1,7 @@
 #include "MqttPublisher.h"
 
+#include "Log.h"
+
 #include <memory>
 
 #include <QRandomGenerator>
@@ -240,6 +242,7 @@ void MqttPublisher::exchange(const Settings &settings, const QByteArray &payload
             });
 
     guard->start();
+    Log::addHost(settings.host);   // a broker on the internet stays out of the log
     socket->connectToHost(settings.host, settings.port);
 }
 
