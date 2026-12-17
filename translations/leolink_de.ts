@@ -2705,6 +2705,11 @@ Use “Cameras…” to add one.</source>
         <translation>Geräusch erkannt</translation>
     </message>
     <message>
+        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <source>Microphone on: speaking through %1</source>
+        <translation>Mikrofon an: Sie sprechen über %1</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="2759"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>Wenn Sie das Fenster schließen, läuft leolink im Systemabschnitt weiter: Die Kameras nehmen weiter auf, und Ereignisse erreichen Sie weiterhin.</translation>
@@ -4408,6 +4413,11 @@ Kameras antworten nur, wenn ONVIF eingeschaltet ist; die Anfrage überquert wede
         <translation>Zum Senden von Ton wird ffmpeg gebraucht, es ließ sich nicht starten.</translation>
     </message>
     <message>
+        <location filename="../src/TalkSession.cpp" line="126"/>
+        <source>No sound from the microphone. Is one connected and chosen in the system&apos;s sound settings?</source>
+        <translation>Kein Ton vom Mikrofon. Ist eines angeschlossen und in den Klangeinstellungen des Systems ausgewählt?</translation>
+    </message>
+    <message>
         <location filename="../src/TalkSession.cpp" line="278"/>
         <source>The camera rejected the user name or password.</source>
         <translation>Die Kamera hat Benutzername oder Passwort abgelehnt.</translation>
@@ -4512,6 +4522,11 @@ Meist ein schwaches WLAN-Signal oder eine für die Auflösung zu niedrige Bitrat
         <translation>verbinde über Baichuan…</translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation>MIKRO AN</translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4569,6 +4584,16 @@ Meist ein schwaches WLAN-Signal oder eine für die Auflösung zu niedrige Bitrat
         <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <source>Microphone</source>
+        <translation>Mikrofon</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <source>Sound file…</source>
+        <translation>Tondatei…</translation>
     </message>
     <message>
         <location filename="../src/VideoTile.cpp" line="1274"/>

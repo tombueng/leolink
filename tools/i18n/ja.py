@@ -221,6 +221,11 @@ STRINGS: dict[str, str] = {
     "The camera stopped sending.": "カメラが送信を止めました。",
     "custom stream": "任意のストリーム",
     "Speak through the camera": "カメラを通して話す",
+    "Microphone": "マイク",
+    "Sound file…": "音声ファイル…",
+    "Microphone on: speaking through %1": "マイクはオンです：%1 を通して話しています",
+    "No sound from the microphone. Is one connected and chosen in the system's sound settings?":
+        "マイクから音が届きません。マイクが接続され、システムのサウンド設定で選ばれていますか？",
     "Stop speaking": "話すのをやめる",
     "Play through %1": "%1 を通して再生",
     "Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)":
@@ -385,6 +390,7 @@ STRINGS: dict[str, str] = {
     "libmpv unavailable": "libmpv が使えません",
     "player init failed": "プレーヤーを起動できませんでした",
     "MOTION": "動体",
+    "MIC ON": "マイク オン",
     "Mute this camera": "このカメラを消音",
     "Unmute this camera": "このカメラの消音を解除",
     "Volume": "音量",

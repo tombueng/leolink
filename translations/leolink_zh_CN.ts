@@ -2795,6 +2795,11 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
         <translation>正在录制 %1</translation>
     </message>
     <message>
+        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <source>Microphone on: speaking through %1</source>
+        <translation>麦克风已开启：正在通过 %1 讲话</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="2759"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>关闭窗口后 leolink 会在通知区域继续运行：摄像机继续录制，事件仍会通知你。</translation>
@@ -4408,6 +4413,11 @@ Its password has been left in the configuration file.</source>
         <translation>发送声音需要 ffmpeg，而它未能启动。</translation>
     </message>
     <message>
+        <location filename="../src/TalkSession.cpp" line="126"/>
+        <source>No sound from the microphone. Is one connected and chosen in the system&apos;s sound settings?</source>
+        <translation>麦克风没有声音。是否已连接麦克风，并在系统声音设置中选中？</translation>
+    </message>
+    <message>
         <location filename="../src/TalkSession.cpp" line="278"/>
         <source>The camera rejected the user name or password.</source>
         <translation>摄像机拒绝了该用户名或密码。</translation>
@@ -4510,6 +4520,11 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <translation>正通过 Baichuan 连接…</translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation>麦克风开启</translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4567,6 +4582,16 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <source>Microphone</source>
+        <translation>麦克风</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <source>Sound file…</source>
+        <translation>声音文件…</translation>
     </message>
     <message>
         <location filename="../src/VideoTile.cpp" line="1274"/>
