@@ -12,6 +12,8 @@
 #include <unistd.h>
 
 #include "Keyring.h"
+#include "MainWindow.h"
+#include "SettingsDialog.h"
 
 using namespace leolink;
 
@@ -86,6 +88,54 @@ private slots:
         // The late answers arrive.
         QTest::qWait(3000);
         Keyring::setTimeoutForTests(0);
+    }
+
+    /// Cameras… asks the keyring whether it is there before the window shows,
+    /// and waits for the answer with the event loop running. A second click
+    /// meanwhile (the menu, the tray) found no window open yet and opened a
+    /// second one: two copies of the settings, the last one saved winning.
+    void camerasOpensOnceWhileTheKeyringIsSlow()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString path = dir.filePath(QStringLiteral("config.json"));
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(R"({"cameras": [{"id": "a", "name": "a", "host": "127.0.0.1", "enabled": false}]})");
+        f.close();
+        qputenv("LEOLINK_CONFIG", path.toUtf8());
+        Keyring::setTimeoutForTests(3000);   // the stand-in answers after a second
+
+        leolink::MainWindow window;
+        QAction *cameras = nullptr;
+        for (QAction *action : window.findChildren<QAction *>()) {
+            if (action->text().remove(QLatin1Char('&')) == QStringLiteral("Cameras…"))
+                cameras = action;
+        }
+        QVERIFY(cameras);
+
+        // Every Cameras window that comes up is counted and closed.
+        QSet<QObject *> seen;
+        QTimer closer;
+        connect(&closer, &QTimer::timeout, &window, [&] {
+            for (QWidget *w : QApplication::topLevelWidgets()) {
+                if (auto *d = qobject_cast<leolink::SettingsDialog *>(w); d && d->isVisible()) {
+                    seen.insert(d);
+                    d->reject();
+                }
+            }
+        });
+        closer.start(50);
+        const int asked = m_keyring.asked;
+        QTimer::singleShot(300, &window, [cameras] { cameras->trigger(); });   // clicked again
+        cameras->trigger();
+        QTest::qWait(1500);
+        closer.stop();
+        Keyring::setTimeoutForTests(0);
+        qunsetenv("LEOLINK_CONFIG");
+        if (m_keyring.asked == asked)
+            QSKIP("the keyring was never asked (qtkeychain does not use this bus)");
+        QCOMPARE(seen.size(), 1);
     }
 };
 
