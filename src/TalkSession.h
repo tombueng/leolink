@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 
@@ -10,6 +11,7 @@
 class QProcess;
 class QTcpSocket;
 class QTimer;
+class TestTalk;
 
 namespace leolink {
 
@@ -74,6 +76,7 @@ signals:
     void failed(const QString &reason);
 
 private:
+    friend class ::TestTalk;
     enum class State { Idle, Options, Describe, Setup, Play, Streaming };
 
     void begin(const CameraConfig &camera);
@@ -87,6 +90,9 @@ private:
     void parseBackchannel(const QString &sdp);
     void startEncoder(const QString &source);
     void pumpAudio();
+    /// One packet out, if there is one. False when there is nothing to send
+    /// yet, or the clip is over (then the session has stopped).
+    bool sendPacket();
     /// The stream the backchannel hangs off, without credentials in it.
     QString streamUrlForTalk() const;
 
@@ -114,6 +120,8 @@ private:
     quint32 m_timestamp{0};
     quint32 m_ssrc{0};
     qint64 m_packetsSent{0};
+    QElapsedTimer m_clock;   ///< since the first packet: says how many are due
+    qint64 m_clockBase{0};   ///< packets the clock's start stands for
 };
 
 } // namespace leolink
