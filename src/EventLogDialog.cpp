@@ -10,6 +10,7 @@
 #include <QMessageBox>
 #include <QPixmap>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QTableWidget>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -149,7 +150,14 @@ void EventLogDialog::reload()
         m_details->clear();
         m_openButton->setEnabled(false);
     } else {
-        m_table->selectRow(0);
+        // The pane is filled here as well as from currentCellChanged: when the
+        // row picked before was row 0 too, selecting it again changes nothing
+        // and says nothing, and the pane kept the event from before the filter.
+        {
+            const QSignalBlocker quiet(m_table);
+            m_table->selectRow(0);
+        }
+        onRowSelected(0);
     }
 }
 
