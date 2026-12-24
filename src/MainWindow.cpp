@@ -2037,6 +2037,9 @@ bool MainWindow::raiseOpenDialog()
     // settings, the last one saved winning), and Quit tore the cameras down
     // underneath a dialog still showing one of them. Whatever is open comes
     // forward instead, to be finished first.
+    // One still being built counts as open: it is on its way to the front.
+    if (m_dialogOpening)
+        return true;
     QWidget *open = QApplication::activeModalWidget();
     if (!open)
         return false;
@@ -2050,7 +2053,14 @@ void MainWindow::openSettings()
 {
     if (raiseOpenDialog())
         return;
+    // Building it asks the keyring whether it is there, which may take up to
+    // 20 s on a desktop whose keyring does not answer. Meanwhile a second
+    // Cameras… is not opened, and the pointer says that something is under way.
+    m_dialogOpening = true;
+    QApplication::setOverrideCursor(Qt::WaitCursor);
     SettingsDialog dialog(m_config, this);
+    QApplication::restoreOverrideCursor();
+    m_dialogOpening = false;
     // Not held for the dialog's Save: Cancel there would leave everything
     // signing in with the old password, and the next save of anything would
     // write it back over the new one in the file.

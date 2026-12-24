@@ -339,6 +339,9 @@ private:
     QTimer *m_hintTimer{nullptr};
     /// Set while quitting so closeEvent does not hide to tray instead.
     bool m_reallyQuit{false};
+    /// A dialog is being built and is not on screen yet. Cameras… asks the
+    /// keyring first, which can take its time with the event loop running.
+    bool m_dialogOpening{false};
     /// The notice that closing leaves leolink running, while it is open.
     QPointer<QMessageBox> m_trayNotice;
     /// Tests stand in for a tray icon with this: a real one on a platform
