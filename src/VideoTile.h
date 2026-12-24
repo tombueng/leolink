@@ -183,6 +183,8 @@ private:
     void checkAlive();
     /// The shape of the picture, or of the last one when there is none.
     double knownAspect();
+    /// The player's count of decoded pictures, from which a new stream's are counted.
+    quint64 framesSoFar() const;
 
     /// A camera that has failed a few quick reloads is probably away (power,
     /// network, a reboot), and reloading every 15 s for as long as it stays

@@ -698,7 +698,7 @@ void VideoTile::beginPlayback()
         m_spinner->raise();
         m_firstFrameTimer->start();
         m_infoTimer->start();
-        m_lastFrameCount = 0;
+        m_lastFrameCount = framesSoFar();
         m_stalledChecks = 0;
         m_everDecoded = false;
         m_watchdog->start();
@@ -722,7 +722,7 @@ void VideoTile::beginPlayback()
                              ? tr("main stream")
                              : tr("sub stream")));
     m_infoTimer->start();
-    m_lastFrameCount = 0;
+    m_lastFrameCount = framesSoFar();
     m_stalledChecks = 0;
     m_everDecoded = false;
     m_watchdog->start();
@@ -862,6 +862,15 @@ void VideoTile::stop()
         m_spinner->setAnimated(true);
     if (m_surface)
         m_surface->stop();
+}
+
+quint64 VideoTile::framesSoFar() const
+{
+    // The player outlives a stream: restart() and the zoom's switch to the
+    // main stream keep it, and its count goes on. Counted from zero, the last
+    // stream's pictures were taken for the new one's, and a stream that showed
+    // nothing never fell back to the next transport or the sub stream.
+    return m_surface ? m_surface->decodedFrames() : 0;
 }
 
 void VideoTile::restart()

@@ -475,6 +475,53 @@ private slots:
         tile.stop();
     }
 
+    /// A tile that has had pictures is started again (another stream chosen),
+    /// and the new stream shows nothing. The player is kept, so its count
+    /// already stood at the old stream's pictures: taken for new ones, they
+    /// kept the tile from moving on, and it called the camera away instead.
+    void aRestartedTileThatShowsNothingStillFallsBack()
+    {
+        VideoTile tile(camera(QStringLiteral("auto")), QStringLiteral("no"), true);
+        QSignalSpy gaveUp(&tile, &VideoTile::transportFailed);
+        tile.start();
+        tile.beginPlayback();
+        tile.m_surface->m_decodedFrames += 176;
+        tile.checkAlive();
+        QVERIFY(tile.m_everDecoded);
+
+        tile.restart();
+        if (!tile.m_playbackBegun)
+            tile.beginPlayback();   // not on screen: start() only asks for it
+        for (int i = 0; i < 5 * 3; ++i)
+            tile.checkAlive();
+        QCOMPARE(gaveUp.count(), 1);
+        QVERIFY(!tile.m_offline);
+        tile.stop();
+    }
+
+    /// Zoomed in, the main stream is taken and shows nothing: back to the sub
+    /// stream, still zoomed in, though the sub stream had pictures before.
+    void aZoomedTileWhoseMainStreamShowsNothingGoesBack()
+    {
+        VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        tile.start();
+        tile.beginPlayback();
+        tile.m_surface->m_decodedFrames += 69;
+        tile.checkAlive();
+        tile.m_zoom.zoomBy(2.0, QPointF(10, 10), kWide, k169);
+        tile.applyZoom();
+        if (!tile.m_playbackBegun)
+            tile.beginPlayback();
+        QVERIFY(tile.playbackUrl().endsWith(QLatin1String("_main")));
+        for (int i = 0; i < 5; ++i)
+            tile.checkAlive();
+        QVERIFY(tile.m_zoomStreamFailed);
+        QVERIFY(tile.playbackUrl().endsWith(QLatin1String("_sub")));
+        QVERIFY(!tile.m_offline);
+        QVERIFY(tile.m_zoom.isZoomed());
+        tile.stop();
+    }
+
     /// A stream that is refused at once never reaches the watchdog's count,
     /// and still has to move on to the next transport.
     void aRefusedStreamStillFallsBack()
