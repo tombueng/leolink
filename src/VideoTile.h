@@ -178,6 +178,8 @@ private:
     /// and its spinner goes.
     void endSettling();
     void checkAlive();
+    /// The shape of the picture, or of the last one when there is none.
+    double knownAspect();
 
     /// A camera that has failed a few quick reloads is probably away (power,
     /// network, a reboot), and reloading every 15 s for as long as it stays
@@ -267,6 +269,8 @@ private:
     /// that never has is a candidate for giving up on; one that worked and then
     /// stalled is a camera having a bad minute.
     bool m_everDecoded{false};
+    /// The picture's shape when there last was one (0: never).
+    double m_lastAspect{0};
     /// While set, the stream is expected to be broken and the watchdog holds
     /// off: the camera has just been reconfigured and is rebuilding it.
     QTimer *m_settleTimer{nullptr};

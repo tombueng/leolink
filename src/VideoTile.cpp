@@ -730,7 +730,7 @@ void VideoTile::resizeEvent(QResizeEvent *event)
         m_spinner->setGeometry(m_surface->geometry());
     layoutStrip();
     if (m_zoom.isZoomed()) {
-        m_zoom.clamp(QSizeF(m_surface->size()), m_surface->videoAspect());
+        m_zoom.clamp(QSizeF(m_surface->size()), knownAspect());
         pushZoom();
     }
 }
@@ -1202,7 +1202,7 @@ void VideoTile::refreshStreamInfo()
 
     // The aspect can change with the stream.
     if (m_zoom.isZoomed()) {
-        m_zoom.clamp(QSizeF(m_surface->size()), m_surface->videoAspect());
+        m_zoom.clamp(QSizeF(m_surface->size()), knownAspect());
         pushZoom();
     }
 
@@ -1334,7 +1334,7 @@ void VideoTile::mouseMoveEvent(QMouseEvent *event)
         return;
     }
     if (m_drag == Drag::Pan) {
-        m_zoom.panBy(at - m_dragFrom, QSizeF(m_surface->size()), m_surface->videoAspect());
+        m_zoom.panBy(at - m_dragFrom, QSizeF(m_surface->size()), knownAspect());
         m_dragFrom = at;
         pushZoom();
         event->accept();
@@ -1355,7 +1355,7 @@ void VideoTile::mouseReleaseEvent(QMouseEvent *event)
             QRect(m_dragFrom, event->position().toPoint()).normalized() & m_surface->geometry();
         if (band.width() >= kMinSelection && band.height() >= kMinSelection) {
             m_zoom.zoomTo(QRectF(band.translated(-m_surface->geometry().topLeft())),
-                          QSizeF(m_surface->size()), m_surface->videoAspect());
+                          QSizeF(m_surface->size()), knownAspect());
             applyZoom();
         }
     } else {
@@ -1368,7 +1368,9 @@ void VideoTile::mouseReleaseEvent(QMouseEvent *event)
 void VideoTile::wheelEvent(QWheelEvent *event)
 {
     const QPointF at = event->position() - QPointF(m_surface->geometry().topLeft());
-    const double aspect = m_surface->videoAspect();
+    // The shape of the last picture when there is none: zoomed in on a main
+    // stream that never came, the wheel must still go out again.
+    const double aspect = knownAspect();
     const int delta = event->angleDelta().y();
     if (aspect <= 0 || delta == 0 || !QRectF(m_surface->rect()).contains(at)) {
         QWidget::wheelEvent(event);
@@ -1377,6 +1379,14 @@ void VideoTile::wheelEvent(QWheelEvent *event)
     m_zoom.zoomBy(std::pow(kWheelStep, delta / 120.0), at, QSizeF(m_surface->size()), aspect);
     applyZoom();
     event->accept();
+}
+
+double VideoTile::knownAspect()
+{
+    const double now = m_surface->videoAspect();
+    if (now > 0)
+        m_lastAspect = now;
+    return m_lastAspect;
 }
 
 void VideoTile::load(const QString &url)
