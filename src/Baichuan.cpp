@@ -642,7 +642,12 @@ bool BaichuanClient::readMessage(BcHeader &header, QByteArray &body,
 
     while (m_socket->bytesAvailable() < 20) {
         if (!waitForData(timeoutMs)) {
-            m_error = QStringLiteral("timed out waiting for a reply");
+            // A camera that hung up is not a slow one: a firmware upload cut
+            // off part-way was reported as a time-out after a quarter second.
+            const bool hungUp = m_socket->error() == QAbstractSocket::RemoteHostClosedError ||
+                                m_socket->state() != QAbstractSocket::ConnectedState;
+            m_error = hungUp ? QStringLiteral("the camera closed the connection")
+                             : QStringLiteral("timed out waiting for a reply");
             return false;
         }
     }
