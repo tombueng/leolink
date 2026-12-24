@@ -2805,6 +2805,11 @@ Si el problema puede provocarlo usted, encienda antes el registro detallado en l
         <translation>Grabando %1</translation>
     </message>
     <message>
+        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <source>Microphone on: speaking through %1</source>
+        <translation>Micrófono activado: hablando a través de %1</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="2759"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>Al cerrar la ventana, leolink sigue en marcha en la bandeja: las cámaras siguen grabando y los eventos le siguen llegando.</translation>
@@ -4418,6 +4423,11 @@ Su contraseña se ha dejado en el archivo de configuración.</translation>
         <translation>Para enviar sonido hace falta ffmpeg y no se pudo iniciar.</translation>
     </message>
     <message>
+        <location filename="../src/TalkSession.cpp" line="126"/>
+        <source>No sound from the microphone. Is one connected and chosen in the system&apos;s sound settings?</source>
+        <translation>No llega sonido del micrófono. ¿Hay uno conectado y elegido en los ajustes de sonido del sistema?</translation>
+    </message>
+    <message>
         <location filename="../src/TalkSession.cpp" line="278"/>
         <source>The camera rejected the user name or password.</source>
         <translation>La cámara rechazó el usuario o la contraseña.</translation>
@@ -4522,6 +4532,11 @@ Normalmente es una señal wifi débil, o un bitrate demasiado bajo para la resol
         <translation>conectando por Baichuan…</translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation>MICRO ACTIVO</translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4579,6 +4594,16 @@ Normalmente es una señal wifi débil, o un bitrate demasiado bajo para la resol
         <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <source>Microphone</source>
+        <translation>Micrófono</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <source>Sound file…</source>
+        <translation>Archivo de sonido…</translation>
     </message>
     <message>
         <location filename="../src/VideoTile.cpp" line="1274"/>

@@ -261,6 +261,11 @@ STRINGS: dict[str, str] = {
     "The camera stopped sending.": "Камера перестала передавать.",
     "custom stream": "свой поток",
     "Speak through the camera": "Говорить через камеру",
+    "Microphone": "Микрофон",
+    "Sound file…": "Звуковой файл…",
+    "Microphone on: speaking through %1": "Микрофон включён: вы говорите через %1",
+    "No sound from the microphone. Is one connected and chosen in the system's sound settings?":
+        "Нет звука с микрофона. Подключён ли он и выбран ли в настройках звука системы?",
     "Stop speaking": "Прекратить говорить",
     "Play through %1": "Воспроизвести через %1",
     "Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)":
@@ -445,6 +450,7 @@ STRINGS: dict[str, str] = {
     "libmpv unavailable": "libmpv недоступна",
     "player init failed": "не удалось запустить проигрыватель",
     "MOTION": "ДВИЖЕНИЕ",
+    "MIC ON": "МИКРОФОН ВКЛ.",
     "Mute this camera": "Приглушить эту камеру",
     "Unmute this camera": "Вернуть звук этой камеры",
     "Volume": "Громкость",

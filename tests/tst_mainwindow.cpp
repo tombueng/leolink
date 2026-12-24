@@ -14,6 +14,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPointer>
 #include <QProcess>
@@ -23,6 +24,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolButton>
 
 #include "TestTime.h"
 #include "Log.h"
@@ -32,6 +34,7 @@
 #include "Recorder.h"
 #include "ReolinkClient.h"
 #include "SettingsDialog.h"
+#include "TalkSession.h"
 #include "VideoTile.h"
 
 using leolink::CameraConfig;
@@ -781,6 +784,85 @@ private slots:
         // Off the controls, they go as before.
         tile->m_strip->setAttribute(Qt::WA_UnderMouse, false);
         QTRY_VERIFY_WITH_TIMEOUT(!window.m_controlsVisible, 2000);
+    }
+
+    /// The microphone is never on where its button can't be seen.
+    void theMicrophoneGoesWithItsButton()
+    {
+        // An ffmpeg that takes its time over the question for a microphone.
+        QFile script(m_dir.filePath(QStringLiteral("ffmpeg")));
+        QVERIFY(script.open(QIODevice::WriteOnly));
+        script.write("#!/bin/sh\nexec sleep 30\n");
+        script.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        script.close();
+        const QByteArray path = qgetenv("PATH");
+        qputenv("PATH", QFile::encodeName(m_dir.path()) + ':' + path);
+
+        writeConfig();
+        MainWindow window;
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(QStringLiteral("a")), 10000);
+        const QString a = QStringLiteral("a");
+        const auto speak = [&window, &a] {
+            window.onTalkToggled(a, true, true);
+            window.m_tiles.value(a)->setTalking(true, true);   // as once it is on
+            return window.m_talkers.contains(a) && window.m_tiles.value(a)->microphoneLive();
+        };
+
+        QVERIFY(speak());
+        window.hideToTray();
+        QVERIFY(window.m_talkers.isEmpty());
+        QVERIFY(!window.m_tiles.value(a)->microphoneLive());
+
+        // Another camera fills the window; the one spoken through does not.
+        QVERIFY(speak());
+        window.m_fullscreenId = a;
+        window.showOnly(a);
+        QVERIFY(window.m_talkers.contains(a));
+        window.m_fullscreenId = QStringLiteral("b");
+        window.showOnly(QStringLiteral("b"));
+        QVERIFY(window.m_talkers.isEmpty());
+        window.m_fullscreenId.clear();
+        window.showOnly(QString());
+
+        // Removed, or pointed at another camera.
+        QVERIFY(speak());
+        Config next = window.m_config;
+        next.cameras[0].host = QStringLiteral("127.0.0.2");
+        window.applyConfig(next);
+        QVERIFY(window.m_talkers.isEmpty());
+        QVERIFY(speak());
+        next.cameras.removeFirst();
+        window.applyConfig(next);
+        QVERIFY(window.m_talkers.isEmpty());
+
+        qputenv("PATH", path);
+        QVERIFY(QFile::remove(m_dir.filePath(QStringLiteral("ffmpeg"))));
+    }
+
+    /// Muted while the microphone is on, without touching the setting, and
+    /// the mute button brings the sound back for someone with headphones.
+    void theTileIsSilentWhileTheMicrophoneIsOn()
+    {
+        CameraConfig camera;
+        camera.id = QStringLiteral("m");
+        camera.muted = false;
+        leolink::VideoTile tile(camera, QStringLiteral("no"), true);
+        tile.setTalking(true, true);
+        QVERIFY(tile.silenced());
+        QVERIFY(tile.m_muteButton->isChecked());
+        QVERIFY(!tile.m_micOn->isHidden());   // and it says so
+        tile.setTalking(false);
+        QVERIFY(tile.m_micOn->isHidden());
+        QVERIFY(!tile.silenced());
+        QVERIFY(!tile.m_config.muted);
+
+        tile.setTalking(true, true);
+        tile.m_muteButton->click();
+        QVERIFY(!tile.silenced());
+        QVERIFY(tile.microphoneLive());
+        tile.setTalking(true, false);   // a sound file doesn't echo
+        QVERIFY(tile.m_micOn->isHidden());
+        QVERIFY(!tile.silenced());
     }
 };
 

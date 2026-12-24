@@ -2805,6 +2805,11 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
         <translation>Запись %1</translation>
     </message>
     <message>
+        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <source>Microphone on: speaking through %1</source>
+        <translation>Микрофон включён: вы говорите через %1</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="2759"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>После закрытия окна leolink продолжает работать в области уведомлений: камеры продолжают запись, а события по-прежнему до вас доходят.</translation>
@@ -4418,6 +4423,11 @@ Its password has been left in the configuration file.</source>
         <translation>Для передачи звука нужен ffmpeg, и запустить его не удалось.</translation>
     </message>
     <message>
+        <location filename="../src/TalkSession.cpp" line="126"/>
+        <source>No sound from the microphone. Is one connected and chosen in the system&apos;s sound settings?</source>
+        <translation>Нет звука с микрофона. Подключён ли он и выбран ли в настройках звука системы?</translation>
+    </message>
+    <message>
         <location filename="../src/TalkSession.cpp" line="278"/>
         <source>The camera rejected the user name or password.</source>
         <translation>Камера отклонила имя пользователя или пароль.</translation>
@@ -4524,6 +4534,11 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <translation>подключение через Baichuan…</translation>
     </message>
     <message>
+        <location filename="../src/VideoTile.cpp" line="438"/>
+        <source>MIC ON</source>
+        <translation>МИКРОФОН ВКЛ.</translation>
+    </message>
+    <message>
         <location filename="../src/VideoTile.cpp" line="689"/>
         <location filename="../src/VideoTile.cpp" line="1217"/>
         <source>custom stream</source>
@@ -4581,6 +4596,16 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
         <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 kbit/s</source>
         <translation>%1 кбит/с</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <source>Microphone</source>
+        <translation>Микрофон</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <source>Sound file…</source>
+        <translation>Звуковой файл…</translation>
     </message>
     <message>
         <location filename="../src/VideoTile.cpp" line="1274"/>

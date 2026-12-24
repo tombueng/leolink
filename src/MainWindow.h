@@ -78,7 +78,13 @@ private slots:
     /// The handbook shipped with this build, at `page` ("index.md", …).
     void showHandbook(const QString &page);
     void onRecordToggled(const QString &cameraId, bool recording);
-    void onTalkToggled(const QString &cameraId, bool talking);
+    void onTalkToggled(const QString &cameraId, bool talking, bool microphone);
+    /// Ends what is being said through a camera, if anything.
+    void stopTalking(const QString &cameraId);
+    /// Nothing is said through a camera whose button, which shows that the
+    /// microphone is on and turns it off, can't be seen.
+    void stopMicrophones(const QString &except = {});
+    void hideToTray();
     void onPtzRequested(const QString &cameraId, const QString &op);
 
 private:

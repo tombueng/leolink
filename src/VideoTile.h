@@ -83,7 +83,10 @@ public:
     /// Offers the buttons that turn the camera, and zoom it if it can. Hidden
     /// until the camera has said it has a motor.
     void setPtzAvailable(bool canMove, bool canZoom);
-    void setTalking(bool talking);
+    /// `microphone`: live, so the camera's own sound is silenced meanwhile.
+    void setTalking(bool talking, bool microphone = false);
+    /// Whether the microphone is live on this tile.
+    bool microphoneLive() const { return m_microphoneLive; }
 
     /// Full-screen presentation: the control strip leaves the layout and
     /// floats over the foot of the picture instead of sitting under it.
@@ -114,8 +117,8 @@ signals:
     void moveWindowRequested();
     /// The user pressed record on this tile.
     void recordToggled(const QString &cameraId, bool recording);
-    /// The user pressed the talk button.
-    void talkToggled(const QString &cameraId, bool talking);
+    /// The user pressed the talk button, and chose what to send if it starts.
+    void talkToggled(const QString &cameraId, bool talking, bool microphone);
     /// A PTZ button pressed or let go; see PtzPad::moveRequested.
     void ptzRequested(const QString &cameraId, const QString &op);
     /// A camera on the automatic transport has not shown one picture over
@@ -303,6 +306,11 @@ private:
     QToolButton *m_muteButton{nullptr};
     QToolButton *m_recordButton{nullptr};
     QToolButton *m_talkButton{nullptr};
+    QLabel *m_micOn{nullptr};   ///< beside it, while the microphone is live
+    void offerTalk();
+    bool silenced() const { return m_config.muted || m_hushed; }
+    bool m_microphoneLive{false};
+    bool m_hushed{false};   ///< silent while the microphone is live
     QToolButton *m_ptzButton{nullptr};
     class PtzPad *m_ptzPad{nullptr};
 
