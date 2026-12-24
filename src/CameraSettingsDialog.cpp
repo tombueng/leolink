@@ -1503,7 +1503,17 @@ void CameraSettingsDialog::onScanWifi()
 
 void CameraSettingsDialog::onJoinWifi()
 {
-    const QString ssid = m_wifiNetworks->currentText();
+    // A scanned network is listed with its signal, "name — strong (4/4)", and
+    // keeps its bare name beside the label: that is what the camera wants.
+    // Text that is not the label of the entry picked was typed (a hidden
+    // network), and is sent as it is.
+    QString ssid = m_wifiNetworks->currentText();
+    const int picked = m_wifiNetworks->currentIndex();
+    if (picked >= 0 && m_wifiNetworks->itemText(picked) == m_wifiNetworks->currentText()) {
+        const QString name = m_wifiNetworks->itemData(picked).toString();
+        if (!name.isEmpty())
+            ssid = name;
+    }
     if (ssid.isEmpty())
         return;
 
