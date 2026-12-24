@@ -57,6 +57,7 @@ PlaybackBrowser::PlaybackBrowser(const CameraConfig &camera, QWidget *parent)
 
     // ── results ─────────────────────────────────────────────────────────────
     m_table = new QTableWidget(this);
+    m_table->setTabKeyNavigation(false);   // Tab goes on to the next widget, not the next cell
     m_table->setColumnCount(4);
     m_table->setHorizontalHeaderLabels(
         {tr("Start"), tr("Length"), tr("Size"), tr("File")});
