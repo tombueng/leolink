@@ -1095,8 +1095,25 @@ void CameraSettingsDialog::onChangePassword()
 void CameraSettingsDialog::storeOwnPassword(const QString &password)
 {
     Log::addSecret(password);
+
+    // The entry as the file has it. Its Host or User may have been changed in
+    // the Cameras list, not saved yet: then the file and the keyring hold the
+    // other camera's entry, and this password is not for it. Written there, the
+    // next start signed in to the first camera with the second one's password.
+    Config onDisk = Config::load();
+    CameraConfig *stored = nullptr;
+    for (CameraConfig &c : onDisk.cameras) {
+        if (c.id == m_camera.id)
+            stored = &c;
+    }
+    const bool elsewhere = stored && (stored->host != m_camera.host || stored->user != m_camera.user);
+
     if (m_camera.passwordSource == QLatin1String("command")) {
         // Nothing here to change; the user was told so before it was sent.
+    } else if (m_camera.passwordSource == QLatin1String("keyring") && elsewhere) {
+        // Waits beside the entry, as a password typed for the keyring does,
+        // and goes into the keyring when the Cameras list is saved.
+        m_camera.password = password;
     } else if (m_camera.passwordSource == QLatin1String("keyring")) {
         QString error;
         if (Keyring::write(Keyring::keyForCamera(m_camera.id), password, &error)) {
@@ -1126,14 +1143,18 @@ void CameraSettingsDialog::storeOwnPassword(const QString &password)
     // locked out — exactly what changing it was meant to avoid. Only this
     // camera's credentials are written; anything else edited in the outer
     // dialog is left to its own Save or Cancel.
-    Config onDisk = Config::load();
-    for (CameraConfig &stored : onDisk.cameras) {
-        if (stored.id != m_camera.id)
-            continue;
-        stored.password = m_camera.password;
-        stored.passwordSource = m_camera.passwordSource;
+    if (stored && !elsewhere) {
+        stored->password = m_camera.password;
+        stored->passwordSource = m_camera.passwordSource;
         onDisk.save();
-        break;
+    } else if (elsewhere) {
+        QMessageBox::information(
+            this, tr("The new password is not saved yet"),
+            tr("This entry is saved for %1, and the new password is for %2. It "
+               "is kept when the Cameras list is saved; if that is cancelled, "
+               "%2 will want the new password next time.")
+                .arg(stored->user + QLatin1Char('@') + stored->host,
+                     m_camera.user + QLatin1Char('@') + m_camera.host));
     }
 
     // This dialog's own next login, too. Its session goes with it, which is

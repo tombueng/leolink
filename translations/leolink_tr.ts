@@ -812,6 +812,16 @@ It has been kept in the configuration file instead.</source>
 Bunun yerine yapılandırma dosyasında tutuldu.</translation>
     </message>
     <message>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1151"/>
+        <source>The new password is not saved yet</source>
+        <translation>Yeni parola henüz kaydedilmedi</translation>
+    </message>
+    <message>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
+        <source>This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.</source>
+        <translation>Bu kayıt %1 için kaydedilmiş, yeni parola ise %2 için. Kamera listesi kaydedildiğinde saklanır; iptal edilirse %2 bir dahaki sefere yeni parolayı ister.</translation>
+    </message>
+    <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="1164"/>
         <source>Cannot delete this account</source>
         <translation>Bu hesap silinemez</translation>

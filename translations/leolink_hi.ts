@@ -812,6 +812,16 @@ It has been kept in the configuration file instead.</source>
 उसे इसके बजाय सेटिंग फ़ाइल में रखा गया है।</translation>
     </message>
     <message>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1151"/>
+        <source>The new password is not saved yet</source>
+        <translation>नया पासवर्ड अभी सहेजा नहीं गया है</translation>
+    </message>
+    <message>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
+        <source>This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.</source>
+        <translation>यह प्रविष्टि %1 के लिए सहेजी गई है, और नया पासवर्ड %2 के लिए है। कैमरों की सूची सहेजने पर यह रखा जाएगा; उसे रद्द करने पर %2 अगली बार नया पासवर्ड माँगेगा।</translation>
+    </message>
+    <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="1164"/>
         <source>Cannot delete this account</source>
         <translation>यह खाता मिटाया नहीं जा सकता</translation>
