@@ -123,6 +123,9 @@ QString CameraConfig::secret() const
             Log::addSecret(value);
         return value;
     };
+    // Whoever asks for the password is about to connect to the host: from
+    // then on it may be in the log, and if it is outside it must not be.
+    Log::addHost(host);
 
     // A password typed for the keyring waits here until the Cameras dialog is
     // saved, and only then moves into the keyring and out of this field. Until

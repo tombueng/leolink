@@ -81,6 +81,12 @@ public:
     static void addSecret(const QString &secret);
     static void clearSecrets();
 
+    /// A camera's, broker's or server's host. If it is outside the user's
+    /// network (see maskHost()) it is hidden wherever it appears, as a name
+    /// as well as an address. Addresses written as numbers are hidden by
+    /// pattern too, registered or not.
+    static void addHost(const QString &host);
+
     /// A fixed fact about this machine, shown at the top of the report:
     /// OpenGL renderer, mpv version, the decoder actually in use.
     static void setFact(const QString &key, const QString &value);
@@ -98,7 +104,9 @@ public:
     QStringList recent() const;
 
     /// Hides a host that is reachable from outside the user's network, and
-    /// leaves a private address alone. Used wherever a host reaches the log.
+    /// leaves an inside one alone: loopback, the private IPv4 ranges, IPv4 and
+    /// IPv6 link-local, IPv6 unique-local, and names ending in .local or
+    /// .home.arpa. Everything else, a bare name included, is hidden.
     static QString maskHost(const QString &host);
 
     static QString logPath();

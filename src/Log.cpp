@@ -49,6 +49,7 @@ struct State {
     QFile file;
     QStringList ring;
     QStringList secrets;
+    QStringList hosts;          ///< registered hosts that are outside
     QMap<QString, QString> facts;
     bool started = false;
 };
@@ -83,16 +84,30 @@ QString directory()
 
 QString Log::maskHost(const QString &host)
 {
-    const QHostAddress address(host);
-    if (!address.isNull() &&
-        (address.isLoopback() || address.isLinkLocal() ||
-         address.isInSubnet(QHostAddress(QStringLiteral("10.0.0.0")), 8) ||
-         address.isInSubnet(QHostAddress(QStringLiteral("172.16.0.0")), 12) ||
-         address.isInSubnet(QHostAddress(QStringLiteral("192.168.0.0")), 16))) {
-        return host;
+    QString bare = host;
+    if (bare.startsWith(QLatin1Char('[')) && bare.endsWith(QLatin1Char(']')))
+        bare = bare.mid(1, bare.size() - 2);
+    QHostAddress address(bare);
+    // ::ffff:192.168.1.10 is the IPv4 address it carries.
+    bool mapped = false;
+    const quint32 v4 = address.toIPv4Address(&mapped);
+    if (mapped)
+        address = QHostAddress(v4);
+    if (!address.isNull()) {
+        // Unspecified (0.0.0.0, ::), multicast and broadcast name no one: they
+        // appear as what a socket listens on, or where a search is sent.
+        const bool inside =
+            address.isLoopback() || address.isLinkLocal() || address.isUniqueLocalUnicast() ||
+            address.isMulticast() || address.isBroadcast() ||
+            address == QHostAddress(QHostAddress::AnyIPv4) || address == QHostAddress(QHostAddress::AnyIPv6) ||
+            address.isInSubnet(QHostAddress(QStringLiteral("10.0.0.0")), 8) ||
+            address.isInSubnet(QHostAddress(QStringLiteral("172.16.0.0")), 12) ||
+            address.isInSubnet(QHostAddress(QStringLiteral("192.168.0.0")), 16);
+        return inside ? host : QStringLiteral("«remote host»");
     }
-    if (host.endsWith(QLatin1String(".local")) ||
-        host.compare(QLatin1String("localhost"), Qt::CaseInsensitive) == 0) {
+    const QString name = bare.toLower();
+    if (name == QLatin1String("localhost") || name.endsWith(QLatin1String(".local")) ||
+        name.endsWith(QLatin1String(".home.arpa"))) {
         return host;
     }
     return QStringLiteral("«remote host»");
@@ -268,6 +283,19 @@ void Log::addSecret(const QString &secret)
         state().secrets.append(secret);
 }
 
+void Log::addHost(const QString &host)
+{
+    QString bare = host.trimmed();
+    if (bare.startsWith(QLatin1Char('[')) && bare.endsWith(QLatin1Char(']')))
+        bare = bare.mid(1, bare.size() - 2);
+    // Three characters would match ordinary words, as for secrets.
+    if (bare.size() < 4 || maskHost(bare) == bare)
+        return;
+    QMutexLocker locker(&state().mutex);
+    if (!state().hosts.contains(bare, Qt::CaseInsensitive))
+        state().hosts.append(bare);
+}
+
 void Log::clearSecrets()
 {
     QMutexLocker locker(&state().mutex);
@@ -357,6 +385,51 @@ QString Log::redact(QString text) const
     static const QRegularExpression urlCredentials(
         QStringLiteral("(?i)\\b([a-z][a-z0-9+.-]*://)([^:/@\\s]+):([^@/\\s]+)@"));
     text.replace(urlCredentials, QStringLiteral("\\1\\2:«hidden»@"));
+
+    // Addresses outside the user's network. The handbook promises that a
+    // report can be handed on, and an address with a camera behind it says
+    // where somebody lives. Inside ones stay: they are usually the clue.
+    for (const QString &host : std::as_const(state().hosts))
+        text.replace(host, QStringLiteral("«remote host»"), Qt::CaseInsensitive);
+    const auto masked = [](QString text, const QRegularExpression &pattern, bool needsColons) {
+        QString out;
+        qsizetype from = 0;
+        for (auto it = pattern.globalMatch(text); it.hasNext();) {
+            const QRegularExpressionMatch m = it.next();
+            const QString found = m.captured(1);
+            if (needsColons && found.count(QLatin1Char(':')) < 2)
+                continue;
+            if (QHostAddress(found).isNull())
+                continue;   // a time, a version, a MAC address
+            out += QStringView(text).mid(from, m.capturedStart(1) - from);
+            out += Log::maskHost(found);
+            from = m.capturedEnd(1);
+        }
+        if (from == 0)
+            return text;
+        out += QStringView(text).mid(from);
+        return out;
+    };
+    // The host part of any URL, a name as well as an address.
+    static const QRegularExpression urlHost(QStringLiteral(
+        "(?i)\\b[a-z][a-z0-9+.-]*://(?:[^/@\\s]*@)?([a-z0-9-]+(?:\\.[a-z0-9-]+)+|\\[[0-9a-f:.]+\\])"));
+    for (auto it = urlHost.globalMatch(text); it.hasNext();) {
+        const QRegularExpressionMatch m = it.next();
+        const QString found = m.captured(1);
+        const QString hidden = maskHost(found);
+        if (hidden != found && QHostAddress(found).isNull()) {
+            // A name: everywhere it appears, in this line and in later ones.
+            text.replace(found, hidden, Qt::CaseInsensitive);
+            if (!state().hosts.contains(found, Qt::CaseInsensitive))
+                state().hosts.append(found);
+        }
+    }
+    static const QRegularExpression ipv4(QStringLiteral(
+        "(?<![\\w.])(\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3})(?!\\w|\\.\\d)"));
+    static const QRegularExpression ipv6(QStringLiteral(
+        "(?<![\\w:.])((?:[0-9A-Fa-f]{0,4}:){2,7}(?:\\d{1,3}(?:\\.\\d{1,3}){3}|[0-9A-Fa-f]{1,4})?)(?![\\w:])"));
+    text = masked(text, ipv6, true);
+    text = masked(text, ipv4, false);
 
     return text;
 }

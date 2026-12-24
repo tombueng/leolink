@@ -557,9 +557,13 @@ whether ffmpeg is installed. That last group answers most reports on its own.
 
 **It is safe to share.** Passwords, session tokens and public addresses are
 removed before anything reaches the file — not on the way out, but at the point
-of writing, so a log that was never meant to be sent is clean too. Addresses
-inside your own network are kept: they identify nothing outside the house and
-are usually the first clue.
+of writing, so a log that was never meant to be sent is clean too. That covers
+addresses written as numbers, IPv4 and IPv6, and the names of cameras, brokers
+and web addresses outside your network. Addresses inside your own network are
+kept: the private IPv4 ranges, IPv6 unique-local and link-local addresses, and
+names ending in `.local` or `.home.arpa`. They identify nothing outside the
+house and are usually the first clue. Any other name, a bare one such as
+`camera` included, is hidden.
 
 The log lives at `~/.local/share/leolink/leolink.log`, rotated at 2 MB (8 MB
 with detailed logging on), one previous file kept. If the window can't be used,
