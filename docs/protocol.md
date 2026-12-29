@@ -753,6 +753,34 @@ The keep-alive also keeps that session from being dropped as idle, which an
 E1 Pro otherwise does within a minute. A camera reached only over Baichuan
 costs two sessions in all: that one, and the video.
 
+### Recordings on the card
+
+Seen on an E1 and an E1 Pro, neither of which has a web server. The message
+numbers and the XML are reolink_aio's. Times are the camera's own, written as
+`<startTime><year>…</year><month>…</month><day>…</day><hour>…</hour><minute>…</minute><second>…</second></startTime>`.
+
+- **142**, `<DayRecords version="1.1">` with `startTime`, `endTime` (within one
+  month) and `<DayRecordList><DayRecord><index>0</index><channelId>0</channelId></DayRecord></DayRecordList>`:
+  the days with recordings, as `<dayType><index>`, **counted from 0**.
+- **14** opens a search, `<FileInfoList version="1.1"><FileInfo>` with `channelId`,
+  `searchAITrack` 1, `logicChnBitmap` 255, `streamType` (`mainStream` or
+  `subStream`), `recordType` (a list of kinds), `startTime` and `endTime`, within
+  one day. It answers with a `handle`. **15** with that handle gets the next 40
+  recordings, an empty list being the end, and **16** closes the search. An E1
+  Zoom refuses message 14 with 400; it has the HTTP API for this.
+- Each recording has `Id` (its path on the card), `streamType`, `sizeL` and
+  `sizeH`, `startTime` and `endTime`. One whose two times are the same is listed,
+  but nothing is sent of it.
+- **143** sends what was recorded between two times: `logicChnBitmap` 255,
+  `channelId`, `supportSub` (1 for the sub stream), `streamType`, `startTime`,
+  `endTime`, in the same two elements. The first answer has the size in bytes;
+  then come messages of the same number carrying the BcMedia container exactly as
+  live video does, several times faster than it was filmed; then an empty one
+  with **status 300**, which is the end. Anything else that ends it means that a
+  part is missing. Sound is `05wb`: AAC with ADTS headers, 1024 samples each at
+  16 kHz, without a time of its own. Counted from the first picture, it stays
+  with the pictures to within a tenth of a second.
+
 ### PTZ
 
 ```xml

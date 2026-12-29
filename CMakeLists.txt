@@ -83,6 +83,7 @@ set(LEOLINK_SOURCES
     src/BaichuanLink.cpp      src/BaichuanLink.h
     src/CommandLink.h
     src/HttpApiLink.cpp       src/HttpApiLink.h
+    src/BaichuanRecording.cpp src/BaichuanRecording.h
     src/BaichuanStream.cpp    src/BaichuanStream.h
     src/CameraProbe.cpp       src/CameraProbe.h
     src/Keyring.cpp           src/Keyring.h

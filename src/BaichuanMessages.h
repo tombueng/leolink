@@ -1,6 +1,8 @@
 // Baichuan's message numbers, in one list.
 #pragma once
 
+#include <QDateTime>
+#include <QString>
 #include <QtGlobal>
 
 /// Every message leolink sends or reads, by the number in its header. Get and
@@ -18,6 +20,9 @@ namespace leolink::baichuan {
 constexpr quint32 kLogin = 1;
 constexpr quint32 kLogout = 2;
 constexpr quint32 kVideo = 3;
+constexpr quint32 kFilesOpen = 14;
+constexpr quint32 kFilesNext = 15;
+constexpr quint32 kFilesClose = 16;
 constexpr quint32 kPtzControl = 18;
 constexpr quint32 kPtzGoToPreset = 19;
 constexpr quint32 kReboot = 23;
@@ -51,6 +56,8 @@ constexpr quint32 kSetTime = 105;
 constexpr quint32 kUid = 114;
 constexpr quint32 kWifiSignal = 115;
 constexpr quint32 kWifi = 116;
+constexpr quint32 kRecordingDays = 142;
+constexpr quint32 kRecording = 143;
 constexpr quint32 kStreamInfo = 146;
 constexpr quint32 kPtzPresets = 190;
 constexpr quint32 kGetLed = 208;
@@ -68,5 +75,8 @@ constexpr quint32 kSetAi = 300;
 
 /// Byte 12 of a header about the camera's push messages rather than a channel.
 constexpr quint8 kPushChannel = 251;
+
+/// A moment as the XML has it: `<startTime>` with a `<year>`, a `<month>` …
+QString timeXml(const QString &name, const QDateTime &when);
 
 } // namespace leolink::baichuan

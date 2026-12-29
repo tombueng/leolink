@@ -19,6 +19,7 @@
 
 #include "BaichuanApi.h"
 #include "BaichuanLink.h"
+#include "BaichuanRecording.h"
 #include "HttpApiLink.h"
 #include "Firmware.h"
 #include "Log.h"
@@ -1055,6 +1056,10 @@ void ReolinkClient::openRecording(const QString &command, const Recording &recor
 void ReolinkClient::findPlaybackUrl(
     const Recording &recording, const std::function<void(const QUrl &, const QString &)> &done)
 {
+    if (route(Feature::CardRecordings, m_camera.caps) == Protocol::Baichuan) {
+        done({}, {});
+        return;
+    }
     openRecording(QStringLiteral("Playback"), recording,
                   [this, recording, done](QNetworkReply *reply, int status, const QString &error) {
         if (reply) {
@@ -1070,6 +1075,10 @@ void ReolinkClient::findPlaybackUrl(
 
 void ReolinkClient::download(const Recording &recording, const OpenedRecording &done)
 {
+    if (route(Feature::CardRecordings, m_camera.caps) == Protocol::Baichuan) {
+        done(new BaichuanRecording(m_camera, m_camera.secret(), recording), 200, {});
+        return;
+    }
     openRecording(QStringLiteral("Download"), recording, done);
 }
 

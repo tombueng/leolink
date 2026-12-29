@@ -22,8 +22,8 @@ namespace leolink {
 /// to write. The cost is about six per cent in overhead, which on a sub stream
 /// is nothing next to a delay that never recovers.
 ///
-/// Not a general muxer: one video track, no audio, no B-frames — which is what
-/// these cameras send.
+/// Not a general muxer: one video track, AAC sound beside it if asked for, no
+/// B-frames — which is what these cameras send.
 class TsMuxer {
 public:
     /// `codec` is what the camera called it: "H264" or "H265".
@@ -32,6 +32,10 @@ public:
     /// What the camera says it is sending, once it has said. Takes effect with
     /// the next tables, which go out with every key frame.
     void setCodec(const QString &codec);
+
+    /// Whether there is sound too. To be said before the first tables.
+    void setAudio(bool audio) { m_audio = audio; }
+    bool hasAudio() const { return m_audio; }
 
     /// The tables a player needs before it can make sense of anything. Sent
     /// again with every key frame, and again for each player that connects, so
@@ -42,7 +46,14 @@ public:
     /// stream; `keyFrame` decides whether a player may start here.
     QByteArray frame(const QByteArray &annexB, bool keyFrame, qint64 ptsUs);
 
+    /// Sound, as ADTS frames. Only with setAudio().
+    QByteArray audio(const QByteArray &adts, qint64 ptsUs);
+
 private:
+    /// A PES packet with this time, cut into transport packets.
+    void appendPes(QByteArray &out, int pid, quint8 streamId, const QByteArray &data,
+                   qint64 ptsUs, bool wantPcr);
+
     /// One 188-byte packet, appended to `out`. `consumed` reports how much of
     /// `payload` went in, which varies with how much room the adaptation field
     /// took. A view, so a frame is cut into packets without copying what is
@@ -58,6 +69,8 @@ private:
     quint8 m_patCounter{0};
     quint8 m_pmtCounter{0};
     quint8 m_videoCounter{0};
+    quint8 m_audioCounter{0};
+    bool m_audio{false};
 };
 
 } // namespace leolink

@@ -328,7 +328,8 @@ One window for what was recorded, wherever it is stored:
 - **This computer** — the round-the-clock archive, and the recordings of single
   events where the archive has nothing.
 - **The camera's SD card** — what the camera recorded on its own, from either
-  of its streams. This needs a camera whose web server is on.
+  of its streams. Asked for through the camera's web server or, where it has
+  none, over Baichuan.
 
 Days with recordings are bold and underlined in the calendar. The chosen day is
 a list and a timeline, footage filled in and gaps left empty. Click or drag on
@@ -343,9 +344,11 @@ what was seen during each recording. The two arrows go to the next and the
 previous event that there is footage of, from three seconds before it.
 **Events** narrows all of this down to one sort: only people, for instance.
 
-**Download…** saves a recording from the card as the camera wrote it. A Video
-Doorbell can only send a recording whole, so there leolink fetches it first and
-then plays it. It keeps one such copy at a time, and none once the window is
+**Download…** saves a recording from the card as the camera wrote it. Without a
+web server, the camera sends the pictures and sound rather than its file, and
+leolink saves them as an MPEG transport stream (`.ts`), nothing re-encoded. Such
+a camera, and a Video Doorbell, can only send a recording whole, so there leolink
+fetches it first and then plays it. It keeps one such copy at a time, and none once the window is
 closed. A download goes on while you look at another day or camera.
 
 To save only a part, go to where it is to start and press **Clip begins here**

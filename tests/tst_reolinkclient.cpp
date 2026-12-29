@@ -684,8 +684,8 @@ private slots:
         QVERIFY(!failed.first().first().toString().isEmpty());
     }
 
-    /// What no protocol on the camera carries — the SD card, on one without a
-    /// web server — is turned down without asking anyone, and like any other
+    /// What no protocol on the camera carries — the SD card, on one with
+    /// RTSP alone — is turned down without asking anyone, and like any other
     /// answer: after the request has returned, not inside it.
     void nothingCarriesItIsTold()
     {
@@ -693,7 +693,6 @@ private slots:
         camera.host = QStringLiteral("127.0.0.1");
         camera.caps.known = true;
         camera.caps.rtsp = true;
-        camera.caps.baichuan = true;
         connectTo(camera);
         QStringList failed;
         m_client->searchRecordings(QDateTime::currentDateTime().addDays(-1),

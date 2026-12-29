@@ -347,7 +347,7 @@ otherwise.
 | Motion and sound detected here | | ✓ | ✓ | | motion ² |
 | Recording to disk, pre-roll, round the clock | | ✓ | ✓ | | ✓ ² |
 | Turning and zooming the camera | ✓ | | | | when there is no web server |
-| Recordings on the SD card: search, play, download | ✓ | | | | — |
+| Recordings on the SD card: search, play, download | ✓ | | | | when there is no web server |
 | Wi-Fi strength on the tile | ✓ | | | | — |
 | Firmware update, downloaded by the camera | ✓ | | | | — |
 | Firmware update from a .pak file ³ | | | | | ✓ |
@@ -456,7 +456,7 @@ one: traffic footage changed 6.3% of watched pixels on average, a static camera
 with room to spare.
 
 **Recordings on the SD card** were found, played and fetched on an E1 Zoom and a
-Video Doorbell. Not yet verified, because no camera here can: **mobile data** (none
+Video Doorbell, and over Baichuan on an E1 and an E1 Pro. Not yet verified, because no camera here can: **mobile data** (none
 has a modem). It is implemented from the documented protocol and reports what the
 camera actually said rather than guessing, so a first run on real hardware should
 show plainly where reality differs. **P2P** is not implemented: only
