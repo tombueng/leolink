@@ -1657,6 +1657,27 @@ STRINGS: dict[str, str] = {
         "Il portachiavi non l'ha restituita",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "«%1» deve tenere la password nel file di configurazione, ma il portachiavi non l'ha restituita: %2\n\nDigita di nuovo la password.",
+    # ── what the camera recognised ──
+    "Person":
+        "Persona",
+    "Vehicle":
+        "Veicolo",
+    "Animal":
+        "Animale",
+    "Face":
+        "Volto",
+    "Package":
+        "Pacco",
+    "Visitor":
+        "Visitatore",
+    "Detected: %1":
+        "Rilevato: %1",
+    "%o what was recognised":
+        "%o ciò che è stato riconosciuto",
+    "Act again when the camera recognises something more":
+        "Agire di nuovo quando la telecamera riconosce altro",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Una telecamera segnala spesso prima il movimento e un attimo dopo una persona, un veicolo o un animale. Con questa opzione le azioni qui sopra vengono eseguite di nuovo ogni volta che viene riconosciuto altro, con %o compilato.",
 }
 
 

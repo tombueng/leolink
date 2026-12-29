@@ -50,7 +50,9 @@ camera and no vendor software is involved. See
   recording — the recorder is only how it is reached.
 - **Fits the desktop**: follows the system light/dark palette, tray icon,
   hideable menu bar and window decoration for wall displays.
-- **Recordings on the camera's SD card**: search by period, play, download.
+- **Watching recordings**, leolink's own and those on a camera's SD card: a
+  calendar, a timeline of the day, skipping, speed from ¼ to 16×, saving a part; download from
+  the card.
 - **Any RTSP source**, not only Reolink — the custom-URL transport takes
   anything libmpv can open.
 - **Four ways to get the picture**: RTSP, HTTP-FLV, the camera's own Baichuan
@@ -270,6 +272,7 @@ line, and is pruned to 90 days on start.
 | `Ctrl+S` | snapshot every camera |
 | `Ctrl+R` | start/stop recording every camera |
 | `Ctrl+L` | event log |
+| `Ctrl+P` | recordings |
 | `Ctrl+D` | diagnostics |
 | `F1` | the handbook, the copy that came with this version |
 | `F11` | full screen — the whole grid, every bar hidden |
@@ -338,6 +341,7 @@ otherwise.
 | About page: model, hardware, firmware, serial | ✓ | | | | ✓ |
 | Still for drawing the detection area | ✓ | | | | — |
 | Motion alerts from the camera | | | | ✓ | when there is no ONVIF |
+| What the camera recognised: person, vehicle, animal … | | | | ✓ | when there is no ONVIF |
 | Motion and sound detected here | | ✓ | ✓ | | motion ² |
 | Recording to disk, pre-roll, round the clock | | ✓ | ✓ | | ✓ ² |
 | Turning and zooming the camera | ✓ | | | | when there is no web server |
@@ -449,11 +453,11 @@ one: traffic footage changed 6.3% of watched pixels on average, a static camera
 0.00% with a peak of 0.03%. The default threshold of 15‰ sits between the two
 with room to spare.
 
-Not yet verified, because the test camera cannot: **playback from the SD card**
-(none fitted, so every search answers -17) and **mobile data** (no camera with
-a modem). Both are implemented from the documented protocol and report what
-the camera actually said rather than guessing, so a first run on real hardware
-should show plainly where reality differs. **P2P** is not implemented: only
+**Recordings on the SD card** were found, played and fetched on an E1 Zoom and a
+Video Doorbell. Not yet verified, because no camera here can: **mobile data** (none
+has a modem). It is implemented from the documented protocol and reports what the
+camera actually said rather than guessing, so a first run on real hardware should
+show plainly where reality differs. **P2P** is not implemented: only
 the first lookup step exists, as a command-line probe, and it has never met a
 P2P-capable camera, so leolink cannot reach a camera by its UID.
 

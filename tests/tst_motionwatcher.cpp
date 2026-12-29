@@ -403,6 +403,107 @@ private slots:
         m_watcher.reset();
     }
 
+    /// What the camera recognised is passed on in one vocabulary, whether it
+    /// comes with the motion or after it; and motion that becomes a person,
+    /// and then only a person, is one motion.
+    void baichuanSaysWhatItRecognised()
+    {
+        FakeCamera fake(QStringLiteral("admin"), kPassword);
+        fake.alarmsOnSubscribe = {
+            alarm(QStringLiteral("none"), QStringLiteral("none")),
+            alarm(QStringLiteral("MD"), QStringLiteral("none")),
+            alarm(QStringLiteral("MD"), QStringLiteral("people")),
+            alarm(QStringLiteral("MD"), QStringLiteral("people")),
+            alarm(QStringLiteral("none"), QStringLiteral("people,dog_cat")),
+            alarm(QStringLiteral("none"), QStringLiteral("dog_cat")),
+            alarm(QStringLiteral("none"), QStringLiteral("none")),
+            alarm(QStringLiteral("none"), QStringLiteral("vehicle")),
+        };
+        fake.begin();
+        CameraConfig c = camera();
+        c.host = QStringLiteral("127.0.0.1");
+        c.baichuanPort = fake.port();
+        c.caps.known = true;
+        c.caps.baichuan = true;
+
+        m_watcher = std::make_unique<MotionWatcher>();
+        QStringList said;
+        connect(m_watcher.get(), &MotionWatcher::motionChanged, this,
+                [&said](const QString &, bool on) { said << (on ? QStringLiteral("on") : QStringLiteral("off")); });
+        connect(m_watcher.get(), &MotionWatcher::recognised, this,
+                [&said](const QString &, const QStringList &kinds) { said << kinds.join(QLatin1Char('+')); });
+        m_watcher->watch(c);
+        const QStringList expected{QStringLiteral("off"), QStringLiteral("on"), QStringLiteral("person"),
+                                   QStringLiteral("person+animal"), QStringLiteral("off"),
+                                   QStringLiteral("vehicle"), QStringLiteral("on")};
+        QTRY_COMPARE(said, expected);
+        m_watcher->stop();
+        QCOMPARE(said.last(), QStringLiteral("off"));
+        m_watcher.reset();
+    }
+
+    /// Two things named in one alarm are said at once, before the motion they
+    /// belong to, and again after the session was lost in the middle.
+    void kindsOfOneMessageAreSaidTogether()
+    {
+        FakeCamera fake(QStringLiteral("admin"), kPassword);
+        fake.alarmsOnSubscribe = {alarm(QStringLiteral("MD"), QStringLiteral("people,vehicle"))};
+        fake.dropAfterAlarms = true;
+        fake.begin();
+        CameraConfig c = camera();
+        c.host = QStringLiteral("127.0.0.1");
+        c.baichuanPort = fake.port();
+        c.caps.known = true;
+        c.caps.baichuan = true;
+
+        m_watcher = std::make_unique<MotionWatcher>();
+        QStringList said;
+        connect(m_watcher.get(), &MotionWatcher::motionChanged, this,
+                [&said](const QString &, bool on) { said << (on ? QStringLiteral("on") : QStringLiteral("off")); });
+        connect(m_watcher.get(), &MotionWatcher::recognised, this,
+                [&said](const QString &, const QStringList &kinds) { said << kinds.join(QLatin1Char('+')); });
+        m_watcher->watch(c);
+        const QStringList once{QStringLiteral("person+vehicle"), QStringLiteral("on"), QStringLiteral("off")};
+        // The first retry is two seconds after the loss.
+        QTRY_VERIFY_WITH_TIMEOUT(said.size() >= 5, 10000);
+        QCOMPARE(said.mid(0, 5), once + once.mid(0, 2));
+        m_watcher->stop();
+        m_watcher.reset();
+    }
+
+    /// The same over ONVIF, where they are messages in one reply. Motion that
+    /// began and ended between two polls is still heard of.
+    void oneOnvifReplyIsOneMessage()
+    {
+        const QString people = QStringLiteral("tns1:RuleEngine/MyRuleDetector/PeopleDetect");
+        m_polls = {pullReply({notification(kMotion, QStringLiteral("IsMotion"), true, QStringLiteral("000")),
+                              notification(people, QStringLiteral("State"), true, QStringLiteral("000")),
+                              notification(people, QStringLiteral("State"), false, QStringLiteral("000")),
+                              notification(kMotion, QStringLiteral("IsMotion"), false, QStringLiteral("000"))})};
+        QStringList said;
+        std::unique_ptr<QSignalSpy> spy(watch({camera(QStringLiteral("door"), 0)}));
+        connect(m_watcher.get(), &MotionWatcher::recognised, this,
+                [&](const QString &, const QStringList &kinds) {
+                    said << kinds.join(QLatin1Char('+')) + QString::number(spy->size());
+                });
+        QTRY_COMPARE_WITH_TIMEOUT(states(*spy), (QStringList{QStringLiteral("door:on"), QStringLiteral("door:off")}), 5000);
+        QCOMPARE(said, QStringList{QStringLiteral("person0")});   // before the motion
+    }
+
+    /// ONVIF names each kind in its topic, and a recorder names the channel.
+    void onvifSaysWhatItRecognised()
+    {
+        const QString people = QStringLiteral("tns1:RuleEngine/MyRuleDetector/PeopleDetect");
+        m_polls = {pullReply({notification(kMotion, QStringLiteral("IsMotion"), true, QStringLiteral("VideoSource_2"))}),
+                   pullReply({notification(people, QStringLiteral("State"), true, QStringLiteral("VideoSource_2"))})};
+        QStringList said;
+        std::unique_ptr<QSignalSpy> spy(watch({camera(QStringLiteral("door"), 0), camera(QStringLiteral("yard"), 2)}));
+        connect(m_watcher.get(), &MotionWatcher::recognised, this,
+                [&said](const QString &id, const QStringList &kinds) { said << id + QLatin1Char(':') + kinds.join(QLatin1Char('+')); });
+        QTRY_COMPARE_WITH_TIMEOUT(said, QStringList{QStringLiteral("yard:person")}, 5000);
+        QCOMPARE(states(*spy), QStringList{QStringLiteral("yard:on")});
+    }
+
     /// Stopped in the middle of motion — the camera removed, switched off, or
     /// watched afresh after a change. The motion was never heard to end, so
     /// its recording, badge and actions stayed on with nobody left to end

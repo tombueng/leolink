@@ -517,38 +517,10 @@ void VideoTile::createPlayer()
         m_lowLatency ? QStringLiteral("0.3") : QStringLiteral("1.0"));
     set("rtsp-transport", QStringLiteral("tcp"));   // UDP loses packets
 
-    // ── surviving a damaged stream ──────────────────────────────────────────
-    // Cameras on marginal Wi-Fi, or squeezed into too low a bitrate, emit
-    // H.264 with broken slice headers and missing packets. Left alone the
-    // decoder gives up on those frames and the picture fills with green
-    // blocks or freezes.
-    //
-    // enable_er lets the decoder carry on through damaged frames, and ec
-    // conceals what is missing by borrowing from neighbours instead of
-    // showing raw garbage. Measured against a genuinely broken stream from
-    // this camera: 74 visible decode errors in 35 seconds without them,
-    // 2 with. That is the difference between unusable and watchable.
-    set("vd-lavc-o", QStringLiteral("enable_er=1,ec=favor_inter+deblock"));
-    // If hardware decoding keeps failing, fall back to software rather than
-    // showing nothing — slower is better than blank.
-    //
-    // Not 3, which was the first value here and far too eager. An RTSP stream
-    // is joined mid-picture: the first packets are predicted frames whose
-    // reference has already gone past, and a hardware decoder errors on every
-    // one of them. Three was reached before the first key frame arrived, so
-    // hardware decoding was abandoned on every single start and the whole
-    // stream ran in software — quietly, since the fallback is the decoder
-    // working as designed. Twenty is past the opening burst and still well
-    // short of what a genuinely broken driver produces.
-    set("hwdec-software-fallback", QStringLiteral("20"));
+    m_surface->setCommonOptions(m_hwdec);
     // Never drop frames to catch up: on a camera every frame may be the one
     // that matters, and there is no "later" to catch up to.
     set("framedrop", QStringLiteral("no"));
-
-    // Named explicitly rather than left to mpv. Measured on this hardware:
-    // mpv chose vulkan-copy while rendering through OpenGL, and the picture
-    // came out solid green. Keeping decode and rendering on one API fixes it.
-    set("hwdec", m_hwdec.isEmpty() ? QStringLiteral("vaapi,nvdec,no") : m_hwdec);
 
     if (m_config.effectiveTransport() == QLatin1String("baichuan")) {
         // The relay wraps the camera's pictures in MPEG-TS, so the stream says
@@ -564,23 +536,8 @@ void VideoTile::createPlayer()
         set("demuxer-lavf-format", QString());
     }
 
-    set("keep-open", QStringLiteral("no"));
-    set("idle", QStringLiteral("yes"));
-    set("osc", QStringLiteral("no"));
-    // mpv loads its bundled Lua scripts by default, including the one that
-    // hands unknown URLs to youtube-dl. A camera viewer has no use for any of
-    // them, and one fewer thing between the network and the decoder is worth
-    // having.
-    set("load-scripts", QStringLiteral("no"));
-    set("input-default-bindings", QStringLiteral("no"));
-    set("input-vo-keyboard", QStringLiteral("no"));
     // A camera that drops off the network should come back by itself.
     set("stream-lavf-o", QStringLiteral("reconnect=1,reconnect_streamed=1"));
-
-    if (qEnvironmentVariableIsSet("LEOLINK_MPV_DEBUG")) {
-        set("terminal", QStringLiteral("yes"));
-        set("msg-level", QStringLiteral("all=v"));
-    }
 
     pushVolume();
 }

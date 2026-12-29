@@ -52,6 +52,7 @@ set(LEOLINK_SOURCES
     src/PreferencesDialog.cpp src/PreferencesDialog.h
     src/ActionEditor.cpp      src/ActionEditor.h
     src/CameraSettingsDialog.cpp src/CameraSettingsDialog.h
+    src/DetectionKind.cpp     src/DetectionKind.h
     src/EventLog.cpp          src/EventLog.h
     src/EventLogDialog.cpp    src/EventLogDialog.h
     src/Discovery.cpp         src/Discovery.h
@@ -69,7 +70,10 @@ set(LEOLINK_SOURCES
     src/MotionDetector.cpp    src/MotionDetector.h
     src/AudioDetector.cpp     src/AudioDetector.h
     src/ZoneEditor.cpp        src/ZoneEditor.h
-    src/PlaybackBrowser.cpp   src/PlaybackBrowser.h
+    src/PlaybackWindow.cpp    src/PlaybackWindow.h
+    src/Footage.cpp           src/Footage.h
+    src/ClipSaver.cpp         src/ClipSaver.h
+    src/Timeline.cpp          src/Timeline.h
     src/Aes128.cpp            src/Aes128.h
     src/Baichuan.cpp          src/Baichuan.h
     src/BaichuanApi.cpp       src/BaichuanApi.h
@@ -280,7 +284,6 @@ list(JOIN leolink_deb_depends ", " CPACK_DEBIAN_PACKAGE_DEPENDS)
 # why it is a recommendation rather than a hard dependency — apt installs it by
 # default either way.
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "ffmpeg")
-set(CPACK_DEBIAN_PACKAGE_SUGGESTS "mpv")
 
 set(CPACK_RPM_PACKAGE_LICENSE "MIT")
 set(CPACK_RPM_PACKAGE_GROUP "Applications/Multimedia")

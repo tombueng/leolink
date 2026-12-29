@@ -43,6 +43,7 @@ QJsonObject actionsToJson(const ActionConfig &a)
     o[QStringLiteral("mqttPassword")] = a.mqttPassword;
     o[QStringLiteral("mqttPayload")] = a.mqttPayload;
     o[QStringLiteral("mqttRetain")] = a.mqttRetain;
+    o[QStringLiteral("againWhenRecognised")] = a.againWhenRecognised;
     return o;
 }
 
@@ -65,6 +66,7 @@ ActionConfig actionsFromJson(const QJsonObject &o)
     a.mqttPassword = o.value(QStringLiteral("mqttPassword")).toString();
     a.mqttPayload = o.value(QStringLiteral("mqttPayload")).toString();
     a.mqttRetain = o.value(QStringLiteral("mqttRetain")).toBool(false);
+    a.againWhenRecognised = o.value(QStringLiteral("againWhenRecognised")).toBool(false);
     return a;
 }
 

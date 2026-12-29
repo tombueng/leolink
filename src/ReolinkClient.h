@@ -107,24 +107,35 @@ public:
     /// returned, so the pattern is read, edit, write.
     void applySection(const QString &command, const QJsonObject &param);
 
-    /// Lists what is on the SD card between two times.
+    /// Lists what is on the SD card between two times, which may be days
+    /// apart. `done` is called once, with all of it; if the camera stops
+    /// answering part-way, with what there is and the error.
     ///
     /// Cameras with no card answer -17, which is reported as such rather than
     /// as a mysterious failure — it is the single most common reason this
     /// returns nothing.
-    /// `channel` of -1 means this camera's own, which is what every caller
-    /// wants; a number overrides it.
-    void searchRecordings(const QDateTime &from, const QDateTime &to,
-                          const QString &streamType = QStringLiteral("main"),
-                          int channel = -1);
+    void searchRecordings(const QDateTime &from, const QDateTime &to, const QString &streamType,
+                          const std::function<void(const QList<Recording> &found,
+                                                   const QString &error)> &done);
+    /// Asks which days have any.
+    void findRecordingDays(const QDate &from, const QDate &to, const QString &streamType,
+                           const std::function<void(const QList<QDate> &days,
+                                                    const QString &error)> &done);
 
-    /// URL that streams a recording straight from the camera, for handing to a
-    /// player. Requires a valid session, so call after any other request.
-    QUrl playbackUrl(const Recording &recording) const;
-    /// URL that downloads it as a file.
-    QUrl downloadUrl(const Recording &recording) const;
-    /// The same as a request, set up for this camera's HTTPS.
-    QNetworkRequest downloadRequest(const Recording &recording) const;
+    /// Finds the address a player can take a recording from. A Video Doorbell
+    /// has none, only download(), and `url` is empty; an E1 Zoom serves this
+    /// one in parts, as a player that jumps about asks for them, and refuses
+    /// that for a download. The address holds the session's token: keep it off
+    /// command lines and the screen.
+    void findPlaybackUrl(const Recording &recording,
+                         const std::function<void(const QUrl &url, const QString &error)> &done);
+    /// Called once the camera has answered: with the reply, now the caller's,
+    /// none of it read yet; or with null, the HTTP status if there was one, and
+    /// what went wrong in words.
+    using OpenedRecording =
+        std::function<void(QNetworkReply *reply, int status, const QString &error)>;
+    /// Fetches a recording as a file.
+    void download(const Recording &recording, const OpenedRecording &done);
 
     /// Restarts the camera. It drops off the network for a minute or so and
     /// comes back by itself; there is no confirmation beyond the command being
@@ -282,11 +293,19 @@ signals:
     /// The camera has taken a new password for `name`; usersChanged() follows.
     void passwordChanged(const QString &name);
     void storageFormatted();
-    void recordingsReady(const QList<Recording> &recordings);
     void snapshotReady(const QByteArray &jpeg);
     void failed(const QString &reason);
 
 private:
+    struct CardSearch;
+    /// Asks for the next day of a search, or reports what it found.
+    void searchNextDay(const std::shared_ptr<CardSearch> &search);
+    /// Asks for a recording under `Playback` or `Download`, on a new session if
+    /// the old one has run out. \a again is set on that second try.
+    void openRecording(const QString &command, const Recording &recording,
+                       const OpenedRecording &done, bool again = false);
+    /// The address of a recording under `Playback` or `Download`.
+    QUrl recordingUrl(const QString &command, const Recording &recording) const;
     void post(const QString &command, const QJsonObject &param,
               const std::function<void(const QJsonObject &value)> &onOk,
               const std::function<void(const QString &error)> &onErr,

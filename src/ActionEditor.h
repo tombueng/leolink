@@ -42,6 +42,8 @@ private:
     QLineEdit *m_mqttPassword{nullptr};
     QLineEdit *m_mqttPayload{nullptr};
     QCheckBox *m_mqttRetain{nullptr};
+
+    QCheckBox *m_again{nullptr};
 };
 
 } // namespace leolink

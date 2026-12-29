@@ -20,7 +20,8 @@ QLabel *placeholderHint(QWidget *parent)
 {
     auto *hint = new QLabel(
         ActionEditor::tr("%n camera name · %h host · %t time · %e event · "
-                         "%s on/off · %f recording · %p image"),
+                         "%s on/off · %f recording · %p image") +
+            QStringLiteral(" · ") + ActionEditor::tr("%o what was recognised"),
         parent);
     hint->setWordWrap(true);
     hint->setStyleSheet(QStringLiteral("color:#7f8c8d;"));
@@ -130,11 +131,18 @@ ActionEditor::ActionEditor(QWidget *parent) : QWidget(parent)
     };
     connect(m_publishMqtt, &QCheckBox::toggled, this, syncMqtt);
 
+    m_again = new QCheckBox(tr("Act again when the camera recognises something more"), this);
+    m_again->setToolTip(
+        tr("A camera often reports motion first and a person, vehicle or animal "
+           "a moment later. With this on, the actions above run again each time "
+           "something more is recognised, with %o filled in."));
+
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(commandBox);
     layout->addWidget(webhookBox);
     layout->addWidget(mqttBox);
+    layout->addWidget(m_again);
 
     // Start from the defaults so nothing is left enabled-looking but empty.
     setActions(ActionConfig{});
@@ -162,6 +170,7 @@ void ActionEditor::setActions(const ActionConfig &actions)
     m_mqttPassword->setText(actions.mqttPassword);
     m_mqttPayload->setText(actions.mqttPayload);
     m_mqttRetain->setChecked(actions.mqttRetain);
+    m_again->setChecked(actions.againWhenRecognised);
     for (QWidget *w : {static_cast<QWidget *>(m_mqttHost),
                        static_cast<QWidget *>(m_mqttPort),
                        static_cast<QWidget *>(m_mqttTopic),
@@ -191,6 +200,7 @@ ActionConfig ActionEditor::actions() const
     a.mqttPassword = m_mqttPassword->text();
     a.mqttPayload = m_mqttPayload->text();
     a.mqttRetain = m_mqttRetain->isChecked();
+    a.againWhenRecognised = m_again->isChecked();
     return a;
 }
 

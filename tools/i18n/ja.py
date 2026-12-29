@@ -1418,6 +1418,27 @@ STRINGS: dict[str, str] = {
         "キーリングが渡してくれませんでした",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "「%1」はパスワードを設定ファイルに置くことになっていますが、キーリングが渡してくれませんでした: %2\n\nパスワードをもう一度入力してください。",
+    # ── what the camera recognised ──
+    "Person":
+        "人物",
+    "Vehicle":
+        "車両",
+    "Animal":
+        "動物",
+    "Face":
+        "顔",
+    "Package":
+        "荷物",
+    "Visitor":
+        "来客",
+    "Detected: %1":
+        "検出: %1",
+    "%o what was recognised":
+        "%o 認識されたもの",
+    "Act again when the camera recognises something more":
+        "カメラがさらに何かを認識したら再度実行する",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "カメラは多くの場合、まず動きを報告し、少し後に人物・車両・動物を報告します。オンにすると、さらに何かが認識されるたびに、上のアクションが %o を埋めて再度実行されます。",
 }
 
 

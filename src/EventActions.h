@@ -3,6 +3,7 @@
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
 
 class QNetworkAccessManager;
 
@@ -38,6 +39,12 @@ struct ActionConfig {
     QString mqttPayload;
     bool mqttRetain{false};
 
+    /// Act again each time the camera recognises something more after the
+    /// event began. Off
+    /// by default: until this existed an event was one "on" and one "off", and
+    /// commands and webhooks out there count on it.
+    bool againWhenRecognised{false};
+
     bool anyEnabled() const { return runCommand || callWebhook || publishMqtt; }
 };
 
@@ -51,6 +58,8 @@ struct EventContext {
     bool active{true};
     QString recordingPath;
     QString imagePath;
+    /// What the camera recognised so far, in detectionKinds()' words.
+    QStringList kinds;
 };
 
 /// Carries out an ActionConfig.
@@ -58,6 +67,7 @@ struct EventContext {
 /// Placeholders understood everywhere a template is accepted:
 ///   %n camera name · %i camera id · %h host · %t ISO timestamp
 ///   %e event type · %s state ("on"/"off") · %f recording file · %p image file
+///   %o what the camera recognised ("person,vehicle"), empty for plain motion
 class EventDispatcher : public QObject {
     Q_OBJECT
 

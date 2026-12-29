@@ -7,24 +7,12 @@
 
 #include <QFileInfo>
 #include <QProcess>
-#include <QStandardPaths>
 
 #include "ProcessUtil.h"
 
 #include "Config.h"
 
 namespace leolink {
-
-namespace {
-
-QString ffmpegPath()
-{
-    static const QString path = QStandardPaths::findExecutable(
-        QStringLiteral("ffmpeg"));
-    return path;
-}
-
-} // namespace
 
 Recorder::Recorder(QObject *parent) : QObject(parent) {}
 

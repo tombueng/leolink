@@ -1732,6 +1732,27 @@ STRINGS: dict[str, str] = {
         "Der Schlüsselbund hat es nicht herausgegeben",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "„%1“ soll sein Passwort in der Einstellungsdatei halten, aber der Schlüsselbund gab es nicht heraus: %2\n\nGeben Sie das Passwort erneut ein.",
+    # ── what the camera recognised ──
+    "Person":
+        "Person",
+    "Vehicle":
+        "Fahrzeug",
+    "Animal":
+        "Tier",
+    "Face":
+        "Gesicht",
+    "Package":
+        "Paket",
+    "Visitor":
+        "Besucher",
+    "Detected: %1":
+        "Erkannt: %1",
+    "%o what was recognised":
+        "%o was erkannt wurde",
+    "Act again when the camera recognises something more":
+        "Erneut ausführen, wenn die Kamera noch etwas erkennt",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Eine Kamera meldet oft zuerst Bewegung und einen Augenblick später eine Person, ein Fahrzeug oder ein Tier. Ist dies eingeschaltet, laufen die Aktionen oben jedes Mal erneut, wenn noch etwas erkannt wird; %o ist dann ausgefüllt.",
 }
 
 
