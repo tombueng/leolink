@@ -313,6 +313,7 @@ Config Config::load()
     cfg.gridColumns = root.value(QStringLiteral("gridColumns"))
                           .toInt(root.value(QStringLiteral("columns")).toInt(0));
     cfg.gridRows = root.value(QStringLiteral("gridRows")).toInt(0);
+    cfg.cameraList = root.value(QStringLiteral("cameraList")).toBool(false);
     cfg.recordDir = root.value(QStringLiteral("recordDir")).toString();
     cfg.actions = actionsFromJson(root.value(QStringLiteral("actions")).toObject());
     cfg.showMenuBar = root.value(QStringLiteral("showMenuBar")).toBool(true);
@@ -471,6 +472,7 @@ bool Config::save() const
     root[QStringLiteral("cameras")] = arr;
     root[QStringLiteral("gridColumns")] = gridColumns;
     root[QStringLiteral("gridRows")] = gridRows;
+    root[QStringLiteral("cameraList")] = cameraList;
     root[QStringLiteral("recordDir")] = recordDir;
     root[QStringLiteral("actions")] = actionsToJson(actions);
     root[QStringLiteral("showMenuBar")] = showMenuBar;

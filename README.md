@@ -14,7 +14,8 @@ camera and no vendor software is involved. See
 ## What it does
 
 - **Several cameras at once** in a grid you arrange yourself. A camera can cover
-  more than one cell (2×1, 1×2, 2×2 …), or be placed automatically.
+  more than one cell (2×1, 1×2, 2×2 …), or be placed automatically. Or one
+  camera at a time, chosen from a list at the side.
 - **Volume and mute per camera**, because eight rooms at once is not a feature.
 - **Motion alerts** either from the camera, over ONVIF or Baichuan, or worked
   out here from the picture — for cameras that report nothing. The local
@@ -272,6 +273,7 @@ line, and is pruned to 90 days on start.
 |---|---|
 | `Ctrl+K` | cameras — the list, the grid, and the way into each one |
 | `Ctrl+,` | settings |
+| `Ctrl+G` | the grid, or one camera and a list of the others |
 | `Ctrl+M` | menu bar on/off |
 | `Ctrl+Shift+D` | window decoration on/off |
 | `Ctrl+S` | snapshot every camera |

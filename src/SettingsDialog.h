@@ -116,6 +116,7 @@ private:
     // Layout tab
     QSpinBox *m_gridColumns{nullptr};
     QSpinBox *m_gridRows{nullptr};
+    QCheckBox *m_cameraList{nullptr};
     QSpinBox *m_row{nullptr};
     QSpinBox *m_col{nullptr};
     QSpinBox *m_rowSpan{nullptr};

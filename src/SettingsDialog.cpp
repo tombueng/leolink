@@ -289,6 +289,10 @@ QWidget *SettingsDialog::buildLayoutTab()
     gridForm->addRow(tr("Columns"), m_gridColumns);
     gridForm->addRow(tr("Rows"), m_gridRows);
 
+    m_cameraList = new QCheckBox(tr("List the cameras at the side"), page);
+    m_cameraList->setToolTip(tr("Shows the camera chosen in the list instead of the grid."));
+    m_cameraList->setChecked(m_config.cameraList);
+
     auto *gridBox = new QGroupBox(tr("Grid size"), page);
     gridBox->setLayout(gridForm);
 
@@ -338,6 +342,7 @@ QWidget *SettingsDialog::buildLayoutTab()
     hint->setStyleSheet(QStringLiteral("color:#7f8c8d;"));
 
     auto *side = new QVBoxLayout;
+    side->addWidget(m_cameraList);
     side->addWidget(gridBox);
     side->addWidget(placeBox);
     side->addWidget(hint);
@@ -939,6 +944,7 @@ void SettingsDialog::onAccept()
 
     m_config.gridColumns = m_gridColumns->value();
     m_config.gridRows = m_gridRows->value();
+    m_config.cameraList = m_cameraList->isChecked();
 
     for (const CameraConfig &c : m_config.cameras) {
         if (c.host.isEmpty()) {

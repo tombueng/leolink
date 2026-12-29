@@ -112,6 +112,21 @@ as you type; the selected camera is highlighted.
 A placement that would fall outside the grid widens the grid rather than hiding
 the camera.
 
+### One camera, the others in a list
+
+**List the cameras at the side**, on the same page, in the toolbar and in the
+**View** menu (`Ctrl+G`), shows one camera in place of the grid, with its
+buttons under it. The others are names at the side: click one, or use the arrow
+keys, to show it instead. The list says when a camera notices something or
+cannot be reached.
+
+The cameras that are not shown stay connected, so events, their pictures and
+recordings go on as in the grid, and changing between them does not wait. A
+double-click fills the screen with the camera, as it does from the grid. With
+**Bring the window up when motion is detected** on, the camera it is about is
+shown, unless you are speaking through another one or turning it. The list is off
+unless you turn it on.
+
 ---
 
 ## Zooming in

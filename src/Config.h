@@ -191,6 +191,9 @@ public:
     /// gives the familiar 1x1, 2x1, 2x2, 3x3 progression.
     int gridColumns{0};
     int gridRows{0};
+    /// The cameras as a list at the side and the one chosen there beside it,
+    /// in place of the grid.
+    bool cameraList{false};
 
     /// Default reactions to an event. A camera either follows these or
     /// replaces them entirely (CameraConfig::useGlobalActions).

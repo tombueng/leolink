@@ -5,6 +5,12 @@ from __future__ import annotations
 # Source string -> Turkish. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    "List the cameras at the side": "Kameraları yanda listele",
+    "Shows the camera chosen in the list instead of the grid.": "Izgara yerine listeden seçilen kamerayı gösterir.",
+    "&List the cameras at the side": "Kameraları yanda &listele",
+    "not reachable": "ulaşılamıyor",
+    "motion": "hareket",
+    "sound": "ses",
     # ── recordings, clips, events, saved positions ──
     "Cannot be reached": "Ulaşılamıyor",
     "Cancelled.": "İptal edildi.",

@@ -5,6 +5,12 @@ from __future__ import annotations
 # Source string -> French. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    "List the cameras at the side": "Lister les caméras sur le côté",
+    "Shows the camera chosen in the list instead of the grid.": "Affiche la caméra choisie dans la liste au lieu de la grille.",
+    "&List the cameras at the side": "&Lister les caméras sur le côté",
+    "not reachable": "injoignable",
+    "motion": "mouvement",
+    "sound": "son",
     # ── recordings, clips, events, saved positions ──
     "Cannot be reached": "Injoignable",
     "Cancelled.": "Annulé.",

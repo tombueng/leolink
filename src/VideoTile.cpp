@@ -569,8 +569,10 @@ void VideoTile::start()
         return;
     }
     m_wantPlayback = true;
-    // Deferred until the widget is on screen — see showEvent().
-    if (isVisible())
+    // Deferred until the widget is on screen — see showEvent(). Once it has
+    // been, it need not be: a camera out of sight falls back to the next
+    // transport too, and there is no show to come that would begin it.
+    if (isVisible() || (m_surface && m_surface->canPlay()))
         beginPlayback();
 }
 

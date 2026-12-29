@@ -5,6 +5,12 @@ from __future__ import annotations
 # Source string -> Japanese. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    "List the cameras at the side": "カメラを横に一覧表示",
+    "Shows the camera chosen in the list instead of the grid.": "グリッドの代わりに、一覧で選んだカメラを表示します。",
+    "&List the cameras at the side": "カメラを横に一覧表示(&L)",
+    "not reachable": "接続できません",
+    "motion": "動き",
+    "sound": "音",
     # ── recordings, clips, events, saved positions ──
     "Cannot be reached": "接続できません",
     "Cancelled.": "キャンセルしました。",

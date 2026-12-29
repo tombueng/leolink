@@ -133,6 +133,8 @@ private slots:
         porch.passwordCommand = QStringLiteral("pass show cameras/porch");
         config.cameras.append(porch);
         config.gridColumns = 3;
+        QVERIFY(!config.cameraList);   // off unless asked for
+        config.cameraList = true;
         config.language = QStringLiteral("de");
         config.hwdec = QStringLiteral("off");
         config.frameless = true;
@@ -170,6 +172,7 @@ private slots:
         QCOMPARE(p.passwordSource, QStringLiteral("command"));
         QCOMPARE(p.passwordCommand, porch.passwordCommand);
         QCOMPARE(back.gridColumns, 3);
+        QVERIFY(back.cameraList);
         QCOMPARE(back.language, QStringLiteral("de"));
         QCOMPARE(back.hwdec, QStringLiteral("off"));
         QVERIFY(back.frameless);

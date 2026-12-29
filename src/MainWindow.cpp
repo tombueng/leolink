@@ -32,6 +32,7 @@
 #include <QTabWidget>
 #include <QThread>
 #include <QStandardPaths>
+#include <QSplitter>
 #include <QStatusBar>
 #include <QSystemTrayIcon>
 #include <QTimer>
@@ -164,7 +165,26 @@ MainWindow::MainWindow(QWidget *parent)
     m_grid = new QGridLayout(m_central);
     m_grid->setContentsMargins(4, 4, 4, 4);
     m_grid->setSpacing(4);
-    setCentralWidget(m_central);
+
+    m_cameraList = new QListWidget(this);
+    m_cameraList->setAccessibleName(tr("Cameras"));
+    m_cameraList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_cameraList->setTextElideMode(Qt::ElideRight);
+    m_cameraList->setSpacing(3);
+    m_cameraList->setMinimumWidth(fontMetrics().averageCharWidth() * 12);
+    m_cameraList->hide();
+    connect(m_cameraList, &QListWidget::currentItemChanged, this,
+            [this](QListWidgetItem *item) {
+                if (item)
+                    chooseCamera(item->data(Qt::UserRole).toString());
+            });
+    auto *split = new QSplitter(this);
+    split->addWidget(m_cameraList);
+    split->addWidget(m_central);
+    split->setStretchFactor(1, 1);
+    split->setChildrenCollapsible(false);
+    split->setSizes({fontMetrics().averageCharWidth() * 26, width()});
+    setCentralWidget(split);
 
     m_placeholder = new QLabel(
         tr("No cameras configured yet.\n\nUse “Cameras…” to add one."),
@@ -480,6 +500,20 @@ void MainWindow::buildMenus()
         m_config.save();
     });
 
+    m_cameraListAction = viewMenu->addAction(tr("&List the cameras at the side"));
+    m_cameraListAction->setCheckable(true);
+    m_cameraListAction->setIcon(QIcon::fromTheme(QStringLiteral("view-sidetree"),
+                                                 QIcon::fromTheme(QStringLiteral("sidebar-show"))));
+    // On the window as well, for when the menu bar is hidden, as Ctrl+M is.
+    m_cameraListAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+G")));
+    addAction(m_cameraListAction);
+    m_cameraListAction->setChecked(m_config.cameraList);
+    connect(m_cameraListAction, &QAction::toggled, this, [this](bool on) {
+        m_config.cameraList = on;
+        showOnly(cameraAlone());
+        m_config.save();
+    });
+
     m_framelessAction = viewMenu->addAction(tr("Hide window &decoration"));
     m_framelessAction->setCheckable(true);
     m_framelessAction->setChecked(m_config.frameless);
@@ -578,6 +612,7 @@ void MainWindow::buildMenus()
     toolbar->addAction(snapAction);
     toolbar->addAction(m_recordAllAction);
     toolbar->addAction(playback);
+    toolbar->addAction(m_cameraListAction);
 
     statusBar()->showMessage(tr("Ready"));
 }
@@ -591,6 +626,7 @@ void MainWindow::buildContextMenu()
     m_contextMenu->addAction(m_menuBarAction);
     m_contextMenu->addAction(m_toolBarAction);
     m_contextMenu->addAction(m_statusBarAction);
+    m_contextMenu->addAction(m_cameraListAction);
     m_contextMenu->addAction(m_framelessAction);
 
     // The way out of full screen, for a pointer that never finds Escape.
@@ -851,7 +887,7 @@ void MainWindow::forgetUnreachable()
 
 void MainWindow::rebuildGrid()
 {
-    // The camera filling the screen, if one is, fills it again afterwards.
+    // The camera shown alone, if one is, is shown so again afterwards.
     const QString expanded = m_fullscreenId;
     beginRestartHold();
     teardownGrid();
@@ -863,6 +899,7 @@ void MainWindow::rebuildGrid()
     if (cameras.isEmpty()) {
         m_grid->addWidget(m_placeholder, 0, 0);
         m_placeholder->show();
+        updateCameraList();
         statusBar()->showMessage(tr("No cameras configured"));
         return;
     }
@@ -870,10 +907,12 @@ void MainWindow::rebuildGrid()
     for (const CameraConfig &camera : cameras)
         createTile(camera);
 
-    showOnly(expanded);   // the grid, or still the one camera
+    // The grid, or still the one camera.
+    showOnly(m_fullscreen ? expanded : cameraAlone());
 
     for (auto *tile : std::as_const(m_tiles))
         tile->start();
+    beginUnseen();
 
     offerRecordings();
     askAboutSpeakers();
@@ -1206,7 +1245,7 @@ void MainWindow::toggleFullscreenTile(const QString &cameraId)
     if (!m_tiles.contains(cameraId))
         return;
 
-    if (m_fullscreenId == cameraId) {
+    if (m_fullscreen && m_fullscreenId == cameraId) {
         // Back out. A double-click brought us here, so a double-click undoes
         // the whole of it; F11 did, so only the single camera is undone and
         // the grid stays full screen.
@@ -1260,6 +1299,8 @@ void MainWindow::enterFullscreen(const QString &cameraId)
     showFullscreenHint(cameraId.isEmpty()
                            ? tr("Esc leaves full screen · double-click a camera "
                                 "to fill the screen")
+                       : m_fullscreenFromTile && m_config.cameraList
+                           ? tr("Esc leaves full screen")   // a double-click does too
                            : tr("Double-click for the grid · Esc leaves full screen"));
 }
 
@@ -1272,7 +1313,7 @@ void MainWindow::leaveFullscreen()
     m_fullscreenFromTile = false;
 
     setTilesImmersive(false);
-    showOnly(QString());
+    showOnly(cameraAlone());
 
     m_grid->setContentsMargins(4, 4, 4, 4);
     m_grid->setSpacing(4);
@@ -1283,12 +1324,14 @@ void MainWindow::leaveFullscreen()
     setWindowState(m_preFullscreenState);
     applyChrome();   // the bars come back as configured, not as they were left
     syncFullscreenState();
-    statusBar()->showMessage(tr("Grid view"), 4000);
+    if (m_fullscreenId.isEmpty())
+        statusBar()->showMessage(tr("Grid view"), 4000);
 }
 
 void MainWindow::showOnly(const QString &cameraId)
 {
     m_fullscreenId = m_tiles.contains(cameraId) ? cameraId : QString();
+    updateCameraList();
 
     if (m_fullscreenId.isEmpty()) {
         for (auto *tile : std::as_const(m_tiles))
@@ -1312,6 +1355,71 @@ void MainWindow::showOnly(const QString &cameraId)
     for (auto it = m_tiles.cbegin(); it != m_tiles.cend(); ++it)
         it.value()->setVisible(it.key() == m_fullscreenId);
     m_grid->addWidget(m_tiles.value(m_fullscreenId), 0, 0);
+}
+
+QString MainWindow::cameraAlone() const
+{
+    if (m_fullscreen)
+        return m_fullscreenId;
+    if (!m_config.cameraList || m_tiles.contains(m_listedId))
+        return m_config.cameraList ? m_listedId : QString();
+    for (const CameraConfig &camera : m_config.active())
+        if (m_tiles.contains(camera.id))
+            return camera.id;
+    return {};
+}
+
+void MainWindow::chooseCamera(const QString &cameraId)
+{
+    if (!m_config.cameraList || !m_tiles.contains(cameraId))
+        return;
+    m_listedId = cameraId;
+    if (!m_fullscreen && m_fullscreenId != cameraId)
+        showOnly(cameraId);
+}
+
+void MainWindow::updateCameraList()
+{
+    // Not the choice of anyone.
+    const QSignalBlocker quiet(m_cameraList);
+    int row = 0;
+    for (const CameraConfig &camera : m_config.active()) {
+        if (!m_tiles.contains(camera.id))
+            continue;
+        if (row == m_cameraList->count())
+            m_cameraList->addItem(QString());
+        QListWidgetItem *item = m_cameraList->item(row++);
+        QString text = camera.label();
+        // One that is not shown has nowhere else to say so.
+        if (m_unreachable.contains(camera.id))
+            text += QStringLiteral(" · ") + tr("not reachable");
+        else if (const auto sources = m_eventSources.value(camera.id); !sources.isEmpty())
+            text += QStringLiteral(" · ") +
+                    (sources.size() == 1 && sources.contains(QStringLiteral("sound")) ? tr("sound") : tr("motion"));
+        item->setText(text);
+        item->setToolTip(text);
+        item->setData(Qt::UserRole, camera.id);
+        if (camera.id == m_fullscreenId)
+            m_cameraList->setCurrentItem(item);
+    }
+    while (m_cameraList->count() > row)
+        delete m_cameraList->takeItem(row);
+    m_cameraList->setVisible(m_config.cameraList && !m_fullscreen && row > 0);
+}
+
+void MainWindow::beginUnseen()
+{
+    // A picture can only be drawn for once its widget has been on screen.
+    if (!m_central->isVisible())
+        return;
+    for (auto *tile : std::as_const(m_tiles)) {
+        if (!tile->isHidden() || !tile->isWaiting())
+            continue;
+        tile->setGeometry(m_central->rect());
+        tile->lower();
+        tile->show();
+        tile->hide();
+    }
 }
 
 void MainWindow::setTilesImmersive(bool on)
@@ -1914,8 +2022,14 @@ QString MainWindow::captureEventStill(const CameraConfig &camera)
     return tile->saveScreenshot(path) ? path : QString();
 }
 
-void MainWindow::raiseForEvent()
+void MainWindow::raiseForEvent(const QString &cameraId)
 {
+    // The one it is about, not the one looked at last. Full screen stays with
+    // its camera, as does someone who speaks through one or turns it.
+    if (!m_fullscreen && std::none_of(m_tiles.cbegin(), m_tiles.cend(), [](const VideoTile *tile) {
+            return tile->microphoneLive() || tile->ptzHeld();
+        }))
+        chooseCamera(cameraId);
     if (m_config.raiseMode == QLatin1String("fullscreen")) {
         show();   // it may have been sitting in the tray
         // Through the same door as F11, so the chrome goes and Escape works.
@@ -1977,7 +2091,7 @@ void MainWindow::raiseEvent(const CameraConfig &camera, const QString &type,
     statusBar()->showMessage(tr("%1 at %2").arg(message, camera.label()), 8000);
     notifyEvent(camera, entry);
     if (m_config.raiseOnMotion)
-        raiseForEvent();
+        raiseForEvent(camera.id);
 }
 
 namespace {
@@ -2051,6 +2165,7 @@ void MainWindow::onReachable(const QString &cameraId, bool reachable)
         entry.message = tr("The camera cannot be reached");
         m_eventLog->begin(entry);
     }
+    updateCameraList();
     // Not put off by each further one: that could be for good.
     if (!m_unreachableTimer.isActive() || m_unreachableTimer.remainingTime() > 10000)
         m_unreachableTimer.start(10000);
@@ -2185,6 +2300,7 @@ void MainWindow::onEventSource(const QString &cameraId, const QString &source, b
 
     if (auto *tile = m_tiles.value(cameraId))
         tile->setMotionActive(anything);
+    updateCameraList();
 
     const CameraConfig *camera = cameraById(cameraId);
     if (!camera) {
@@ -2360,6 +2476,8 @@ bool MainWindow::applyConfig(const Config &next)
         m_toolBarAction->setChecked(m_config.showToolBar);
     if (m_statusBarAction)
         m_statusBarAction->setChecked(m_config.showStatusBar);
+    if (m_cameraListAction)
+        m_cameraListAction->setChecked(m_config.cameraList);
     if (m_framelessAction)
         m_framelessAction->setChecked(m_config.frameless);
 
@@ -2851,6 +2969,8 @@ void MainWindow::reconcileGrid(const Config &previous)
     }
 
     if (cameras.isEmpty()) {
+        m_fullscreenId.clear();
+        updateCameraList();
         m_grid->addWidget(m_placeholder, 0, 0);
         m_placeholder->show();
         statusBar()->showMessage(tr("No cameras configured"));
@@ -2873,7 +2993,8 @@ void MainWindow::reconcileGrid(const Config &previous)
     // Not the whole grid if one camera fills the screen: closing any settings
     // dialog comes through here, and used to bring every camera back. Should
     // that camera have gone, the grid it came from is shown.
-    showOnly(m_fullscreenId);
+    showOnly(cameraAlone());
+    beginUnseen();
     LEO_DEBUG(Ui, QString(),
               QStringLiteral("Settings applied: %1 tile(s) kept running, %2 in "
                              "total").arg(kept).arg(cameras.size()));
@@ -3118,6 +3239,9 @@ bool MainWindow::event(QEvent *event)
                                             : QStringLiteral("created"),
                           QString::fromLatin1(surface ? surface : "no surface")));
     }
+    // Once it is there: a window on its way has nothing to draw with yet.
+    if (event->type() == QEvent::Show)
+        QTimer::singleShot(0, this, &MainWindow::beginUnseen);
     return QMainWindow::event(event);
 }
 

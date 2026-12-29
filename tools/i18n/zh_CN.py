@@ -5,6 +5,12 @@ from __future__ import annotations
 # Source string -> Simplified Chinese. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    "List the cameras at the side": "在侧边列出摄像头",
+    "Shows the camera chosen in the list instead of the grid.": "显示列表中选中的摄像头，而不是网格。",
+    "&List the cameras at the side": "在侧边列出摄像头(&L)",
+    "not reachable": "无法连接",
+    "motion": "移动",
+    "sound": "声音",
     # ── recordings, clips, events, saved positions ──
     "Cannot be reached": "无法连接",
     "Cancelled.": "已取消。",

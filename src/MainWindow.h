@@ -14,6 +14,7 @@
 class QAction;
 class QGridLayout;
 class QLabel;
+class QListWidget;
 class QMenu;
 class QMessageBox;
 class QSystemTrayIcon;
@@ -206,6 +207,15 @@ private:
     void leaveFullscreen();
     /// Shows one camera alone, or all of them when `cameraId` is empty.
     void showOnly(const QString &cameraId);
+    /// The camera to show alone as things are: the one filling the screen, or
+    /// the one chosen in the list. Empty for the grid.
+    QString cameraAlone() const;
+    /// Chooses a camera in the list. Nothing changes without the list.
+    void chooseCamera(const QString &cameraId);
+    void updateCameraList();
+    /// Has cameras that are not shown begin all the same: their stills and
+    /// whether they can be reached come from their pictures.
+    void beginUnseen();
     /// Hands the tiles their full-screen presentation, and starts (or stops)
     /// watching for an idle pointer.
     void setTilesImmersive(bool on);
@@ -246,7 +256,7 @@ private:
     QString activeRecording(const QString &cameraId) const;
     void scheduleRecordingStop(const CameraConfig &camera);
     /// Restores the window per Config::raiseMode.
-    void raiseForEvent();
+    void raiseForEvent(const QString &cameraId);
     /// Builds a recording path for a camera, <recordDir>/<name>-<stamp>.mkv,
     /// that no file has yet.
     /// A free name for a recording that begins at `from`.
@@ -383,8 +393,12 @@ private:
     QString m_menuCamera;   ///< the one it was opened on, if any
     int m_nativeWindows{0};
 
-    /// Camera filling the screen; empty while showing the grid.
+    /// Camera shown alone; empty while showing the grid.
     QString m_fullscreenId;
+    /// With Config::cameraList: the cameras at the side, and the one chosen.
+    QListWidget *m_cameraList{nullptr};
+    QAction *m_cameraListAction{nullptr};
+    QString m_listedId;
     bool m_fullscreen{false};
     /// Set when full screen was entered by double-clicking a tile. Leaving
     /// that camera then leaves full screen as well — whereas a double-click

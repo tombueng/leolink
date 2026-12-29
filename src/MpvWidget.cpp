@@ -7,6 +7,7 @@
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QRegularExpression>
+#include <QWindow>
 #include <QtGlobal>
 
 #include <mpv/client.h>
@@ -43,7 +44,7 @@ MpvWidget::MpvWidget(QWidget *parent) : QOpenGLWidget(parent)
     // Queued: the signal is emitted from mpv's render thread, and everything
     // touching OpenGL has to happen on the GUI thread.
     connect(this, &MpvWidget::frameReady, this,
-            QOverload<>::of(&MpvWidget::update), Qt::QueuedConnection);
+            &MpvWidget::onFrameReady, Qt::QueuedConnection);
     // Same reasoning for events: mpv signals from its own thread, the queue is
     // drained on the GUI thread.
     connect(this, &MpvWidget::eventsPending, this, &MpvWidget::drainEvents,
@@ -379,6 +380,35 @@ void MpvWidget::reportEnvironment()
         Log::setFact(QStringLiteral("FFmpeg in mpv"), QString::fromUtf8(ffmpeg));
         mpv_free(ffmpeg);
     }
+}
+
+void MpvWidget::onFrameReady()
+{
+    const QWindow *shownIn = window()->windowHandle();
+    if (isVisible() && !window()->isMinimized() && shownIn && shownIn->isExposed()) {
+        update();
+        return;
+    }
+    // A widget that is not on screen is not painted, and mpv waits 0.2 s for
+    // each picture that nobody takes: at 15 a second the stream fell behind by
+    // two thirds of the time it was hidden, and its stills with it.
+    if (!m_render)
+        return;
+    // Qt drops the OpenGL context as a widget is first shown and makes the
+    // next one when it is painted. Hidden before that, it is made here.
+    if (!isValid()) {
+        grabFramebuffer();   // paints, and so takes the picture
+        return;
+    }
+    makeCurrent();
+    int yes = 1, no = 0;
+    mpv_render_param params[]{
+        {MPV_RENDER_PARAM_SKIP_RENDERING, &yes},
+        {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME, &no},
+        {MPV_RENDER_PARAM_INVALID, nullptr},
+    };
+    mpv_render_context_render(m_render, params);
+    doneCurrent();
 }
 
 void MpvWidget::paintGL()

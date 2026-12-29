@@ -48,6 +48,8 @@ public:
     void start();
     void stop();
     void restart();
+    /// Whether it is to play and has not begun, never having been on screen.
+    bool isWaiting() const { return m_wantPlayback && !m_playbackBegun; }
     /// Tells the tile the camera is restarting its encoder, so the next few
     /// seconds of broken stream are expected rather than a fault.
     void expectDisruption(int seconds = 20);

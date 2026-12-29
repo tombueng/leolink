@@ -89,6 +89,8 @@ public:
     /// still one that merely looks alive.
     quint64 renderedFrames() const { return m_frames; }
     bool isReady() const { return m_mpv != nullptr; }
+    /// Whether it has been on screen, and so can play, shown or not.
+    bool canPlay() const { return m_render != nullptr; }
 
     /// Video frames mpv has actually decoded. Unlike renderedFrames() this
     /// does not move when Qt merely repaints, which is what made an earlier
@@ -120,6 +122,8 @@ protected:
     void paintGL() override;
 
 private:
+    /// Has the new picture drawn, or, where nobody sees it, taken all the same.
+    void onFrameReady();
     void ensureCreated();
     void destroyRender();
     /// Records the graphics stack and mpv's own versions in the log, once.

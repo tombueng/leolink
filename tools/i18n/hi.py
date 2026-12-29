@@ -5,6 +5,12 @@ from __future__ import annotations
 # Source string -> Hindi. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    "List the cameras at the side": "कैमरों की सूची किनारे पर दिखाएँ",
+    "Shows the camera chosen in the list instead of the grid.": "ग्रिड के बजाय सूची में चुना गया कैमरा दिखाता है।",
+    "&List the cameras at the side": "कैमरों की &सूची किनारे पर दिखाएँ",
+    "not reachable": "पहुँच से बाहर",
+    "motion": "हलचल",
+    "sound": "आवाज़",
     # ── recordings, clips, events, saved positions ──
     "Cannot be reached": "संपर्क नहीं हो पा रहा",
     "Cancelled.": "रद्द किया गया।",
