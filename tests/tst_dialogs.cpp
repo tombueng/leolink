@@ -28,10 +28,12 @@
 #include <QTest>
 #include <QTimer>
 
+#include "ActionEditor.h"
 #include "CameraSettingsDialog.h"
 #include "Config.h"
 #include "Discovery.h"
 #include "EventLog.h"
+#include "DetectionKind.h"
 #include "EventLogDialog.h"
 #include "FakeCamera.h"
 #include "FakeWebServer.h"
@@ -184,6 +186,46 @@ private slots:
         auto *table = dialog.findChild<QTableWidget *>();
         QCOMPARE(table->rowCount(), 1);
         QVERIFY2(pane().contains(QLatin1String("Beta")) && !pane().contains(QLatin1String("Alpha")), qPrintable(pane()));
+        log.clear();
+    }
+
+    void actionEditorKeepsActingAgain()
+    {
+        leolink::ActionEditor editor;
+        QVERIFY(!editor.actions().againWhenRecognised);
+        leolink::ActionConfig actions;
+        actions.againWhenRecognised = true;
+        editor.setActions(actions);
+        QVERIFY(editor.actions().againWhenRecognised);
+    }
+
+    /// An event the camera put a name to can be found by it, and says so.
+    void eventLogFiltersByKind()
+    {
+        EventLog log;
+        log.clear();
+        for (const QStringList &kinds : {QStringList(), QStringList{QStringLiteral("person")},
+                                         QStringList{QStringLiteral("person"), QStringLiteral("vehicle")}}) {
+            EventEntry e;
+            e.time = QDateTime::currentDateTime();
+            e.type = QStringLiteral("motion");
+            e.message = leolink::detectionMessage(kinds);
+            e.kinds = kinds;
+            log.append(e);
+        }
+        EventLogDialog dialog(Config(), &log);
+        auto *type = dialog.findChildren<QComboBox *>().value(1);
+        auto *table = dialog.findChild<QTableWidget *>();
+        QVERIFY(type && table);
+        const auto rows = [&](const QString &name) {
+            type->setCurrentIndex(type->findText(name));
+            return table->rowCount();
+        };
+        QCOMPARE(rows(QStringLiteral("Person")), 2);
+        QCOMPARE(table->item(0, 2)->text(), QStringLiteral("Detected: Person, Vehicle"));
+        QCOMPARE(rows(QStringLiteral("Vehicle")), 1);
+        QCOMPARE(rows(QStringLiteral("Animal")), 0);
+        QCOMPARE(rows(QStringLiteral("Motion")), 3);
         log.clear();
     }
 

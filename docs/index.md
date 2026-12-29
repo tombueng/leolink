@@ -289,6 +289,12 @@ Placeholders work in every template:
 | `%s` | `on` or `off` |
 | `%f` | recording file, if one was started |
 | `%p` | still image |
+| `%o` | what the camera recognised: `person`, `vehicle`, `animal`, `face`, `package` or `visitor` (a doorbell pressed, from cameras that report it over ONVIF), several separated by commas; empty for plain motion |
+
+A camera often reports motion first and what moved a moment later. The event in
+the log is brought up to date then. Actions run once, when the event begins, so
+`%o` may still be empty; tick **Act again when the camera recognises something
+more** to have them run again each time it does.
 
 Examples:
 

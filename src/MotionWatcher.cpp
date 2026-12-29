@@ -1,8 +1,10 @@
 #include "MotionWatcher.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "BaichuanEvents.h"
+#include "DetectionKind.h"
 #include "Log.h"
 #include "OnvifEvents.h"
 #include "Protocols.h"
@@ -29,6 +31,7 @@ void MotionWatcher::watch(const QList<CameraConfig> &cameras)
     m_cameras = cameras;
     m_activeById.clear();
     m_happening.clear();
+    m_saidKinds.clear();
 
     switch (route(Feature::CameraMotion, m_camera.caps)) {
     case Protocol::Onvif: {
@@ -68,10 +71,8 @@ void MotionWatcher::stop()
     m_source = nullptr;
 }
 
-void MotionWatcher::heard(int channel, const QString &what, bool on)
+bool MotionWatcher::concerns(const EventReport &report, const CameraConfig &camera) const
 {
-    // Which camera this is about.
-    //
     // A camera with nothing else on its address is never asked: it has only one
     // answer, and firmware that names no source at all would otherwise go
     // unheard — which is how this behaved before recorders existed, and there
@@ -83,24 +84,37 @@ void MotionWatcher::heard(int channel, const QString &what, bool on)
     // reports the neighbours' motion as that camera's: an alert, a recording
     // and a webhook, all about a doorway nobody is watching. Worse than
     // silence, so a recorder is always routed by channel.
-    if (m_cameras.isEmpty() || !m_source)
-        return;
     const bool recorder = m_cameras.size() > 1 ||
                           m_cameras.first().channel > 0 ||
                           ReolinkClient::isRecorder(m_camera.host);
-    if (!recorder) {
-        channel = m_cameras.first().channel;
-    } else if (channel < 0) {
+    if (!recorder)
+        return true;
+    if (report.channel < 0) {
         Log::write(Log::Level::Debug, m_source->category(), m_camera.label(),
                    QStringLiteral("Event names no channel, ignored on a recorder "
                                   "watching %1 camera(s): %2")
-                       .arg(m_cameras.size()).arg(what));
-        return;
+                       .arg(m_cameras.size()).arg(report.what));
+        return false;
     }
+    return camera.channel == report.channel;
+}
 
+void MotionWatcher::heard(const QList<EventReport> &reports)
+{
     for (const CameraConfig &camera : std::as_const(m_cameras)) {
-        if (camera.channel == channel)
-            setHappening(camera, what, on);
+        QList<EventReport> mine;
+        for (const EventReport &report : reports) {
+            if (concerns(report, camera))
+                mine << report;
+        }
+        for (qsizetype i = 0; i < mine.size() && m_source; ++i) {
+            // What the message goes on to name, up to the first thing it says
+            // is over: known now, so the event can begin with it.
+            QStringList coming;
+            for (qsizetype j = i; j < mine.size() && mine.at(j).on; ++j)
+                coming << detectionKind(mine.at(j).what);
+            setHappening(camera, mine.at(i).what, mine.at(i).on, coming);
+        }
     }
 }
 
@@ -116,7 +130,8 @@ void MotionWatcher::lost(const QString &reason)
     emit error(m_camera.id, reason);
 }
 
-void MotionWatcher::setHappening(const CameraConfig &camera, const QString &what, bool on)
+void MotionWatcher::setHappening(const CameraConfig &camera, const QString &what, bool on,
+                                 const QStringList &coming)
 {
     QSet<QString> &happening = m_happening[camera.id];
     if (on)
@@ -124,6 +139,20 @@ void MotionWatcher::setHappening(const CameraConfig &camera, const QString &what
     else
         happening.remove(what);
     const bool active = !happening.isEmpty();
+    QStringList kinds;
+    for (const QString &kind : detectionKinds()) {
+        if (coming.contains(kind) ||
+            std::any_of(happening.cbegin(), happening.cend(),
+                        [&kind](const QString &w) { return detectionKind(w) == kind; }))
+            kinds << kind;
+    }
+    const QStringList said = std::exchange(m_saidKinds[camera.id], kinds);
+    if (std::any_of(kinds.cbegin(), kinds.cend(),
+                    [&said](const QString &kind) { return !said.contains(kind); })) {
+        Log::write(Log::Level::Info, m_source->category(), camera.label(),
+                   QStringLiteral("Camera recognises: %1").arg(kinds.join(QStringLiteral(", "))));
+        emit recognised(camera.id, kinds);
+    }
     // The first report of a subscription goes out whatever it says: a
     // watcher started afresh is how leolink learns that motion carried over
     // from the last one has ended, which an unchanged "off" never said.

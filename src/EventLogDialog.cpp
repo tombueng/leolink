@@ -1,5 +1,7 @@
 #include "EventLogDialog.h"
 
+#include "DetectionKind.h"
+
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QDialogButtonBox>
@@ -35,6 +37,8 @@ EventLogDialog::EventLogDialog(const Config &config, EventLog *log,
     m_typeFilter = new QComboBox(this);
     m_typeFilter->addItem(tr("All events"), QString());
     m_typeFilter->addItem(tr("Motion"), QStringLiteral("motion"));
+    for (const QString &kind : detectionKinds())
+        m_typeFilter->addItem(detectionName(kind), QStringLiteral("__kind:") + kind);
     m_typeFilter->addItem(tr("With recording"), QStringLiteral("__video"));
     connect(m_typeFilter, &QComboBox::currentIndexChanged,
             this, &EventLogDialog::reload);
@@ -119,9 +123,11 @@ void EventLogDialog::reload()
     if (!type.isEmpty()) {
         QList<EventEntry> filtered;
         for (const EventEntry &e : std::as_const(m_entries)) {
-            const bool keep = (type == QLatin1String("__video"))
-                                  ? !e.videoPath.isEmpty()
-                                  : e.type == type;
+            bool keep = e.type == type;
+            if (type == QLatin1String("__video"))
+                keep = !e.videoPath.isEmpty();
+            else if (type.startsWith(QLatin1String("__kind:")))
+                keep = e.kinds.contains(type.mid(7));
             if (keep)
                 filtered.append(e);
         }
@@ -181,7 +187,12 @@ void EventLogDialog::onRowSelected(int row)
 
     QStringList lines;
     lines << tr("<b>%1</b>").arg(e.cameraName)
-          << e.time.toString(Qt::TextDate);
+          << (e.end.isValid() ? QStringLiteral("%1 – %2").arg(
+                                    e.time.toString(Qt::TextDate),
+                                    e.end.date() == e.time.date()
+                                        ? e.end.toString(QStringLiteral("HH:mm:ss"))
+                                        : e.end.toString(Qt::TextDate))
+                              : e.time.toString(Qt::TextDate));
     if (!e.videoPath.isEmpty()) {
         const bool exists = QFileInfo::exists(e.videoPath);
         lines << tr("Recording: %1%2")

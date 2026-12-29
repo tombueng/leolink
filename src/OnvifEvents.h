@@ -49,7 +49,7 @@ private:
     /// Extends the subscription before the camera lets it lapse.
     void renew();
     /// One <NotificationMessage> from a poll.
-    void read(const QString &message);
+    QList<EventReport> read(const QString &message) const;
     /// The channel an event is about, or -1 when it does not say. Read from
     /// the source token, whose shape is firmware's business — "000",
     /// "VideoSource_2" — so the trailing digits decide it.

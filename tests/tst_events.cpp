@@ -3,6 +3,7 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QPointer>
@@ -16,6 +17,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include "DetectionKind.h"
 #include "EventActions.h"
 #include "EventLog.h"
 #include "FakeWebServer.h"
@@ -478,6 +480,157 @@ private slots:
         QVERIFY(log.read().isEmpty());
     }
 
+    /// The camera says what moved after the event is in the log: written again
+    /// under its id, it is one event still, in its place, with more known.
+    void eventLogBringsAnEventUpToDate()
+    {
+        EventLog log;
+        log.clear();
+        EventEntry first;
+        first.time = QDateTime::currentDateTime().addDays(-100);
+        first.cameraId = QStringLiteral("a");
+        first.id = QStringLiteral("one");
+        first.message = QStringLiteral("motion");
+        log.append(first);
+        EventEntry second = first;
+        second.time = QDateTime::currentDateTime();
+        second.id = QStringLiteral("two");
+        log.append(second);
+        // Two from before events had ids are two events.
+        EventEntry old = second;
+        old.id.clear();
+        log.append(old);
+        log.append(old);
+
+        QSignalSpy appended(&log, &EventLog::appended);
+        QSignalSpy updated(&log, &EventLog::updated);
+        first.kinds = {QStringLiteral("person"), QStringLiteral("animal")};
+        log.update(first);
+        QCOMPARE(appended.count(), 0);
+        QCOMPARE(updated.count(), 1);
+
+        const QList<EventEntry> entries = log.read(QStringLiteral("a"));
+        QCOMPARE(entries.size(), 4);
+        QCOMPARE(entries.at(3).id, QStringLiteral("one"));
+        QCOMPARE(entries.at(3).kinds, first.kinds);
+        QVERIFY(entries.at(2).kinds.isEmpty());
+
+        // Both of its lines are as old as the event, and go together.
+        QCOMPARE(log.prune(90), 2);
+        QCOMPARE(log.read().size(), 3);
+        log.clear();
+    }
+
+    /// An event that lasts: in the log from the start, one per camera and
+    /// type at a time, closed with its end — by the log itself at the latest.
+    void eventsHaveABeginningAndAnEnd()
+    {
+        const QString motion = QStringLiteral("motion"), sound = QStringLiteral("sound");
+        const QString a = QStringLiteral("a"), b = QStringLiteral("b");
+        const QStringList person{QStringLiteral("person")};
+        {
+            EventLog log;
+            log.clear();
+            QVERIFY(!log.recognise(a, person));   // nothing under way
+            log.finish(motion, a);
+            QVERIFY(log.read().isEmpty());
+
+            EventEntry e;
+            e.cameraId = a;
+            e.type = motion;
+            e.message = QStringLiteral("Motion detected");
+            log.begin(e);
+            e.type = sound;
+            log.begin(e);
+            e.type = motion;
+            e.cameraId = b;
+            log.begin(e);
+            QCOMPARE(log.read().size(), 3);
+            QVERIFY(!log.read(a).last().end.isValid());
+
+            QVERIFY(log.recognise(a, person));
+            QVERIFY(!log.recognise(a, person));
+            QCOMPARE(log.open(motion, a)->kinds, person);
+            QVERIFY(log.open(motion, b)->kinds.isEmpty());
+            QVERIFY(log.open(sound, a)->kinds.isEmpty());
+
+            log.finish(motion, a);
+            QVERIFY(!log.open(motion, a));
+            QVERIFY(log.open(sound, a));
+            const EventEntry done = log.read(a).last();
+            QVERIFY(done.end.isValid());
+            QCOMPARE(done.kinds, person);
+            QCOMPARE(done.message, QStringLiteral("Detected: Person"));
+            log.note(QStringLiteral("error"), {}, QStringLiteral("MQTT"), QStringLiteral("refused"));
+        }
+        EventLog log;
+        const QList<EventEntry> entries = log.read();
+        QCOMPARE(entries.size(), 4);
+        QVERIFY(!entries.first().end.isValid());   // the note, a moment
+        for (int i = 1; i < 4; ++i)
+            QVERIFY(entries.at(i).end.isValid());
+        log.clear();
+    }
+
+    /// Cleared in the middle of an event: gone, and when the event ends it is
+    /// there, whole, once.
+    void clearingLeavesTheEventUnderWay()
+    {
+        EventLog log;
+        log.clear();
+        EventEntry e;
+        e.cameraId = QStringLiteral("a");
+        e.type = QStringLiteral("motion");
+        log.begin(e);
+        log.clear();
+        QVERIFY(log.read().isEmpty());
+        log.recognise(e.cameraId, {QStringLiteral("person")});
+        log.finish(e.type, e.cameraId);
+        QCOMPARE(log.read().size(), 1);
+        QVERIFY(log.read().first().time.isValid() && log.read().first().end.isValid());
+        log.clear();
+    }
+
+    void kindsReachTheActions()
+    {
+        EventContext c = context();
+        QCOMPARE(EventDispatcher::expand(QStringLiteral("[%o]"), c), QStringLiteral("[]"));
+        QVERIFY(!EventDispatcher::defaultPayload(c).contains("detected"));
+        c.kinds = {QStringLiteral("person"), QStringLiteral("vehicle")};
+        QCOMPARE(EventDispatcher::expand(QStringLiteral("[%o]"), c), QStringLiteral("[person,vehicle]"));
+        QCOMPARE(EventDispatcher::shellCommand(QStringLiteral("x %o")), QStringLiteral("x \"${LEOLINK_DETECTED}\""));
+        const QJsonObject o = QJsonDocument::fromJson(EventDispatcher::defaultPayload(c)).object();
+        QCOMPARE(o.value(QStringLiteral("detected")).toArray().size(), 2);
+        QCOMPARE(o.value(QStringLiteral("event")).toString(), QStringLiteral("motion"));
+    }
+
+    void kindsAreKnownByEveryName_data()
+    {
+        QTest::addColumn<QString>("reported");
+        QTest::addColumn<QString>("kind");
+        const auto row = [](const char *reported, const char *kind) {
+            QTest::newRow(reported) << QString::fromLatin1(reported) << QString::fromLatin1(kind);
+        };
+        row("MD", "");
+        row("people", "person");
+        row("dog_cat", "animal");
+        row("vehicle", "vehicle");
+        row("something new", "");
+        row("tns1:RuleEngine/CellMotionDetector/Motion/IsMotion", "");
+        row("tns1:RuleEngine/MyRuleDetector/PeopleDetect/State", "person");
+        row("tns1:RuleEngine/MyRuleDetector/DogCatDetect/State", "animal");
+        row("tns1:RuleEngine/MyRuleDetector/VehicleDetect/State", "vehicle");
+        row("tns1:RuleEngine/MyRuleDetector/FaceDetect/State", "face");
+        row("tns1:RuleEngine/MyRuleDetector/Visitor/State", "visitor");
+    }
+    void kindsAreKnownByEveryName()
+    {
+        QFETCH(QString, reported);
+        QFETCH(QString, kind);
+        QCOMPARE(leolink::detectionKind(reported), kind);
+        QVERIFY(kind.isEmpty() || leolink::detectionKinds().contains(kind));
+    }
+
     /// A line cut short by a crash costs that line, not the log.
     void eventLogSurvivesAHalfLine()
     {
@@ -492,6 +645,9 @@ private slots:
         f.write("{\"time\":\"2026-");
         f.close();
         QCOMPARE(log.read().size(), 1);
+        // Nor the event after it.
+        log.append(e);
+        QCOMPARE(log.read().size(), 2);
         log.clear();
     }
 };

@@ -52,6 +52,7 @@ set(LEOLINK_SOURCES
     src/PreferencesDialog.cpp src/PreferencesDialog.h
     src/ActionEditor.cpp      src/ActionEditor.h
     src/CameraSettingsDialog.cpp src/CameraSettingsDialog.h
+    src/DetectionKind.cpp     src/DetectionKind.h
     src/EventLog.cpp          src/EventLog.h
     src/EventLogDialog.cpp    src/EventLogDialog.h
     src/Discovery.cpp         src/Discovery.h
