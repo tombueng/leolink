@@ -51,7 +51,7 @@ camera and no vendor software is involved. See
 - **Fits the desktop**: follows the system light/dark palette, tray icon,
   hideable menu bar and window decoration for wall displays.
 - **Watching recordings**, leolink's own and those on a camera's SD card: a
-  calendar, a timeline of the day, skipping, speed from ¼ to 16×; download from
+  calendar, a timeline of the day, skipping, speed from ¼ to 16×, saving a part; download from
   the card.
 - **Any RTSP source**, not only Reolink — the custom-URL transport takes
   anything libmpv can open.
