@@ -60,8 +60,8 @@
 <context>
     <name>TestZoom</name>
     <message>
-        <location filename="../tests/tst_zoom.cpp" line="342"/>
-        <location filename="../tests/tst_zoom.cpp" line="353"/>
+        <location filename="../tests/tst_zoom.cpp" line="343"/>
+        <location filename="../tests/tst_zoom.cpp" line="354"/>
         <source>connecting over Baichuan…</source>
         <translation>verbinde über Baichuan…</translation>
     </message>
@@ -4865,22 +4865,22 @@ Kameras antworten nur, wenn ONVIF eingeschaltet ist; die Anfrage überquert wede
 <context>
     <name>leolink::VideoTile</name>
     <message>
-        <location filename="../src/VideoTile.cpp" line="214"/>
+        <location filename="../src/VideoTile.cpp" line="215"/>
         <source>stream ended (%1) — reconnecting</source>
         <translation>Stream beendet (%1) — verbinde neu</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="290"/>
+        <location filename="../src/VideoTile.cpp" line="291"/>
         <source>WEAK SIGNAL</source>
         <translation>SCHWACHES SIGNAL</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="290"/>
+        <location filename="../src/VideoTile.cpp" line="291"/>
         <source>BAD STREAM</source>
         <translation>GESTÖRTER STROM</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/VideoTile.cpp" line="297"/>
+        <location filename="../src/VideoTile.cpp" line="298"/>
         <source>%n damaged frame(s) in the last ten seconds.
 
 Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolink repairs what it can — this is what it could not.</source>
@@ -4891,156 +4891,157 @@ Meist ein schwaches WLAN-Signal oder eine für die Auflösung zu niedrige Bitrat
 Meist ein schwaches WLAN-Signal oder eine für die Auflösung zu niedrige Bitrate. leolink repariert, was es kann — das hier ging nicht mehr.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="309"/>
-        <location filename="../src/VideoTile.cpp" line="340"/>
-        <location filename="../src/VideoTile.cpp" line="386"/>
-        <location filename="../src/VideoTile.cpp" line="1098"/>
-        <location filename="../src/VideoTile.cpp" line="1680"/>
-        <location filename="../src/VideoTile.cpp" line="1681"/>
+        <location filename="../src/VideoTile.cpp" line="310"/>
+        <location filename="../src/VideoTile.cpp" line="341"/>
+        <location filename="../src/VideoTile.cpp" line="387"/>
+        <location filename="../src/VideoTile.cpp" line="1107"/>
+        <location filename="../src/VideoTile.cpp" line="1689"/>
+        <location filename="../src/VideoTile.cpp" line="1690"/>
         <source>connecting…</source>
         <translation>verbinde…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="315"/>
+        <location filename="../src/VideoTile.cpp" line="316"/>
         <source>Show the whole picture</source>
         <translation>Ganzes Bild zeigen</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="401"/>
-        <location filename="../src/VideoTile.cpp" line="913"/>
+        <location filename="../src/VideoTile.cpp" line="402"/>
+        <location filename="../src/VideoTile.cpp" line="922"/>
         <source>Mute this camera</source>
         <translation>Diese Kamera stummschalten</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="412"/>
+        <location filename="../src/VideoTile.cpp" line="414"/>
+        <location filename="../src/VideoTile.cpp" line="415"/>
         <source>Volume</source>
         <translation>Lautstärke</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="417"/>
-        <location filename="../src/VideoTile.cpp" line="1326"/>
+        <location filename="../src/VideoTile.cpp" line="421"/>
+        <location filename="../src/VideoTile.cpp" line="1335"/>
         <source>Record this camera</source>
         <translation>Diese Kamera aufnehmen</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="435"/>
-        <location filename="../src/VideoTile.cpp" line="1290"/>
+        <location filename="../src/VideoTile.cpp" line="439"/>
+        <location filename="../src/VideoTile.cpp" line="1299"/>
         <source>Speak through the camera</source>
         <translation>Über die Kamera sprechen</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="455"/>
+        <location filename="../src/VideoTile.cpp" line="459"/>
         <source>Turn the camera</source>
         <translation>Kamera schwenken</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="479"/>
+        <location filename="../src/VideoTile.cpp" line="483"/>
         <source>Camera settings</source>
         <translation>Kameraeinstellungen</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="564"/>
+        <location filename="../src/VideoTile.cpp" line="568"/>
         <source>no host configured</source>
         <translation>keine Adresse eingetragen</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="189"/>
-        <location filename="../src/VideoTile.cpp" line="662"/>
-        <location filename="../src/VideoTile.cpp" line="1145"/>
+        <location filename="../src/VideoTile.cpp" line="190"/>
+        <location filename="../src/VideoTile.cpp" line="666"/>
+        <location filename="../src/VideoTile.cpp" line="1154"/>
         <source>connecting over Baichuan…</source>
         <translation>verbinde über Baichuan…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="425"/>
+        <location filename="../src/VideoTile.cpp" line="429"/>
         <source>Watch this camera&apos;s recordings</source>
         <translation>Aufnahmen dieser Kamera ansehen</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="446"/>
+        <location filename="../src/VideoTile.cpp" line="450"/>
         <source>MIC ON</source>
         <translation>MIKRO AN</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="687"/>
-        <location filename="../src/VideoTile.cpp" line="1212"/>
+        <location filename="../src/VideoTile.cpp" line="691"/>
+        <location filename="../src/VideoTile.cpp" line="1221"/>
         <source>custom stream</source>
         <translation>eigener Stream</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="689"/>
-        <location filename="../src/VideoTile.cpp" line="1214"/>
+        <location filename="../src/VideoTile.cpp" line="693"/>
+        <location filename="../src/VideoTile.cpp" line="1223"/>
         <source>main stream</source>
         <translation>Hauptstream</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="690"/>
-        <location filename="../src/VideoTile.cpp" line="1215"/>
+        <location filename="../src/VideoTile.cpp" line="694"/>
+        <location filename="../src/VideoTile.cpp" line="1224"/>
         <source>sub stream</source>
         <translation>Substream</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="912"/>
+        <location filename="../src/VideoTile.cpp" line="921"/>
         <source>Unmute this camera</source>
         <translation>Stummschaltung aufheben</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="931"/>
+        <location filename="../src/VideoTile.cpp" line="940"/>
         <source>MOTION</source>
         <translation>BEWEGUNG</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1055"/>
-        <location filename="../src/VideoTile.cpp" line="1078"/>
+        <location filename="../src/VideoTile.cpp" line="1064"/>
+        <location filename="../src/VideoTile.cpp" line="1087"/>
         <source>camera is reconfiguring… %1 s</source>
         <translation>Kamera stellt sich um… %1 s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1080"/>
+        <location filename="../src/VideoTile.cpp" line="1089"/>
         <source>camera is reconfiguring…</source>
         <translation>Kamera stellt sich um…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1181"/>
+        <location filename="../src/VideoTile.cpp" line="1190"/>
         <source>stream lost — reconnecting (%1)</source>
         <translation>Stream verloren — verbinde neu (%1)</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1218"/>
+        <location filename="../src/VideoTile.cpp" line="1227"/>
         <source>%1 fps</source>
         <translation>%1 fps</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1221"/>
+        <location filename="../src/VideoTile.cpp" line="1230"/>
         <source>%1 Mbit/s</source>
         <translation>%1 Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1222"/>
+        <location filename="../src/VideoTile.cpp" line="1231"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1273"/>
+        <location filename="../src/VideoTile.cpp" line="1282"/>
         <source>Microphone</source>
         <translation>Mikrofon</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1273"/>
+        <location filename="../src/VideoTile.cpp" line="1282"/>
         <source>Sound file…</source>
         <translation>Tondatei…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1289"/>
+        <location filename="../src/VideoTile.cpp" line="1298"/>
         <source>Stop speaking</source>
         <translation>Sprechen beenden</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1325"/>
+        <location filename="../src/VideoTile.cpp" line="1334"/>
         <source>Stop recording</source>
         <translation>Aufnahme beenden</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1614"/>
+        <location filename="../src/VideoTile.cpp" line="1623"/>
         <source>unreachable since %1 · next try %2</source>
         <translation>nicht erreichbar seit %1 · nächster Versuch %2</translation>
     </message>

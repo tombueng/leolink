@@ -1,10 +1,12 @@
-// The buttons laid over a tile's picture to turn the camera.
+// What is laid over a tile's picture: the buttons to turn the camera, and
+// the volume.
 
 #include <memory>
 
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QSignalSpy>
+#include <QSlider>
 #include <QTimer>
 #include <QTest>
 #include <QToolButton>
@@ -13,6 +15,7 @@
 #include "PtzMenu.h"
 #include "PtzPad.h"
 #include "ReolinkClient.h"
+#include "VolumePopout.h"
 
 using leolink::PtzMenu;
 using leolink::PtzPad;
@@ -330,6 +333,106 @@ private slots:
         QSignalSpy moves(&pad, &PtzPad::moveRequested);
         pad.hide();
         QCOMPARE(moves.count(), 0);
+    }
+
+    void theVolumeComesOutOfItsButton()
+    {
+        QWidget tile;
+        tile.resize(300, 200);
+        QToolButton speaker(&tile), other(&tile);
+        speaker.setFocusPolicy(Qt::TabFocus);
+        speaker.setGeometry(270, 170, 30, 30);
+        other.setGeometry(0, 170, 30, 30);
+        auto *slider = new QSlider(Qt::Horizontal, &tile);
+        slider->setFixedWidth(90);
+        leolink::VolumePopout popout(&speaker, slider, &tile);
+        QVERIFY(!popout.hasSlider());
+        popout.takeSlider();
+        tile.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&tile));
+        const auto send = [](QWidget *to, QEvent::Type type, Qt::FocusReason why = Qt::TabFocusReason) {
+            if (type == QEvent::Enter) {
+                QEnterEvent e({5, 5}, {5, 5}, {5, 5});
+                QCoreApplication::sendEvent(to, &e);
+            } else if (type == QEvent::Leave) {
+                QEvent e(type);
+                QCoreApplication::sendEvent(to, &e);
+            } else {
+                QFocusEvent e(type, why);
+                QCoreApplication::sendEvent(to, &e);
+            }
+        };
+
+        // By the pointer: from the button on to the slider, and off.
+        QVERIFY(!popout.isVisible());
+        send(&speaker, QEvent::Enter);
+        QVERIFY(popout.isVisible() && slider->isVisible());
+        QVERIFY(tile.rect().contains(popout.geometry()));
+        QCOMPARE(popout.geometry().bottom() + 1, speaker.y());
+        send(&speaker, QEvent::Leave);
+        send(&popout, QEvent::Enter);
+        QTest::qWait(500);
+        QVERIFY(popout.isVisible());
+        send(&popout, QEvent::Leave);
+        QTRY_VERIFY_WITH_TIMEOUT(!popout.isVisible(), 2000);
+
+        // By the keyboard, but not because the window came to the front.
+        send(&speaker, QEvent::FocusIn, Qt::ActiveWindowFocusReason);
+        QVERIFY(!popout.isVisible());
+        send(&speaker, QEvent::FocusIn);
+        QVERIFY(popout.isVisible());
+        send(&speaker, QEvent::FocusOut);
+        send(slider, QEvent::FocusIn);
+        QTest::qWait(500);
+        QVERIFY(popout.isVisible());
+        send(slider, QEvent::FocusOut);
+        QTRY_VERIFY_WITH_TIMEOUT(!popout.isVisible(), 2000);
+
+        // The wheel, and nothing to come out where the slider is elsewhere.
+        slider->setValue(50);
+        QWheelEvent wheel({5, 5}, {5, 5}, {}, {0, 120}, Qt::NoButton, Qt::NoModifier, Qt::NoScrollPhase, false);
+        QCoreApplication::sendEvent(&speaker, &wheel);
+        QVERIFY(slider->value() > 50);
+        slider->setParent(&tile);
+        send(&speaker, QEvent::Enter);
+        QVERIFY(!popout.isVisible());
+    }
+
+    /// Dragged by the pointer, which then goes away: the keyboard that was on
+    /// the slider is not handed on to the next camera's speaker button.
+    void theVolumeKeepsToItsCamera()
+    {
+        QWidget window;
+        window.resize(600, 200);
+        struct Tile {
+            explicit Tile(QWidget *in, int x) : area(in), button(&area), slider(new QSlider(Qt::Horizontal, &area)),
+                                                popout(&button, slider, &area)
+            {
+                area.setGeometry(x, 0, 300, 200);
+                button.setFocusPolicy(Qt::TabFocus);
+                button.setGeometry(100, 170, 30, 30);
+                popout.takeSlider();
+            }
+            QWidget area;
+            QToolButton button;
+            QSlider *slider;
+            leolink::VolumePopout popout;
+        } one(&window, 0), two(&window, 300);
+        window.show();
+        window.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&window));
+        QEnterEvent enter({5, 5}, {5, 5}, {5, 5});
+        QCoreApplication::sendEvent(&one.button, &enter);
+        QTest::mouseClick(one.slider, Qt::LeftButton);
+        one.slider->setFocus(Qt::MouseFocusReason);
+        QVERIFY(one.slider->hasFocus() && one.popout.isVisible());
+        QEvent leave(QEvent::Leave);
+        QCoreApplication::sendEvent(&one.button, &leave);
+        QTest::mouseMove(&window, {150, 20});
+        QTRY_VERIFY_WITH_TIMEOUT(!one.popout.isVisible(), 2000);
+        QTest::qWait(100);
+        QVERIFY(!two.button.hasFocus());
+        QVERIFY(!two.popout.isVisible());
     }
 
     /// Zoom is offered only on a camera with a zoom lens.

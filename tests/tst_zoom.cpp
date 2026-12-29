@@ -10,6 +10,7 @@
 #include <QStandardPaths>
 #include <QTcpServer>
 #include <QTemporaryDir>
+#include <QSlider>
 #include <QTest>
 #include <QTimer>
 #include <QToolButton>
@@ -644,6 +645,20 @@ private slots:
         failing.m_zoom.zoomBy(2.0, QPointF(10, 10), kWide, k169);
         failing.applyZoom();
         QVERIFY(failing.playbackUrl().endsWith(QLatin1String("_sub")));
+    }
+
+    /// In the grid the volume comes out of its button; full screen has it in
+    /// the strip.
+    void theVolumeSliderIsInTheStripOnlyFullScreen()
+    {
+        VideoTile tile(camera(QStringLiteral("rtsp")), QString(), true);
+        QVERIFY(!tile.m_strip->isAncestorOf(tile.m_volumeSlider));
+        tile.setImmersive(true);
+        QVERIFY(tile.m_strip->isAncestorOf(tile.m_volumeSlider));
+        QVERIFY(!tile.m_volumeSlider->isHidden());
+        tile.setImmersive(false);
+        QVERIFY(!tile.m_strip->isAncestorOf(tile.m_volumeSlider));
+        QVERIFY(tile.isAncestorOf(tile.m_volumeSlider));
     }
 
     /// Needs a display and GL, so not under ctest: run this binary on xcb or Wayland.

@@ -25,6 +25,7 @@ namespace leolink {
 
 class BaichuanStream;
 class MpvWidget;
+class VolumePopout;
 class SignalIndicator;
 class Spinner;
 
@@ -319,6 +320,7 @@ private:
     SignalIndicator *m_signal{nullptr};
     QSlider *m_volumeSlider{nullptr};
     QToolButton *m_muteButton{nullptr};
+    VolumePopout *m_volumePopout{nullptr};   ///< has the slider, but for full screen
     QToolButton *m_recordButton{nullptr};
     QToolButton *m_talkButton{nullptr};
     QToolButton *m_recordingsButton{nullptr};

@@ -128,6 +128,12 @@ main stream shows nothing within 15 seconds, the zoom stays on the sub stream.
 The zoom is the picture's, not the camera's: recordings and motion detection
 are not affected. For the lens of a camera that has one, see below.
 
+## Volume
+
+The speaker button in a camera's strip mutes it. Its volume slider comes out when
+the pointer is on the button, or the keyboard, by Tab; the mouse wheel on the
+button turns it too. In full screen the slider is in the strip.
+
 ## Turning the camera
 
 A camera with a motor — an E1, E1 Pro or E1 Zoom — gets a **Turn the camera**

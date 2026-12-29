@@ -2,6 +2,7 @@
 
 #include "BaichuanStream.h"
 #include "PtzPad.h"
+#include "VolumePopout.h"
 #include "Log.h"
 
 #include <cmath>
@@ -401,6 +402,7 @@ void VideoTile::buildUi()
                                QStringLiteral("🔊"), tr("Mute this camera"));
     m_muteButton->setCheckable(true);
     m_muteButton->setChecked(m_config.muted);
+    m_muteButton->setFocusPolicy(Qt::TabFocus);   // the way to the slider
     connect(m_muteButton, &QToolButton::clicked, this, &VideoTile::onMuteToggled);
     row->addWidget(m_muteButton);
     updateMuteButton();
@@ -410,8 +412,10 @@ void VideoTile::buildUi()
     m_volumeSlider->setValue(m_config.volume);
     m_volumeSlider->setFixedWidth(90);
     m_volumeSlider->setToolTip(tr("Volume"));
+    m_volumeSlider->setAccessibleName(tr("Volume"));
     connect(m_volumeSlider, &QSlider::valueChanged, this, &VideoTile::onVolumeSlider);
-    row->addWidget(m_volumeSlider);
+    m_volumePopout = new VolumePopout(m_muteButton, m_volumeSlider, this);
+    m_volumePopout->takeSlider();
 
     m_recordButton = stripButton(bar, QStringLiteral("media-record"),
                                  QStringLiteral("⏺"), tr("Record this camera"));
@@ -727,11 +731,16 @@ void VideoTile::setImmersive(bool on)
         // video surface would be painted over by mpv, which is why the
         // connecting spinner is parented here too.
         outer->removeWidget(m_strip);
+        auto *row = qobject_cast<QHBoxLayout *>(m_strip->layout());
+        row->insertWidget(row->indexOf(m_muteButton) + 1, m_volumeSlider);
+        m_volumeSlider->show();
+        m_volumePopout->hide();
         m_strip->hide();
         layoutStrip();
     } else {
         outer->addWidget(m_strip, 0);
         m_strip->show();
+        m_volumePopout->takeSlider();
     }
 
     // Without tracking, a pointer moved across the picture with no button held
