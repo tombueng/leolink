@@ -1594,6 +1594,27 @@ STRINGS: dict[str, str] = {
         "Anahtarlık parolayı vermedi",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "“%1” parolasını yapılandırma dosyasında tutacak, ancak anahtarlık parolayı vermedi: %2\n\nParolayı yeniden girin.",
+    # ── what the camera recognised ──
+    "Person":
+        "Kişi",
+    "Vehicle":
+        "Araç",
+    "Animal":
+        "Hayvan",
+    "Face":
+        "Yüz",
+    "Package":
+        "Paket",
+    "Visitor":
+        "Ziyaretçi",
+    "Detected: %1":
+        "Algılandı: %1",
+    "%o what was recognised":
+        "%o tanınan şey",
+    "Act again when the camera recognises something more":
+        "Kamera başka bir şey tanıdığında yeniden çalıştır",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Kamera çoğu zaman önce hareketi, bir an sonra da bir kişiyi, aracı veya hayvanı bildirir. Bu açıkken, yukarıdaki eylemler her yeni şey tanındığında %o doldurulmuş olarak yeniden çalışır.",
 }
 
 

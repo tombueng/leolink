@@ -1586,6 +1586,27 @@ STRINGS: dict[str, str] = {
         "कीरिंग ने इसे नहीं लौटाया",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "“%1” को अपना पासवर्ड सेटिंग फ़ाइल में रखना है, पर कीरिंग ने उसे नहीं लौटाया: %2\n\nपासवर्ड फिर से लिखें।",
+    # ── what the camera recognised ──
+    "Person":
+        "व्यक्ति",
+    "Vehicle":
+        "वाहन",
+    "Animal":
+        "जानवर",
+    "Face":
+        "चेहरा",
+    "Package":
+        "पैकेज",
+    "Visitor":
+        "आगंतुक",
+    "Detected: %1":
+        "पहचाना गया: %1",
+    "%o what was recognised":
+        "%o क्या पहचाना गया",
+    "Act again when the camera recognises something more":
+        "कैमरा कुछ और पहचाने तो फिर से चलाएँ",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "कैमरा अक्सर पहले गति बताता है और एक क्षण बाद व्यक्ति, वाहन या जानवर। इसे चालू करने पर, हर बार कुछ और पहचाने जाने पर ऊपर की क्रियाएँ %o भरकर फिर से चलती हैं।",
 }
 
 

@@ -1620,6 +1620,27 @@ STRINGS: dict[str, str] = {
         "El llavero no la entregó",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "«%1» debe guardar su contraseña en el archivo de configuración, pero el llavero no la entregó: %2\n\nEscriba la contraseña de nuevo.",
+    # ── what the camera recognised ──
+    "Person":
+        "Persona",
+    "Vehicle":
+        "Vehículo",
+    "Animal":
+        "Animal",
+    "Face":
+        "Rostro",
+    "Package":
+        "Paquete",
+    "Visitor":
+        "Visitante",
+    "Detected: %1":
+        "Detectado: %1",
+    "%o what was recognised":
+        "%o lo que se reconoció",
+    "Act again when the camera recognises something more":
+        "Actuar de nuevo cuando la cámara reconozca algo más",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Una cámara suele avisar primero de movimiento y un momento después de una persona, un vehículo o un animal. Con esta opción, las acciones de arriba se ejecutan de nuevo cada vez que se reconoce algo más, con %o rellenado.",
 }
 
 

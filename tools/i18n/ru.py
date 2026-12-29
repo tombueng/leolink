@@ -1605,6 +1605,27 @@ STRINGS: dict[str, str] = {
         "Хранилище ключей его не отдало",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "«%1» должна хранить пароль в файле настроек, но хранилище ключей его не отдало: %2\n\nВведите пароль ещё раз.",
+    # ── what the camera recognised ──
+    "Person":
+        "Человек",
+    "Vehicle":
+        "Транспорт",
+    "Animal":
+        "Животное",
+    "Face":
+        "Лицо",
+    "Package":
+        "Посылка",
+    "Visitor":
+        "Посетитель",
+    "Detected: %1":
+        "Обнаружено: %1",
+    "%o what was recognised":
+        "%o что распознано",
+    "Act again when the camera recognises something more":
+        "Выполнять снова, когда камера распознаёт что-то ещё",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Камера часто сначала сообщает о движении, а чуть позже — о человеке, транспорте или животном. Если включить, действия выше выполняются снова каждый раз, когда распознано что-то ещё; %o при этом заполнено.",
 }
 
 
