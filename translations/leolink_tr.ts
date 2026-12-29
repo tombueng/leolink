@@ -4,12 +4,12 @@
 <context>
     <name>Detection</name>
     <message>
-        <location filename="../src/DetectionKind.cpp" line="68"/>
+        <location filename="../src/DetectionKind.cpp" line="79"/>
         <source>Motion detected</source>
         <translation>Hareket algılandı</translation>
     </message>
     <message>
-        <location filename="../src/DetectionKind.cpp" line="72"/>
+        <location filename="../src/DetectionKind.cpp" line="83"/>
         <source>Detected: %1</source>
         <translation>Algılandı: %1</translation>
     </message>
@@ -50,10 +50,18 @@
     </message>
 </context>
 <context>
+    <name>TestNotifier</name>
+    <message>
+        <location filename="../tests/tst_notifier.cpp" line="358"/>
+        <source>Cannot be reached</source>
+        <translation>Ulaşılamıyor</translation>
+    </message>
+</context>
+<context>
     <name>TestZoom</name>
     <message>
         <location filename="../tests/tst_zoom.cpp" line="342"/>
-        <location filename="../tests/tst_zoom.cpp" line="352"/>
+        <location filename="../tests/tst_zoom.cpp" line="353"/>
         <source>connecting over Baichuan…</source>
         <translation>Baichuan üzerinden bağlanılıyor…</translation>
     </message>
@@ -180,22 +188,22 @@
 <context>
     <name>leolink::AudioDetector</name>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="82"/>
+        <location filename="../src/AudioDetector.cpp" line="74"/>
         <source>ffmpeg is not installed, so sound detection is unavailable.</source>
         <translation>ffmpeg kurulu değil, bu yüzden ses algılama yapılamıyor.</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="105"/>
+        <location filename="../src/AudioDetector.cpp" line="97"/>
         <source>No stream address for %1.</source>
         <translation>%1 için akış adresi yok.</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="138"/>
+        <location filename="../src/AudioDetector.cpp" line="130"/>
         <source>Sound detection stopped: %1</source>
         <translation>Ses algılama durdu: %1</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="143"/>
+        <location filename="../src/AudioDetector.cpp" line="135"/>
         <source>Could not start ffmpeg for sound detection.</source>
         <translation>Ses algılama için ffmpeg başlatılamadı.</translation>
     </message>
@@ -206,6 +214,27 @@
         <location filename="../src/BaichuanEvents.cpp" line="30"/>
         <source>Lost the camera&apos;s alarms: %1</source>
         <translation>Kameranın alarmları kesildi: %1</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::BaichuanRecording</name>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="202"/>
+        <source>Cancelled.</source>
+        <translation>İptal edildi.</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::BaichuanRecording::Worker</name>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="139"/>
+        <source>The camera stopped sending.</source>
+        <translation>Kamera göndermeyi durdurdu.</translation>
+    </message>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="149"/>
+        <source>The camera sent nothing of this recording.</source>
+        <translation>Kamera bu kayıttan hiçbir şey göndermedi.</translation>
     </message>
 </context>
 <context>
@@ -2158,6 +2187,43 @@ Kameranızda SIM varsa, Bakım altındaki «Bu kameranın desteklediği özellik
     </message>
 </context>
 <context>
+    <name>leolink::CardFootage</name>
+    <message>
+        <location filename="../src/Footage.cpp" line="356"/>
+        <source>Cannot write to %1.</source>
+        <translation>%1 konumuna yazılamıyor.</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::ClipSaver</name>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="136"/>
+        <location filename="../src/ClipSaver.cpp" line="167"/>
+        <location filename="../src/ClipSaver.cpp" line="224"/>
+        <location filename="../src/ClipSaver.cpp" line="260"/>
+        <location filename="../src/ClipSaver.cpp" line="347"/>
+        <location filename="../src/ClipSaver.cpp" line="356"/>
+        <source>Cannot write to %1.</source>
+        <translation>%1 konumuna yazılamıyor.</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="193"/>
+        <location filename="../src/ClipSaver.cpp" line="334"/>
+        <source>Saving a clip needs ffmpeg, which could not be started.</source>
+        <translation>Kesit kaydetmek için ffmpeg gerekiyor, ancak başlatılamadı.</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="207"/>
+        <source>Nothing was recorded in that time.</source>
+        <translation>Bu sürede hiçbir şey kaydedilmedi.</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="325"/>
+        <source>The recordings in it differ in format (%1) and cannot be joined.</source>
+        <translation>İçindeki kayıtların biçimleri farklı (%1) ve birleştirilemiyor.</translation>
+    </message>
+</context>
+<context>
     <name>leolink::DiagnosticsDialog</name>
     <message>
         <location filename="../src/DiagnosticsDialog.cpp" line="59"/>
@@ -2282,29 +2348,29 @@ Kameranızda SIM varsa, Bakım altındaki «Bu kameranın desteklediği özellik
 <context>
     <name>leolink::EventDispatcher</name>
     <message>
-        <location filename="../src/EventActions.cpp" line="193"/>
-        <location filename="../src/EventActions.cpp" line="199"/>
+        <location filename="../src/EventActions.cpp" line="194"/>
+        <location filename="../src/EventActions.cpp" line="200"/>
         <source>Command</source>
         <translation>Komut</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="193"/>
+        <location filename="../src/EventActions.cpp" line="194"/>
         <source>could not be started</source>
         <translation>başlatılamadı</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="215"/>
-        <location filename="../src/EventActions.cpp" line="254"/>
+        <location filename="../src/EventActions.cpp" line="216"/>
+        <location filename="../src/EventActions.cpp" line="255"/>
         <source>Webhook</source>
         <translation>Webhook</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="215"/>
+        <location filename="../src/EventActions.cpp" line="216"/>
         <source>invalid URL</source>
         <translation>geçersiz adres</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="260"/>
+        <location filename="../src/EventActions.cpp" line="261"/>
         <source>Webhook → %1</source>
         <translation>Webhook → %1</translation>
     </message>
@@ -2322,139 +2388,149 @@ Kameranızda SIM varsa, Bakım altındaki «Bu kameranın desteklediği özellik
         <translation>Tüm kameralar</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="38"/>
+        <location filename="../src/EventLogDialog.cpp" line="40"/>
         <source>All events</source>
         <translation>Tüm olaylar</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="39"/>
-        <source>Motion</source>
-        <translation>Hareket</translation>
+        <location filename="../src/EventLogDialog.cpp" line="43"/>
+        <source>Camera not reachable</source>
+        <translation>Kameraya ulaşılamıyor</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="42"/>
+        <location filename="../src/EventLogDialog.cpp" line="44"/>
         <source>With recording</source>
         <translation>Kayıtlı olanlar</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="47"/>
+        <location filename="../src/EventLogDialog.cpp" line="49"/>
         <source>Camera:</source>
         <translation>Kamera:</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="50"/>
+        <location filename="../src/EventLogDialog.cpp" line="52"/>
         <source>Show:</source>
         <translation>Göster:</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="54"/>
+        <location filename="../src/EventLogDialog.cpp" line="56"/>
         <source>Refresh</source>
         <translation>Yenile</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="63"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>When</source>
         <translation>Ne zaman</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="63"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Camera</source>
         <translation>Kamera</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="63"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Event</source>
         <translation>Olay</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="63"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Media</source>
         <translation>Ortam</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="83"/>
-        <location filename="../src/EventLogDialog.cpp" line="184"/>
+        <location filename="../src/EventLogDialog.cpp" line="92"/>
+        <location filename="../src/EventLogDialog.cpp" line="197"/>
         <source>no preview</source>
         <translation>önizleme yok</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="89"/>
-        <location filename="../src/EventLogDialog.cpp" line="210"/>
+        <location filename="../src/EventLogDialog.cpp" line="98"/>
+        <location filename="../src/EventLogDialog.cpp" line="223"/>
         <source>Open recording</source>
         <translation>Kaydı aç</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="105"/>
+        <location filename="../src/EventLogDialog.cpp" line="103"/>
+        <source>Show in Recordings</source>
+        <translation>Kayıtlar'da göster</translation>
+    </message>
+    <message>
+        <location filename="../src/EventLogDialog.cpp" line="104"/>
+        <source>What was recorded at that moment, by leolink or on the camera&apos;s card</source>
+        <translation>O anda leolink'in ya da kameranın kartının kaydettiği görüntü</translation>
+    </message>
+    <message>
+        <location filename="../src/EventLogDialog.cpp" line="120"/>
         <source>Clear log…</source>
         <translation>Günlüğü temizle…</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="148"/>
+        <location filename="../src/EventLogDialog.cpp" line="158"/>
         <source>video</source>
         <translation>video</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="150"/>
+        <location filename="../src/EventLogDialog.cpp" line="160"/>
         <source>image</source>
         <translation>görüntü</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="150"/>
+        <location filename="../src/EventLogDialog.cpp" line="160"/>
         <source> + image</source>
         <translation> + görüntü</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="155"/>
+        <location filename="../src/EventLogDialog.cpp" line="165"/>
         <source>no events recorded yet</source>
         <translation>henüz kaydedilmiş olay yok</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="185"/>
+        <location filename="../src/EventLogDialog.cpp" line="198"/>
         <source>recording only</source>
         <translation>yalnızca kayıt</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="189"/>
+        <location filename="../src/EventLogDialog.cpp" line="202"/>
         <source>&lt;b&gt;%1&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="198"/>
+        <location filename="../src/EventLogDialog.cpp" line="211"/>
         <source>Recording: %1%2</source>
         <translation>Kayıt: %1%2</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="200"/>
+        <location filename="../src/EventLogDialog.cpp" line="213"/>
         <source> (file missing)</source>
         <translation> (dosya eksik)</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="203"/>
+        <location filename="../src/EventLogDialog.cpp" line="216"/>
         <source>Image: %1</source>
         <translation>Görüntü: %1</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="209"/>
+        <location filename="../src/EventLogDialog.cpp" line="222"/>
         <source>Open image</source>
         <translation>Görüntüyü aç</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="224"/>
+        <location filename="../src/EventLogDialog.cpp" line="247"/>
         <source>Nothing to open</source>
         <translation>Açılacak bir şey yok</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="225"/>
+        <location filename="../src/EventLogDialog.cpp" line="248"/>
         <source>The file for this event is no longer there.</source>
         <translation>Bu olaya ait dosya artık orada değil.</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="234"/>
+        <location filename="../src/EventLogDialog.cpp" line="257"/>
         <source>Clear event log</source>
         <translation>Olay günlüğünü temizle</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="235"/>
+        <location filename="../src/EventLogDialog.cpp" line="258"/>
         <source>Delete the whole event history?
 
 Recorded videos and images stay on disk — only the log is cleared.</source>
@@ -2499,6 +2575,14 @@ Kaydedilmiş videolar ve görüntüler diskte kalır — yalnızca günlük temi
         <location filename="../src/HandbookWindow.cpp" line="127"/>
         <source>This page on GitHub, as it was for leolink %1</source>
         <translation>Bu sayfanın leolink %1 için olan GitHub hâli</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::LocalFootage</name>
+    <message>
+        <location filename="../src/Footage.cpp" line="184"/>
+        <source>This recording is no longer there.</source>
+        <translation>Bu kayıt artık yok.</translation>
     </message>
 </context>
 <context>
@@ -2563,12 +2647,12 @@ Kaydedilmiş videolar ve görüntüler diskte kalır — yalnızca günlük temi
 <context>
     <name>leolink::MainWindow</name>
     <message>
-        <location filename="../src/MainWindow.cpp" line="100"/>
+        <location filename="../src/MainWindow.cpp" line="102"/>
         <source>%1 failed: %2</source>
         <translation>%1 başarısız: %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="163"/>
+        <location filename="../src/MainWindow.cpp" line="169"/>
         <source>No cameras configured yet.
 
 Use “Cameras…” to add one.</source>
@@ -2577,159 +2661,139 @@ Use “Cameras…” to add one.</source>
 Bir tane eklemek için «Kameralar…» seçeneğini kullanın.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="175"/>
+        <location filename="../src/MainWindow.cpp" line="181"/>
         <source>Asking the cameras what they offer…</source>
         <translation>Kameralara ne sundukları soruluyor…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="186"/>
+        <location filename="../src/MainWindow.cpp" line="192"/>
         <source>Configuration not readable</source>
         <translation>Yapılandırma okunamıyor</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="187"/>
+        <location filename="../src/MainWindow.cpp" line="193"/>
         <source>%1 could not be read. It was kept as %2, and leolink started without it.</source>
         <translation>%1 okunamadı. Dosya %2 olarak saklandı ve leolink onsuz başlatıldı.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="353"/>
+        <location filename="../src/MainWindow.cpp" line="359"/>
         <source>&amp;File</source>
         <translation>&amp;Dosya</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="355"/>
+        <location filename="../src/MainWindow.cpp" line="361"/>
         <source>&amp;Cameras…</source>
         <translation>&amp;Kameralar…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="360"/>
+        <location filename="../src/MainWindow.cpp" line="366"/>
         <source>&amp;Settings…</source>
         <translation>&amp;Ayarlar…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="366"/>
+        <location filename="../src/MainWindow.cpp" line="372"/>
         <source>&amp;Save snapshots…</source>
         <translation>Anlık görüntüleri ka&amp;ydet…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="371"/>
+        <location filename="../src/MainWindow.cpp" line="377"/>
         <source>&amp;Record all cameras</source>
         <translation>Tüm kameraları &amp;kaydet</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="378"/>
+        <location filename="../src/MainWindow.cpp" line="384"/>
         <source>&amp;Event log…</source>
         <translation>&amp;Olay günlüğü…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="386"/>
-        <source>Recordings on the &amp;camera…</source>
-        <translation>Kameradaki &amp;kayıtlar…</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="388"/>
-        <source>Browse what is stored on the camera&apos;s own SD card.</source>
-        <translation>Kameranın kendi SD kartında ne olduğuna göz atın.</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="392"/>
-        <location filename="../src/MainWindow.cpp" line="857"/>
-        <location filename="../src/MainWindow.cpp" line="2585"/>
+        <location filename="../src/MainWindow.cpp" line="856"/>
+        <location filename="../src/MainWindow.cpp" line="1730"/>
+        <location filename="../src/MainWindow.cpp" line="2773"/>
         <source>No cameras configured</source>
         <translation>Yapılandırılmış kamera yok</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="403"/>
-        <source>Which camera</source>
-        <translation>Hangi kamera</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="403"/>
-        <source>Show recordings from</source>
-        <translation>Kayıtları gösterilecek kamera</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="415"/>
+        <location filename="../src/MainWindow.cpp" line="394"/>
         <source>Open &amp;recordings folder</source>
         <translation>Kayıt klasörünü &amp;aç</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="423"/>
+        <location filename="../src/MainWindow.cpp" line="402"/>
         <source>&amp;Quit</source>
         <translation>Çı&amp;k</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="428"/>
+        <location filename="../src/MainWindow.cpp" line="407"/>
         <source>&amp;View</source>
         <translation>&amp;Görünüm</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="430"/>
+        <location filename="../src/MainWindow.cpp" line="409"/>
         <source>&amp;Full screen</source>
         <translation>&amp;Tam ekran</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="469"/>
+        <location filename="../src/MainWindow.cpp" line="448"/>
         <source>Show &amp;menu bar</source>
         <translation>&amp;Menü çubuğunu göster</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="483"/>
+        <location filename="../src/MainWindow.cpp" line="462"/>
         <source>Show &amp;toolbar</source>
         <translation>A&amp;raç çubuğunu göster</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="492"/>
+        <location filename="../src/MainWindow.cpp" line="471"/>
         <source>Show status &amp;bar</source>
         <translation>&amp;Durum çubuğunu göster</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="501"/>
+        <location filename="../src/MainWindow.cpp" line="480"/>
         <source>Hide window &amp;decoration</source>
         <translation>&amp;Pencere çerçevesini gizle</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="513"/>
+        <location filename="../src/MainWindow.cpp" line="492"/>
         <source>Drag the strip under a camera to move the window. Ctrl+Shift+D brings the frame back, Ctrl+M the menu.</source>
         <translation>Pencereyi taşımak için bir kameranın altındaki şeridi sürükleyin. Ctrl+Shift+D çerçeveyi, Ctrl+M menüyü geri getirir.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="520"/>
+        <location filename="../src/MainWindow.cpp" line="499"/>
         <source>&amp;Help</source>
         <translation>&amp;Yardım</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="531"/>
+        <location filename="../src/MainWindow.cpp" line="510"/>
         <source>&amp;Protocol notes</source>
         <translation>&amp;Protokol notları</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="535"/>
+        <location filename="../src/MainWindow.cpp" line="514"/>
         <source>&amp;Diagnostics…</source>
         <translation>&amp;Tanılama…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="538"/>
+        <location filename="../src/MainWindow.cpp" line="517"/>
         <source>What leolink and the cameras have been doing — and a report to attach to a bug report.</source>
         <translation>leolink'in ve kameraların neler yaptığı — ve bir hata bildirimine ekleyebileceğiniz rapor.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="542"/>
+        <location filename="../src/MainWindow.cpp" line="521"/>
         <source>&amp;Report a problem</source>
         <translation>Bir &amp;sorun bildir</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="547"/>
+        <location filename="../src/MainWindow.cpp" line="526"/>
         <source>Report a problem</source>
         <translation>Bir sorun bildir</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="549"/>
+        <location filename="../src/MainWindow.cpp" line="528"/>
         <source>&lt;b&gt;Attach a diagnostics report&lt;/b&gt;</source>
         <translation>&lt;b&gt;Bir tanılama raporu ekleyin&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="551"/>
+        <location filename="../src/MainWindow.cpp" line="530"/>
         <source>It records what your machine is, what the cameras answered and where things went wrong — with passwords and addresses already removed. Without it, most reports cannot be followed up.
 
 If the problem is one you can trigger, switch on detailed logging in the diagnostics window first, make it happen again, then copy the report.</source>
@@ -2738,265 +2802,295 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
 Sorunu kendiniz tetikleyebiliyorsanız, önce tanılama penceresinde ayrıntılı günlüğü açın, sorunu yeniden yaşatın, sonra raporu kopyalayın.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="558"/>
+        <location filename="../src/MainWindow.cpp" line="537"/>
         <source>Open diagnostics</source>
         <translation>Tanılamayı aç</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="560"/>
+        <location filename="../src/MainWindow.cpp" line="539"/>
         <source>Go to the issue tracker</source>
         <translation>Hata takip sistemine git</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="571"/>
+        <location filename="../src/MainWindow.cpp" line="550"/>
         <source>&amp;About leolink</source>
         <translation>leolink &amp;hakkında</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="574"/>
+        <location filename="../src/MainWindow.cpp" line="553"/>
         <source>About leolink</source>
         <translation>leolink hakkında</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="587"/>
+        <location filename="../src/MainWindow.cpp" line="566"/>
         <source>Main</source>
         <translation>Ana</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="599"/>
+        <location filename="../src/MainWindow.cpp" line="578"/>
         <source>Ready</source>
         <translation>Hazır</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="615"/>
+        <location filename="../src/MainWindow.cpp" line="594"/>
         <source>Leave full screen</source>
         <translation>Tam ekrandan çık</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="622"/>
-        <location filename="../src/MainWindow.cpp" line="678"/>
+        <location filename="../src/MainWindow.cpp" line="601"/>
+        <location filename="../src/MainWindow.cpp" line="654"/>
         <source>Cameras…</source>
         <translation>Kameralar…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="624"/>
+        <location filename="../src/MainWindow.cpp" line="603"/>
         <source>Event log…</source>
         <translation>Olay günlüğü…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="630"/>
-        <location filename="../src/MainWindow.cpp" line="681"/>
+        <location filename="../src/MainWindow.cpp" line="606"/>
+        <location filename="../src/MainWindow.cpp" line="657"/>
         <source>Quit</source>
         <translation>Çık</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="676"/>
+        <location filename="../src/MainWindow.cpp" line="652"/>
         <source>Show window</source>
         <translation>Pencereyi göster</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/MainWindow.cpp" line="874"/>
+        <location filename="../src/MainWindow.cpp" line="873"/>
         <source>%n camera(s) live</source>
         <translation><numerusform>%n kamera canlı</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1207"/>
+        <location filename="../src/MainWindow.cpp" line="1206"/>
         <source>Esc leaves full screen</source>
         <translation>Esc tam ekrandan çıkarır</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1214"/>
-        <location filename="../src/MainWindow.cpp" line="1253"/>
+        <location filename="../src/MainWindow.cpp" line="1213"/>
+        <location filename="../src/MainWindow.cpp" line="1252"/>
         <source>Double-click for the grid · Esc leaves full screen</source>
         <translation>Izgara için çift tıklayın · Esc tam ekrandan çıkarır</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1251"/>
+        <location filename="../src/MainWindow.cpp" line="1250"/>
         <source>Esc leaves full screen · double-click a camera to fill the screen</source>
         <translation>Esc tam ekrandan çıkarır · bir kameraya çift tıklamak ekranı kaplatır</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1276"/>
+        <location filename="../src/MainWindow.cpp" line="1275"/>
         <source>Grid view</source>
         <translation>Izgara görünümü</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1478"/>
-        <location filename="../src/MainWindow.cpp" line="1497"/>
-        <location filename="../src/MainWindow.cpp" line="1806"/>
+        <location filename="../src/MainWindow.cpp" line="1479"/>
+        <location filename="../src/MainWindow.cpp" line="1496"/>
+        <location filename="../src/MainWindow.cpp" line="1846"/>
         <source>Cannot create %1</source>
         <translation>%1 oluşturulamıyor</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1624"/>
+        <location filename="../src/MainWindow.cpp" line="1623"/>
         <source>Recording %1</source>
         <translation>%1 kaydediliyor</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2532"/>
+        <location filename="../src/MainWindow.cpp" line="2034"/>
+        <source>The camera cannot be reached</source>
+        <translation>Kameraya ulaşılamıyor</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2082"/>
+        <source>Can be reached again</source>
+        <translation>Yeniden ulaşılabilir</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2084"/>
+        <source>Cannot be reached</source>
+        <translation>Ulaşılamıyor</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2087"/>
+        <source>Can be reached again: %1</source>
+        <translation>Yeniden ulaşılabilir: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2718"/>
         <source>Microphone on: speaking through %1</source>
         <translation>Mikrofon açık: %1 üzerinden konuşuyorsunuz</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2872"/>
+        <location filename="../src/MainWindow.cpp" line="3060"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>Pencereyi kapatmak leolink'i bildirim alanında çalışır durumda bırakır: kameralar kaydetmeyi sürdürür ve olaylar size ulaşmaya devam eder.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2874"/>
+        <location filename="../src/MainWindow.cpp" line="3062"/>
         <source>Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.</source>
         <translation>Üst çubuktaki veya bildirim alanındaki simgesi pencereyi geri getirir; oradaki “Çık” leolink'i kapatır. Pencere her kapandığında çıkmak için Ayarlar'da “Pencereyi kapatmak çıkmak yerine gizler” seçeneğini kapatın.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2878"/>
+        <location filename="../src/MainWindow.cpp" line="3066"/>
         <source>Keep running</source>
         <translation>Çalışmaya devam et</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2879"/>
+        <location filename="../src/MainWindow.cpp" line="3067"/>
         <source>Quit leolink</source>
         <translation>leolink'ten çık</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2882"/>
+        <location filename="../src/MainWindow.cpp" line="3070"/>
         <source>Don&apos;t show this again</source>
         <translation>Bunu bir daha gösterme</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1546"/>
-        <location filename="../src/MainWindow.cpp" line="1633"/>
+        <location filename="../src/MainWindow.cpp" line="1545"/>
+        <location filename="../src/MainWindow.cpp" line="1632"/>
         <source>Saved %1</source>
         <translation>%1 kaydedildi</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="525"/>
+        <location filename="../src/MainWindow.cpp" line="389"/>
+        <source>Recor&amp;dings…</source>
+        <translation>Kayıt&amp;lar…</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="390"/>
+        <source>Watch what leolink recorded, or what is on a camera&apos;s own SD card.</source>
+        <translation>leolink'in kaydettiklerini veya bir kameranın SD kartındakileri izleyin.</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="504"/>
         <source>&amp;Handbook</source>
         <translation>&amp;El kitabı</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="575"/>
+        <location filename="../src/MainWindow.cpp" line="554"/>
         <source>&lt;h3&gt;leolink %1&lt;/h3&gt;&lt;p&gt;A native Linux client for Reolink cameras.&lt;/p&gt;&lt;p&gt;Speaks the camera&apos;s own protocols directly, on the local network: the HTTP API, RTSP, ONVIF, and Reolink&apos;s own Baichuan for cameras without a web server.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;%2&quot;&gt;Handbook&lt;/a&gt; · &lt;a href=&quot;https://github.com/tombueng/leolink&quot;&gt;Source&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Not affiliated with or endorsed by Reolink.&lt;/p&gt;</source>
         <translation>&lt;h3&gt;leolink %1&lt;/h3&gt;&lt;p&gt;Reolink kameraları için yerel bir Linux istemcisi.&lt;/p&gt;&lt;p&gt;Kameranın kendi protokollerini yerel ağda doğrudan konuşur: HTTP arayüzü, RTSP, ONVIF ve web sunucusu olmayan kameralar için Reolink'in kendi Baichuan protokolü.&lt;/p&gt;&lt;p&gt;&lt;a href="%2"&gt;El kitabı&lt;/a&gt; · &lt;a href="https://github.com/tombueng/leolink"&gt;Kaynak kodu&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Reolink ile bağlantılı değildir, Reolink tarafından desteklenmez.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1635"/>
-        <location filename="../src/MainWindow.cpp" line="1835"/>
+        <location filename="../src/MainWindow.cpp" line="1634"/>
+        <location filename="../src/MainWindow.cpp" line="1875"/>
         <source>Recording stopped</source>
         <translation>Kayıt durduruldu</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1641"/>
+        <location filename="../src/MainWindow.cpp" line="1640"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1818"/>
+        <location filename="../src/MainWindow.cpp" line="1858"/>
         <source>Recording started</source>
         <translation>Kayıt başladı</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1834"/>
+        <location filename="../src/MainWindow.cpp" line="1874"/>
         <source>Recording all cameras</source>
         <translation>Tüm kameralar kaydediliyor</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1920"/>
-        <location filename="../src/MainWindow.cpp" line="2047"/>
+        <location filename="../src/MainWindow.cpp" line="1960"/>
+        <location filename="../src/MainWindow.cpp" line="2209"/>
         <source>%1 at %2</source>
         <translation>%2 konumunda %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2027"/>
+        <location filename="../src/MainWindow.cpp" line="2189"/>
         <source>Sound detected</source>
         <translation>Ses algılandı</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2115"/>
+        <location filename="../src/MainWindow.cpp" line="2278"/>
         <source>Menu bar hidden</source>
         <translation>Menü çubuğu gizli</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2116"/>
+        <location filename="../src/MainWindow.cpp" line="2279"/>
         <source>With both the menu bar and the toolbar hidden, press Ctrl+M to bring the menu back.</source>
         <translation>Menü çubuğu da araç çubuğu da gizliyken menüyü geri getirmek için Ctrl+M tuşlarına basın.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2166"/>
+        <location filename="../src/MainWindow.cpp" line="2329"/>
         <source>Cannot save</source>
         <translation>Kaydedilemiyor</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2167"/>
+        <location filename="../src/MainWindow.cpp" line="2330"/>
         <source>Settings could not be written to %1.</source>
         <translation>Ayarlar %1 konumuna yazılamadı.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2354"/>
+        <location filename="../src/MainWindow.cpp" line="2517"/>
         <source>The camera would not move: %1</source>
         <translation>Kamera hareket etmedi: %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2505"/>
+        <location filename="../src/MainWindow.cpp" line="2691"/>
         <source>Play through %1</source>
         <translation>%1 üzerinden çal</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <location filename="../src/MainWindow.cpp" line="2692"/>
         <source>Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)</source>
         <translation>Ses dosyaları (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;Tüm dosyalar (*)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2534"/>
+        <location filename="../src/MainWindow.cpp" line="2720"/>
         <source>Speaking through the camera…</source>
         <translation>Kameradan konuşuluyor…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2538"/>
+        <location filename="../src/MainWindow.cpp" line="2724"/>
         <source>Finished.</source>
         <translation>Bitti.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2706"/>
+        <location filename="../src/MainWindow.cpp" line="2894"/>
         <source>Nothing to capture</source>
         <translation>Yakalanacak bir şey yok</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2711"/>
+        <location filename="../src/MainWindow.cpp" line="2899"/>
         <source>Save snapshots to</source>
         <translation>Anlık görüntüleri şuraya kaydet</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/MainWindow.cpp" line="2726"/>
+        <location filename="../src/MainWindow.cpp" line="2914"/>
         <source>Saved %n snapshot(s)</source>
         <translation><numerusform>%n anlık görüntü kaydedildi</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2744"/>
+        <location filename="../src/MainWindow.cpp" line="2932"/>
         <source>Welcome to leolink</source>
         <translation>leolink'e hoş geldiniz</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2746"/>
+        <location filename="../src/MainWindow.cpp" line="2934"/>
         <source>&lt;b&gt;No cameras are configured yet.&lt;/b&gt;</source>
         <translation>&lt;b&gt;Henüz hiçbir kamera yapılandırılmadı.&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2748"/>
+        <location filename="../src/MainWindow.cpp" line="2936"/>
         <source>Add a camera with its address, user name and password. leolink talks to the camera directly on your network — no cloud account is involved.&lt;p&gt;The handbook covers what each option does.</source>
         <translation>Adresi, kullanıcı adı ve parolasıyla bir kamera ekleyin. leolink kamerayla doğrudan kendi ağınızda konuşur — hiçbir bulut hesabı devreye girmez.&lt;p&gt;Her seçeneğin ne yaptığı el kitabında anlatılır.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2752"/>
+        <location filename="../src/MainWindow.cpp" line="2940"/>
         <source>Add camera…</source>
         <translation>Kamera ekle…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2753"/>
+        <location filename="../src/MainWindow.cpp" line="2941"/>
         <source>Open handbook</source>
         <translation>El kitabını aç</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2871"/>
+        <location filename="../src/MainWindow.cpp" line="3059"/>
         <source>leolink is still running</source>
         <translation>leolink çalışmaya devam ediyor</translation>
     </message>
@@ -3050,22 +3144,22 @@ Sorunu kendiniz tetikleyebiliyorsanız, önce tanılama penceresinde ayrıntıl�
 <context>
     <name>leolink::MotionDetector</name>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="78"/>
+        <location filename="../src/MotionDetector.cpp" line="70"/>
         <source>ffmpeg is not installed, so motion detection is unavailable.</source>
         <translation>ffmpeg kurulu değil, bu yüzden hareket algılama yapılamıyor.</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="124"/>
+        <location filename="../src/MotionDetector.cpp" line="116"/>
         <source>No stream address for %1.</source>
         <translation>%1 için akış adresi yok.</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="173"/>
+        <location filename="../src/MotionDetector.cpp" line="165"/>
         <source>Motion detection stopped: %1</source>
         <translation>Hareket algılama durdu: %1</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="198"/>
+        <location filename="../src/MotionDetector.cpp" line="190"/>
         <source>Could not start ffmpeg for motion detection.</source>
         <translation>Hareket algılama için ffmpeg başlatılamadı.</translation>
     </message>
@@ -3104,6 +3198,14 @@ Sorunu kendiniz tetikleyebiliyorsanız, önce tanılama penceresinde ayrıntıl�
     </message>
 </context>
 <context>
+    <name>leolink::Notifier</name>
+    <message>
+        <location filename="../src/Notifier.cpp" line="59"/>
+        <source>Open</source>
+        <translation>Aç</translation>
+    </message>
+</context>
+<context>
     <name>leolink::OnvifEvents</name>
     <message>
         <location filename="../src/OnvifEvents.cpp" line="213"/>
@@ -3114,132 +3216,245 @@ Sorunu kendiniz tetikleyebiliyorsanız, önce tanılama penceresinde ayrıntıl�
     </message>
 </context>
 <context>
-    <name>leolink::PlaybackBrowser</name>
+    <name>leolink::PlaybackWindow</name>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="32"/>
-        <source>%1 — recordings on the camera</source>
-        <translation>%1 — kameradaki kayıtlar</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="45"/>
+        <source>Recordings</source>
+        <translation>Kayıtlar</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="42"/>
+        <location filename="../src/PlaybackWindow.cpp" line="62"/>
+        <source>Saving</source>
+        <translation>Kaydediliyor</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="64"/>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="82"/>
+        <source>Cancelled.</source>
+        <translation>İptal edildi.</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="102"/>
+        <source>This computer</source>
+        <translation>Bu bilgisayar</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="103"/>
+        <source>The camera&apos;s SD card</source>
+        <translation>Kameranın SD kartı</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="105"/>
         <source>Main stream</source>
         <translation>Ana akış</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="43"/>
+        <location filename="../src/PlaybackWindow.cpp" line="106"/>
         <source>Sub stream</source>
         <translation>Alt akış</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="45"/>
-        <source>Search</source>
-        <translation>Ara</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="110"/>
+        <source>Camera</source>
+        <translation>Kamera</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="49"/>
-        <source>From</source>
-        <translation>Başlangıç</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="111"/>
+        <source>Stored on</source>
+        <translation>Saklandığı yer</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="51"/>
-        <source>to</source>
-        <translation>bitiş</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="112"/>
+        <source>Stream</source>
+        <translation>Akış</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="63"/>
+        <location filename="../src/PlaybackWindow.cpp" line="115"/>
+        <source>All events</source>
+        <translation>Tüm olaylar</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="118"/>
+        <location filename="../src/PlaybackWindow.cpp" line="139"/>
+        <source>Events</source>
+        <translation>Olaylar</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="139"/>
         <source>Start</source>
         <translation>Başlangıç</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="63"/>
+        <location filename="../src/PlaybackWindow.cpp" line="139"/>
         <source>Length</source>
         <translation>Süre</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="63"/>
+        <location filename="../src/PlaybackWindow.cpp" line="139"/>
         <source>Size</source>
         <translation>Boyut</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="63"/>
-        <source>File</source>
-        <translation>Dosya</translation>
-    </message>
-    <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="74"/>
-        <source>Play</source>
-        <translation>Oynat</translation>
-    </message>
-    <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="75"/>
+        <location filename="../src/PlaybackWindow.cpp" line="155"/>
         <source>Download…</source>
         <translation>İndir…</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="86"/>
-        <source>Pick a period and press Search. Recordings only exist if the camera has an SD card fitted.</source>
-        <translation>Bir dönem seçip Ara düğmesine basın. Kayıtlar yalnızca kamerada takılı bir SD kart varsa bulunur.</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="204"/>
+        <source>Previous recording</source>
+        <translation>Önceki kayıt</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="149"/>
-        <source>Asking %1…</source>
-        <translation>%1 kamerasına soruluyor…</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="206"/>
+        <source>Back 10 seconds</source>
+        <translation>10 saniye geri</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="188"/>
-        <source>Nothing found in that period. Either nothing was recorded, or the camera has no SD card.</source>
-        <translation>Bu dönemde bir şey bulunamadı. Ya hiçbir şey kaydedilmedi ya da kamerada SD kart yok.</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="207"/>
+        <location filename="../src/PlaybackWindow.cpp" line="947"/>
+        <source>Play</source>
+        <translation>Oynat</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="208"/>
+        <source>Forward 10 seconds</source>
+        <translation>10 saniye ileri</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="209"/>
+        <source>Next recording</source>
+        <translation>Sonraki kayıt</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="212"/>
+        <source>Previous event</source>
+        <translation>Önceki olay</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="214"/>
+        <source>Next event</source>
+        <translation>Sonraki olay</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="232"/>
+        <source>Speed</source>
+        <translation>Hız</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="241"/>
+        <location filename="../src/PlaybackWindow.cpp" line="242"/>
+        <source>Volume</source>
+        <translation>Ses düzeyi</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="259"/>
+        <source>Clip begins here</source>
+        <translation>Kesit burada başlar</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="261"/>
+        <source>Clip ends here</source>
+        <translation>Kesit burada biter</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="263"/>
+        <source>Save clip…</source>
+        <translation>Kesiti kaydet…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="354"/>
+        <source>This computer has no recording of that moment, and the camera&apos;s card cannot be read: %1</source>
+        <translation>Bu bilgisayarda o ana ait kayıt yok ve kameranın kartı okunamıyor: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="357"/>
+        <source>There is no recording of that moment.</source>
+        <translation>O ana ait kayıt yok.</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="451"/>
+        <source>Has recordings</source>
+        <translation>Kayıt var</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="475"/>
+        <source>Looking for recordings…</source>
+        <translation>Kayıtlar aranıyor…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="532"/>
+        <source>Nothing was recorded on this day.</source>
+        <translation>Bu gün hiçbir şey kaydedilmedi.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/PlaybackBrowser.cpp" line="191"/>
+        <location filename="../src/PlaybackWindow.cpp" line="534"/>
         <source>%n recording(s) found.</source>
         <translation><numerusform>%n kayıt bulundu.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="219"/>
-        <source>No session with the camera — search first.</source>
-        <translation>Kamerayla oturum yok — önce arama yapın.</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="606"/>
+        <location filename="../src/PlaybackWindow.cpp" line="727"/>
+        <source>Nothing was recorded after that.</source>
+        <translation>Bundan sonra hiçbir şey kaydedilmedi.</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="229"/>
-        <location filename="../src/PlaybackBrowser.cpp" line="240"/>
-        <location filename="../src/PlaybackBrowser.cpp" line="252"/>
-        <source>No player</source>
-        <translation>Oynatıcı yok</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="636"/>
+        <source>Loading…</source>
+        <translation>Yükleniyor…</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="230"/>
-        <source>mpv was not found. The recording is at:
-
-%1</source>
-        <translation>mpv bulunamadı. Kayıt şurada:
-
-%1</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="691"/>
+        <source>This recording cannot be played: %1</source>
+        <translation>Bu kayıt oynatılamıyor: %1</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="267"/>
+        <location filename="../src/PlaybackWindow.cpp" line="907"/>
+        <source>No later event on this day.</source>
+        <translation>Bu gün daha sonra olay yok.</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="919"/>
+        <source>No earlier event on this day.</source>
+        <translation>Bu gün daha önce olay yok.</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="947"/>
+        <source>Pause</source>
+        <translation>Duraklat</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1045"/>
+        <source>Saving…</source>
+        <translation>Kaydediliyor…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1063"/>
         <source>Save recording</source>
         <translation>Kaydı kaydet</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="284"/>
-        <source>Cannot write to %1.</source>
-        <translation>%1 konumuna yazılamıyor.</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1077"/>
+        <source>Save clip</source>
+        <translation>Kesiti kaydet</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="325"/>
-        <source>Cannot save to %1: %2</source>
-        <translation>%1 konumuna kaydedilemiyor: %2</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1079"/>
+        <source>Videos (*.mkv *.mp4)</source>
+        <translation>Videolar (*.mkv *.mp4)</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="339"/>
+        <location filename="../src/PlaybackWindow.cpp" line="1086"/>
         <source>Saved to %1</source>
         <translation>%1 konumuna kaydedildi</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="342"/>
-        <source>Download failed: %1</source>
-        <translation>İndirme başarısız: %1</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1088"/>
+        <source>Not saved: %1</source>
+        <translation>Kaydedilmedi: %1</translation>
     </message>
 </context>
 <context>
@@ -3271,7 +3486,7 @@ Sorunu kendiniz tetikleyebiliyorsanız, önce tanılama penceresinde ayrıntıl�
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="59"/>
-        <location filename="../src/PreferencesDialog.cpp" line="325"/>
+        <location filename="../src/PreferencesDialog.cpp" line="339"/>
         <source>Video</source>
         <translation>Video</translation>
     </message>
@@ -3362,7 +3577,7 @@ Sorunu kendiniz tetikleyebiliyorsanız, önce tanılama penceresinde ayrıntıl�
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="161"/>
-        <location filename="../src/PreferencesDialog.cpp" line="262"/>
+        <location filename="../src/PreferencesDialog.cpp" line="276"/>
         <source>Browse…</source>
         <translation>Gözat…</translation>
     </message>
@@ -3388,67 +3603,97 @@ Sorunu kendiniz tetikleyebiliyorsanız, önce tanılama penceresinde ayrıntıl�
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="189"/>
+        <source>Never</source>
+        <translation>Asla</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="190"/>
+        <source>While the window is hidden or minimised</source>
+        <translation>Pencere gizliyken veya simge durumundayken</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="191"/>
+        <source>Whenever leolink is not in front</source>
+        <translation>leolink önde olmadığı her zaman</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="194"/>
+        <source>At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.</source>
+        <translation>Yeni bir şey tanımadıkça her kamera için dakikada en fazla bir bildirim. Tıklayınca o anın kaydı gösterilir.</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="197"/>
+        <source>Notify when a camera cannot be reached, and when it is back</source>
+        <translation>Bir kameraya ulaşılamadığında ve geri geldiğinde bildir</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="199"/>
+        <source>Notification</source>
+        <translation>Bildirim</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="203"/>
         <source>Report an event again when detection restarts</source>
         <translation>Algılama yeniden başlayınca olayı yeniden bildir</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="191"/>
+        <location filename="../src/PreferencesDialog.cpp" line="205"/>
         <source>Changing a camera&apos;s detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.</source>
         <translation>Bir kameranın algılama ayarlarını ya da video kod çözmeyi değiştirmek algılamasını yeniden başlatır. Bu açıksa, sürmekte olan hareket bitmiş sayılır ve yeni bir olay başlar — görüntü, ses ve eylemler dahil. Kapalıysa, hareket kaldığı yerden sürer.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="198"/>
+        <location filename="../src/PreferencesDialog.cpp" line="212"/>
         <source>On the screen</source>
         <translation>Ekranda</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="202"/>
+        <location filename="../src/PreferencesDialog.cpp" line="216"/>
         <source>Bring the window up when motion is detected</source>
         <translation>Hareket algılandığında pencereyi öne getir</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="206"/>
+        <location filename="../src/PreferencesDialog.cpp" line="220"/>
         <source>Previous size</source>
         <translation>Önceki boyut</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="207"/>
+        <location filename="../src/PreferencesDialog.cpp" line="221"/>
         <source>Full screen</source>
         <translation>Tam ekran</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="216"/>
+        <location filename="../src/PreferencesDialog.cpp" line="230"/>
         <source>Come back as</source>
         <translation>Şu şekilde geri dön</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="218"/>
+        <location filename="../src/PreferencesDialog.cpp" line="232"/>
         <source>The window</source>
         <translation>Pencere</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="225"/>
+        <location filename="../src/PreferencesDialog.cpp" line="239"/>
         <source>Which cameras raise an event at all, and how, is set for each camera under Cameras ▸ Settings ▸ Detection by leolink.</source>
         <translation>Hangi kameraların olay üreteceği ve nasıl üreteceği, her kamera için Kameralar ▸ Ayarlar ▸ leolink tarafından algılama altında belirlenir.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="242"/>
+        <location filename="../src/PreferencesDialog.cpp" line="256"/>
         <source>What leolink does when a camera reports something. A camera follows these unless its own dialog says otherwise — all of them or none, never half: settings that are partly inherited are the hardest kind to reason about when something does not fire.</source>
         <translation>Bir kamera bir şey bildirdiğinde leolink'in ne yapacağı. Kendi penceresi başka bir şey söylemedikçe her kamera bunlara uyar — hepsi ya da hiçbiri, asla yarısı: kısmen devralınan ayarlar, bir şey tetiklenmediğinde çözülmesi en zor olanlardır.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="265"/>
-        <location filename="../src/PreferencesDialog.cpp" line="275"/>
+        <location filename="../src/PreferencesDialog.cpp" line="279"/>
+        <location filename="../src/PreferencesDialog.cpp" line="289"/>
         <source>Recordings folder</source>
         <translation>Kayıt klasörü</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="277"/>
+        <location filename="../src/PreferencesDialog.cpp" line="291"/>
         <source>Recordings and stills</source>
         <translation>Kayıtlar ve anlık görüntüler</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="283"/>
+        <location filename="../src/PreferencesDialog.cpp" line="297"/>
         <source>Recordings are written as Matroska without re-encoding: the picture keeps the camera&apos;s original quality and the processor stays nearly idle.
 
 Whether a camera records at all is its own setting, under Cameras ▸ Settings ▸ Reactions.</source>
@@ -3457,27 +3702,27 @@ Whether a camera records at all is its own setting, under Cameras ▸ Settings �
 Bir kameranın kayıt yapıp yapmayacağı kendi ayarıdır; Kameralar ▸ Ayarlar ▸ Tepkiler altında.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="299"/>
+        <location filename="../src/PreferencesDialog.cpp" line="313"/>
         <source>Hardware (recommended)</source>
         <translation>Donanım (önerilen)</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="300"/>
+        <location filename="../src/PreferencesDialog.cpp" line="314"/>
         <source>Hardware, driver&apos;s choice</source>
         <translation>Donanım, sürücünün seçimi</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="301"/>
+        <location filename="../src/PreferencesDialog.cpp" line="315"/>
         <source>Hardware, with frame copy</source>
         <translation>Donanım, kare kopyalı</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="302"/>
+        <location filename="../src/PreferencesDialog.cpp" line="316"/>
         <source>Software only</source>
         <translation>Yalnızca yazılım</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="304"/>
+        <location filename="../src/PreferencesDialog.cpp" line="318"/>
         <source>“Recommended” names the decoder explicitly so that decoding and drawing stay on the same graphics API. Left to itself, mpv may decode through one API and draw through another, which on some cards turns the picture solid green.
 
 If the picture is broken, try the others in turn. “Software only” always works but costs a whole processor core at full resolution.</source>
@@ -3486,60 +3731,169 @@ If the picture is broken, try the others in turn. “Software only” always wor
 Görüntü bozuksa öbürlerini sırayla deneyin. «Yalnızca yazılım» her zaman çalışır ama tam çözünürlükte bir işlemci çekirdeğinin tamamına mal olur.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="315"/>
+        <location filename="../src/PreferencesDialog.cpp" line="329"/>
         <source>Favour low latency over smoothness</source>
         <translation>Akıcılık yerine düşük gecikmeyi yeğle</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="318"/>
+        <location filename="../src/PreferencesDialog.cpp" line="332"/>
         <source>Keeps buffering to a minimum. Turn this off if a high-bitrate stream stutters over a busy network.</source>
         <translation>Ara belleklemeyi en aza indirir. Yüksek bit hızlı bir akış yoğun bir ağda takılıyorsa bunu kapatın.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="322"/>
+        <location filename="../src/PreferencesDialog.cpp" line="336"/>
         <source>Decoding</source>
         <translation>Kod çözme</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="341"/>
+        <location filename="../src/PreferencesDialog.cpp" line="355"/>
         <source>System language</source>
         <translation>Sistem dili</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="368"/>
-        <location filename="../src/PreferencesDialog.cpp" line="372"/>
+        <location filename="../src/PreferencesDialog.cpp" line="382"/>
+        <location filename="../src/PreferencesDialog.cpp" line="386"/>
         <source>Language</source>
         <translation>Dil</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="370"/>
+        <location filename="../src/PreferencesDialog.cpp" line="384"/>
         <source>Takes effect after restarting leolink.</source>
         <translation>leolink yeniden başlatıldığında geçerli olur.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="375"/>
+        <location filename="../src/PreferencesDialog.cpp" line="389"/>
         <source>Detailed logging</source>
         <translation>Ayrıntılı günlük</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="378"/>
+        <location filename="../src/PreferencesDialog.cpp" line="392"/>
         <source>Records every request to the camera, every decoder decision and every reconnect, in ~/.local/share/leolink/leolink.log.</source>
         <translation>Kameraya giden her isteği, kod çözücünün her kararını ve her yeniden bağlanmayı ~/.local/share/leolink/leolink.log dosyasına kaydeder.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="381"/>
+        <location filename="../src/PreferencesDialog.cpp" line="395"/>
         <source>Open diagnostics…</source>
         <translation>Tanılamayı aç…</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="400"/>
+        <location filename="../src/PreferencesDialog.cpp" line="414"/>
         <source>Errors and warnings are always recorded. Detailed logging adds the conversation with the camera — switch it on when something is wrong, reproduce it, then send the report from Help ▸ Diagnostics. Passwords and tokens are removed before anything is written.</source>
         <translation>Hatalar ve uyarılar her zaman kaydedilir. Ayrıntılı günlük, kamerayla yapılan yazışmayı da ekler — bir şey ters gittiğinde açın, yeniden oluşturun, sonra Yardım ▸ Tanılama'dan raporu gönderin. Parolalar ve oturum anahtarları yazılmadan önce çıkarılır.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="407"/>
+        <location filename="../src/PreferencesDialog.cpp" line="421"/>
         <source>Diagnostics</source>
         <translation>Tanılama</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::PtzMenu</name>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="39"/>
+        <source>No saved positions</source>
+        <translation>Kayıtlı konum yok</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="42"/>
+        <source>Save this position…</source>
+        <translation>Bu konumu kaydet…</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="46"/>
+        <source>Rename</source>
+        <translation>Yeniden adlandır</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="47"/>
+        <source>Delete</source>
+        <translation>Sil</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="59"/>
+        <source>Go to the home position</source>
+        <translation>Ana konuma git</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="65"/>
+        <source>Make this the home position</source>
+        <translation>Bunu ana konum yap</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="66"/>
+        <source>%1: this is the home position now.</source>
+        <translation>%1: ana konum artık burası.</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="69"/>
+        <source>Go home by itself</source>
+        <translation>Ana konuma kendiliğinden dön</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="77"/>
+        <source>Never</source>
+        <translation>Asla</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="78"/>
+        <source>After %1 min</source>
+        <translation>%1 dk sonra</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="79"/>
+        <source>After %1 s</source>
+        <translation>%1 sn sonra</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="84"/>
+        <source>%1: saved.</source>
+        <translation>%1: kaydedildi.</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="95"/>
+        <source>%1: not done. %2</source>
+        <translation>%1: yapılmadı. %2</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="100"/>
+        <source>Its settings have changed meanwhile.</source>
+        <translation>Bu arada ayarları değişti.</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="107"/>
+        <source>Name:</source>
+        <translation>Ad:</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="118"/>
+        <source>Save this position</source>
+        <translation>Bu konumu kaydet</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="121"/>
+        <location filename="../src/PtzMenu.cpp" line="130"/>
+        <source>%1: position “%2” saved.</source>
+        <translation>%1: “%2” konumu kaydedildi.</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="127"/>
+        <source>Rename position</source>
+        <translation>Konumu yeniden adlandır</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="138"/>
+        <source>Delete position</source>
+        <translation>Konumu sil</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="139"/>
+        <source>Delete the position “%1”?</source>
+        <translation>“%1” konumu silinsin mi?</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="141"/>
+        <source>%1: position “%2” deleted.</source>
+        <translation>%1: “%2” konumu silindi.</translation>
     </message>
 </context>
 <context>
@@ -3585,12 +3939,17 @@ Görüntü bozuksa öbürlerini sırayla deneyin. «Yalnızca yazılım» her za
         <translation>Aşağı ve sağa</translation>
     </message>
     <message>
-        <location filename="../src/PtzPad.cpp" line="30"/>
+        <location filename="../src/PtzPad.cpp" line="33"/>
+        <source>Saved positions</source>
+        <translation>Kayıtlı konumlar</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzPad.cpp" line="42"/>
         <source>Zoom in</source>
         <translation>Yakınlaştır</translation>
     </message>
     <message>
-        <location filename="../src/PtzPad.cpp" line="31"/>
+        <location filename="../src/PtzPad.cpp" line="43"/>
         <source>Zoom out</source>
         <translation>Uzaklaştır</translation>
     </message>
@@ -3598,32 +3957,32 @@ Görüntü bozuksa öbürlerini sırayla deneyin. «Yalnızca yazılım» her za
 <context>
     <name>leolink::Recorder</name>
     <message>
-        <location filename="../src/Recorder.cpp" line="58"/>
+        <location filename="../src/Recorder.cpp" line="46"/>
         <source>A file called %1 is already there.</source>
         <translation>%1 adlı bir dosya zaten var.</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="66"/>
+        <location filename="../src/Recorder.cpp" line="54"/>
         <source>ffmpeg is not installed, so recording is unavailable.</source>
         <translation>ffmpeg kurulu değil, bu yüzden kayıt yapılamıyor.</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="74"/>
+        <location filename="../src/Recorder.cpp" line="62"/>
         <source>No stream address for %1.</source>
         <translation>%1 için akış adresi yok.</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="115"/>
+        <location filename="../src/Recorder.cpp" line="103"/>
         <source>Recording failed: %1</source>
         <translation>Kayıt başarısız: %1</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="147"/>
+        <location filename="../src/Recorder.cpp" line="135"/>
         <source>Recording produced no data (ffmpeg exit %1).</source>
         <translation>Kayıt hiç veri üretmedi (ffmpeg %1 ile çıktı).</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="163"/>
+        <location filename="../src/Recorder.cpp" line="151"/>
         <source>Could not start ffmpeg.</source>
         <translation>ffmpeg başlatılamadı.</translation>
     </message>
@@ -3631,207 +3990,217 @@ Görüntü bozuksa öbürlerini sırayla deneyin. «Yalnızca yazılım» her za
 <context>
     <name>leolink::ReolinkClient</name>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="295"/>
+        <location filename="../src/ReolinkClient.cpp" line="309"/>
         <source>File format not recognised.</source>
         <translation>Dosya biçimi tanınmadı.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="296"/>
+        <location filename="../src/ReolinkClient.cpp" line="310"/>
         <source>Invalid input.</source>
         <translation>Geçersiz giriş.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="297"/>
+        <location filename="../src/ReolinkClient.cpp" line="311"/>
         <source>The camera has no free sessions. It allows only a handful at once, shared with the phone app and its web page. Close those, or wait a minute for the old ones to lapse.</source>
         <translation>Kameranın boş oturumu yok. Aynı anda yalnızca birkaçına izin verir ve bunlar telefon uygulaması ile web sayfasıyla paylaşılır. Onları kapatın ya da eskilerinin düşmesi için bir dakika bekleyin.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="301"/>
+        <location filename="../src/ReolinkClient.cpp" line="315"/>
         <source>Session expired.</source>
         <translation>Oturumun süresi doldu.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="302"/>
+        <location filename="../src/ReolinkClient.cpp" line="316"/>
         <source>Wrong user name or password.</source>
         <translation>Kullanıcı adı ya da parola yanlış.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="303"/>
+        <location filename="../src/ReolinkClient.cpp" line="317"/>
         <source>Timed out.</source>
         <translation>Süre doldu.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="304"/>
+        <location filename="../src/ReolinkClient.cpp" line="318"/>
         <source>This firmware does not support that command.</source>
         <translation>Bu donanım yazılımı o komutu desteklemiyor.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="305"/>
+        <location filename="../src/ReolinkClient.cpp" line="319"/>
         <source>Could not read the configuration.</source>
         <translation>Yapılandırma okunamadı.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="306"/>
+        <location filename="../src/ReolinkClient.cpp" line="320"/>
         <source>Could not verify the configuration.</source>
         <translation>Yapılandırma doğrulanamadı.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="307"/>
+        <location filename="../src/ReolinkClient.cpp" line="321"/>
         <source>Part of the camera did not answer. Depending on what was asked, that means no SD card is fitted, or the camera has no way out to the internet.</source>
         <translation>Kameranın bir bölümü yanıt vermedi. Neyin sorulduğuna bağlı olarak bu, takılı SD kart olmadığı ya da kameranın internet çıkışı bulunmadığı anlamına gelir.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="310"/>
+        <location filename="../src/ReolinkClient.cpp" line="324"/>
         <source>Not permitted — this model lacks the hardware.</source>
         <translation>İzin verilmiyor — bu modelde gereken donanım yok.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="311"/>
+        <location filename="../src/ReolinkClient.cpp" line="325"/>
         <source>Account invalid, log in again.</source>
         <translation>Hesap geçersiz, yeniden oturum açın.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="312"/>
+        <location filename="../src/ReolinkClient.cpp" line="326"/>
         <source>User name already taken.</source>
         <translation>Bu kullanıcı adı zaten alınmış.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="313"/>
+        <location filename="../src/ReolinkClient.cpp" line="327"/>
         <source>Maximum number of users reached.</source>
         <translation>En çok kullanıcı sayısına ulaşıldı.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="314"/>
+        <location filename="../src/ReolinkClient.cpp" line="328"/>
         <source>Camera busy, try again shortly.</source>
         <translation>Kamera meşgul, birazdan yeniden deneyin.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="315"/>
+        <location filename="../src/ReolinkClient.cpp" line="329"/>
         <source>IP address conflict.</source>
         <translation>IP adresi çakışması.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="316"/>
+        <location filename="../src/ReolinkClient.cpp" line="330"/>
         <source>Configuration test failed.</source>
         <translation>Yapılandırma sınaması başarısız.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="317"/>
+        <location filename="../src/ReolinkClient.cpp" line="331"/>
         <source>FTP login failed.</source>
         <translation>FTP oturumu açılamadı.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="318"/>
+        <location filename="../src/ReolinkClient.cpp" line="332"/>
         <source>FTP could not create the directory.</source>
         <translation>FTP dizini oluşturamadı.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="319"/>
+        <location filename="../src/ReolinkClient.cpp" line="333"/>
         <source>FTP upload failed.</source>
         <translation>FTP yüklemesi başarısız.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="320"/>
+        <location filename="../src/ReolinkClient.cpp" line="334"/>
         <source>FTP could not reach the server.</source>
         <translation>FTP sunucuya ulaşamadı.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="321"/>
+        <location filename="../src/ReolinkClient.cpp" line="335"/>
         <source>Camera reported error %1.</source>
         <translation>Kamera %1 hatasını bildirdi.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="555"/>
+        <location filename="../src/ReolinkClient.cpp" line="569"/>
         <source>The camera is not answering requests just now. It does this when it has had too many at once; it recovers on its own after a moment.</source>
         <translation>Kamera şu anda isteklere yanıt vermiyor. Bir anda çok fazla istek aldığında böyle yapar; biraz sonra kendiliğinden toparlanır.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="618"/>
+        <location filename="../src/ReolinkClient.cpp" line="632"/>
         <source>Cannot reach %1: %2</source>
         <translation>%1 adresine ulaşılamıyor: %2</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="607"/>
+        <location filename="../src/ReolinkClient.cpp" line="621"/>
         <source>Unexpected reply from %1.</source>
         <translation>%1 adresinden beklenmeyen yanıt.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="601"/>
+        <location filename="../src/ReolinkClient.cpp" line="615"/>
         <source>Not available without the camera&apos;s web server.</source>
         <translation>Kameranın web sunucusu olmadan kullanılamaz.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="702"/>
+        <location filename="../src/ReolinkClient.cpp" line="716"/>
         <source>Login returned no token.</source>
         <translation>Oturum açma hiçbir anahtar döndürmedi.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="741"/>
+        <location filename="../src/ReolinkClient.cpp" line="755"/>
         <source>%1 — firmware %2, %3 channel(s)</source>
         <translation>%1 — donanım yazılımı %2, %3 kanal</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1135"/>
+        <location filename="../src/ReolinkClient.cpp" line="1263"/>
+        <source>The camera was turned before it could be done.</source>
+        <translation>Bu yapılamadan kamera döndürüldü.</translation>
+    </message>
+    <message>
+        <location filename="../src/ReolinkClient.cpp" line="1289"/>
+        <source>It has no room for another position.</source>
+        <translation>Başka bir konum için yeri yok.</translation>
+    </message>
+    <message>
+        <location filename="../src/ReolinkClient.cpp" line="1415"/>
         <source>The camera could not join that network: %1</source>
         <translation>Kamera o ağa katılamadı: %1</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1145"/>
+        <location filename="../src/ReolinkClient.cpp" line="1425"/>
         <source>E-mail</source>
         <translation>E-posta</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1155"/>
+        <location filename="../src/ReolinkClient.cpp" line="1435"/>
         <source>FTP</source>
         <translation>FTP</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1195"/>
+        <location filename="../src/ReolinkClient.cpp" line="1475"/>
         <source>Update available: %1</source>
         <translation>Güncelleme var: %1</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1196"/>
+        <location filename="../src/ReolinkClient.cpp" line="1476"/>
         <source>The firmware is up to date.</source>
         <translation>Donanım yazılımı güncel.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1213"/>
+        <location filename="../src/ReolinkClient.cpp" line="1493"/>
         <source>Upgrading. The camera will restart on its own and be unreachable for several minutes. Do not cut its power.</source>
         <translation>Güncelleniyor. Kamera kendiliğinden yeniden başlayacak ve birkaç dakika erişilemez olacak. Elektriğini kesmeyin.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1227"/>
+        <location filename="../src/ReolinkClient.cpp" line="1507"/>
         <source>Installing from a file needs the camera&apos;s port 9000, which it does not offer.</source>
         <translation>Dosyadan kurulum kameranın 9000 numaralı bağlantı noktasını gerektirir, kamera bunu sunmuyor.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1244"/>
+        <location filename="../src/ReolinkClient.cpp" line="1524"/>
         <source>Sent. The camera is installing it and will restart on its own, unreachable for several minutes. Do not cut its power.</source>
         <translation>Gönderildi. Kamera yazılımı kuruyor ve kendiliğinden yeniden başlayacak, birkaç dakika erişilemez. Gücünü kesmeyin.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1320"/>
+        <location filename="../src/ReolinkClient.cpp" line="1600"/>
         <source>The camera restarted on %1, the build it had before, so the update was not installed.</source>
         <translation>Kamera önceki sürümü olan %1 ile yeniden başladı, yani güncelleme kurulmadı.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ReolinkClient.cpp" line="1326"/>
+        <location filename="../src/ReolinkClient.cpp" line="1606"/>
         <source>The camera has not answered for %n minute(s). It may still be installing; leave its power on and look again later.</source>
         <translation><numerusform>Kamera %n dakikadır yanıt vermiyor. Hâlâ kuruyor olabilir; gücünü açık bırakın ve sonra yeniden bakın.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ReolinkClient.cpp" line="1329"/>
+        <location filename="../src/ReolinkClient.cpp" line="1609"/>
         <source>The camera still reports %1 after %n minute(s).</source>
         <translation><numerusform>Kamera %n dakika sonra hâlâ %1 bildiriyor.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1444"/>
+        <location filename="../src/ReolinkClient.cpp" line="1724"/>
         <source>Snapshots from %1 need its web server, which it does not have.</source>
         <translation>%1 kamerasından anlık görüntü için web sunucusu gerekir; bu kamerada yok.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1464"/>
+        <location filename="../src/ReolinkClient.cpp" line="1744"/>
         <source>Snapshot failed.</source>
         <translation>Anlık görüntü alınamadı.</translation>
     </message>
@@ -3906,34 +4275,33 @@ Görüntü bozuksa öbürlerini sırayla deneyin. «Yalnızca yazılım» her za
 <context>
     <name>leolink::SegmentBuffer</name>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="93"/>
+        <location filename="../src/SegmentBuffer.cpp" line="76"/>
         <source>ffmpeg is not installed, so continuous recording is unavailable.</source>
         <translation>ffmpeg kurulu değil, bu yüzden kesintisiz kayıt yapılamıyor.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="98"/>
+        <location filename="../src/SegmentBuffer.cpp" line="81"/>
         <source>No stream address for %1.</source>
         <translation>%1 için akış adresi yok.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="102"/>
-        <location filename="../src/SegmentBuffer.cpp" line="327"/>
+        <location filename="../src/SegmentBuffer.cpp" line="85"/>
+        <location filename="../src/SegmentBuffer.cpp" line="317"/>
         <source>Cannot write to %1.</source>
         <translation>%1 konumuna yazılamıyor.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="301"/>
+        <location filename="../src/SegmentBuffer.cpp" line="294"/>
         <source>Nothing had been buffered yet.</source>
         <translation>Tamponda henüz bir şey yoktu.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="317"/>
+        <location filename="../src/SegmentBuffer.cpp" line="295"/>
         <source>That moment is no longer in the buffer.</source>
         <translation>O an artık tamponda değil.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="374"/>
-        <location filename="../src/SegmentBuffer.cpp" line="390"/>
+        <location filename="../src/SegmentBuffer.cpp" line="306"/>
         <source>The recording could not be cut out of the buffer.</source>
         <translation>Kayıt tampondan kesilemedi.</translation>
     </message>
@@ -4471,24 +4839,32 @@ Parolası yapılandırma dosyasında bırakıldı.</translation>
     </message>
 </context>
 <context>
+    <name>leolink::Timeline</name>
+    <message>
+        <location filename="../src/Timeline.cpp" line="26"/>
+        <source>Time of day</source>
+        <translation>Günün saati</translation>
+    </message>
+</context>
+<context>
     <name>leolink::VideoTile</name>
     <message>
-        <location filename="../src/VideoTile.cpp" line="213"/>
+        <location filename="../src/VideoTile.cpp" line="214"/>
         <source>stream ended (%1) — reconnecting</source>
         <translation>akış bitti (%1) — yeniden bağlanılıyor</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="289"/>
+        <location filename="../src/VideoTile.cpp" line="290"/>
         <source>WEAK SIGNAL</source>
         <translation>ZAYIF SİNYAL</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="289"/>
+        <location filename="../src/VideoTile.cpp" line="290"/>
         <source>BAD STREAM</source>
         <translation>BOZUK AKIŞ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/VideoTile.cpp" line="296"/>
+        <location filename="../src/VideoTile.cpp" line="297"/>
         <source>%n damaged frame(s) in the last ten seconds.
 
 Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolink repairs what it can — this is what it could not.</source>
@@ -4497,151 +4873,151 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
 Genellikle zayıf bir Wi-Fi sinyali ya da çözünürlük için fazla düşük ayarlanmış bir bit hızı. leolink elinden geleni onarır — bunlar onaramadıkları.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="308"/>
-        <location filename="../src/VideoTile.cpp" line="339"/>
-        <location filename="../src/VideoTile.cpp" line="385"/>
-        <location filename="../src/VideoTile.cpp" line="1125"/>
-        <location filename="../src/VideoTile.cpp" line="1691"/>
-        <location filename="../src/VideoTile.cpp" line="1692"/>
+        <location filename="../src/VideoTile.cpp" line="309"/>
+        <location filename="../src/VideoTile.cpp" line="340"/>
+        <location filename="../src/VideoTile.cpp" line="386"/>
+        <location filename="../src/VideoTile.cpp" line="1085"/>
+        <location filename="../src/VideoTile.cpp" line="1662"/>
+        <location filename="../src/VideoTile.cpp" line="1663"/>
         <source>connecting…</source>
         <translation>bağlanılıyor…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="314"/>
+        <location filename="../src/VideoTile.cpp" line="315"/>
         <source>Show the whole picture</source>
         <translation>Görüntünün tamamını göster</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="400"/>
-        <location filename="../src/VideoTile.cpp" line="940"/>
+        <location filename="../src/VideoTile.cpp" line="401"/>
+        <location filename="../src/VideoTile.cpp" line="900"/>
         <source>Mute this camera</source>
         <translation>Bu kamerayı sessize al</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="411"/>
+        <location filename="../src/VideoTile.cpp" line="412"/>
         <source>Volume</source>
         <translation>Ses düzeyi</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="416"/>
-        <location filename="../src/VideoTile.cpp" line="1345"/>
+        <location filename="../src/VideoTile.cpp" line="417"/>
+        <location filename="../src/VideoTile.cpp" line="1308"/>
         <source>Record this camera</source>
         <translation>Bu kamerayı kaydet</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="427"/>
-        <location filename="../src/VideoTile.cpp" line="1309"/>
+        <location filename="../src/VideoTile.cpp" line="428"/>
+        <location filename="../src/VideoTile.cpp" line="1272"/>
         <source>Speak through the camera</source>
         <translation>Kameradan konuş</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="447"/>
+        <location filename="../src/VideoTile.cpp" line="448"/>
         <source>Turn the camera</source>
         <translation>Kamerayı döndür</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="469"/>
+        <location filename="../src/VideoTile.cpp" line="472"/>
         <source>Camera settings</source>
         <translation>Kamera ayarları</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="597"/>
+        <location filename="../src/VideoTile.cpp" line="557"/>
         <source>no host configured</source>
         <translation>adres girilmemiş</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="188"/>
-        <location filename="../src/VideoTile.cpp" line="695"/>
-        <location filename="../src/VideoTile.cpp" line="1171"/>
+        <location filename="../src/VideoTile.cpp" line="189"/>
+        <location filename="../src/VideoTile.cpp" line="655"/>
+        <location filename="../src/VideoTile.cpp" line="1132"/>
         <source>connecting over Baichuan…</source>
         <translation>Baichuan üzerinden bağlanılıyor…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="438"/>
+        <location filename="../src/VideoTile.cpp" line="439"/>
         <source>MIC ON</source>
         <translation>MİKROFON AÇIK</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="720"/>
-        <location filename="../src/VideoTile.cpp" line="1236"/>
+        <location filename="../src/VideoTile.cpp" line="680"/>
+        <location filename="../src/VideoTile.cpp" line="1199"/>
         <source>custom stream</source>
         <translation>özel akış</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="722"/>
-        <location filename="../src/VideoTile.cpp" line="1238"/>
+        <location filename="../src/VideoTile.cpp" line="682"/>
+        <location filename="../src/VideoTile.cpp" line="1201"/>
         <source>main stream</source>
         <translation>ana akış</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="723"/>
-        <location filename="../src/VideoTile.cpp" line="1239"/>
+        <location filename="../src/VideoTile.cpp" line="683"/>
+        <location filename="../src/VideoTile.cpp" line="1202"/>
         <source>sub stream</source>
         <translation>alt akış</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="939"/>
+        <location filename="../src/VideoTile.cpp" line="899"/>
         <source>Unmute this camera</source>
         <translation>Bu kameranın sesini aç</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="958"/>
+        <location filename="../src/VideoTile.cpp" line="918"/>
         <source>MOTION</source>
         <translation>HAREKET</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1082"/>
-        <location filename="../src/VideoTile.cpp" line="1105"/>
+        <location filename="../src/VideoTile.cpp" line="1042"/>
+        <location filename="../src/VideoTile.cpp" line="1065"/>
         <source>camera is reconfiguring… %1 s</source>
         <translation>kamera yeniden yapılandırılıyor… %1 sn</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1107"/>
+        <location filename="../src/VideoTile.cpp" line="1067"/>
         <source>camera is reconfiguring…</source>
         <translation>kamera yeniden yapılandırılıyor…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1205"/>
+        <location filename="../src/VideoTile.cpp" line="1168"/>
         <source>stream lost — reconnecting (%1)</source>
         <translation>akış koptu — yeniden bağlanılıyor (%1)</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1242"/>
+        <location filename="../src/VideoTile.cpp" line="1205"/>
         <source>%1 fps</source>
         <translation>%1 fps</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1245"/>
+        <location filename="../src/VideoTile.cpp" line="1208"/>
         <source>%1 Mbit/s</source>
         <translation>%1 Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1246"/>
+        <location filename="../src/VideoTile.cpp" line="1209"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1292"/>
+        <location filename="../src/VideoTile.cpp" line="1255"/>
         <source>Microphone</source>
         <translation>Mikrofon</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1292"/>
+        <location filename="../src/VideoTile.cpp" line="1255"/>
         <source>Sound file…</source>
         <translation>Ses dosyası…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1308"/>
+        <location filename="../src/VideoTile.cpp" line="1271"/>
         <source>Stop speaking</source>
         <translation>Konuşmayı bitir</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1344"/>
+        <location filename="../src/VideoTile.cpp" line="1307"/>
         <source>Stop recording</source>
         <translation>Kaydı durdur</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1625"/>
+        <location filename="../src/VideoTile.cpp" line="1596"/>
         <source>unreachable since %1 · next try %2</source>
         <translation>%1 itibarıyla erişilemiyor · sonraki deneme %2</translation>
     </message>
