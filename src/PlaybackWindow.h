@@ -54,6 +54,11 @@ public:
     /// Shows a camera's footage of the day `when` is in, and plays from there.
     /// With no `when`, today, and nothing plays until asked.
     void showCamera(const QString &cameraId, const QDateTime &when = {});
+    /// Goes to the camera's latest recording and shows its first picture,
+    /// paused: on this computer, or if it has none, on the camera's card.
+    void showLatest(const QString &cameraId);
+    /// The camera that is shown.
+    QString cameraId() const;
     /// Plays what there is of an event, from a little before it: on this
     /// computer, or else on the camera's card. Nothing else is played instead.
     void showEvent(const QString &cameraId, const QDateTime &time);
@@ -85,6 +90,12 @@ private:
     void askSoon();
     void ask();
     void onDaysFound(const QList<QDate> &days);
+    /// Chooses this computer (0) or the card (1), without it counting as a choice.
+    void lookIn(int place);
+    void markDays(const QList<QDate> &days);
+    /// Goes on with showLatest(): to the last of these days, or to the card.
+    void latestOf(const QList<QDate> &days);
+    void sayNothingHere();
     void onClipsFound(const QDate &day, const QList<FootageClip> &clips);
     /// Where to play an event from, a little before it; not valid without footage.
     QDateTime momentOf(const QDateTime &time, const QDateTime &end) const;
@@ -163,6 +174,10 @@ private:
     QDateTime m_listed;           ///< when m_clips was found; not valid before that
     QDateTime m_playWhenFound;    ///< what playFrom() was asked for, on a day not yet known
     QDateTime m_eventAsked;       ///< by showEvent(), while the day is not yet known
+    /// How far showLatest() has got: it looks for the day, it is on it and
+    /// waits for the list, or there is no such day.
+    enum class Latest { No, Looking, OnTheDay, Nowhere };
+    Latest m_latest{Latest::No};
     FootageClip m_current;        ///< what plays, or is about to
     QDateTime m_from;             ///< where in m_current it is to begin
     QDateTime m_begun;            ///< where the player was told to begin

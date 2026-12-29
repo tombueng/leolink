@@ -116,8 +116,16 @@ private:
     /// clients: one device, one answer, however many entries point at it.
     QHash<QString, Capabilities> m_caps;
 
-    /// Finds out which cameras have a motor, so only those get the buttons.
+    /// Finds out which cameras have a motor, and which a card, so only those
+    /// get the buttons.
     void askAboutPtz();
+    /// Offers the way to the recordings of each camera that may have some:
+    /// leolink records it, or did, or the camera has a card.
+    void offerRecordings();
+    void foundRecordings(const QString &cameraId);
+    bool mayHaveRecordings(const CameraConfig &camera) const;
+    QSet<QString> m_haveRecordings;   ///< cameras found to have some here
+    QSet<QString> m_haveCard;         ///< or a card, or that would not tell
     /// The client a camera is turned through, made on first use.
     ReolinkClient *ptzClient(const CameraConfig &camera);
     /// One per camera with a motor, or being asked whether it has one. Kept,
@@ -246,7 +254,9 @@ private:
                              const QDateTime &from = QDateTime::currentDateTime()) const;
     /// Opens the window that plays recordings, at a camera and a moment if
     /// given; the one that is open already, if there is one.
-    void showRecordings(const QString &cameraId = {}, const QDateTime &when = {}, bool event = false);
+    /// A camera's latest, or what there is of the event at `when`. Without a
+    /// camera, of the one that fills the window, or the first.
+    void showRecordings(QString cameraId = {}, const QDateTime &when = {});
     /// The same for an event, from a little before it.
     void showMoment(const QString &cameraId, const QDateTime &when);
     /// Nobody waits any more for a camera that was switched off or removed.
@@ -370,6 +380,7 @@ private:
     /// The same way out, in the right-click menu. Only shown in full screen.
     QAction *m_leaveFullscreenAction{nullptr};
     QMenu *m_contextMenu{nullptr};
+    QString m_menuCamera;   ///< the one it was opened on, if any
     int m_nativeWindows{0};
 
     /// Camera filling the screen; empty while showing the grid.

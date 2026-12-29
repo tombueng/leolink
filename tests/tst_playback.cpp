@@ -79,6 +79,7 @@ CameraConfig camera()
 /// A camera with recordings on its card, by day of December 2026.
 struct Card {
     QMap<int, QStringList> days;
+    QDate month{2026, 12, 1};
     bool parts{true};           ///< has Playback, as an E1 Zoom; a Doorbell has not
     int status{200};
     int expired{0};             ///< this many fetches find the session gone
@@ -125,14 +126,14 @@ struct Card {
                 for (int d = 1; d <= 31; ++d)
                     table += days.contains(d) ? QLatin1Char('1') : QLatin1Char('0');
                 result[QStringLiteral("Status")] = QJsonArray{QJsonObject{
-                    {QStringLiteral("year"), 2026}, {QStringLiteral("mon"), 12},
+                    {QStringLiteral("year"), month.year()}, {QStringLiteral("mon"), month.month()},
                     {QStringLiteral("table"), table}}};
             } else {
                 QJsonArray files;
                 int hour = 8;
                 for (const QString &name : days.value(day)) {
                     const auto time = [&](int second) {
-                        return QJsonObject{{QStringLiteral("year"), 2026}, {QStringLiteral("mon"), 12},
+                        return QJsonObject{{QStringLiteral("year"), month.year()}, {QStringLiteral("mon"), month.month()},
                                            {QStringLiteral("day"), day}, {QStringLiteral("hour"), hour},
                                            {QStringLiteral("min"), 0}, {QStringLiteral("sec"), second}};
                     };
@@ -1051,6 +1052,74 @@ private slots:
         QApplication::sendEvent(w.timeline, &back);
         QCOMPARE(w.table->currentRow(), 0);
         QVERIFY(w.timeline->accessibleDescription().contains(QLatin1String(":")));
+    }
+
+    /// Opened, it is at the latest recording, with its picture and at rest: from
+    /// this computer, or else from the card. What one does meanwhile counts.
+    void showsTheLatest()
+    {
+        const QDate today = QDate::currentDate(), day = today.addDays(-3);
+        QVERIFY(!archive(at(day.addDays(-1), 20), at(day.addDays(-1), 20, 10)).isEmpty());
+        QVERIFY(!archive(at(day, 9), at(day, 9, 10)).isEmpty());
+        QVERIFY(!archive(at(day, 15), at(day, 15, 10)).isEmpty());
+        FootageCamera here = local();
+        Driven w(here);
+        auto *place = w.window.findChildren<QComboBox *>().at(2);
+        w.window.showLatest(here.camera.id);
+        QTRY_COMPARE(w.timeline->time(), at(day, 15));
+        QCOMPARE(w.calendar->selectedDate(), day);
+        w.loaded();
+        QVERIFY(!w.playing());
+        w.named<QToolButton>(QStringLiteral("Play"))->click();
+        QVERIFY(w.playing());
+        QCOMPARE(place->currentIndex(), 0);
+
+        // Another day chosen before it was found.
+        w.window.showLatest(here.camera.id);
+        w.calendar->setSelectedDate(day.addDays(-1));
+        QTRY_VERIFY(w.says(QStringLiteral("found")));
+        QTest::qWait(300);
+        QCOMPARE(w.calendar->selectedDate(), day.addDays(-1));
+        QVERIFY(!w.playing());
+
+        // Nor when the calendar was turned to another month by hand.
+        w.window.showLatest(here.camera.id);
+        const QDate chosen = w.calendar->selectedDate();
+        w.calendar->showPreviousMonth();
+        w.calendar->showPreviousMonth();
+        QTest::qWait(600);
+        QCOMPARE(w.calendar->selectedDate(), chosen);
+        QCOMPARE(w.calendar->monthShown(), QDate(chosen.year(), chosen.month(), 1).addMonths(-2).month());
+
+        // Nothing here, but on the card, of today; Play pressed too early.
+        here.archiveDir = m_dir->filePath(QStringLiteral("none"));
+        here.eventPrefix = QStringLiteral("none-");
+        m_card.month = QDate(today.year(), today.month(), 1);
+        m_card.days = {{today.day(), {QStringLiteral("a.mp4"), QStringLiteral("b.mp4")}}};
+        Driven c(here);
+        place = c.window.findChildren<QComboBox *>().at(2);
+        c.window.showLatest(here.camera.id);
+        QTRY_COMPARE_WITH_TIMEOUT(c.timeline->time(), at(today, 9), 10000);
+        QCOMPARE(place->currentIndex(), 1);
+        QVERIFY(!c.playing());
+        m_card.searchDelayMs = 300;
+        c.window.showLatest(here.camera.id);
+        QTRY_COMPARE_WITH_TIMEOUT(place->currentIndex(), 1, 5000);
+        c.named<QToolButton>(QStringLiteral("Play"))->click();
+        QTRY_VERIFY_WITH_TIMEOUT(c.playing(), 10000);
+        QCOMPARE(c.timeline->time(), at(today, 9));
+
+        // Nowhere, and a card that cannot be read.
+        m_card.searchDelayMs = 0;
+        m_card.days.clear();
+        c.window.showLatest(here.camera.id);
+        QTRY_VERIFY_WITH_TIMEOUT(c.says(QStringLiteral("this month or last")), 10000);
+        QTest::qWait(300);
+        QVERIFY(c.says(QStringLiteral("this month or last")));
+        m_card.searchError = -17;
+        c.window.showLatest(here.camera.id);
+        QTRY_VERIFY_WITH_TIMEOUT(c.says(QStringLiteral("cannot be read")), 10000);
+        QVERIFY(!c.playing());
     }
 
     /// Going over the cameras with the arrow keys logs into none of them; and

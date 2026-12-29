@@ -54,8 +54,8 @@ camera and no vendor software is involved. See
 - **Fits the desktop**: follows the system light/dark palette, tray icon,
   hideable menu bar and window decoration for wall displays.
 - **Watching recordings**, leolink's own and those on a camera's SD card: a
-  calendar, a timeline of the day, skipping, speed from ¼ to 16×, saving a part; download from
-  the card.
+  calendar, a timeline of the day, skipping, speed from ¼ to 16×, saving a part;
+  download from the card.
 - **Any RTSP source**, not only Reolink — the custom-URL transport takes
   anything libmpv can open.
 - **Four ways to get the picture**: RTSP, HTTP-FLV, the camera's own Baichuan
@@ -351,6 +351,7 @@ otherwise.
 | Recording to disk, pre-roll, round the clock | | ✓ | ✓ | | ✓ ² |
 | Turning and zooming the camera | ✓ | | | | when there is no web server |
 | Saved positions and the home position | ✓ | | | | when there is no web server ⁵ |
+| Whether a card is fitted, for the clock button on the tile | ✓ | | | | when there is no web server |
 | Recordings on the SD card: search, play, download | ✓ | | | | when there is no web server |
 | Wi-Fi strength on the tile | ✓ | | | | — |
 | Firmware update, downloaded by the camera | ✓ | | | | — |
@@ -408,6 +409,11 @@ its UID; the UID field is kept for when it can.
 
 ⁵ Everything but changing a position's name alone, which needs the web server.
 Without one, save the position again under the new name.
+
+Watching recordings that leolink made itself needs no protocol at all: they are
+files on this computer. So the clock button is on the tile of any camera that
+leolink records or has recorded, whatever its make, and otherwise only where the
+camera has a card.
 
 Inside, each protocol is spoken in one place, and the features above it do
 not know which one they are using. The HTTP API's commands — settings, PTZ,

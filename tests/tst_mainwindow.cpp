@@ -18,6 +18,7 @@
 #include <QMessageBox>
 #include <QPointer>
 #include <QProcess>
+#include <QScopeGuard>
 #include <QSet>
 #include <QStandardPaths>
 #include <QTcpServer>
@@ -830,6 +831,57 @@ private slots:
         QVERIFY(window.m_fullscreenId.isEmpty());
         QVERIFY(window.m_tiles.value(b)->isVisible());
         QVERIFY(window.m_grid->indexOf(window.m_tiles.value(b)) >= 0);
+    }
+
+    /// The clock leads to recordings: there once a camera has any, at once
+    /// when the first is made, and still there the next time.
+    void theClockIsThereOnceThereAreRecordings()
+    {
+        const auto restore = qScopeGuard([this] {
+            QDir(m_dir.filePath(QStringLiteral("rec"))).removeRecursively();
+        });
+        QDir(m_dir.filePath(QStringLiteral("rec"))).removeRecursively();
+
+        writeConfig();
+        const QString a = QStringLiteral("a"), b = QStringLiteral("b");
+        const auto clock = [](const MainWindow &window, const QString &id) {
+            return !window.m_tiles.value(id)->m_recordingsButton->isHidden();
+        };
+        {
+            MainWindow window;
+            QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(a) && window.m_tiles.contains(b), 10000);
+            QTest::qWait(300);   // the look at the disk
+            QVERIFY(!clock(window, a) && !clock(window, b));
+            window.onRecordToggled(a, true);
+            QTRY_VERIFY(clock(window, a));
+            QVERIFY(!clock(window, b));
+            // The address is silent, so what would be recorded is put there.
+            QFile film(window.activeRecording(a));
+            QVERIFY(film.open(QIODevice::WriteOnly) && film.write("film") == 4);
+            film.close();
+            QTest::qWait(1100);   // it is named to the second, and has to have a length
+            QVERIFY(film.open(QIODevice::Append) && film.write("film") == 4);
+            film.close();
+            window.onRecordToggled(a, false);
+            QVERIFY(clock(window, a));
+        }
+        // Started again: found on the disk. And b is to be recorded from now on.
+        MainWindow window;
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(a) && window.m_tiles.contains(b), 10000);
+        QTRY_VERIFY(clock(window, a));
+        QVERIFY(!clock(window, b));
+        // Away, it may have a card; back, it says that it has none.
+        for (const QString &id : {a, b}) {
+            auto *client = window.ptzClient(*window.cameraById(id));
+            emit client->cardKnown(true);
+            QVERIFY(clock(window, id));
+            emit client->cardKnown(false);
+            QCOMPARE(clock(window, id), id == a);   // a's are on this computer
+        }
+        Config next = window.m_config;
+        next.cameras[1].recordOnMotion = true;
+        window.applyConfig(next);
+        QTRY_VERIFY(clock(window, b));
     }
 
     void fullScreenControlsStayWhileInUse()

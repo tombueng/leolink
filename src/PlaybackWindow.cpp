@@ -129,6 +129,9 @@ QWidget *PlaybackWindow::buildChoice()
     connect(m_calendar, &QCalendarWidget::selectionChanged, this,
             [this] { changeDay(m_calendar->selectedDate()); });
     connect(m_calendar, &QCalendarWidget::currentPageChanged, this, [this] {
+        // Someone looks around by hand: they are not to be taken elsewhere.
+        if (std::exchange(m_latest, Latest::No) != Latest::No && m_listed.isValid() && m_clips.isEmpty())
+            sayNothingHere();
         m_askDays = true;
         askSoon();
     });
@@ -305,6 +308,24 @@ void PlaybackWindow::showCamera(const QString &cameraId, const QDateTime &when)
     m_playWhenFound = when;
 }
 
+void PlaybackWindow::lookIn(int place)
+{
+    const QSignalBlocker quiet(m_place);
+    m_place->setCurrentIndex(place);
+}
+
+void PlaybackWindow::showLatest(const QString &cameraId)
+{
+    lookIn(0);
+    showCamera(cameraId);
+    m_latest = Latest::Looking;
+}
+
+QString PlaybackWindow::cameraId() const
+{
+    return m_camera->currentData().toString();
+}
+
 namespace {
 
 /// Until when an event lasted. One whose end is not known, being under way or
@@ -318,10 +339,7 @@ QDateTime endOf(const QDateTime &time, const QDateTime &end = {})
 
 void PlaybackWindow::showEvent(const QString &cameraId, const QDateTime &time)
 {
-    {
-        const QSignalBlocker quiet(m_place);
-        m_place->setCurrentIndex(0);
-    }
+    lookIn(0);
     showCamera(cameraId, time);
     m_playWhenFound = {};
     m_eventAsked = time;
@@ -344,10 +362,7 @@ void PlaybackWindow::playEvent(const QString &error)
     if (from.isValid()) {
         playFrom(from, true);
     } else if (m_place->currentIndex() == 0) {
-        {
-            const QSignalBlocker quiet(m_place);
-            m_place->setCurrentIndex(1);
-        }
+        lookIn(1);
         changeSource();
         m_eventAsked = time;
     } else if (!error.isEmpty()) {
@@ -390,9 +405,43 @@ void PlaybackWindow::changeSource()
         connect(m_source, &FootageSource::openFailed, this, &PlaybackWindow::onOpenFailed);
         connect(m_source, &FootageSource::failed, this, &PlaybackWindow::onFailed);
     }
-    onDaysFound({});
+    markDays({});
     m_askDays = true;
     changeDay(m_day);
+}
+
+void PlaybackWindow::latestOf(const QList<QDate> &days)
+{
+    if (m_latest != Latest::Looking)
+        return;
+    // Not one of a camera whose clock is ahead.
+    const auto after = std::upper_bound(days.cbegin(), days.cend(), QDate::currentDate());
+    if (after != days.cbegin()) {
+        const QDate last = *std::prev(after);
+        if (last != m_day) {
+            showDay(last);
+            changeDay(last);
+        }
+        // The day's list may have come first, and is what the camera says.
+        m_latest = m_listed.isValid() ? Latest::No : Latest::OnTheDay;
+        if (m_listed.isValid())
+            sayNothingHere();
+    } else if (m_place->currentIndex() == 0) {
+        lookIn(1);
+        changeSource();
+        m_latest = Latest::Looking;
+    } else {
+        m_latest = Latest::Nowhere;
+        sayNothingHere();
+    }
+}
+
+void PlaybackWindow::sayNothingHere()
+{
+    if (m_latest == Latest::Nowhere)
+        say(tr("Nothing was recorded this month or last, on this computer or on the camera's card."));
+    else if (m_latest != Latest::Looking)
+        say(tr("Nothing was recorded on this day."));
 }
 
 void PlaybackWindow::changeStream()
@@ -401,7 +450,7 @@ void PlaybackWindow::changeStream()
     if (!card)
         return;
     card->setStream(m_stream->currentData().toString());
-    onDaysFound({});
+    markDays({});
     m_askDays = true;
     changeDay(m_day);
 }
@@ -437,11 +486,18 @@ void PlaybackWindow::ask()
         m_source->findClips(m_day);
     if (std::exchange(m_askDays, false)) {
         const QDate first(m_calendar->yearShown(), m_calendar->monthShown(), 1);
-        m_source->findDays(first, first.addMonths(1).addDays(-1));
+        m_source->findDays(m_latest == Latest::Looking ? first.addMonths(-1) : first,
+                           first.addMonths(1).addDays(-1));
     }
 }
 
 void PlaybackWindow::onDaysFound(const QList<QDate> &days)
+{
+    markDays(days);
+    latestOf(days);
+}
+
+void PlaybackWindow::markDays(const QList<QDate> &days)
 {
     m_calendar->setDateTextFormat({}, {});
     // Not by colour alone.
@@ -458,6 +514,7 @@ void PlaybackWindow::changeDay(const QDate &day)
     stop();
     m_playWhenFound = {};
     m_eventAsked = {};
+    m_latest = Latest::No;
     m_day = day;
     m_clips.clear();
     m_listed = {};
@@ -529,7 +586,10 @@ void PlaybackWindow::onClipsFound(const QDate &day, const QList<FootageClip> &cl
     } else if (m_eventAsked.isValid()) {
         playEvent();
     } else if (clips.isEmpty()) {
-        say(tr("Nothing was recorded on this day."));
+        sayNothingHere();
+    } else if (std::exchange(m_latest, Latest::No) != Latest::No) {
+        playClip(int(clips.size()) - 1);
+        setPaused(!when.isValid());   // unless Play was pressed meanwhile
     } else {
         say(tr("%n recording(s) found.", nullptr, int(clips.size())));
         if (when.isValid())
@@ -559,6 +619,9 @@ void PlaybackWindow::onFailed(const QString &reason)
     m_nextEvent = false;
     if (m_eventAsked.isValid())
         playEvent(reason);
+    else if (std::exchange(m_latest, Latest::No) != Latest::No)
+        say(tr("This computer has no recording of this camera, and the camera's card "
+               "cannot be read: %1").arg(reason), Tone::Bad);
     else if (!m_status->text().endsWith(reason))   // of the days, after the same of the day
         say(reason, Tone::Bad);
     updateButtons();   // Play asks again

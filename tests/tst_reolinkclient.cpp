@@ -34,6 +34,7 @@ struct HttpCamera {
     QString token;
     /// Turned down once with -6, as a lapsed session is.
     bool expireNext{false};
+    bool closed{false};   ///< no login is let in any more
     /// Answered 502 this many times, as newer firmware does under load.
     int overloaded{0};
     QStringList asked;
@@ -149,7 +150,7 @@ struct HttpCamera {
             ++logins;
             const QJsonObject user = entry.value(QStringLiteral("param")).toObject()
                                          .value(QStringLiteral("User")).toObject();
-            if (user.value(QStringLiteral("password")).toString() != kPassword) {
+            if (closed || user.value(QStringLiteral("password")).toString() != kPassword) {
                 reply = failure(cmd, -7);
             } else {
                 token = QStringLiteral("token%1").arg(++issued);
@@ -625,10 +626,57 @@ private slots:
                                                    ver(supportZoom)}}}}}}});
         connectTo(config());
         QSignalSpy known(m_client.get(), &ReolinkClient::ptzKnown);
-        m_client->fetchPtzAbility();
+        m_client->fetchAbilities();
         QVERIFY(known.wait(5000));
         QCOMPARE(known.first().at(0).toBool(), canMove);
         QCOMPARE(known.first().at(1).toBool(), canZoom);
+    }
+
+    /// Whether there is a card in the camera. One that does not say may have one.
+    void cardFitted_data()
+    {
+        QTest::addColumn<QString>("disks");
+        QTest::addColumn<bool>("fitted");
+        QTest::newRow("a card") << QStringLiteral(R"([{"capacity":59335,"format":1,"mount":1,"size":1}])") << true;
+        QTest::newRow("an empty slot") << QStringLiteral("[]") << false;
+        QTest::newRow("a slot that is listed, empty") << QStringLiteral(R"([{"capacity":0,"mount":0}])") << false;
+        QTest::newRow("not told") << QString() << true;
+    }
+    void cardFitted()
+    {
+        QFETCH(QString, disks);
+        QFETCH(bool, fitted);
+        m_camera.values.remove(QStringLiteral("GetHddInfo"));
+        if (!disks.isEmpty())
+            m_camera.values.insert(QStringLiteral("GetHddInfo"),
+                                   {{QStringLiteral("HddInfo"), QJsonDocument::fromJson(disks.toUtf8()).array()}});
+        connectTo(config());
+        QSignalSpy card(m_client.get(), &ReolinkClient::cardKnown);
+        QSignalSpy ptz(m_client.get(), &ReolinkClient::ptzKnown);
+        QSignalSpy failed(m_client.get(), &ReolinkClient::failed);
+        m_client->fetchAbilities();
+        QVERIFY(ptz.wait(5000));
+        QCOMPARE(card.count(), 1);
+        QCOMPARE(card.first().at(0).toBool(), fitted);
+        QCOMPARE(failed.count(), 0);
+    }
+
+    /// The lease has run out and the password is another one by now: refused
+    /// once, and not tried again for the next question.
+    void aRefusedLoginIsNotRepeated()
+    {
+        connectTo(config());
+        QSignalSpy ptz(m_client.get(), &ReolinkClient::ptzKnown);
+        m_client->fetchAbilities();
+        QVERIFY(ptz.wait(5000));
+        const int before = m_camera.logins;
+        m_camera.expireNext = true;
+        m_camera.closed = true;
+        m_client->fetchAbilities();
+        QVERIFY(ptz.wait(5000));
+        QTest::qWait(300);
+        QCOMPARE(m_camera.logins, before + 1);
+        QCOMPARE(ptz.count(), 2);
     }
 
     /// Firmware without GetAbility gets no buttons, and no complaint.
@@ -637,7 +685,7 @@ private slots:
         connectTo(config());
         QSignalSpy known(m_client.get(), &ReolinkClient::ptzKnown);
         QSignalSpy failed(m_client.get(), &ReolinkClient::failed);
-        m_client->fetchPtzAbility();
+        m_client->fetchAbilities();
         QVERIFY(known.wait(5000));
         QCOMPARE(known.first().at(0).toBool(), false);
         QCOMPARE(known.first().at(1).toBool(), false);

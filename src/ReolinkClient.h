@@ -161,7 +161,8 @@ public:
     /// Whether the camera can be turned, and zoomed, from here: ptzKnown().
     /// Asked of GetAbility rather than guessed from GetPtzPreset, which a
     /// doorbell answers with four presets it cannot go to.
-    void fetchPtzAbility();
+    /// And whether there is a card in it: cardKnown(), which comes first.
+    void fetchAbilities();
     /// Moves the camera: `op` is the HTTP API's word for it — "Left",
     /// "RightUp", "ZoomInc", and "Stop" to end any of them, since a movement
     /// otherwise goes on until the motor's end. `speed` 0 leaves the camera's
@@ -290,6 +291,9 @@ signals:
     void sectionFailed(const QString &command, int rspCode);
     void rebootAccepted();
     void wifiSignalReady(int strength);
+    /// Whether the camera has a card, or a recorder a disk. Also said when it
+    /// would not tell: then there may be one.
+    void cardKnown(bool fitted);
     void ptzKnown(bool canMove, bool canZoom);
     void ptzFailed(const QString &reason);
     /// "Wifi", "LAN", "3G"/"4G" — whatever the camera calls its active link.
@@ -328,6 +332,7 @@ signals:
     void failed(const QString &reason);
 
 private:
+    void askPtzAbility();
     struct CardSearch;
     /// Asks for the next day of a search, or reports what it found.
     void searchNextDay(const std::shared_ptr<CardSearch> &search);

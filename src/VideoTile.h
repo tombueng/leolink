@@ -52,6 +52,8 @@ public:
     void expectDisruption(int seconds = 20);
 
     const CameraConfig &config() const { return m_config; }
+    /// What stands for recordings: a clock, in the themes that have one.
+    static QString recordingsIcon();
     void applyConfig(const CameraConfig &config);
 
     int volume() const { return m_config.volume; }
@@ -82,6 +84,8 @@ public:
     /// Shows or hides the talk button. Only cameras that offer a speaker get
     /// one, which is decided by asking rather than by model name.
     void setTalkAvailable(bool available);
+    /// Offers the way to this camera's recordings. Hidden until there may be any.
+    void setRecordingsAvailable(bool available);
     /// Offers the buttons that turn the camera, and zoom it if it can. Hidden
     /// until the camera has said it has a motor.
     void setPtzAvailable(bool canMove, bool canZoom);
@@ -119,6 +123,7 @@ signals:
     void moveWindowRequested();
     /// The user pressed record on this tile.
     void recordToggled(const QString &cameraId, bool recording);
+    void recordingsRequested(const QString &cameraId);
     /// The user pressed the talk button, and chose what to send if it starts.
     void talkToggled(const QString &cameraId, bool talking, bool microphone);
     /// A PTZ button pressed or let go; see PtzPad::moveRequested.
@@ -316,6 +321,7 @@ private:
     QToolButton *m_muteButton{nullptr};
     QToolButton *m_recordButton{nullptr};
     QToolButton *m_talkButton{nullptr};
+    QToolButton *m_recordingsButton{nullptr};
     QLabel *m_micOn{nullptr};   ///< beside it, while the microphone is live
     void offerTalk();
     bool silenced() const { return m_config.muted || m_hushed; }

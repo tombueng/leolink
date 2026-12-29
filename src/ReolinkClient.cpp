@@ -1120,35 +1120,61 @@ void ReolinkClient::fetchWifiSignal()
     [this](const QString &e) { emit failed(e); });
 }
 
-void ReolinkClient::fetchPtzAbility()
+void ReolinkClient::fetchAbilities()
 {
+    // One after the other: whoever is told that nothing turns may let go of
+    // this client. And one login, as a refused one is not to be repeated.
     login([this] {
-        QJsonObject user{{QStringLiteral("userName"), m_camera.user}};
-        post(QStringLiteral("GetAbility"), {{QStringLiteral("User"), user}},
+        post(QStringLiteral("GetHddInfo"), {},
              [this](const QJsonObject &value) {
-                 const QJsonArray channels = value.value(QStringLiteral("Ability"))
-                                                 .toObject()
-                                                 .value(QStringLiteral("abilityChn"))
-                                                 .toArray();
-                 const QJsonObject chn = channels.at(channel()).toObject();
-                 const auto ver = [&chn](const char *key) {
-                     return chn.value(QLatin1String(key)).toObject()
-                         .value(QStringLiteral("ver")).toInt();
-                 };
-                 // ptzType 1, 2 and 5 are the kinds with a zoom lens; an E1
-                 // Zoom says 5, and supportZoom 1 besides.
-                 const int type = ver("ptzType");
-                 emit ptzKnown(ver("ptzCtrl") > 0,
-                               ver("supportZoom") > 0 || type == 1 || type == 2 ||
-                                   type == 5);
+                 const QJsonArray disks = value.value(QStringLiteral("HddInfo")).toArray();
+                 emit cardKnown(std::any_of(disks.cbegin(), disks.cend(), [](const QJsonValue &disk) {
+                     return disk.toObject().value(QStringLiteral("mount")).toInt(1) != 0;
+                 }));
+                 askPtzAbility();
              },
              [this](const QString &) {
-                 // A firmware without GetAbility has no motor this knows how
-                 // to drive; nothing to show, and nothing worth saying.
-                 emit ptzKnown(false, false);
+                 emit cardKnown(true);
+                 // Without a session it was the login that failed, on a lease
+                 // that had run out. It is not to be tried again.
+                 if (linkFor(QStringLiteral("GetHddInfo")) == m_http.get() && !hasSession())
+                     emit ptzKnown(false, false);
+                 else
+                     askPtzAbility();
              });
     },
-    [this](const QString &) { emit ptzKnown(false, false); });
+    [this](const QString &) {
+        emit cardKnown(true);
+        emit ptzKnown(false, false);
+    });
+}
+
+void ReolinkClient::askPtzAbility()
+{
+    QJsonObject user{{QStringLiteral("userName"), m_camera.user}};
+    post(QStringLiteral("GetAbility"), {{QStringLiteral("User"), user}},
+         [this](const QJsonObject &value) {
+             const QJsonArray channels = value.value(QStringLiteral("Ability"))
+                                             .toObject()
+                                             .value(QStringLiteral("abilityChn"))
+                                             .toArray();
+             const QJsonObject chn = channels.at(channel()).toObject();
+             const auto ver = [&chn](const char *key) {
+                 return chn.value(QLatin1String(key)).toObject()
+                     .value(QStringLiteral("ver")).toInt();
+             };
+             // ptzType 1, 2 and 5 are the kinds with a zoom lens; an E1
+             // Zoom says 5, and supportZoom 1 besides.
+             const int type = ver("ptzType");
+             emit ptzKnown(ver("ptzCtrl") > 0,
+                           ver("supportZoom") > 0 || type == 1 || type == 2 ||
+                               type == 5);
+         },
+         [this](const QString &) {
+             // A firmware without GetAbility has no motor this knows how
+             // to drive; nothing to show, and nothing worth saying.
+             emit ptzKnown(false, false);
+         });
 }
 
 namespace {

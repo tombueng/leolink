@@ -421,6 +421,13 @@ void VideoTile::buildUi()
     });
     row->addWidget(m_recordButton);
 
+    m_recordingsButton = stripButton(bar, recordingsIcon(),
+                                   QStringLiteral("🕘"), tr("Watch this camera's recordings"));
+    m_recordingsButton->hide();
+    connect(m_recordingsButton, &QToolButton::clicked, this,
+            [this] { emit recordingsRequested(m_config.id); });
+    row->addWidget(m_recordingsButton);
+
     // Talking back. Hidden until a camera has shown it has a speaker: on the
     // majority of models it does nothing, and a button that never works is
     // worse than one that is not there.
@@ -862,6 +869,12 @@ void VideoTile::applyConfig(const CameraConfig &config)
         pushVolume();
 }
 
+QString VideoTile::recordingsIcon()
+{
+    const QString clock = QStringLiteral("view-history");
+    return QIcon::hasThemeIcon(clock) ? clock : QStringLiteral("document-open-recent");
+}
+
 void VideoTile::pushVolume()
 {
     if (!m_surface)
@@ -1234,6 +1247,11 @@ void VideoTile::setTalkAvailable(bool available)
 {
     if (m_talkButton)
         m_talkButton->setVisible(available);
+}
+
+void VideoTile::setRecordingsAvailable(bool available)
+{
+    m_recordingsButton->setVisible(available);
 }
 
 void VideoTile::setPtzAvailable(bool canMove, bool canZoom)

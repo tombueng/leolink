@@ -12,11 +12,13 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QMenu>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
+#include <QToolButton>
 
 #include "DetectionKind.h"
 #include "EventLog.h"
@@ -25,6 +27,7 @@
 #include "Notifier.h"
 #include "PlaybackWindow.h"
 #include "PrivateBus.h"
+#include "VideoTile.h"
 
 using namespace leolink;
 
@@ -316,6 +319,33 @@ private slots:
         m_desktop.tell(QStringLiteral("ActionInvoked"), m_desktop.shown.first().id, QStringLiteral("default"));
         QTRY_VERIFY(window.isVisible());
         QVERIFY(!window.m_playback || !window.m_playback->isVisible());
+    }
+
+    /// From a camera to its own recordings, by its button and by the menu.
+    void aCameraLeadsToItsRecordings()
+    {
+        writeConfig(QStringLiteral("never"));
+        MainWindow window;
+        window.show();
+        QTRY_COMPARE(window.m_tiles.size(), 2);
+        const auto press = [&](const QString &id) {
+            for (QToolButton *b : window.m_tiles.value(id)->findChildren<QToolButton *>())
+                if (b->accessibleName() == QLatin1String("Watch this camera's recordings"))
+                    b->click();
+            return window.m_playback ? window.m_playback->cameraId() : QString();
+        };
+        const QString a = QStringLiteral("a"), b = QStringLiteral("b");
+        QCOMPARE(press(b), b);
+        QVERIFY(window.m_playback->isVisible());
+        QCOMPARE(press(a), a);
+        // Without a camera, the one that is open stays at its own.
+        window.showRecordings();
+        QCOMPARE(window.m_playback->cameraId(), a);
+        window.m_menuCamera = b;
+        for (QAction *action : window.m_contextMenu->actions())
+            if (action->text() == QStringLiteral("Recordings…"))
+                action->trigger();
+        QCOMPARE(window.m_playback->cameraId(), b);
     }
 
     void camerasThatGoAndComeBack()

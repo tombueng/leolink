@@ -48,6 +48,7 @@
 #include "Log.h"
 #include "EventLog.h"
 #include "EventLogDialog.h"
+#include "Footage.h"
 #include "HandbookWindow.h"
 #include "SoundPlayer.h"
 #include "AudioDetector.h"
@@ -390,6 +391,7 @@ void MainWindow::buildMenus()
     auto *playback = fileMenu->addAction(tr("Recor&dings…"));
     playback->setToolTip(tr("Watch what leolink recorded, or what is on a camera's own SD card."));
     playback->setShortcut(QKeySequence(QStringLiteral("Ctrl+P")));
+    playback->setIcon(QIcon::fromTheme(VideoTile::recordingsIcon()));
     connect(playback, &QAction::triggered, this, [this] { showRecordings(); });
 
     auto *openRecordings = fileMenu->addAction(tr("Open &recordings folder"));
@@ -575,6 +577,7 @@ void MainWindow::buildMenus()
     toolbar->addAction(settingsAction);
     toolbar->addAction(snapAction);
     toolbar->addAction(m_recordAllAction);
+    toolbar->addAction(playback);
 
     statusBar()->showMessage(tr("Ready"));
 }
@@ -601,6 +604,8 @@ void MainWindow::buildContextMenu()
 
     auto *settings = m_contextMenu->addAction(tr("Cameras…"));
     connect(settings, &QAction::triggered, this, &MainWindow::openSettings);
+    auto *recordings = m_contextMenu->addAction(tr("Recordings…"));
+    connect(recordings, &QAction::triggered, this, [this] { showRecordings(m_menuCamera); });
     auto *log = m_contextMenu->addAction(tr("Event log…"));
     connect(log, &QAction::triggered, this, &MainWindow::showEventLog);
     m_contextMenu->addSeparator();
@@ -610,6 +615,7 @@ void MainWindow::buildContextMenu()
     m_central->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_central, &QWidget::customContextMenuRequested, this,
             [this](const QPoint &pos) {
+                m_menuCamera.clear();
                 m_contextMenu->popup(m_central->mapToGlobal(pos));
             });
 }
@@ -797,6 +803,8 @@ VideoTile *MainWindow::createTile(const CameraConfig &camera)
             this, &MainWindow::startWindowDrag);
     connect(tile, &VideoTile::recordToggled,
             this, &MainWindow::onRecordToggled);
+    connect(tile, &VideoTile::recordingsRequested, this,
+            [this](const QString &cameraId) { showRecordings(cameraId); });
     connect(tile, &VideoTile::transportFailed,
             this, &MainWindow::onTransportFailed);
     connect(tile, &VideoTile::talkToggled,
@@ -809,6 +817,7 @@ VideoTile *MainWindow::createTile(const CameraConfig &camera)
     tile->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(tile, &QWidget::customContextMenuRequested, this,
             [this, tile](const QPoint &pos) {
+                m_menuCamera = tile->config().id;
                 m_contextMenu->popup(tile->mapToGlobal(pos));
             });
     // A camera switched on while full screen joins it, rather than being the
@@ -866,6 +875,7 @@ void MainWindow::rebuildGrid()
     for (auto *tile : std::as_const(m_tiles))
         tile->start();
 
+    offerRecordings();
     askAboutSpeakers();
     askAboutPtz();
 
@@ -1485,6 +1495,7 @@ void MainWindow::beginMotionRecording(const CameraConfig &camera)
         m_bufferedPath.insert(camera.id, path);
         if (auto *tile = m_tiles.value(camera.id))
             tile->setRecording(true);
+        foundRecordings(camera.id);
         return;
     }
 
@@ -1621,6 +1632,7 @@ Recorder *MainWindow::recorderFor(const CameraConfig &camera)
     connect(recorder, &Recorder::started, this, [this, id](const QString &path) {
         if (auto *tile = m_tiles.value(id))
             tile->setRecording(true);
+        foundRecordings(id);
         statusBar()->showMessage(tr("Recording %1").arg(path), 5000);
     });
     connect(recorder, &Recorder::stopped, this,
@@ -1710,7 +1722,7 @@ QString MainWindow::recordingPathFor(const CameraConfig &camera, const QDateTime
 
 void MainWindow::showMoment(const QString &cameraId, const QDateTime &when)
 {
-    showRecordings(cameraId, when, true);
+    showRecordings(cameraId, when);
 }
 
 void MainWindow::showEventLog()
@@ -1721,7 +1733,7 @@ void MainWindow::showEventLog()
     dialog.exec();
 }
 
-void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when, bool event)
+void MainWindow::showRecordings(QString cameraId, const QDateTime &when)
 {
     QList<FootageCamera> cameras;
     for (const CameraConfig &camera : m_config.active())
@@ -1743,10 +1755,14 @@ void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when, 
     m_playback->raise();
     m_playback->activateWindow();
     // One that is open already goes on with what it does, unless told where to.
-    if (event)
+    if (when.isValid()) {
         m_playback->showEvent(cameraId, when);
-    else if (!open || !cameraId.isEmpty())
-        m_playback->showCamera(cameraId.isEmpty() ? cameras.first().camera.id : cameraId, when);
+        return;
+    }
+    if (cameraId.isEmpty() && !open)
+        cameraId = m_tiles.contains(m_fullscreenId) ? m_fullscreenId : cameras.first().camera.id;
+    if (!open || (!cameraId.isEmpty() && cameraId != m_playback->cameraId()))
+        m_playback->showLatest(cameraId);
 }
 
 QString MainWindow::continuousDirFor(const CameraConfig &camera) const
@@ -2502,6 +2518,15 @@ ReolinkClient *MainWindow::ptzClient(const CameraConfig &camera)
         client = new ReolinkClient(this);
         m_ptzClients.insert(camera.id, client);
         const QString id = camera.id;
+        connect(client, &ReolinkClient::cardKnown, this, [this, id](bool fitted) {
+            if (fitted)
+                m_haveCard.insert(id);
+            else
+                m_haveCard.remove(id);   // one that was away before has answered
+            const CameraConfig *camera = cameraById(id);
+            if (auto *tile = m_tiles.value(id); tile && camera)
+                tile->setRecordingsAvailable(mayHaveRecordings(*camera));
+        });
         connect(client, &ReolinkClient::ptzKnown, this,
                 [this, id](bool canMove, bool canZoom) {
                     if (auto *tile = m_tiles.value(id))
@@ -2527,6 +2552,53 @@ ReolinkClient *MainWindow::ptzClient(const CameraConfig &camera)
     return client;
 }
 
+void MainWindow::foundRecordings(const QString &cameraId)
+{
+    m_haveRecordings.insert(cameraId);
+    if (auto *tile = m_tiles.value(cameraId))
+        tile->setRecordingsAvailable(true);
+}
+
+namespace {
+
+/// One of a recorder's channels: the device that answers is the recorder.
+bool behindRecorder(const CameraConfig &camera)
+{
+    return camera.channel != 0 || ReolinkClient::isRecorder(camera.host);
+}
+
+} // namespace
+
+bool MainWindow::mayHaveRecordings(const CameraConfig &camera) const
+{
+    // A recorder's channels are not asked: recording is what it is for.
+    return m_haveRecordings.contains(camera.id) || m_haveCard.contains(camera.id) ||
+           camera.recordOnMotion || camera.continuousRecording ||
+           (speaksReolink(camera) && behindRecorder(camera));
+}
+
+void MainWindow::offerRecordings()
+{
+    for (const CameraConfig &camera : m_config.active()) {
+        const bool offered = mayHaveRecordings(camera);
+        if (auto *tile = m_tiles.value(camera.id))
+            tile->setRecordingsAvailable(offered);
+        // A card is no answer to that: it may turn out not to be there.
+        if (offered && !m_haveCard.contains(camera.id))
+            continue;
+        // Made by hand, or before recording was switched off.
+        auto *here = new LocalFootage(continuousDirFor(camera), m_config.effectiveRecordDir(),
+                                      safeName(camera) + QLatin1Char('-'), this);
+        connect(here, &FootageSource::daysFound, this,
+                [this, here, id = camera.id](const QList<QDate> &days) {
+                    here->deleteLater();
+                    if (!days.isEmpty())
+                        foundRecordings(id);
+                });
+        here->findDays(QDate(2000, 1, 1), QDate::currentDate());
+    }
+}
+
 void MainWindow::askAboutPtz()
 {
     // Asked once per grid, of every camera: over HTTP where it has a web
@@ -2536,14 +2608,14 @@ void MainWindow::askAboutPtz()
     // A client whose camera is as it was stays: it may be at something.
     QHash<QString, ReolinkClient *> old = std::exchange(m_ptzClients, {});
     for (const CameraConfig &camera : m_config.active()) {
-        if (camera.channel != 0 || ReolinkClient::isRecorder(camera.host))
+        if (behindRecorder(camera))
             continue;
         if (!speaksReolink(camera) || route(Feature::Ptz, camera.caps) == Protocol::None)
             continue;
         if (ReolinkClient *had = old.value(camera.id);
             had && had->camera().sameLogin(camera) && had->camera().caps == camera.caps)
             m_ptzClients.insert(camera.id, old.take(camera.id));
-        ptzClient(camera)->fetchPtzAbility();
+        ptzClient(camera)->fetchAbilities();
     }
     for (ReolinkClient *client : std::as_const(old))
         client->deleteLater();
@@ -2883,6 +2955,8 @@ void MainWindow::reconcileClients(const QHash<QString, CameraConfig> &previous)
         if (was != previous.constEnd() && was->sameLogin(camera))
             continue;
         askAgain = true;
+        m_haveRecordings.remove(camera.id);   // of the camera that was there
+        m_haveCard.remove(camera.id);
         if (was != previous.constEnd())
             delete m_statusClients.take(was->host);
         delete m_statusClients.take(camera.host);
@@ -2891,6 +2965,7 @@ void MainWindow::reconcileClients(const QHash<QString, CameraConfig> &previous)
         if (!live.contains(id))
             m_ptzClients.take(id)->deleteLater();
     }
+    offerRecordings();
     if (askAgain) {
         askAboutSpeakers();
         askAboutPtz();

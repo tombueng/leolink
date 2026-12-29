@@ -330,9 +330,15 @@ it on a trusted network or point it at a local broker that bridges onward.
 
 ## Watching recordings
 
-**File → Recordings…** (`Ctrl+P`)
+The clock button in a camera's strip, or **Recordings** in the toolbar, in the menu
+of the right mouse button, or in the File menu (`Ctrl+P`). The clock is there for a
+camera that has a card, or that leolink records or has recorded. A card put in
+while leolink runs is noticed the next time it starts.
 
-One window for what was recorded, wherever it is stored:
+It opens at the camera's latest recording, with its picture and at rest: press
+**Play**. If this computer has none of that camera, from this month or the last,
+it goes to the camera's SD card. One window for what was recorded, wherever it is
+stored:
 
 - **This computer** — the round-the-clock archive, and the recordings of single
   events where the archive has nothing.

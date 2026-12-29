@@ -836,6 +836,10 @@ STRINGS: dict[str, str] = {
     # ── recording ──
     "&Record all cameras": "Alle Kameras &aufnehmen",
     "Record this camera": "Diese Kamera aufnehmen",
+    "Watch this camera's recordings": "Aufnahmen dieser Kamera ansehen",
+    "Recordings…": "Aufnahmen…",
+    "Nothing was recorded this month or last, on this computer or on the camera's card.": "In diesem und im letzten Monat wurde nichts aufgenommen, weder auf diesem Computer noch auf der Karte der Kamera.",
+    "This computer has no recording of this camera, and the camera's card cannot be read: %1": "Auf diesem Computer gibt es keine Aufnahme dieser Kamera, und die Karte der Kamera kann nicht gelesen werden: %1",
     "Stop recording": "Aufnahme beenden",
     "Recording all cameras": "Nehme alle Kameras auf",
     "Recording stopped": "Aufnahme beendet",
