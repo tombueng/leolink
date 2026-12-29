@@ -11,6 +11,7 @@ constexpr int kPacketSize = 188;
 constexpr int kPidPat = 0x0000;
 constexpr int kPidPmt = 0x1000;
 constexpr int kPidVideo = 0x0100;
+constexpr int kPidAudio = 0x0101;
 
 /// 90 kHz is what MPEG counts presentation time in, and 27 MHz what it counts
 /// the clock in. Both are fixed by the standard.
@@ -92,6 +93,7 @@ void TsMuxer::appendPacket(QByteArray &out, int pid, QByteArrayView payload, boo
 {
     quint8 &counter = pid == kPidPat  ? m_patCounter
                       : pid == kPidPmt ? m_pmtCounter
+                      : pid == kPidAudio ? m_audioCounter
                                        : m_videoCounter;
 
     // The adaptation field carries two things: the clock, and whatever padding
@@ -179,12 +181,12 @@ QByteArray TsMuxer::tables()
     // Programme map: one stream, and where the clock comes from.
     QByteArray pmt;
     pmt.append(char(0x02));
-    // Section length 18: nine bytes of programme header, five for the one
+    // Section length 18: nine bytes of programme header, five for each
     // stream, four of CRC. It said 17 once, which put the CRC's last byte
     // outside the section and the stream entry one byte short of fitting, so a
     // strict demuxer read a programme with no streams in it. ffmpeg 6.1 does,
     // and on a live stream, with nothing further to scan, never found the video.
-    appendU16(pmt, 0xb012);
+    appendU16(pmt, m_audio ? 0xb017 : 0xb012);
     appendU16(pmt, 0x0001);                       // programme number
     pmt.append(char(0xc1 | quint8(m_pmtVersion << 1)));
     pmt.append(char(0x00));
@@ -194,6 +196,11 @@ QByteArray TsMuxer::tables()
     pmt.append(char(m_streamType));
     appendU16(pmt, quint16(0xe000 | kPidVideo));
     appendU16(pmt, 0xf000);                       // no stream descriptors
+    if (m_audio) {
+        pmt.append(char(0x0f));                   // AAC in ADTS
+        appendU16(pmt, quint16(0xe000 | kPidAudio));
+        appendU16(pmt, 0xf000);
+    }
 
     QByteArray out;
     out.reserve(2 * kPacketSize);
@@ -204,6 +211,27 @@ QByteArray TsMuxer::tables()
 
 QByteArray TsMuxer::frame(const QByteArray &annexB, bool keyFrame, qint64 ptsUs)
 {
+    QByteArray out;
+    out.reserve((keyFrame ? 2 * kPacketSize : 0) +
+                ((14 + annexB.size()) / (kPacketSize - 4) + 2) * kPacketSize);
+    if (keyFrame)
+        out += tables();                          // joinable at every key frame
+    appendPes(out, kPidVideo, 0xe0, annexB, ptsUs, keyFrame);
+    return out;
+}
+
+QByteArray TsMuxer::audio(const QByteArray &adts, qint64 ptsUs)
+{
+    QByteArray out;
+    if (adts.size() > 0xffff - 8)
+        return out;   // more than its length can say
+    appendPes(out, kPidAudio, 0xc0, adts, ptsUs, false);
+    return out;
+}
+
+void TsMuxer::appendPes(QByteArray &out, int pid, quint8 streamId, const QByteArray &data,
+                        qint64 ptsUs, bool wantPcr)
+{
     const qint64 pts = ((ptsUs + kClockLeadUs) * kPtsHz) / 1000000;
     // The clock itself, without the lead: the picture is due that much after
     // the moment it arrives, which is what the lead is for. A PCR equal to the
@@ -211,41 +239,34 @@ QByteArray TsMuxer::frame(const QByteArray &annexB, bool keyFrame, qint64 ptsUs)
     const qint64 pcr = (ptsUs * kPtsHz) / 1000000;
 
     QByteArray pes;
-    pes.reserve(14 + annexB.size());
+    pes.reserve(14 + data.size());
     pes.append(QByteArray("\x00\x00\x01", 3));    // packet start code
-    pes.append(char(0xe0));                       // video stream 0
+    pes.append(char(streamId));
     // Length 0 means "until the next start", which is the only thing a stream
     // of unknown length can say, and what every player expects for video.
-    appendU16(pes, 0x0000);
+    // Sound has to give one: the eight bytes that follow, and the data.
+    appendU16(pes, pid == kPidVideo ? quint16(0) : quint16(8 + data.size()));
     pes.append(char(0x80));                       // no scrambling, not aligned
     pes.append(char(0x80));                       // PTS only, no DTS
     pes.append(char(0x05));                       // five bytes of it
     appendTimestamp(pes, 0x02, pts);
-    pes.append(annexB);
+    pes.append(data);
 
     // Cut into packets from a view of what is left. A copy of the rest for
     // each packet — which is what this was — made a frame's cost grow with the
     // square of its size, for every reader: a 300 kB key frame held the
     // relay's thread 6 ms, a 1 MB one 80 ms and a 2 MB one 0.4 s.
-    QByteArray out;
-    out.reserve((keyFrame ? 2 * kPacketSize : 0) +
-                (pes.size() / (kPacketSize - 4) + 2) * kPacketSize);
-    if (keyFrame)
-        out += tables();                          // joinable at every key frame
-
     const QByteArrayView whole(pes);
     bool first = true;
     qsizetype at = 0;
     while (at < whole.size()) {
         int took = 0;
-        appendPacket(out, kPidVideo, whole.sliced(at), first, first && keyFrame, pcr,
-                     &took);
+        appendPacket(out, pid, whole.sliced(at), first, first && wantPcr, pcr, &took);
         if (took <= 0)
             break;              // cannot happen; refuses to spin if it does
         at += took;
         first = false;
     }
-    return out;
 }
 
 } // namespace leolink

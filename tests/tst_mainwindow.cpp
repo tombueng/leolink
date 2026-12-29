@@ -6,6 +6,7 @@
 #include <QCheckBox>
 #include <QDialog>
 #include <QApplication>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QDir>
@@ -15,9 +16,11 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QListWidget>
 #include <QMessageBox>
 #include <QPointer>
 #include <QProcess>
+#include <QScopeGuard>
 #include <QSet>
 #include <QStandardPaths>
 #include <QTcpServer>
@@ -27,6 +30,7 @@
 #include <QToolButton>
 
 #include "TestTime.h"
+#include "EventLog.h"
 #include "Log.h"
 #include "MainWindow.h"
 #include "MotionDetector.h"
@@ -269,6 +273,89 @@ private slots:
         QCOMPARE(logged().last(), QStringLiteral("motion off"));
         QTRY_VERIFY_WITH_TIMEOUT(!window.isRecording(a), 12000);
         QVERIFY(!window.m_eventSources.contains(a));
+    }
+
+    /// What the camera recognised goes with the motion event it belongs to:
+    /// one entry, however late or often it is said, and nothing of it left for
+    /// the next. The actions run again for it only when asked to.
+    void anEventLearnsWhatItWas()
+    {
+        writeConfig();
+        MainWindow window;
+        const QString a = QStringLiteral("a");
+        const QString person = QStringLiteral("person"), vehicle = QStringLiteral("vehicle");
+        window.m_eventLog->clear();
+        const QString log = m_dir.filePath(QStringLiteral("kinds"));
+        QFile::remove(log);
+        window.m_config.actions.runCommand = true;
+        window.m_config.actions.command = QStringLiteral("echo %s [%o] >> '%1'").arg(log);
+        const auto logged = [&log] {
+            QFile f(log);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed()
+                                                     .split(QLatin1Char('\n'), Qt::SkipEmptyParts)
+                                               : QStringList();
+        };
+        const auto camera = [&](bool on) { window.onEventSource(a, QStringLiteral("camera"), on); };
+
+        // After the motion, twice, and then something more.
+        camera(true);
+        window.onRecognised(a, {person});
+        window.onRecognised(a, {person});
+        window.onRecognised(a, {person, vehicle});
+        auto entries = window.m_eventLog->read(a);
+        QCOMPARE(entries.size(), 1);
+        QCOMPARE(entries.first().kinds, (QStringList{person, vehicle}));
+        QTRY_COMPARE_WITH_TIMEOUT(logged(), QStringList{QStringLiteral("on []")}, 5000);
+
+        // Detection restarts in the middle: still the one event.
+        window.beginRestartHold();
+        camera(false);
+        window.endRestartHold();
+        window.onRecognised(a, {person});
+        camera(true);
+        QCOMPARE(window.m_eventLog->read(a).size(), 1);
+        QCOMPARE(window.m_eventLog->read(a).first().kinds, (QStringList{person, vehicle}));
+
+        camera(false);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 2, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("off [person,vehicle]"));
+
+        // The next one knows nothing of it.
+        camera(true);
+        QCOMPARE(window.m_eventLog->read(a).size(), 2);
+        QVERIFY(window.m_eventLog->read(a).first().kinds.isEmpty());
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 3, 5000);
+        camera(false);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 4, 5000);
+
+        // Said with the motion: in the entry and the actions from the start.
+        window.onRecognised(a, {vehicle});
+        camera(true);
+        QCOMPARE(window.m_eventLog->read(a).first().kinds, QStringList{vehicle});
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 5, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("on [vehicle]"));
+
+        // Asked to act again: once more, for something new only.
+        window.m_config.actions.againWhenRecognised = true;
+        window.onRecognised(a, {vehicle, person});
+        window.onRecognised(a, {vehicle, person});
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 6, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("on [vehicle,person]"));
+        QTest::qWait(300);
+        QCOMPARE(logged().size(), 6);
+        camera(false);
+        QVERIFY(window.m_recognisedFirst.isEmpty());
+        for (const auto &entry : window.m_eventLog->read(a))
+            QVERIFY2(entry.end.isValid(), qPrintable(entry.message));
+
+        // The camera taken out of the settings in the middle of one.
+        window.m_config.actions.runCommand = false;
+        camera(true);
+        window.m_config.cameras.removeFirst();
+        camera(false);
+        QVERIFY(!window.m_eventLog->open(QStringLiteral("motion"), a));
+        QVERIFY(window.m_eventLog->read(a).first().end.isValid());
+        window.m_eventLog->clear();
     }
 
     /// Two cameras with the same name — or "Front Door" and "Front/Door",
@@ -746,6 +833,239 @@ private slots:
         QVERIFY(window.m_fullscreenId.isEmpty());
         QVERIFY(window.m_tiles.value(b)->isVisible());
         QVERIFY(window.m_grid->indexOf(window.m_tiles.value(b)) >= 0);
+    }
+
+    /// The clock leads to recordings: there once a camera has any, at once
+    /// when the first is made, and still there the next time.
+    void theClockIsThereOnceThereAreRecordings()
+    {
+        const auto restore = qScopeGuard([this] {
+            QDir(m_dir.filePath(QStringLiteral("rec"))).removeRecursively();
+        });
+        QDir(m_dir.filePath(QStringLiteral("rec"))).removeRecursively();
+
+        writeConfig();
+        const QString a = QStringLiteral("a"), b = QStringLiteral("b");
+        const auto clock = [](const MainWindow &window, const QString &id) {
+            return !window.m_tiles.value(id)->m_recordingsButton->isHidden();
+        };
+        {
+            MainWindow window;
+            QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(a) && window.m_tiles.contains(b), 10000);
+            QTest::qWait(300);   // the look at the disk
+            QVERIFY(!clock(window, a) && !clock(window, b));
+            window.onRecordToggled(a, true);
+            QTRY_VERIFY(clock(window, a));
+            QVERIFY(!clock(window, b));
+            // The address is silent, so what would be recorded is put there.
+            QFile film(window.activeRecording(a));
+            QVERIFY(film.open(QIODevice::WriteOnly) && film.write("film") == 4);
+            film.close();
+            QTest::qWait(1100);   // it is named to the second, and has to have a length
+            QVERIFY(film.open(QIODevice::Append) && film.write("film") == 4);
+            film.close();
+            window.onRecordToggled(a, false);
+            QVERIFY(clock(window, a));
+        }
+        // Started again: found on the disk. And b is to be recorded from now on.
+        MainWindow window;
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(a) && window.m_tiles.contains(b), 10000);
+        QTRY_VERIFY(clock(window, a));
+        QVERIFY(!clock(window, b));
+        // Away, it may have a card; back, it says that it has none.
+        for (const QString &id : {a, b}) {
+            auto *client = window.ptzClient(*window.cameraById(id));
+            emit client->cardKnown(true);
+            QVERIFY(clock(window, id));
+            emit client->cardKnown(false);
+            QCOMPARE(clock(window, id), id == a);   // a's are on this computer
+        }
+        Config next = window.m_config;
+        next.cameras[1].recordOnMotion = true;
+        window.applyConfig(next);
+        QTRY_VERIFY(clock(window, b));
+    }
+
+    /// The cameras at the side, and the one chosen beside them in the window.
+    void aListInPlaceOfTheGrid()
+    {
+#if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
+        // Qt 6.4 crashes in rhiFlush() showing a GL widget offscreen. 6.10 doesn't.
+        if (QGuiApplication::platformName() == QLatin1String("offscreen"))
+            QSKIP("needs a display on this Qt");
+#endif
+        writeConfig();
+        MainWindow window;
+        window.show();
+        const QString a = QStringLiteral("a"), b = QStringLiteral("b");
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(a) && window.m_tiles.contains(b), 10000);
+        const auto alone = [&](const QString &id) {
+            const QString other = id == a ? b : a;
+            return window.m_tiles.value(id)->isVisible() && !window.m_tiles.value(other)->isVisible();
+        };
+        const auto grid = [&] {
+            return window.m_tiles.value(a)->isVisible() && window.m_tiles.value(b)->isVisible();
+        };
+        QListWidget *list = window.m_cameraList;
+        QVERIFY(!list->isVisible() && grid());   // off unless asked for
+
+        window.m_cameraListAction->trigger();
+        QVERIFY(list->isVisible() && !window.isFullScreen());
+        QCOMPARE(list->count(), 2);
+        QCOMPARE(list->currentRow(), 0);
+        QVERIFY(alone(a));
+        list->setCurrentRow(1);
+        QVERIFY(alone(b));
+        QVERIFY(Config::load().cameraList);
+
+        // Settings applied leave it at that camera.
+        window.applyConfig(window.m_config);
+        QVERIFY(alone(b));
+        QCOMPARE(list->currentRow(), 1);
+
+        // A double click fills the screen with it, and another ends that.
+        window.toggleFullscreenTile(b);
+        QVERIFY(window.m_fullscreen && alone(b) && !list->isVisible());
+        window.toggleFullscreenTile(b);
+        QVERIFY(!window.m_fullscreen && alone(b) && list->isVisible());
+        // By F11 too, where the grid is a double click away.
+        window.m_fullScreenAction->trigger();
+        QVERIFY(window.m_fullscreen && alone(b));
+        window.toggleFullscreenTile(b);
+        QVERIFY(window.m_fullscreen && grid());
+        window.leaveFullscreen();
+        QVERIFY(alone(b) && list->isVisible());
+
+        // What a camera out of sight has to say, and an event leads to it.
+        window.onReachable(a, false);
+        QVERIFY(list->item(0)->text().contains(QLatin1String("not reachable")));
+        window.onReachable(a, true);
+        window.onEventSource(a, QStringLiteral("camera"), true);
+        QVERIFY(list->item(0)->text().contains(QLatin1String("motion")));
+        window.onEventSource(a, QStringLiteral("camera"), false);
+        QVERIFY(!list->item(0)->text().contains(QLatin1String("motion")));
+        window.onEventSource(a, QStringLiteral("sound"), true);
+        QVERIFY(list->item(0)->text().contains(QLatin1String("sound")));
+        window.onEventSource(a, QStringLiteral("sound"), false);
+        window.raiseForEvent(a);
+        QVERIFY(alone(a));
+        QCOMPARE(list->currentRow(), 0);
+        // Not away from someone who speaks through this one, nor in full screen.
+        window.m_tiles.value(a)->m_microphoneLive = true;
+        window.raiseForEvent(b);
+        QVERIFY(alone(a));
+        window.m_tiles.value(a)->m_microphoneLive = false;
+        window.toggleFullscreenTile(a);
+        window.raiseForEvent(b);
+        QVERIFY(window.m_fullscreen && alone(a));
+        window.toggleFullscreenTile(a);
+        QVERIFY(alone(a));
+        QCOMPARE(list->currentRow(), 0);
+
+        // The one shown is removed.
+        Config without = window.m_config;
+        without.cameras.removeFirst();
+        window.applyConfig(without);
+        QTRY_VERIFY_WITH_TIMEOUT(!window.m_tiles.contains(a), 10000);
+        QCOMPARE(list->count(), 1);
+        QVERIFY(window.m_tiles.value(b)->isVisible());
+
+        // And the last one, by its own switch.
+        Config none = window.m_config;
+        none.cameras.first().enabled = false;
+        window.applyConfig(none);
+        QTRY_COMPARE_WITH_TIMEOUT(list->count(), 0, 10000);
+        window.applyConfig(without);
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(b), 10000);
+        QCOMPARE(list->count(), 1);
+        QVERIFY(window.m_tiles.value(b)->isVisible());
+
+        window.m_cameraListAction->trigger();
+        QVERIFY(!list->isVisible());
+        QVERIFY(window.m_fullscreenId.isEmpty());
+    }
+
+    /// With the list from the start: a camera that was never shown plays too.
+    /// Stills of its events, and whether it can be reached, depend on it.
+    void camerasOutOfSightBeginAsWell()
+    {
+#if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
+        // Qt 6.4 crashes in rhiFlush() showing a GL widget offscreen. 6.10 doesn't.
+        if (QGuiApplication::platformName() == QLatin1String("offscreen"))
+            QSKIP("needs a display on this Qt");
+#endif
+        writeConfig();
+        Config config = Config::load();
+        config.cameraList = true;
+        QVERIFY(config.save());
+        MainWindow window;
+        window.show();
+        const QString b = QStringLiteral("b");
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(b), 10000);
+        QVERIFY(!window.m_tiles.value(b)->isVisible());
+        QTRY_VERIFY(!window.m_tiles.value(b)->isWaiting());
+        QVERIFY(!window.m_tiles.value(b)->isVisible());
+        // Hidden at first, as in the tray: once it is shown.
+        MainWindow later;
+        QTRY_VERIFY_WITH_TIMEOUT(later.m_tiles.contains(b), 10000);
+        QVERIFY(later.m_tiles.value(b)->isWaiting());
+        later.show();
+        QTRY_VERIFY(!later.m_tiles.value(b)->isWaiting());
+    }
+
+    /// And it plays on as the clock does: a picture nobody takes held the next
+    /// one up for 0.2 s, and the camera was minutes behind when it was chosen.
+    /// Another address or transport it begins with where it is, too.
+    void camerasOutOfSightKeepUp()
+    {
+#if QT_VERSION < QT_VERSION_CHECK(6, 10, 0)
+        // Qt 6.4 crashes in rhiFlush() showing a GL widget offscreen. 6.10 doesn't.
+        if (QGuiApplication::platformName() == QLatin1String("offscreen"))
+            QSKIP("needs a display on this Qt");
+#endif
+        const QString video = m_dir.filePath(QStringLiteral("plain.mkv"));
+        if (QProcess::execute(QStringLiteral("ffmpeg"),
+                              {QStringLiteral("-nostdin"), QStringLiteral("-loglevel"), QStringLiteral("error"),
+                               QStringLiteral("-y"), QStringLiteral("-f"), QStringLiteral("lavfi"),
+                               QStringLiteral("-i"), QStringLiteral("testsrc2=size=160x90:rate=15"),
+                               QStringLiteral("-t"), QStringLiteral("60"), video}) != 0)
+            QSKIP("no ffmpeg");
+        writeConfig(true, false, video);
+        Config config = Config::load();
+        config.cameraList = true;
+        QVERIFY(config.save());
+        MainWindow window;
+        window.show();
+        const QString b = QStringLiteral("b");
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(b), 10000);
+        auto *tile = window.m_tiles.value(b);
+        QTRY_VERIFY_WITH_TIMEOUT(tile->findChild<leolink::MpvWidget *>(), 5000);
+        auto *player = tile->findChild<leolink::MpvWidget *>();
+        if (!QTest::qWaitFor([&] { return player->canPlay(); }, 5000))
+            QSKIP("no OpenGL here");
+        double at = 0;
+        connect(player, &leolink::MpvWidget::positionChanged, this, [&](double now) { at = now; });
+        const auto keepsUp = [&] {
+            if (!QTest::qWaitFor([&] { return at > 0; }, 10000))
+                return false;
+            const double from = at;
+            QElapsedTimer clock;
+            clock.start();
+            QTest::qWait(3000);
+            const double played = at - from, passed = double(clock.elapsed()) / 1000;
+            if (played < passed * 0.8)
+                qWarning("played %.1f s in %.1f s", played, passed);
+            return !tile->isVisible() && played >= passed * 0.8;
+        };
+        QVERIFY(keepsUp());
+
+        CameraConfig other = tile->config();
+        other.stream = other.stream == QLatin1String("main") ? QStringLiteral("sub") : QStringLiteral("main");
+        other.customUrl = QStringLiteral("file://") + video;
+        at = 0;
+        tile->applyConfig(other);
+        QVERIFY(!tile->isWaiting());
+        QVERIFY(keepsUp());
     }
 
     void fullScreenControlsStayWhileInUse()

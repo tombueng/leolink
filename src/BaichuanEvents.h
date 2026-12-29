@@ -3,6 +3,9 @@
 
 #include <memory>
 
+#include <QHash>
+#include <QStringList>
+
 #include "Config.h"
 #include "EventSource.h"
 
@@ -14,8 +17,8 @@ class BaichuanApi;
 /// the camera, for one with no ONVIF to report through — an E1 with its web
 /// server and RTSP off. See BaichuanApi::watchAlarms().
 ///
-/// Every alarm carries the whole state of its channel, so there is one thing
-/// happening per channel, "alarm", rather than ONVIF's one per kind seen.
+/// Every alarm carries the whole state of its channel. Told apart here into
+/// what began and what ended, one per kind seen, as ONVIF reports them.
 class BaichuanEvents : public EventSource {
     Q_OBJECT
 
@@ -28,7 +31,11 @@ public:
     Log::Category category() const override { return Log::Category::Baichuan; }
 
 private:
+    void heard(int channel, bool active, const QString &what);
+
     CameraConfig m_camera;
+    /// What each channel's last alarm listed.
+    QHash<int, QStringList> m_on;
     std::shared_ptr<BaichuanApi> m_api;
     int m_watch{0};
 };

@@ -5,6 +5,94 @@ from __future__ import annotations
 # Source string -> Russian. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    "List the cameras at the side": "Список камер сбоку",
+    "Shows the camera chosen in the list instead of the grid.": "Показывает камеру, выбранную в списке, вместо сетки.",
+    "&List the cameras at the side": "С&писок камер сбоку",
+    "not reachable": "недоступна",
+    "motion": "движение",
+    "sound": "звук",
+    # ── recordings, clips, events, saved positions ──
+    "Cannot be reached": "Недоступна",
+    "Cancelled.": "Отменено.",
+    "The camera sent nothing of this recording.": "Камера ничего не передала из этой записи.",
+    "Saving a clip needs ffmpeg, which could not be started.":
+        "Для сохранения фрагмента нужен ffmpeg, а его не удалось запустить.",
+    "Nothing was recorded in that time.": "За это время ничего не записано.",
+    "The recordings in it differ in format (%1) and cannot be joined.":
+        "Записи в этом фрагменте разного формата (%1), соединить их нельзя.",
+    "Camera not reachable": "Камера недоступна",
+    "Show in Recordings": "Показать в записях",
+    "What was recorded at that moment, by leolink or on the camera's card":
+        "Что было записано в этот момент: программой leolink или на карту камеры",
+    "This recording is no longer there.": "Этой записи больше нет.",
+    "The camera cannot be reached": "Камера недоступна",
+    "Can be reached again": "Снова доступна",
+    "Can be reached again: %1": "Снова доступна: %1",
+    "Recor&dings…": "Запис&и…",
+    "Watch what leolink recorded, or what is on a camera's own SD card.":
+        "Просмотр того, что записал leolink, или того, что есть на SD-карте камеры.",
+    "Open": "Открыть",
+    "Saving": "Сохранение",
+    "Cancel": "Отмена",
+    "This computer": "Этот компьютер",
+    "The camera's SD card": "SD-карта камеры",
+    "Stored on": "Где хранится",
+    "Previous recording": "Предыдущая запись",
+    "Back 10 seconds": "Назад на 10 секунд",
+    "Forward 10 seconds": "Вперёд на 10 секунд",
+    "Next recording": "Следующая запись",
+    "Previous event": "Предыдущее событие",
+    "Next event": "Следующее событие",
+    "Speed": "Скорость",
+    "Clip begins here": "Начало фрагмента здесь",
+    "Clip ends here": "Конец фрагмента здесь",
+    "Save clip…": "Сохранить фрагмент…",
+    "This computer has no recording of that moment, and the camera's card cannot be read: %1":
+        "На этом компьютере нет записи этого момента, а карту камеры не удаётся прочитать: %1",
+    "There is no recording of that moment.": "Записи этого момента нет.",
+    "Has recordings": "Есть записи",
+    "Looking for recordings…": "Поиск записей…",
+    "Nothing was recorded on this day.": "В этот день ничего не записано.",
+    "Nothing was recorded after that.": "После этого ничего не записано.",
+    "Loading…": "Загрузка…",
+    "This recording cannot be played: %1": "Не удаётся воспроизвести эту запись: %1",
+    "No later event on this day.": "Более поздних событий в этот день нет.",
+    "No earlier event on this day.": "Более ранних событий в этот день нет.",
+    "Pause": "Пауза",
+    "Saving…": "Сохранение…",
+    "Save clip": "Сохранить фрагмент",
+    "Videos (*.mkv *.mp4)": "Видео (*.mkv *.mp4)",
+    "Not saved: %1": "Не сохранено: %1",
+    "While the window is hidden or minimised": "Пока окно скрыто или свёрнуто",
+    "Whenever leolink is not in front": "Всегда, когда leolink не на переднем плане",
+    "At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.":
+        "Не чаще одного раза в минуту для каждой камеры, если только она не распознала что-то новое. Щелчок показывает запись этого момента.",
+    "Notify when a camera cannot be reached, and when it is back":
+        "Уведомлять, когда камера становится недоступна и когда она снова на связи",
+    "Notification": "Уведомление",
+    "Its settings have changed meanwhile.": "За это время её настройки изменились.",
+    "The camera was turned before it could be done.": "Камеру повернули раньше, чем это удалось сделать.",
+    "It has no room for another position.": "В ней нет места для ещё одного положения.",
+    "No saved positions": "Нет сохранённых положений",
+    "Save this position…": "Сохранить это положение…",
+    "Rename": "Переименовать",
+    "Go to the home position": "Перейти в исходное положение",
+    "Make this the home position": "Сделать это положение исходным",
+    "%1: this is the home position now.": "%1: теперь это исходное положение.",
+    "Go home by itself": "Возвращаться самостоятельно",
+    "After %1 min": "Через %1 мин",
+    "After %1 s": "Через %1 с",
+    "%1: saved.": "%1: сохранено.",
+    "%1: not done. %2": "%1: не выполнено. %2",
+    "Name:": "Название:",
+    "Save this position": "Сохранить это положение",
+    "%1: position “%2” saved.": "%1: положение «%2» сохранено.",
+    "Rename position": "Переименовать положение",
+    "Delete position": "Удалить положение",
+    "Delete the position “%1”?": "Удалить положение «%1»?",
+    "%1: position “%2” deleted.": "%1: положение «%2» удалено.",
+    "Saved positions": "Сохранённые положения",
+    "Time of day": "Время суток",
     # ── closing to the tray (A9) ──
     "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
         "После закрытия окна leolink продолжает работать в области уведомлений: камеры продолжают запись, а события по-прежнему до вас доходят.",
@@ -592,7 +680,6 @@ STRINGS: dict[str, str] = {
     "Camera:": "Камера:",
     "Show:": "Показывать:",
     "All events": "Все события",
-    "Motion": "Движение",
     "With recording": "С записью",
     "Refresh": "Обновить",
     "When": "Когда",
@@ -690,6 +777,10 @@ STRINGS: dict[str, str] = {
         "может ненадолго пропасть.",
     "&Record all cameras": "&Записывать все камеры",
     "Record this camera": "Записывать эту камеру",
+    "Watch this camera's recordings": "Смотреть записи этой камеры",
+    "Recordings…": "Записи…",
+    "Nothing was recorded this month or last, on this computer or on the camera's card.": "Ни в этом, ни в прошлом месяце ничего не записано — ни на этом компьютере, ни на карте камеры.",
+    "This computer has no recording of this camera, and the camera's card cannot be read: %1": "На этом компьютере нет записей этой камеры, а карту камеры не удаётся прочитать: %1",
     "Stop recording": "Остановить запись",
     "Recording all cameras": "Идёт запись всех камер",
     "Recording stopped": "Запись остановлена",
@@ -778,39 +869,15 @@ STRINGS: dict[str, str] = {
     "Fetching a picture from %1…": "Получаем изображение с %1…",
     "No picture: %1 — the zones can still be set.":
         "Нет изображения: %1 — зоны всё равно можно задать.",
-    "Recordings on the &camera…": "Записи на &камере…",
-    "Browse what is stored on the camera's own SD card.":
-        "Просмотрите то, что лежит на собственной карте SD камеры.",
-    "Which camera": "Какая камера",
-    "Show recordings from": "Показать записи с",
-    "%1 — recordings on the camera": "%1 — записи на камере",
-    "Search": "Найти",
     "From": "С",
-    "to": "по",
     "Start": "Начало",
     "Length": "Длительность",
     "Size": "Размер",
-    "File": "Файл",
     "Play": "Воспроизвести",
     "Download…": "Скачать…",
-    "Pick a period and press Search. Recordings only exist if the camera has "
-    "an SD card fitted.":
-        "Выберите период и нажмите «Найти». Записи существуют, только если в "
-        "камеру вставлена карта SD.",
-    "Asking %1…": "Спрашиваем %1…",
-    "Nothing found in that period. Either nothing was recorded, or the camera "
-    "has no SD card.":
-        "За этот период ничего не найдено. Либо ничего не записывалось, либо в "
-        "камере нет карты SD.",
-    "No session with the camera — search first.":
-        "Нет сессии с камерой — сначала выполните поиск.",
-    "No player": "Нет проигрывателя",
-    "mpv was not found. The recording is at:\n\n%1":
-        "mpv не найден. Запись находится здесь:\n\n%1",
     "Save recording": "Сохранить запись",
     "Cannot write to %1.": "Не удаётся записать в %1.",
     "Saved to %1": "Сохранено в %1",
-    "Download failed: %1": "Не удалось скачать: %1",
     "Maintenance": "Обслуживание",
     "Restart": "Перезапуск",
     "Restart the camera": "Перезапустить камеру",
@@ -1593,8 +1660,6 @@ STRINGS: dict[str, str] = {
         "Расписание оставлено как есть",
     "MQTT broker is not keeping up; an older message for %1 was dropped.":
         "Брокер MQTT не успевает; более старое сообщение для %1 отброшено.",
-    "Cannot save to %1: %2":
-        "Не удаётся сохранить в %1: %2",
     "Report an event again when detection restarts":
         "Снова сообщать о событии при перезапуске обнаружения",
     "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
@@ -1605,6 +1670,27 @@ STRINGS: dict[str, str] = {
         "Хранилище ключей его не отдало",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "«%1» должна хранить пароль в файле настроек, но хранилище ключей его не отдало: %2\n\nВведите пароль ещё раз.",
+    # ── what the camera recognised ──
+    "Person":
+        "Человек",
+    "Vehicle":
+        "Транспорт",
+    "Animal":
+        "Животное",
+    "Face":
+        "Лицо",
+    "Package":
+        "Посылка",
+    "Visitor":
+        "Посетитель",
+    "Detected: %1":
+        "Обнаружено: %1",
+    "%o what was recognised":
+        "%o что распознано",
+    "Act again when the camera recognises something more":
+        "Выполнять снова, когда камера распознаёт что-то ещё",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Камера часто сначала сообщает о движении, а чуть позже — о человеке, транспорте или животном. Если включить, действия выше выполняются снова каждый раз, когда распознано что-то ещё; %o при этом заполнено.",
 }
 
 

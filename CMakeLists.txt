@@ -27,7 +27,7 @@ include(GNUInstallDirs)
 # Widgets  – UI.  Network – CGI/ONVIF over HTTP.  Xml – ONVIF SOAP replies.
 # Svg      – the application icon is vector art, rendered at any size.
 # LinguistTools supplies qt_add_translations (lupdate/lrelease at build time).
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Network Xml Svg OpenGLWidgets LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Network Xml Svg OpenGLWidgets DBus LinguistTools)
 
 # libmpv does the heavy lifting: RTSP, hardware decoding, audio, volume.
 # Reimplementing that on top of raw FFmpeg would buy us nothing.
@@ -52,6 +52,7 @@ set(LEOLINK_SOURCES
     src/PreferencesDialog.cpp src/PreferencesDialog.h
     src/ActionEditor.cpp      src/ActionEditor.h
     src/CameraSettingsDialog.cpp src/CameraSettingsDialog.h
+    src/DetectionKind.cpp     src/DetectionKind.h
     src/EventLog.cpp          src/EventLog.h
     src/EventLogDialog.cpp    src/EventLogDialog.h
     src/Discovery.cpp         src/Discovery.h
@@ -69,7 +70,11 @@ set(LEOLINK_SOURCES
     src/MotionDetector.cpp    src/MotionDetector.h
     src/AudioDetector.cpp     src/AudioDetector.h
     src/ZoneEditor.cpp        src/ZoneEditor.h
-    src/PlaybackBrowser.cpp   src/PlaybackBrowser.h
+    src/PlaybackWindow.cpp    src/PlaybackWindow.h
+    src/Footage.cpp           src/Footage.h
+    src/ClipSaver.cpp         src/ClipSaver.h
+    src/Notifier.cpp          src/Notifier.h
+    src/Timeline.cpp          src/Timeline.h
     src/Aes128.cpp            src/Aes128.h
     src/Baichuan.cpp          src/Baichuan.h
     src/BaichuanApi.cpp       src/BaichuanApi.h
@@ -78,6 +83,7 @@ set(LEOLINK_SOURCES
     src/BaichuanLink.cpp      src/BaichuanLink.h
     src/CommandLink.h
     src/HttpApiLink.cpp       src/HttpApiLink.h
+    src/BaichuanRecording.cpp src/BaichuanRecording.h
     src/BaichuanStream.cpp    src/BaichuanStream.h
     src/CameraProbe.cpp       src/CameraProbe.h
     src/Keyring.cpp           src/Keyring.h
@@ -89,7 +95,9 @@ set(LEOLINK_SOURCES
     src/HandbookWindow.cpp    src/HandbookWindow.h
     src/SchedulePicker.cpp    src/SchedulePicker.h
     src/TalkSession.cpp       src/TalkSession.h
+    src/PtzMenu.cpp           src/PtzMenu.h
     src/PtzPad.cpp            src/PtzPad.h
+    src/VolumePopout.cpp      src/VolumePopout.h
     src/Protocols.cpp         src/Protocols.h
     src/XmlText.cpp           src/XmlText.h
     src/BaichuanMessages.h
@@ -107,7 +115,7 @@ target_compile_definitions(leolink PRIVATE
 )
 
 target_link_libraries(leolink PRIVATE
-    Qt6::Widgets Qt6::Network Qt6::Xml Qt6::Svg Qt6::OpenGLWidgets
+    Qt6::Widgets Qt6::Network Qt6::Xml Qt6::Svg Qt6::OpenGLWidgets Qt6::DBus
     PkgConfig::MPV
 )
 
@@ -259,6 +267,7 @@ set(leolink_deb_depends
     "libqt6network6 (>= 6.4.0) | libqt6network6t64 (>= 6.4.0)"
     "libqt6widgets6 (>= 6.4.0) | libqt6widgets6t64 (>= 6.4.0)"
     "libqt6openglwidgets6 (>= 6.4.0) | libqt6openglwidgets6t64 (>= 6.4.0)"
+    "libqt6dbus6 (>= 6.4.0) | libqt6dbus6t64 (>= 6.4.0)"
     "libqt6xml6 (>= 6.4.0) | libqt6xml6t64 (>= 6.4.0)"
     # The application and tray icons are vector art, and so are the menu icons
     # every desktop theme ships, so the SVG icon engine is not optional — but
@@ -280,7 +289,6 @@ list(JOIN leolink_deb_depends ", " CPACK_DEBIAN_PACKAGE_DEPENDS)
 # why it is a recommendation rather than a hard dependency — apt installs it by
 # default either way.
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "ffmpeg")
-set(CPACK_DEBIAN_PACKAGE_SUGGESTS "mpv")
 
 set(CPACK_RPM_PACKAGE_LICENSE "MIT")
 set(CPACK_RPM_PACKAGE_GROUP "Applications/Multimedia")

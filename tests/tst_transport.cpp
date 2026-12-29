@@ -137,13 +137,14 @@ private slots:
     }
 
     /// A command goes where its feature does: a camera without a web server
-    /// turns over Baichuan, and has no protocol for searching its card.
+    /// turns and searches its card over Baichuan, and has no protocol for an
+    /// update it downloads itself.
     void commandsFollowTheirFeature()
     {
         const Capabilities e1Pro = offering({"rtsp", "onvif", "baichuan"});
         QCOMPARE(name(route(leolink::featureOf(QStringLiteral("PtzCtrl")), e1Pro)), name(Protocol::Baichuan));
         QCOMPARE(name(route(leolink::featureOf(QStringLiteral("GetEnc")), e1Pro)), name(Protocol::Baichuan));
-        QCOMPARE(name(route(leolink::featureOf(QStringLiteral("Search")), e1Pro)), name(Protocol::None));
+        QCOMPARE(name(route(leolink::featureOf(QStringLiteral("Search")), e1Pro)), name(Protocol::Baichuan));
         QCOMPARE(name(route(leolink::featureOf(QStringLiteral("UpgradeOnline")), e1Pro)), name(Protocol::None));
         const Capabilities e1Zoom = offering({"https", "rtmp", "rtsp", "onvif", "baichuan"});
         QCOMPARE(name(route(leolink::featureOf(QStringLiteral("Search")), e1Zoom)), name(Protocol::HttpApi));
@@ -177,9 +178,12 @@ private slots:
             {QStringLiteral("About page"), Feature::Settings},
             {QStringLiteral("Still for drawing"), Feature::Snapshot},
             {QStringLiteral("Motion alerts from the camera"), Feature::CameraMotion},
+            {QStringLiteral("What the camera recognised"), Feature::CameraMotion},
             {QStringLiteral("Motion and sound detected here"), Feature::Video},
             {QStringLiteral("Recording to disk"), Feature::Video},
             {QStringLiteral("Turning and zooming"), Feature::Ptz},
+            {QStringLiteral("Saved positions"), Feature::Ptz},
+            {QStringLiteral("Whether a card is fitted"), Feature::CardRecordings},
             {QStringLiteral("Recordings on the SD card"), Feature::CardRecordings},
             {QStringLiteral("Wi-Fi strength"), Feature::WifiSignal},
             {QStringLiteral("Firmware update, downloaded"), Feature::FirmwareDownload},

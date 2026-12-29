@@ -2,6 +2,19 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="es" sourcelanguage="en">
 <context>
+    <name>Detection</name>
+    <message>
+        <location filename="../src/DetectionKind.cpp" line="79"/>
+        <source>Motion detected</source>
+        <translation>Movimiento detectado</translation>
+    </message>
+    <message>
+        <location filename="../src/DetectionKind.cpp" line="83"/>
+        <source>Detected: %1</source>
+        <translation>Detectado: %1</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../src/Keyring.cpp" line="77"/>
@@ -16,31 +29,39 @@
         <translation>Esta compilación no admite el llavero.</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="146"/>
+        <location filename="../src/BaichuanApi.cpp" line="147"/>
         <source>Stopped.</source>
         <translation>Detenido.</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="162"/>
+        <location filename="../src/BaichuanApi.cpp" line="163"/>
         <source>Cannot reach %1 over Baichuan: %2</source>
         <translation>No se puede contactar con %1 por Baichuan: %2</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="313"/>
+        <location filename="../src/BaichuanApi.cpp" line="314"/>
         <source>Lost the connection to %1.</source>
         <translation>Se perdió la conexión con %1.</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="494"/>
+        <location filename="../src/BaichuanApi.cpp" line="495"/>
         <source>The camera did not take the firmware: %1</source>
         <translation>La cámara no aceptó el firmware: %1</translation>
     </message>
 </context>
 <context>
+    <name>TestNotifier</name>
+    <message>
+        <location filename="../tests/tst_notifier.cpp" line="390"/>
+        <source>Cannot be reached</source>
+        <translation>No responde</translation>
+    </message>
+</context>
+<context>
     <name>TestZoom</name>
     <message>
-        <location filename="../tests/tst_zoom.cpp" line="342"/>
-        <location filename="../tests/tst_zoom.cpp" line="352"/>
+        <location filename="../tests/tst_zoom.cpp" line="343"/>
+        <location filename="../tests/tst_zoom.cpp" line="354"/>
         <source>connecting over Baichuan…</source>
         <translation>conectando por Baichuan…</translation>
     </message>
@@ -53,121 +74,136 @@
         <translation>%n nombre de la cámara · %h dirección · %t hora · %e evento · %s on/off · %f grabación · %p imagen</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="35"/>
+        <location filename="../src/ActionEditor.cpp" line="24"/>
+        <source>%o what was recognised</source>
+        <translation>%o lo que se reconoció</translation>
+    </message>
+    <message>
+        <location filename="../src/ActionEditor.cpp" line="36"/>
         <source>Run a command</source>
         <translation>Ejecutar un comando</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="41"/>
-        <location filename="../src/ActionEditor.cpp" line="44"/>
+        <location filename="../src/ActionEditor.cpp" line="42"/>
+        <location filename="../src/ActionEditor.cpp" line="45"/>
         <source>Command</source>
         <translation>Comando</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="50"/>
+        <location filename="../src/ActionEditor.cpp" line="51"/>
         <source>Call a webhook</source>
         <translation>Llamar a un webhook</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="60"/>
+        <location filename="../src/ActionEditor.cpp" line="61"/>
         <source>Left empty, leolink sends a small JSON document describing the event.</source>
         <translation>Si se deja vacío, leolink envía un pequeño documento JSON que describe el evento.</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="67"/>
+        <location filename="../src/ActionEditor.cpp" line="68"/>
         <source>Address</source>
         <translation>Dirección</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="68"/>
+        <location filename="../src/ActionEditor.cpp" line="69"/>
         <source>Method</source>
         <translation>Método</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="69"/>
+        <location filename="../src/ActionEditor.cpp" line="70"/>
         <source>Body</source>
         <translation>Cuerpo</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="72"/>
+        <location filename="../src/ActionEditor.cpp" line="73"/>
         <source>Webhook</source>
         <translation>Webhook</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="83"/>
+        <location filename="../src/ActionEditor.cpp" line="84"/>
         <source>Publish an MQTT message</source>
         <translation>Publicar un mensaje MQTT</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="100"/>
+        <location filename="../src/ActionEditor.cpp" line="101"/>
         <source>Left empty: the same JSON document as the webhook.</source>
         <translation>Si se deja vacío: el mismo documento JSON que el webhook.</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="102"/>
+        <location filename="../src/ActionEditor.cpp" line="103"/>
         <source>Keep the last message on the broker</source>
         <translation>Conservar el último mensaje en el bróker</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="104"/>
+        <location filename="../src/ActionEditor.cpp" line="105"/>
         <source>A client connecting later is told the current state straight away, instead of waiting for the next event. This is what home automation usually wants.</source>
         <translation>Un cliente que se conecte más tarde conoce el estado actual de inmediato, en vez de esperar al siguiente evento. Es lo que suele querer la domótica.</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="110"/>
+        <location filename="../src/ActionEditor.cpp" line="111"/>
         <source>Broker</source>
         <translation>Bróker</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="111"/>
+        <location filename="../src/ActionEditor.cpp" line="112"/>
         <source>Port</source>
         <translation>Puerto</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="112"/>
+        <location filename="../src/ActionEditor.cpp" line="113"/>
         <source>Topic</source>
         <translation>Tema</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="113"/>
+        <location filename="../src/ActionEditor.cpp" line="114"/>
         <source>User</source>
         <translation>Usuario</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="114"/>
+        <location filename="../src/ActionEditor.cpp" line="115"/>
         <source>Password</source>
         <translation>Contraseña</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="115"/>
+        <location filename="../src/ActionEditor.cpp" line="116"/>
         <source>Payload</source>
         <translation>Carga útil</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="119"/>
+        <location filename="../src/ActionEditor.cpp" line="120"/>
         <source>MQTT</source>
         <translation>MQTT</translation>
+    </message>
+    <message>
+        <location filename="../src/ActionEditor.cpp" line="134"/>
+        <source>Act again when the camera recognises something more</source>
+        <translation>Actuar de nuevo cuando la cámara reconozca algo más</translation>
+    </message>
+    <message>
+        <location filename="../src/ActionEditor.cpp" line="136"/>
+        <source>A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.</source>
+        <translation>Una cámara suele avisar primero de movimiento y un momento después de una persona, un vehículo o un animal. Con esta opción, las acciones de arriba se ejecutan de nuevo cada vez que se reconoce algo más, con %o rellenado.</translation>
     </message>
 </context>
 <context>
     <name>leolink::AudioDetector</name>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="81"/>
+        <location filename="../src/AudioDetector.cpp" line="74"/>
         <source>ffmpeg is not installed, so sound detection is unavailable.</source>
         <translation>ffmpeg no está instalado, así que no se puede detectar sonido.</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="104"/>
+        <location filename="../src/AudioDetector.cpp" line="97"/>
         <source>No stream address for %1.</source>
         <translation>No hay dirección de flujo para %1.</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="138"/>
+        <location filename="../src/AudioDetector.cpp" line="130"/>
         <source>Sound detection stopped: %1</source>
         <translation>Detección de sonido detenida: %1</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="143"/>
+        <location filename="../src/AudioDetector.cpp" line="135"/>
         <source>Could not start ffmpeg for sound detection.</source>
         <translation>No se pudo iniciar ffmpeg para la detección de sonido.</translation>
     </message>
@@ -175,9 +211,30 @@
 <context>
     <name>leolink::BaichuanEvents</name>
     <message>
-        <location filename="../src/BaichuanEvents.cpp" line="32"/>
+        <location filename="../src/BaichuanEvents.cpp" line="30"/>
         <source>Lost the camera&apos;s alarms: %1</source>
         <translation>Se han perdido las alarmas de la cámara: %1</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::BaichuanRecording</name>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="202"/>
+        <source>Cancelled.</source>
+        <translation>Cancelado.</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::BaichuanRecording::Worker</name>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="139"/>
+        <source>The camera stopped sending.</source>
+        <translation>La cámara dejó de enviar.</translation>
+    </message>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="149"/>
+        <source>The camera sent nothing of this recording.</source>
+        <translation>La cámara no envió nada de esta grabación.</translation>
     </message>
 </context>
 <context>
@@ -188,22 +245,22 @@
         <translation>No se puede abrir un puerto local: %1</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="386"/>
+        <location filename="../src/BaichuanStream.cpp" line="391"/>
         <source>Baichuan login failed: %1</source>
         <translation>Falló el inicio de sesión de Baichuan: %1</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="396"/>
+        <location filename="../src/BaichuanStream.cpp" line="401"/>
         <source>The camera refused to send video: %1</source>
         <translation>La cámara se negó a enviar vídeo: %1</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="700"/>
+        <location filename="../src/BaichuanStream.cpp" line="705"/>
         <source>The player did not connect.</source>
         <translation>El reproductor no se conectó.</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="715"/>
+        <location filename="../src/BaichuanStream.cpp" line="720"/>
         <source>The camera stopped sending.</source>
         <translation>La cámara dejó de enviar.</translation>
     </message>
@@ -211,12 +268,12 @@
 <context>
     <name>leolink::CameraConfig</name>
     <message>
-        <location filename="../src/Config.cpp" line="96"/>
+        <location filename="../src/Config.cpp" line="98"/>
         <source>%1 channel %2</source>
         <translation>%1 canal %2</translation>
     </message>
     <message>
-        <location filename="../src/Config.cpp" line="103"/>
+        <location filename="../src/Config.cpp" line="105"/>
         <source>Camera</source>
         <translation>Cámara</translation>
     </message>
@@ -272,13 +329,13 @@
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="331"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1037"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1038"/>
         <source>Administrator</source>
         <translation>Administrador</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="332"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1037"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1038"/>
         <source>Viewer</source>
         <translation>Espectador</translation>
     </message>
@@ -568,7 +625,7 @@
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="910"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2720"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2753"/>
         <source>Brightness</source>
         <translation>Brillo</translation>
     </message>
@@ -715,95 +772,95 @@
         <translation>Siempre apagadas</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="980"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2383"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2662"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2674"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2690"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2727"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="981"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2416"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2695"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2707"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2723"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2760"/>
         <source>User</source>
         <translation>Usuario</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="980"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1039"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="981"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1040"/>
         <source>Rights</source>
         <translation>Permisos</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="987"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="988"/>
         <source>Add…</source>
         <translation>Añadir…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="988"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="989"/>
         <source>Change password…</source>
         <translation>Cambiar la contraseña…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="989"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="990"/>
         <source>Delete</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1003"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1004"/>
         <source>These are accounts on the camera, not in leolink. A viewer account can watch but not change anything — worth using for anything that only needs to see the picture, so a stored password cannot be turned against the camera&apos;s settings.</source>
         <translation>Son cuentas de la cámara, no de leolink. Una cuenta de espectador puede mirar pero no cambiar nada — vale la pena usarla para todo lo que solo necesite ver la imagen, para que una contraseña guardada no pueda volverse contra los ajustes de la cámara.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1020"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1021"/>
         <source>Users</source>
         <translation>Usuarios</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1027"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1032"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1039"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1028"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1033"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1040"/>
         <source>New user</source>
         <translation>Usuario nuevo</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1027"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1028"/>
         <source>User name</source>
         <translation>Nombre de usuario</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1032"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1033"/>
         <source>Password for %1</source>
         <translation>Contraseña de %1</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1044"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1045"/>
         <source>Creating %1…</source>
         <translation>Creando %1…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1059"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1060"/>
         <source>Change password</source>
         <translation>Cambiar la contraseña</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1059"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1060"/>
         <source>New password for %1</source>
         <translation>Contraseña nueva de %1</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1073"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1074"/>
         <source>This is the account leolink uses</source>
         <translation>Esta es la cuenta que usa leolink</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1090"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1091"/>
         <source>Changing the password for %1…</source>
         <translation>Cambiando la contraseña de %1…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1107"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1125"/>
         <source>The keyring would not take it</source>
         <translation>El llavero no la aceptó</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1108"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1126"/>
         <source>The new password could not be saved in the system keyring: %1
 
 It has been kept in the configuration file instead.</source>
@@ -812,108 +869,108 @@ It has been kept in the configuration file instead.</source>
 Se ha conservado en el archivo de configuración.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1151"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
         <source>The new password is not saved yet</source>
         <translation>La nueva contraseña aún no está guardada</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1153"/>
         <source>This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.</source>
         <translation>Esta entrada está guardada para %1 y la nueva contraseña es para %2. Se conservará al guardar la lista de cámaras; si se cancela, %2 pedirá la nueva contraseña la próxima vez.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1164"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1186"/>
         <source>Cannot delete this account</source>
         <translation>No se puede eliminar esta cuenta</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1165"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1187"/>
         <source>leolink is signed in as “%1”. Deleting it would cut the connection to this camera immediately.</source>
         <translation>leolink ha entrado como «%1». Eliminarla cortaría la conexión con esta cámara de inmediato.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1170"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1192"/>
         <source>Delete user</source>
         <translation>Eliminar el usuario</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1171"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1193"/>
         <source>Delete “%1” from the camera?</source>
         <translation>¿Eliminar «%1» de la cámara?</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1175"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1197"/>
         <source>Deleting %1…</source>
         <translation>Eliminando %1…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1182"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1783"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1204"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1815"/>
         <source>Format the SD card</source>
         <translation>Formatear la tarjeta SD</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1184"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1206"/>
         <source>&lt;b&gt;Erase everything on the card in %1?&lt;/b&gt;</source>
         <translation>&lt;b&gt;¿Borrar todo lo que hay en la tarjeta de %1?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1187"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1209"/>
         <source>Every recording on the card is deleted. This cannot be undone, and nothing that has not already been downloaded can be recovered.</source>
         <translation>Se elimina cada grabación de la tarjeta. Esto no puede deshacerse, y no se podrá recuperar nada que no se haya descargado ya.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1190"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1212"/>
         <source>Erase</source>
         <translation>Borrar</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1197"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1219"/>
         <source>Formatting…</source>
         <translation>Formateando…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1211"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1233"/>
         <source>The firmware is still being sent to the camera.</source>
         <translation>El firmware todavía se está enviando a la cámara.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1213"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1235"/>
         <source>This window can be closed once it says the camera is installing. Closing it now cuts the package short.</source>
         <translation>Esta ventana puede cerrarse cuando diga que la cámara está instalando. Cerrarla ahora corta el paquete a medias.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1215"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1237"/>
         <source>Keep open</source>
         <translation>Mantener abierta</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1216"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1238"/>
         <source>Close anyway</source>
         <translation>Cerrar de todos modos</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1228"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1250"/>
         <source>Firmware for %1</source>
         <translation>Firmware para %1</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1230"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1252"/>
         <source>Reolink firmware (*.pak)</source>
         <translation>Firmware de Reolink (*.pak)</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1236"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1258"/>
         <source>%1 cannot be read.</source>
         <translation>No se puede leer %1.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1253"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1275"/>
         <source>&lt;b&gt;Install build %1 on %2?&lt;/b&gt;</source>
         <translation>&lt;b&gt;¿Instalar la versión %1 en %2?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1256"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1278"/>
         <source>%1
 
 The package is for board %2, which is what the camera reports, and replaces %3. leolink sends it from this computer, which takes a minute or two; keep this window open until it says so. The camera then installs it and restarts, unreachable for several minutes.
@@ -926,151 +983,151 @@ El paquete es para la placa %2, la que indica la cámara, y sustituye a %3. leol
 No corte la alimentación durante la actualización: una cámara interrumpida a mitad de la escritura suele tener que enviarse al servicio técnico.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1277"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1299"/>
         <source>Sending the firmware…</source>
         <translation>Enviando el firmware…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1288"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1310"/>
         <source>Wi-Fi signal</source>
         <translation>Señal wifi</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1292"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1710"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1314"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1742"/>
         <source>Reading…</source>
         <translation>Leyendo…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1296"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1318"/>
         <source>Connection</source>
         <translation>Conexión</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1309"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1331"/>
         <source>Scan</source>
         <translation>Explorar</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1313"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1335"/>
         <source>Join network</source>
         <translation>Unirse a la red</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1327"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1361"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1610"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2393"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1349"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1383"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1642"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2426"/>
         <source>Network</source>
         <translation>Red</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1329"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2384"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2663"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2675"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2691"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2728"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1351"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2417"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2696"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2708"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2724"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2761"/>
         <source>Password</source>
         <translation>Contraseña</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1332"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1354"/>
         <source>Wi-Fi</source>
         <translation>Wifi</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1338"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1360"/>
         <source>The camera scans, not this computer — what it can reach is what counts. The password is tried before it is saved, so a typo is refused rather than leaving the camera on no network at all.</source>
         <translation>Explora la cámara, no este ordenador — lo que cuenta es lo que ella alcanza. La contraseña se prueba antes de guardarla, así que una errata se rechaza en vez de dejar la cámara sin ninguna red.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1346"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1368"/>
         <source>Addresses and ports are read here but changed in the camera&apos;s own web interface. Getting one wrong takes the camera off the network entirely, and the only way back is the reset pin — a warning dialog is no substitute for the manufacturer&apos;s own screen there.</source>
         <translation>Las direcciones y los puertos se leen aquí pero se cambian en la interfaz web de la propia cámara. Equivocarse en uno deja la cámara del todo fuera de la red, y la única vuelta atrás es el pin de reinicio — un diálogo de aviso no sustituye ahí a la propia pantalla del fabricante.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1391"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1413"/>
         <source>strong</source>
         <translation>fuerte</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1392"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1414"/>
         <source>good</source>
         <translation>buena</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1393"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1415"/>
         <source>fair</source>
         <translation>regular</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1394"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1416"/>
         <source>weak</source>
         <translation>débil</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1395"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1417"/>
         <source>unknown</source>
         <translation>desconocida</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1450"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1472"/>
         <source>%1 — %2 (%3/4)</source>
         <translation>%1 — %2 (%3/4)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1455"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1477"/>
         <source>, %n access point(s)</source>
         <translation><numerusform>, %n punto de acceso</numerusform><numerusform>, %n puntos de acceso</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1460"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1482"/>
         <source>Signal as the camera hears it: %1 of 4</source>
         <translation>Señal tal como la oye la cámara: %1 de 4</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1462"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1484"/>
         <source>Encryption: %1</source>
         <translation>Cifrado: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1464"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1486"/>
         <source>Heard from %n access point(s) — one network, several nodes. The strongest is what is shown.</source>
         <translation><numerusform>Oído desde %n punto de acceso — una red, varios nodos. Se muestra el más fuerte.</numerusform><numerusform>Oído desde %n puntos de acceso — una red, varios nodos. Se muestra el más fuerte.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1478"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1500"/>
         <source>Some names were heard from several access points — that is a mesh. The camera joins the name, not a particular node; the mesh decides which one it talks to and hands it over as needed. To find the best spot, move the camera and watch “Wi-Fi signal” above: that is the link it actually has.</source>
         <translation>Algunos nombres se oyeron desde varios puntos de acceso — eso es una malla. La cámara se une al nombre, no a un nodo concreto; la malla decide con cuál habla y lo traspasa cuando hace falta. Para encontrar el mejor sitio, mueva la cámara y observe arriba «Señal wifi»: ese es el enlace que tiene de verdad.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1488"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1510"/>
         <source>%n network(s) found, strongest first.</source>
         <translation><numerusform>%n red encontrada, la más fuerte primero.</numerusform><numerusform>%n redes encontradas, la más fuerte primero.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1496"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1518"/>
         <source>scanning…</source>
         <translation>explorando…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1499"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1521"/>
         <source>The camera is scanning for networks…</source>
         <translation>La cámara está buscando redes…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1510"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1542"/>
         <source>Change the camera&apos;s network</source>
         <translation>Cambiar la red de la cámara</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1512"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1544"/>
         <source>&lt;b&gt;Move %1 to “%2”?&lt;/b&gt;</source>
         <translation>&lt;b&gt;¿Mover %1 a «%2»?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1514"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1546"/>
         <source>The camera tests the password first and refuses if it is wrong, so this is safer than it sounds.
 
 It will still disappear for a minute while it reconnects, and if the new network hands out a different address you will have to update it here afterwards.</source>
@@ -1079,169 +1136,169 @@ It will still disappear for a minute while it reconnects, and if the new network
 Aun así desaparecerá un minuto mientras se reconecta, y si la red nueva le da otra dirección tendrá que actualizarla aquí después.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1520"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1552"/>
         <source>Join</source>
         <translation>Unirse</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1528"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1560"/>
         <source>Testing the password on the camera…</source>
         <translation>Probando la contraseña en la cámara…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1545"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1577"/>
         <source>Wi-Fi, %1</source>
         <translation>Wi-Fi, %1</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1553"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1585"/>
         <source>Link</source>
         <translation>Enlace</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1554"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1625"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1586"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1657"/>
         <source>Address</source>
         <translation>Dirección</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1555"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1587"/>
         <source>Netmask</source>
         <translation>Máscara de red</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1556"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1588"/>
         <source>Gateway</source>
         <translation>Puerta de enlace</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1557"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1589"/>
         <source>MAC</source>
         <translation>MAC</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1558"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1590"/>
         <source>DNS</source>
         <translation>DNS</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1559"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1591"/>
         <source>Network name</source>
         <translation>Nombre de la red</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1580"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1612"/>
         <source>Ports</source>
         <translation>Puertos</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1582"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1614"/>
         <source>The camera reported nothing.</source>
         <translation>La cámara no informó de nada.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1599"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1631"/>
         <source>Name</source>
         <translation>Nombre</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1600"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1632"/>
         <source>Model</source>
         <translation>Modelo</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1601"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1633"/>
         <source>Item number</source>
         <translation>Número de artículo</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1602"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1634"/>
         <source>Hardware</source>
         <translation>Hardware</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1604"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1636"/>
         <source>Build</source>
         <translation>Compilación</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1605"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1637"/>
         <source>Board</source>
         <translation>Placa</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1606"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1638"/>
         <source>Serial number</source>
         <translation>Número de serie</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1607"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1639"/>
         <source>UID</source>
         <translation>UID</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1608"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1640"/>
         <source>MAC address</source>
         <translation>Dirección MAC</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1609"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1641"/>
         <source>IP address</source>
         <translation>Dirección IP</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1612"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1644"/>
         <source>What it is</source>
         <translation>Qué es</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1626"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1658"/>
         <source>Found</source>
         <translation>Detectado</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1628"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1660"/>
         <source>Settings</source>
         <translation>Ajustes</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1629"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1661"/>
         <source>Over Baichuan, port 9000 — this camera has no web server. Most settings are available; some, such as user accounts and e-mail server details, are only reachable through Reolink&apos;s own app.</source>
         <translation>Por Baichuan, puerto 9000 — esta cámara no tiene servidor web. La mayoría de los ajustes están disponibles; algunos, como las cuentas de usuario y los datos del servidor de correo, solo se alcanzan desde la propia app de Reolink.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1633"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1665"/>
         <source>Over the camera&apos;s web interface (HTTP API).</source>
         <translation>Por la interfaz web de la cámara (API HTTP).</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1635"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1667"/>
         <source>How leolink reaches it</source>
         <translation>Cómo la alcanza leolink</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1638"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1670"/>
         <source>Copy</source>
         <translation>Copiar</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1639"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1671"/>
         <source>Puts all of this on the clipboard, for a bug report or a support request.</source>
         <translation>Pone todo esto en el portapapeles, para un informe de error o una solicitud de soporte.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1663"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1695"/>
         <source>About</source>
         <translation>Acerca de</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1676"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1916"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1708"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1948"/>
         <source>Restart the camera</source>
         <translation>Reiniciar la cámara</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1682"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1714"/>
         <source>The camera goes off the network for a minute or so and comes back on its own. Recordings on its SD card are not affected, and settings are kept.
 
 Worth trying when a camera has stopped answering, is refusing new connections, or has drifted out of step after a firmware update.</source>
@@ -1250,73 +1307,73 @@ Worth trying when a camera has stopped answering, is refusing new connections, o
 Vale la pena probarlo cuando una cámara ha dejado de responder, rechaza conexiones nuevas o se ha descolocado tras una actualización de firmware.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1690"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1923"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1722"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1955"/>
         <source>Restart</source>
         <translation>Reiniciar</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1701"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1733"/>
         <source>Factory reset is not offered here. It clears the network settings too, and a camera that has forgotten its Wi-Fi has to be taken down and reached by cable — use the camera&apos;s own web interface if you really want that.</source>
         <translation>El restablecimiento de fábrica no se ofrece aquí. Borra también los ajustes de red, y una cámara que ha olvidado su wifi hay que descolgarla y alcanzarla por cable — si de verdad quiere eso, use la interfaz web de la propia cámara.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1712"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1744"/>
         <source>Condition</source>
         <translation>Estado</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1717"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1803"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1749"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1835"/>
         <source>Not checked.</source>
         <translation>Sin comprobar.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1720"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1752"/>
         <source>Check for updates</source>
         <translation>Buscar actualizaciones</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1722"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1754"/>
         <source>The camera asks Reolink, not this computer — so it needs a way out to the internet of its own.</source>
         <translation>La cámara pregunta a Reolink, no este ordenador — así que necesita una salida a internet propia.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1726"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1758"/>
         <source>Asking Reolink…</source>
         <translation>Preguntando a Reolink…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1731"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1763"/>
         <source>Install update</source>
         <translation>Instalar la actualización</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2642"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2675"/>
         <source>These govern what the camera writes to its own SD card. Recording to this computer is set under In leolink → Recording and needs no card.</source>
         <translation>Esto rige lo que la cámara escribe en su propia tarjeta SD. La grabación en este ordenador se ajusta en En leolink → Grabación y no necesita tarjeta.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2762"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2795"/>
         <source>Sent by the camera itself, so they keep working when this computer is switched off. leolink&apos;s own reactions — commands, webhooks, MQTT — are under In leolink → Reactions.</source>
         <translation>Las envía la propia cámara, así que siguen funcionando con este ordenador apagado. Las reacciones de leolink — comandos, webhooks, MQTT — están en En leolink → Reacciones.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1209"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1235"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1245"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1251"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1735"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1231"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1257"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1267"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1273"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1767"/>
         <source>Install firmware</source>
         <translation>Instalar el firmware</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1737"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1769"/>
         <source>&lt;b&gt;Update the firmware on %1?&lt;/b&gt;</source>
         <translation>&lt;b&gt;¿Actualizar el firmware de %1?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1739"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1771"/>
         <source>The camera downloads the update itself and restarts. It will be unreachable for several minutes.
 
 Do not cut its power during the update — a camera interrupted mid-flash usually needs sending back.</source>
@@ -1325,64 +1382,64 @@ Do not cut its power during the update — a camera interrupted mid-flash usuall
 No le corte la corriente durante la actualización — una cámara interrumpida a media escritura suele haber que devolverla.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1265"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1744"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1287"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1776"/>
         <source>Install</source>
         <translation>Instalar</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1603"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1777"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1635"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1809"/>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1787"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1819"/>
         <source>Storage</source>
         <translation>Almacenamiento</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1790"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1822"/>
         <source>Formatting erases every recording on the card. There is no undo and no confirmation from the camera afterwards.</source>
         <translation>Formatear borra todas las grabaciones de la tarjeta. No hay vuelta atrás ni confirmación de la cámara después.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1807"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1839"/>
         <source>Ask the camera</source>
         <translation>Preguntar a la cámara</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1811"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1843"/>
         <source>Copy the list</source>
         <translation>Copiar la lista</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1814"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1846"/>
         <source>Copied.</source>
         <translation>Copiado.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1822"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1854"/>
         <source>What this camera supports</source>
         <translation>Qué admite esta cámara</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1825"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1857"/>
         <source>Reolink firmware differs enormously between models, and the only reliable way to know what a camera can do is to ask it. If something is missing from leolink that your camera clearly has, this list in a bug report is what makes it possible to add.</source>
         <translation>El firmware de Reolink varía enormemente entre modelos, y la única forma fiable de saber qué puede hacer una cámara es preguntárselo. Si a leolink le falta algo que su cámara claramente tiene, esta lista en un aviso de fallo es lo que hace posible añadirlo.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1842"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1874"/>
         <source>Maintenance</source>
         <translation>Mantenimiento</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1875"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1907"/>
         <source>Asking about %n command(s)…</source>
         <translation><numerusform>Preguntando por %n comando…</numerusform><numerusform>Preguntando por %n comandos…</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1892"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1924"/>
         <source>Supported (%1):
 %2
 
@@ -1395,84 +1452,84 @@ No admitido (%3):
 %4</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1918"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1950"/>
         <source>&lt;b&gt;Restart %1?&lt;/b&gt;</source>
         <translation>&lt;b&gt;¿Reiniciar %1?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1920"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1952"/>
         <source>The picture will be gone for about a minute. Anything being recorded right now will stop.</source>
         <translation>La imagen desaparecerá alrededor de un minuto. Lo que se esté grabando ahora mismo se detendrá.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1932"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1964"/>
         <source>Asking %1 to restart…</source>
         <translation>Pidiendo a %1 que se reinicie…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2010"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2042"/>
         <source>On-screen text</source>
         <translation>Texto sobre la imagen</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2012"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2044"/>
         <source>Background</source>
         <translation>Fondo</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2013"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2045"/>
         <source>Draws a box behind the text so it stays readable over a bright scene.</source>
         <translation>Dibuja un recuadro detrás del texto para que siga legible sobre una escena clara.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2015"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2047"/>
         <source>Watermark</source>
         <translation>Marca de agua</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2016"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2048"/>
         <source>Embeds a mark in the recording itself.</source>
         <translation>Incrusta una marca en la propia grabación.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2020"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2052"/>
         <source>Privacy areas…</source>
         <translation>Áreas privadas…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2023"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2055"/>
         <source>Parts of the view the camera blanks before anything leaves it.</source>
         <translation>Partes de la vista que la cámara tapa antes de que nada salga de ella.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2034"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2066"/>
         <source>Privacy</source>
         <translation>Privacidad</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2038"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2070"/>
         <source>Blanked in the camera itself, so the covered part is missing from every viewer and every recording — a neighbour&apos;s window, or a desk that should not be on film.</source>
         <translation>Tapado en la propia cámara, así que la parte cubierta falta en todos los visores y en todas las grabaciones — la ventana de un vecino, o un escritorio que no debería salir en vídeo.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2045"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2077"/>
         <source>The camera burns this into the picture, so it appears in every recording and every client — not only here.</source>
         <translation>La cámara graba esto a fuego en la imagen, así que aparece en todas las grabaciones y en todos los programas — no solo aquí.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2053"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2085"/>
         <source>Overlay</source>
         <translation>Superposición</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2062"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2094"/>
         <source>Motion detection in the camera</source>
         <translation>Detección de movimiento en la cámara</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="562"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2064"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2104"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2096"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
         <source>Sensitivity</source>
         <translation>Sensibilidad</translation>
     </message>
@@ -1561,261 +1618,261 @@ A dónde van los ficheros es igual para todas las cámaras y se ajusta en Ajuste
         <translation>Unos %1 GB a los %2 kbit/s a los que está ajustado este flujo. Conviene que la carpeta de grabaciones tenga ese espacio libre.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1075"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1076"/>
         <source>leolink signs in to %1 as “%2”. Change its password?</source>
         <translation>leolink inicia sesión en %1 como «%2». ¿Cambiar su contraseña?</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1079"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1080"/>
         <source>This camera&apos;s password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.</source>
         <translation>La contraseña de esta cámara viene de un comando, que leolink no puede cambiar. Actualice también lo que lee el comando, o leolink quedará bloqueado.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1082"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1083"/>
         <source>leolink will sign in with the new password from now on.</source>
         <translation>leolink iniciará sesión con la nueva contraseña a partir de ahora.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1763"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1795"/>
         <source>Install from file…</source>
         <translation>Instalar desde archivo…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1766"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1798"/>
         <source>A .pak from Reolink&apos;s download centre, sent from this computer over port 9000. Unzip the download first.</source>
         <translation>Un .pak del centro de descargas de Reolink, enviado desde este ordenador por el puerto 9000. Descomprima antes la descarga.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2065"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2097"/>
         <source>Higher notices more, including shadows and headlights.</source>
         <translation>Más alto nota más, incluidas las sombras y los faros.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2067"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2405"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2613"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2667"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2677"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2683"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2099"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2438"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2646"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2700"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2710"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2716"/>
         <source>Switched on</source>
         <translation>Encendida</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2073"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2105"/>
         <source>Choose the area…</source>
         <translation>Elegir el área…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2075"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2107"/>
         <source>Which parts of the picture the camera watches. Everything outside the area is ignored — a road at the edge of view, a tree in the wind, a neighbour&apos;s door.</source>
         <translation>Qué partes de la imagen vigila la cámara. Todo lo que quede fuera del área se ignora — una carretera al borde de la vista, un árbol al viento, la puerta de un vecino.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2081"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2113"/>
         <source>Where it looks</source>
         <translation>Dónde mira</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2085"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2117"/>
         <source>Choose the hours…</source>
         <translation>Elegir las horas…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2090"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2122"/>
         <source>A week of hours: in the ones you tick, the camera reports motion; in the rest it stays quiet. Nothing to do with how sensitive it is — that is set below.</source>
         <translation>Una semana por horas: en las que marque, la cámara avisa del movimiento; en el resto se calla. Nada que ver con lo sensible que es — eso se ajusta más abajo.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2097"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2129"/>
         <source>When it reports at all</source>
         <translation>Cuándo avisa siquiera</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2104"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
         <source>From</source>
         <translation>Desde</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2104"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
         <source>To</source>
         <translation>Hasta</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2116"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2149"/>
         <source>Within a day the camera can be more or less easily triggered. This is how you stop headlights at night setting everything off without making it deaf by day. The camera fixes how many periods there are; their times and sensitivities are yours.</source>
         <translation>A lo largo del día la cámara puede dispararse con más o menos facilidad. Así se evita que los faros de noche lo disparen todo sin dejarla ciega de día. Cuántos tramos hay lo fija la cámara; sus horarios y sensibilidades son cosa suya.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2124"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2157"/>
         <source>How readily it triggers</source>
         <translation>Con qué facilidad se dispara</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2132"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2165"/>
         <source>What it recognises</source>
         <translation>Qué reconoce</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2134"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2280"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2167"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2313"/>
         <source>People</source>
         <translation>Personas</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2135"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2281"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2168"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2314"/>
         <source>Vehicles</source>
         <translation>Vehículos</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2136"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2282"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2169"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2315"/>
         <source>Animals</source>
         <translation>Animales</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2283"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2170"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2316"/>
         <source>Faces</source>
         <translation>Rostros</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2140"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2173"/>
         <source>Camera-side detection</source>
         <translation>Detección en la cámara</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2149"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2182"/>
         <source>This is the camera&apos;s own detection, the one it reports over ONVIF or Baichuan. leolink&apos;s own analysis of the picture is set separately, under In leolink → Detection by leolink.</source>
         <translation>Esta es la detección propia de la cámara, la que avisa por ONVIF / Baichuan. El análisis de la imagen que hace leolink se ajusta aparte, en En leolink → Detección por leolink.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2159"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2192"/>
         <source>Detection</source>
         <translation>Detección</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2248"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2281"/>
         <source>%1 — the camera&apos;s detection area</source>
         <translation>%1 — área de detección de la cámara</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2249"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2282"/>
         <source>Drag over the picture to choose what the camera watches. Darkened areas are ignored. This is the camera&apos;s own grid, %1 by %2, so it is finer than leolink&apos;s own.</source>
         <translation>Arrastre sobre la imagen para elegir qué vigila la cámara. Las áreas oscurecidas se ignoran. Esta es la cuadrícula propia de la cámara, de %1 por %2, así que es más fina que la de leolink.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2266"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2299"/>
         <source>%1 — when to watch</source>
         <translation>%1 — cuándo vigilar</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2267"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2300"/>
         <source>Hours in which the camera raises motion events. Outside them it still sees, but says nothing.</source>
         <translation>Horas en que la cámara notifica movimiento. Fuera de ellas sigue viendo, pero no dice nada.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2278"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2311"/>
         <source>Any movement</source>
         <translation>Cualquier movimiento</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2279"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2312"/>
         <source>Continuous</source>
         <translation>Continuo</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2295"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2328"/>
         <source>Schedule left as it is</source>
         <translation>Horario sin cambios</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="2296"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2329"/>
         <source>This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink&apos;s own app.</source>
         <translation><numerusform>Esta cámara guarda su horario en un formato que leolink no conoce (%n entrada en lugar de una semana de horas), así que se deja como está. Cámbielo en la aplicación de Reolink.</numerusform><numerusform>Esta cámara guarda su horario en un formato que leolink no conoce (%n entradas en lugar de una semana de horas), así que se deja como está. Cámbielo en la aplicación de Reolink.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2327"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2360"/>
         <source>This camera keeps a separate week for each kind of event. Which one?</source>
         <translation>Esta cámara lleva una semana aparte para cada tipo de evento. ¿Cuál?</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2375"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2408"/>
         <source>SIM card</source>
         <translation>Tarjeta SIM</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2377"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2410"/>
         <source>PIN</source>
         <translation>PIN</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2378"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2411"/>
         <source>Only needed if the card asks for one. Three wrong tries lock the card and it then needs a PUK, which only your operator has.</source>
         <translation>Solo hace falta si la tarjeta lo pide. Tres intentos fallidos bloquean la tarjeta, que necesitará entonces un PUK que solo tiene su operadora.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2382"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2415"/>
         <source>Access point (APN)</source>
         <translation>Punto de acceso (APN)</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2385"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2418"/>
         <source>Authentication</source>
         <translation>Autenticación</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2386"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2419"/>
         <source>Use mobile data</source>
         <translation>Usar datos móviles</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2390"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2423"/>
         <source>Modem</source>
         <translation>Módem</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2392"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2425"/>
         <source>Card</source>
         <translation>Tarjeta</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2394"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2427"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2395"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2428"/>
         <source>Signal</source>
         <translation>Señal</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2396"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2429"/>
         <source>IMEI</source>
         <translation>IMEI</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2397"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2430"/>
         <source>Card number</source>
         <translation>Número de tarjeta</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2401"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2434"/>
         <source>Mobile connection</source>
         <translation>Conexión móvil</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2403"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2436"/>
         <source>Data used</source>
         <translation>Datos consumidos</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2404"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2437"/>
         <source>Monthly limit</source>
         <translation>Límite mensual</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2412"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2445"/>
         <source>&lt;b&gt;Not tested on real hardware.&lt;/b&gt; Nobody involved in leolink owns a camera with a modem, so this was written from the protocol alone. It cannot damage anything — a command the camera does not know is simply refused — but it may equally show nothing at all.
 
 If your camera has a SIM, “What this camera supports” under Maintenance lists the commands its firmware actually has. That list, in a bug report, is what would let this be finished properly.</source>
@@ -1824,89 +1881,89 @@ If your camera has a SIM, “What this camera supports” under Maintenance list
 Si su cámara lleva SIM, «Qué admite esta cámara» en Mantenimiento enumera los comandos que su firmware tiene de verdad. Esa lista, en un aviso de fallo, es lo que permitiría terminar esto como es debido.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2425"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2458"/>
         <source>Mobile data</source>
         <translation>Datos móviles</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2442"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2475"/>
         <source>nothing blanked</source>
         <translation>nada tapado</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="2444"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2477"/>
         <source>%n area(s) blanked</source>
         <translation><numerusform>%n área tapada</numerusform><numerusform>%n áreas tapadas</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="2446"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2479"/>
         <source>%n area(s), switched off</source>
         <translation><numerusform>%n área, apagada</numerusform><numerusform>%n áreas, apagadas</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2528"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2561"/>
         <source>%1 — when to record</source>
         <translation>%1 — cuándo grabar</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2607"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2617"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2640"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2650"/>
         <source>Recording to the camera&apos;s card</source>
         <translation>Grabación en la tarjeta de la cámara</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2609"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2619"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2642"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2652"/>
         <source>Overwrite when full</source>
         <translation>Sobrescribir cuando se llene</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2610"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2622"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2643"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2655"/>
         <source>Record before the event</source>
         <translation>Grabar antes del evento</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="662"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2611"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2625"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2644"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2658"/>
         <source>Keep recording after</source>
         <translation>Seguir grabando otros</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2529"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2562"/>
         <source>Hours in which the camera records to its own card. This needs a card fitted; recording to this computer is set under In leolink → Recording and works without one.</source>
         <translation>Horas en que la cámara graba en su propia tarjeta. Para esto hace falta una tarjeta puesta; la grabación en este ordenador se ajusta en En leolink → Grabación y funciona sin ella.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2612"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2626"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2645"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2659"/>
         <source>File length</source>
         <translation>Duración del archivo</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2620"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2653"/>
         <source>Off means recording simply stops once the card fills up.</source>
         <translation>Apagado significa que la grabación simplemente se detiene cuando la tarjeta se llena.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2623"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2656"/>
         <source>Keeps the seconds leading up to a trigger, which is usually the interesting part.</source>
         <translation>Conserva los segundos previos a un disparo, que suelen ser la parte interesante.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2629"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2662"/>
         <source>When to record…</source>
         <translation>Cuándo grabar…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2632"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2665"/>
         <source>Hours of the week the camera records to its card by itself.</source>
         <translation>Horas de la semana en que la cámara graba en su tarjeta por su cuenta.</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="726"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2650"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2683"/>
         <source>Recording</source>
         <translation>Grabación</translation>
     </message>
@@ -1916,217 +1973,254 @@ Si su cámara lleva SIM, «Qué admite esta cámara» en Mantenimiento enumera l
         <translation>La cámara misma (ONVIF / Baichuan)</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2658"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2686"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2691"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2719"/>
         <source>E-mail</source>
         <translation>Correo electrónico</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2660"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2672"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2688"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2725"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2782"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2693"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2705"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2721"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2758"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2815"/>
         <source>Server</source>
         <translation>Servidor</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2661"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2673"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2689"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2726"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2783"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2694"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2706"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2722"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2759"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2816"/>
         <source>Port</source>
         <translation>Puerto</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2664"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2693"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2697"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2726"/>
         <source>Encrypted</source>
         <translation>Cifrado</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2665"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2694"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2698"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2727"/>
         <source>Not more often than</source>
         <translation>No más a menudo de</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2666"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2695"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2699"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2728"/>
         <source>Attach</source>
         <translation>Adjuntar</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2670"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2723"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2703"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2756"/>
         <source>FTP upload</source>
         <translation>Subida por FTP</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2676"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2709"/>
         <source>Folder</source>
         <translation>Carpeta</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2681"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2714"/>
         <source>Push notifications</source>
         <translation>Notificaciones push</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2692"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2725"/>
         <source>Send to</source>
         <translation>Enviar a</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2704"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2711"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2737"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2744"/>
         <source>Siren</source>
         <translation>Sirena</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2706"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2713"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2739"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2746"/>
         <source>Sound on an alarm</source>
         <translation>Sonar en una alarma</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2707"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2740"/>
         <source>Times</source>
         <translation>Horarios</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2708"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2719"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2730"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2741"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2752"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2763"/>
         <source>Mode</source>
         <translation>Modo</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2716"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2749"/>
         <source>Spotlight</source>
         <translation>Foco</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2718"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2751"/>
         <source>On</source>
         <translation>Encendido</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2729"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2762"/>
         <source>Directory</source>
         <translation>Directorio</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2734"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2767"/>
         <source>Push notification</source>
         <translation>Notificación push</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2736"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2769"/>
         <source>Schedule</source>
         <translation>Horario</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2742"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2775"/>
         <source>Send a test e-mail</source>
         <translation>Enviar un correo de prueba</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2745"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2778"/>
         <source>Asking the camera to send a test e-mail…</source>
         <translation>Pidiendo a la cámara que envíe un correo de prueba…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2748"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2781"/>
         <source>Test the FTP upload</source>
         <translation>Probar la subida por FTP</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2751"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2784"/>
         <source>Asking the camera to try the FTP server…</source>
         <translation>Pidiendo a la cámara que pruebe el servidor FTP…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2771"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2804"/>
         <source>Alerts</source>
         <translation>Alertas</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2779"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2812"/>
         <source>Time server</source>
         <translation>Servidor de hora</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2781"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2814"/>
         <source>Synchronise the clock</source>
         <translation>Sincronizar el reloj</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2784"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2817"/>
         <source>Every</source>
         <translation>Cada</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2788"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2821"/>
         <source>Scheduled restart</source>
         <translation>Reinicio programado</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2790"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2823"/>
         <source>Restart regularly</source>
         <translation>Reiniciar con regularidad</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2791"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2824"/>
         <source>Some cameras become unreliable after weeks of uptime; a weekly restart is a cheap cure.</source>
         <translation>Algunas cámaras se vuelven poco fiables tras semanas encendidas; un reinicio semanal es una cura barata.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2794"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2827"/>
         <source>Day</source>
         <translation>Día</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2795"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2828"/>
         <source>Hour</source>
         <translation>Hora</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2796"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2829"/>
         <source>Minute</source>
         <translation>Minuto</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2800"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2833"/>
         <source>A camera with the wrong clock stamps its recordings wrongly, which is worth more than it sounds when you need to find one.</source>
         <translation>Una cámara con el reloj mal fecha mal sus grabaciones, lo que pesa más de lo que parece cuando hay que encontrar una.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2808"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2841"/>
         <source>Time</source>
         <translation>Hora</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2975"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3008"/>
         <source>Ready.</source>
         <translation>Listo.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3088"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3121"/>
         <source>Writing to the camera…</source>
         <translation>Escribiendo en la cámara…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3161"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3243"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3194"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3280"/>
         <source>Nothing to write.</source>
         <translation>Nada que escribir.</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3241"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3278"/>
         <source>Saved. Changing the encoder restarts the stream, so the picture may drop out for a moment.</source>
         <translation>Guardado. Cambiar el codificador reinicia el flujo, así que la imagen puede caerse un momento.</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::CardFootage</name>
+    <message>
+        <location filename="../src/Footage.cpp" line="356"/>
+        <source>Cannot write to %1.</source>
+        <translation>No se puede escribir en %1.</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::ClipSaver</name>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="136"/>
+        <location filename="../src/ClipSaver.cpp" line="167"/>
+        <location filename="../src/ClipSaver.cpp" line="224"/>
+        <location filename="../src/ClipSaver.cpp" line="260"/>
+        <location filename="../src/ClipSaver.cpp" line="347"/>
+        <location filename="../src/ClipSaver.cpp" line="356"/>
+        <source>Cannot write to %1.</source>
+        <translation>No se puede escribir en %1.</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="193"/>
+        <location filename="../src/ClipSaver.cpp" line="334"/>
+        <source>Saving a clip needs ffmpeg, which could not be started.</source>
+        <translation>Para guardar un fragmento hace falta ffmpeg, que no se pudo iniciar.</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="207"/>
+        <source>Nothing was recorded in that time.</source>
+        <translation>No se grabó nada en ese tiempo.</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="325"/>
+        <source>The recordings in it differ in format (%1) and cannot be joined.</source>
+        <translation>Las grabaciones que abarca tienen formatos distintos (%1) y no se pueden unir.</translation>
     </message>
 </context>
 <context>
@@ -2254,29 +2348,29 @@ Si su cámara lleva SIM, «Qué admite esta cámara» en Mantenimiento enumera l
 <context>
     <name>leolink::EventDispatcher</name>
     <message>
-        <location filename="../src/EventActions.cpp" line="188"/>
         <location filename="../src/EventActions.cpp" line="194"/>
+        <location filename="../src/EventActions.cpp" line="200"/>
         <source>Command</source>
         <translation>Comando</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="188"/>
+        <location filename="../src/EventActions.cpp" line="194"/>
         <source>could not be started</source>
         <translation>no se pudo iniciar</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="210"/>
-        <location filename="../src/EventActions.cpp" line="249"/>
+        <location filename="../src/EventActions.cpp" line="216"/>
+        <location filename="../src/EventActions.cpp" line="255"/>
         <source>Webhook</source>
         <translation>Webhook</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="210"/>
+        <location filename="../src/EventActions.cpp" line="216"/>
         <source>invalid URL</source>
         <translation>dirección no válida</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="255"/>
+        <location filename="../src/EventActions.cpp" line="261"/>
         <source>Webhook → %1</source>
         <translation>Webhook → %1</translation>
     </message>
@@ -2284,149 +2378,159 @@ Si su cámara lleva SIM, «Qué admite esta cámara» en Mantenimiento enumera l
 <context>
     <name>leolink::EventLogDialog</name>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="23"/>
+        <location filename="../src/EventLogDialog.cpp" line="26"/>
         <source>Event log</source>
         <translation>Registro de eventos</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="28"/>
+        <location filename="../src/EventLogDialog.cpp" line="31"/>
         <source>All cameras</source>
         <translation>Todas las cámaras</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="35"/>
+        <location filename="../src/EventLogDialog.cpp" line="40"/>
         <source>All events</source>
         <translation>Todos los eventos</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="36"/>
-        <source>Motion</source>
-        <translation>Movimiento</translation>
+        <location filename="../src/EventLogDialog.cpp" line="43"/>
+        <source>Camera not reachable</source>
+        <translation>Cámara inaccesible</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="37"/>
+        <location filename="../src/EventLogDialog.cpp" line="44"/>
         <source>With recording</source>
         <translation>Con grabación</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="42"/>
+        <location filename="../src/EventLogDialog.cpp" line="49"/>
         <source>Camera:</source>
         <translation>Cámara:</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="45"/>
+        <location filename="../src/EventLogDialog.cpp" line="52"/>
         <source>Show:</source>
         <translation>Mostrar:</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="49"/>
+        <location filename="../src/EventLogDialog.cpp" line="56"/>
         <source>Refresh</source>
         <translation>Actualizar</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>When</source>
         <translation>Cuándo</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Camera</source>
         <translation>Cámara</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Event</source>
         <translation>Evento</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Media</source>
         <translation>Medios</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="77"/>
-        <location filename="../src/EventLogDialog.cpp" line="169"/>
+        <location filename="../src/EventLogDialog.cpp" line="92"/>
+        <location filename="../src/EventLogDialog.cpp" line="197"/>
         <source>no preview</source>
         <translation>sin vista previa</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="83"/>
-        <location filename="../src/EventLogDialog.cpp" line="190"/>
+        <location filename="../src/EventLogDialog.cpp" line="98"/>
+        <location filename="../src/EventLogDialog.cpp" line="223"/>
         <source>Open recording</source>
         <translation>Abrir la grabación</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="99"/>
+        <location filename="../src/EventLogDialog.cpp" line="103"/>
+        <source>Show in Recordings</source>
+        <translation>Mostrar en Grabaciones</translation>
+    </message>
+    <message>
+        <location filename="../src/EventLogDialog.cpp" line="104"/>
+        <source>What was recorded at that moment, by leolink or on the camera&apos;s card</source>
+        <translation>Lo que se grabó en ese momento, con leolink o en la tarjeta de la cámara</translation>
+    </message>
+    <message>
+        <location filename="../src/EventLogDialog.cpp" line="120"/>
         <source>Clear log…</source>
         <translation>Vaciar el registro…</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="140"/>
+        <location filename="../src/EventLogDialog.cpp" line="158"/>
         <source>video</source>
         <translation>vídeo</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="142"/>
+        <location filename="../src/EventLogDialog.cpp" line="160"/>
         <source>image</source>
         <translation>imagen</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="142"/>
+        <location filename="../src/EventLogDialog.cpp" line="160"/>
         <source> + image</source>
         <translation> + imagen</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="147"/>
+        <location filename="../src/EventLogDialog.cpp" line="165"/>
         <source>no events recorded yet</source>
         <translation>aún no hay eventos registrados</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="170"/>
+        <location filename="../src/EventLogDialog.cpp" line="198"/>
         <source>recording only</source>
         <translation>solo grabación</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="174"/>
+        <location filename="../src/EventLogDialog.cpp" line="202"/>
         <source>&lt;b&gt;%1&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="178"/>
+        <location filename="../src/EventLogDialog.cpp" line="211"/>
         <source>Recording: %1%2</source>
         <translation>Grabación: %1%2</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="180"/>
+        <location filename="../src/EventLogDialog.cpp" line="213"/>
         <source> (file missing)</source>
         <translation> (falta el archivo)</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="183"/>
+        <location filename="../src/EventLogDialog.cpp" line="216"/>
         <source>Image: %1</source>
         <translation>Imagen: %1</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="189"/>
+        <location filename="../src/EventLogDialog.cpp" line="222"/>
         <source>Open image</source>
         <translation>Abrir la imagen</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="204"/>
+        <location filename="../src/EventLogDialog.cpp" line="247"/>
         <source>Nothing to open</source>
         <translation>Nada que abrir</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="205"/>
+        <location filename="../src/EventLogDialog.cpp" line="248"/>
         <source>The file for this event is no longer there.</source>
         <translation>El archivo de este evento ya no está.</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="214"/>
+        <location filename="../src/EventLogDialog.cpp" line="257"/>
         <source>Clear event log</source>
         <translation>Vaciar el registro de eventos</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="215"/>
+        <location filename="../src/EventLogDialog.cpp" line="258"/>
         <source>Delete the whole event history?
 
 Recorded videos and images stay on disk — only the log is cleared.</source>
@@ -2474,60 +2578,68 @@ Los vídeos y las imágenes grabados se quedan en el disco — solo se vacía el
     </message>
 </context>
 <context>
+    <name>leolink::LocalFootage</name>
+    <message>
+        <location filename="../src/Footage.cpp" line="184"/>
+        <source>This recording is no longer there.</source>
+        <translation>Esta grabación ya no está.</translation>
+    </message>
+</context>
+<context>
     <name>leolink::Log</name>
     <message>
-        <location filename="../src/Log.cpp" line="301"/>
-        <location filename="../src/Log.cpp" line="313"/>
+        <location filename="../src/Log.cpp" line="332"/>
+        <location filename="../src/Log.cpp" line="344"/>
         <source>Application</source>
         <translation>Aplicación</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="302"/>
+        <location filename="../src/Log.cpp" line="333"/>
         <source>Camera API</source>
         <translation>Interfaz de la cámara</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="303"/>
+        <location filename="../src/Log.cpp" line="334"/>
         <source>Video</source>
         <translation>Vídeo</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="304"/>
+        <location filename="../src/Log.cpp" line="335"/>
         <source>ONVIF events</source>
         <translation>Eventos ONVIF</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="305"/>
+        <location filename="../src/Log.cpp" line="336"/>
         <source>Detection</source>
         <translation>Detección</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="306"/>
+        <location filename="../src/Log.cpp" line="337"/>
         <source>Recording</source>
         <translation>Grabación</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="307"/>
+        <location filename="../src/Log.cpp" line="338"/>
         <source>Event actions</source>
         <translation>Acciones de evento</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="308"/>
+        <location filename="../src/Log.cpp" line="339"/>
         <source>Network</source>
         <translation>Red</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="309"/>
+        <location filename="../src/Log.cpp" line="340"/>
         <source>Baichuan</source>
         <translation>Baichuan</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="310"/>
+        <location filename="../src/Log.cpp" line="341"/>
         <source>User interface</source>
         <translation>Interfaz de usuario</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="311"/>
+        <location filename="../src/Log.cpp" line="342"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
@@ -2535,12 +2647,12 @@ Los vídeos y las imágenes grabados se quedan en el disco — solo se vacía el
 <context>
     <name>leolink::MainWindow</name>
     <message>
-        <location filename="../src/MainWindow.cpp" line="103"/>
+        <location filename="../src/MainWindow.cpp" line="104"/>
         <source>%1 failed: %2</source>
         <translation>%1 falló: %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="162"/>
+        <location filename="../src/MainWindow.cpp" line="190"/>
         <source>No cameras configured yet.
 
 Use “Cameras…” to add one.</source>
@@ -2549,159 +2661,149 @@ Use “Cameras…” to add one.</source>
 Use «Cámaras…» para añadir una.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="174"/>
+        <location filename="../src/MainWindow.cpp" line="202"/>
         <source>Asking the cameras what they offer…</source>
         <translation>Preguntando a las cámaras qué ofrecen…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="185"/>
+        <location filename="../src/MainWindow.cpp" line="213"/>
         <source>Configuration not readable</source>
         <translation>Configuración ilegible</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="186"/>
+        <location filename="../src/MainWindow.cpp" line="214"/>
         <source>%1 could not be read. It was kept as %2, and leolink started without it.</source>
         <translation>No se pudo leer %1. Se ha conservado como %2 y leolink se ha iniciado sin ella.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="352"/>
+        <location filename="../src/MainWindow.cpp" line="381"/>
         <source>&amp;File</source>
         <translation>&amp;Archivo</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="354"/>
+        <location filename="../src/MainWindow.cpp" line="383"/>
         <source>&amp;Cameras…</source>
         <translation>&amp;Cámaras…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="359"/>
+        <location filename="../src/MainWindow.cpp" line="388"/>
         <source>&amp;Settings…</source>
         <translation>&amp;Ajustes…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="365"/>
+        <location filename="../src/MainWindow.cpp" line="394"/>
         <source>&amp;Save snapshots…</source>
         <translation>&amp;Guardar instantáneas…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="370"/>
+        <location filename="../src/MainWindow.cpp" line="399"/>
         <source>&amp;Record all cameras</source>
         <translation>&amp;Grabar todas las cámaras</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="377"/>
+        <location filename="../src/MainWindow.cpp" line="406"/>
         <source>&amp;Event log…</source>
         <translation>&amp;Registro de eventos…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="385"/>
-        <source>Recordings on the &amp;camera…</source>
-        <translation>Grabaciones en la &amp;cámara…</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="387"/>
-        <source>Browse what is stored on the camera&apos;s own SD card.</source>
-        <translation>Explore lo que hay guardado en la tarjeta SD de la propia cámara.</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="391"/>
-        <location filename="../src/MainWindow.cpp" line="851"/>
-        <location filename="../src/MainWindow.cpp" line="2476"/>
+        <location filename="../src/MainWindow.cpp" line="903"/>
+        <location filename="../src/MainWindow.cpp" line="1851"/>
+        <location filename="../src/MainWindow.cpp" line="2976"/>
         <source>No cameras configured</source>
         <translation>No hay cámaras configuradas</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="402"/>
-        <source>Which camera</source>
-        <translation>Qué cámara</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="402"/>
-        <source>Show recordings from</source>
-        <translation>Mostrar las grabaciones de</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="414"/>
+        <location filename="../src/MainWindow.cpp" line="417"/>
         <source>Open &amp;recordings folder</source>
         <translation>Abrir la carpeta de &amp;grabaciones</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="422"/>
+        <location filename="../src/MainWindow.cpp" line="170"/>
+        <source>Cameras</source>
+        <translation>Cámaras</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="425"/>
         <source>&amp;Quit</source>
         <translation>&amp;Salir</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="427"/>
+        <location filename="../src/MainWindow.cpp" line="430"/>
         <source>&amp;View</source>
         <translation>&amp;Ver</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="429"/>
+        <location filename="../src/MainWindow.cpp" line="432"/>
         <source>&amp;Full screen</source>
         <translation>&amp;Pantalla completa</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="468"/>
+        <location filename="../src/MainWindow.cpp" line="471"/>
         <source>Show &amp;menu bar</source>
         <translation>Mostrar la barra de &amp;menú</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="482"/>
+        <location filename="../src/MainWindow.cpp" line="485"/>
         <source>Show &amp;toolbar</source>
         <translation>Mostrar la barra de &amp;herramientas</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="491"/>
+        <location filename="../src/MainWindow.cpp" line="494"/>
         <source>Show status &amp;bar</source>
         <translation>Mostrar la barra de &amp;estado</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="500"/>
+        <location filename="../src/MainWindow.cpp" line="503"/>
+        <source>&amp;List the cameras at the side</source>
+        <translation>Mostrar la &amp;lista de cámaras al lado</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="517"/>
         <source>Hide window &amp;decoration</source>
         <translation>Ocultar el &amp;marco de la ventana</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="512"/>
+        <location filename="../src/MainWindow.cpp" line="529"/>
         <source>Drag the strip under a camera to move the window. Ctrl+Shift+D brings the frame back, Ctrl+M the menu.</source>
         <translation>Arrastre la franja de debajo de una cámara para mover la ventana. Ctrl+Mayús+D devuelve el marco, Ctrl+M el menú.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="519"/>
+        <location filename="../src/MainWindow.cpp" line="536"/>
         <source>&amp;Help</source>
         <translation>A&amp;yuda</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="530"/>
+        <location filename="../src/MainWindow.cpp" line="547"/>
         <source>&amp;Protocol notes</source>
         <translation>Notas del &amp;protocolo</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="534"/>
+        <location filename="../src/MainWindow.cpp" line="551"/>
         <source>&amp;Diagnostics…</source>
         <translation>&amp;Diagnóstico…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="537"/>
+        <location filename="../src/MainWindow.cpp" line="554"/>
         <source>What leolink and the cameras have been doing — and a report to attach to a bug report.</source>
         <translation>Lo que han estado haciendo leolink y las cámaras — y un informe para adjuntar a un aviso de fallo.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="541"/>
+        <location filename="../src/MainWindow.cpp" line="558"/>
         <source>&amp;Report a problem</source>
         <translation>&amp;Informar de un problema</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="546"/>
+        <location filename="../src/MainWindow.cpp" line="563"/>
         <source>Report a problem</source>
         <translation>Informar de un problema</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="548"/>
+        <location filename="../src/MainWindow.cpp" line="565"/>
         <source>&lt;b&gt;Attach a diagnostics report&lt;/b&gt;</source>
         <translation>&lt;b&gt;Adjunte un informe de diagnóstico&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="550"/>
+        <location filename="../src/MainWindow.cpp" line="567"/>
         <source>It records what your machine is, what the cameras answered and where things went wrong — with passwords and addresses already removed. Without it, most reports cannot be followed up.
 
 If the problem is one you can trigger, switch on detailed logging in the diagnostics window first, make it happen again, then copy the report.</source>
@@ -2710,269 +2812,316 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
 Si el problema puede provocarlo usted, encienda antes el registro detallado en la ventana de diagnóstico, hágalo ocurrir de nuevo y copie entonces el informe.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="557"/>
+        <location filename="../src/MainWindow.cpp" line="574"/>
         <source>Open diagnostics</source>
         <translation>Abrir el diagnóstico</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="559"/>
+        <location filename="../src/MainWindow.cpp" line="576"/>
         <source>Go to the issue tracker</source>
         <translation>Ir al gestor de incidencias</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="570"/>
+        <location filename="../src/MainWindow.cpp" line="587"/>
         <source>&amp;About leolink</source>
         <translation>&amp;Acerca de leolink</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="573"/>
+        <location filename="../src/MainWindow.cpp" line="590"/>
         <source>About leolink</source>
         <translation>Acerca de leolink</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="586"/>
+        <location filename="../src/MainWindow.cpp" line="603"/>
         <source>Main</source>
         <translation>Principal</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="598"/>
+        <location filename="../src/MainWindow.cpp" line="617"/>
         <source>Ready</source>
         <translation>Listo</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="614"/>
+        <location filename="../src/MainWindow.cpp" line="634"/>
         <source>Leave full screen</source>
         <translation>Salir de la pantalla completa</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="621"/>
-        <location filename="../src/MainWindow.cpp" line="677"/>
+        <location filename="../src/MainWindow.cpp" line="641"/>
+        <location filename="../src/MainWindow.cpp" line="697"/>
         <source>Cameras…</source>
         <translation>Cámaras…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="623"/>
+        <location filename="../src/MainWindow.cpp" line="643"/>
+        <source>Recordings…</source>
+        <translation>Grabaciones…</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="645"/>
         <source>Event log…</source>
         <translation>Registro de eventos…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="629"/>
-        <location filename="../src/MainWindow.cpp" line="680"/>
+        <location filename="../src/MainWindow.cpp" line="648"/>
+        <location filename="../src/MainWindow.cpp" line="700"/>
         <source>Quit</source>
         <translation>Salir</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="675"/>
+        <location filename="../src/MainWindow.cpp" line="695"/>
         <source>Show window</source>
         <translation>Mostrar la ventana</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/MainWindow.cpp" line="868"/>
+        <location filename="../src/MainWindow.cpp" line="923"/>
         <source>%n camera(s) live</source>
         <translation><numerusform>%n cámara en directo</numerusform><numerusform>%n cámaras en directo</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1200"/>
+        <location filename="../src/MainWindow.cpp" line="1256"/>
+        <location filename="../src/MainWindow.cpp" line="1303"/>
         <source>Esc leaves full screen</source>
         <translation>Esc sale de la pantalla completa</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1207"/>
-        <location filename="../src/MainWindow.cpp" line="1246"/>
+        <location filename="../src/MainWindow.cpp" line="1263"/>
+        <location filename="../src/MainWindow.cpp" line="1304"/>
         <source>Double-click for the grid · Esc leaves full screen</source>
         <translation>Doble clic para la cuadrícula · Esc sale de la pantalla completa</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1244"/>
+        <location filename="../src/MainWindow.cpp" line="1300"/>
         <source>Esc leaves full screen · double-click a camera to fill the screen</source>
         <translation>Esc sale de la pantalla completa · doble clic en una cámara para llenar la pantalla</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1269"/>
+        <location filename="../src/MainWindow.cpp" line="1328"/>
         <source>Grid view</source>
         <translation>Vista de cuadrícula</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1467"/>
-        <location filename="../src/MainWindow.cpp" line="1486"/>
-        <location filename="../src/MainWindow.cpp" line="1807"/>
+        <location filename="../src/MainWindow.cpp" line="1395"/>
+        <source>not reachable</source>
+        <translation>no accesible</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="1398"/>
+        <source>motion</source>
+        <translation>movimiento</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="1398"/>
+        <source>sound</source>
+        <translation>sonido</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="1598"/>
+        <location filename="../src/MainWindow.cpp" line="1616"/>
+        <location filename="../src/MainWindow.cpp" line="1971"/>
         <source>Cannot create %1</source>
         <translation>No se puede crear %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1613"/>
+        <location filename="../src/MainWindow.cpp" line="1744"/>
         <source>Recording %1</source>
         <translation>Grabando %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <location filename="../src/MainWindow.cpp" line="2165"/>
+        <source>The camera cannot be reached</source>
+        <translation>No se puede acceder a la cámara</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2214"/>
+        <source>Can be reached again</source>
+        <translation>Vuelve a responder</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2216"/>
+        <source>Cannot be reached</source>
+        <translation>No responde</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2219"/>
+        <source>Can be reached again: %1</source>
+        <translation>Vuelve a responder: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2919"/>
         <source>Microphone on: speaking through %1</source>
         <translation>Micrófono activado: hablando a través de %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2759"/>
+        <location filename="../src/MainWindow.cpp" line="3270"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>Al cerrar la ventana, leolink sigue en marcha en la bandeja: las cámaras siguen grabando y los eventos le siguen llegando.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2761"/>
+        <location filename="../src/MainWindow.cpp" line="3272"/>
         <source>Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.</source>
         <translation>Su icono en la barra superior o en la bandeja devuelve la ventana; «Salir» allí cierra leolink. Para salir siempre que se cierre la ventana, desactive «Cerrar la ventana la oculta en vez de salir» en Ajustes.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2765"/>
+        <location filename="../src/MainWindow.cpp" line="3276"/>
         <source>Keep running</source>
         <translation>Seguir en marcha</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2766"/>
+        <location filename="../src/MainWindow.cpp" line="3277"/>
         <source>Quit leolink</source>
         <translation>Salir de leolink</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2769"/>
+        <location filename="../src/MainWindow.cpp" line="3280"/>
         <source>Don&apos;t show this again</source>
         <translation>No volver a mostrar</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1535"/>
-        <location filename="../src/MainWindow.cpp" line="1622"/>
+        <location filename="../src/MainWindow.cpp" line="1665"/>
+        <location filename="../src/MainWindow.cpp" line="1753"/>
         <source>Saved %1</source>
         <translation>Guardado %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="524"/>
+        <location filename="../src/MainWindow.cpp" line="411"/>
+        <source>Recor&amp;dings…</source>
+        <translation>Gra&amp;baciones…</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="412"/>
+        <source>Watch what leolink recorded, or what is on a camera&apos;s own SD card.</source>
+        <translation>Ver lo que grabó leolink o lo que hay en la tarjeta SD de una cámara.</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="541"/>
         <source>&amp;Handbook</source>
         <translation>&amp;Manual</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="574"/>
+        <location filename="../src/MainWindow.cpp" line="591"/>
         <source>&lt;h3&gt;leolink %1&lt;/h3&gt;&lt;p&gt;A native Linux client for Reolink cameras.&lt;/p&gt;&lt;p&gt;Speaks the camera&apos;s own protocols directly, on the local network: the HTTP API, RTSP, ONVIF, and Reolink&apos;s own Baichuan for cameras without a web server.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;%2&quot;&gt;Handbook&lt;/a&gt; · &lt;a href=&quot;https://github.com/tombueng/leolink&quot;&gt;Source&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Not affiliated with or endorsed by Reolink.&lt;/p&gt;</source>
         <translation>&lt;h3&gt;leolink %1&lt;/h3&gt;&lt;p&gt;Un cliente nativo de Linux para cámaras Reolink.&lt;/p&gt;&lt;p&gt;Habla directamente los protocolos propios de la cámara, en la red local: la interfaz HTTP, RTSP, ONVIF y Baichuan, el protocolo propio de Reolink, para cámaras sin servidor web.&lt;/p&gt;&lt;p&gt;&lt;a href="%2"&gt;Manual&lt;/a&gt; · &lt;a href="https://github.com/tombueng/leolink"&gt;Código fuente&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Sin relación con Reolink ni respaldo por su parte.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1628"/>
-        <location filename="../src/MainWindow.cpp" line="1842"/>
+        <location filename="../src/MainWindow.cpp" line="1755"/>
+        <location filename="../src/MainWindow.cpp" line="2000"/>
         <source>Recording stopped</source>
         <translation>Grabación detenida</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1636"/>
+        <location filename="../src/MainWindow.cpp" line="1761"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1823"/>
+        <location filename="../src/MainWindow.cpp" line="1983"/>
         <source>Recording started</source>
         <translation>Grabación iniciada</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1841"/>
+        <location filename="../src/MainWindow.cpp" line="1999"/>
         <source>Recording all cameras</source>
         <translation>Grabando todas las cámaras</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1924"/>
+        <location filename="../src/MainWindow.cpp" line="2091"/>
+        <location filename="../src/MainWindow.cpp" line="2342"/>
         <source>%1 at %2</source>
         <translation>%1 en %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2021"/>
-        <source>Motion detected</source>
-        <translation>Movimiento detectado</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="2023"/>
+        <location filename="../src/MainWindow.cpp" line="2322"/>
         <source>Sound detected</source>
         <translation>Sonido detectado</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2077"/>
+        <location filename="../src/MainWindow.cpp" line="2411"/>
         <source>Menu bar hidden</source>
         <translation>Barra de menú oculta</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2078"/>
+        <location filename="../src/MainWindow.cpp" line="2412"/>
         <source>With both the menu bar and the toolbar hidden, press Ctrl+M to bring the menu back.</source>
         <translation>Con la barra de menú y la de herramientas ocultas, pulse Ctrl+M para recuperar el menú.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2125"/>
+        <location filename="../src/MainWindow.cpp" line="2462"/>
         <source>Cannot save</source>
         <translation>No se puede guardar</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2126"/>
+        <location filename="../src/MainWindow.cpp" line="2463"/>
         <source>Settings could not be written to %1.</source>
         <translation>Los ajustes no pudieron escribirse en %1.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2280"/>
+        <location filename="../src/MainWindow.cpp" line="2661"/>
         <source>The camera would not move: %1</source>
         <translation>La cámara no se ha movido: %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2405"/>
+        <location filename="../src/MainWindow.cpp" line="2892"/>
         <source>Play through %1</source>
         <translation>Reproducir a través de %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2406"/>
+        <location filename="../src/MainWindow.cpp" line="2893"/>
         <source>Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)</source>
         <translation>Archivos de sonido (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;Todos los archivos (*)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2418"/>
+        <location filename="../src/MainWindow.cpp" line="2921"/>
         <source>Speaking through the camera…</source>
         <translation>Hablando a través de la cámara…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2425"/>
+        <location filename="../src/MainWindow.cpp" line="2925"/>
         <source>Finished.</source>
         <translation>Terminado.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2597"/>
+        <location filename="../src/MainWindow.cpp" line="3101"/>
         <source>Nothing to capture</source>
         <translation>Nada que capturar</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2602"/>
+        <location filename="../src/MainWindow.cpp" line="3106"/>
         <source>Save snapshots to</source>
         <translation>Guardar las instantáneas en</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/MainWindow.cpp" line="2617"/>
+        <location filename="../src/MainWindow.cpp" line="3121"/>
         <source>Saved %n snapshot(s)</source>
         <translation><numerusform>%n instantánea guardada</numerusform><numerusform>%n instantáneas guardadas</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2635"/>
+        <location filename="../src/MainWindow.cpp" line="3139"/>
         <source>Welcome to leolink</source>
         <translation>Bienvenido a leolink</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2637"/>
+        <location filename="../src/MainWindow.cpp" line="3141"/>
         <source>&lt;b&gt;No cameras are configured yet.&lt;/b&gt;</source>
         <translation>&lt;b&gt;Todavía no hay ninguna cámara configurada.&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2639"/>
+        <location filename="../src/MainWindow.cpp" line="3143"/>
         <source>Add a camera with its address, user name and password. leolink talks to the camera directly on your network — no cloud account is involved.&lt;p&gt;The handbook covers what each option does.</source>
         <translation>Añada una cámara con su dirección, usuario y contraseña. leolink habla con la cámara directamente en su red — no interviene ninguna cuenta en la nube.&lt;p&gt;El manual explica qué hace cada opción.</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2643"/>
+        <location filename="../src/MainWindow.cpp" line="3147"/>
         <source>Add camera…</source>
         <translation>Añadir una cámara…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2644"/>
+        <location filename="../src/MainWindow.cpp" line="3148"/>
         <source>Open handbook</source>
         <translation>Abrir el manual</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2758"/>
+        <location filename="../src/MainWindow.cpp" line="3269"/>
         <source>leolink is still running</source>
         <translation>leolink sigue en marcha</translation>
     </message>
@@ -3026,22 +3175,22 @@ Si el problema puede provocarlo usted, encienda antes el registro detallado en l
 <context>
     <name>leolink::MotionDetector</name>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="77"/>
+        <location filename="../src/MotionDetector.cpp" line="70"/>
         <source>ffmpeg is not installed, so motion detection is unavailable.</source>
         <translation>ffmpeg no está instalado, así que no se puede detectar movimiento.</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="123"/>
+        <location filename="../src/MotionDetector.cpp" line="116"/>
         <source>No stream address for %1.</source>
         <translation>No hay dirección de flujo para %1.</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="167"/>
+        <location filename="../src/MotionDetector.cpp" line="165"/>
         <source>Motion detection stopped: %1</source>
         <translation>Detección de movimiento detenida: %1</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="192"/>
+        <location filename="../src/MotionDetector.cpp" line="190"/>
         <source>Could not start ffmpeg for motion detection.</source>
         <translation>No se pudo iniciar ffmpeg para la detección de movimiento.</translation>
     </message>
@@ -3049,171 +3198,304 @@ Si el problema puede provocarlo usted, encienda antes el registro detallado en l
 <context>
     <name>leolink::MqttPublisher</name>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="57"/>
+        <location filename="../src/MqttPublisher.cpp" line="59"/>
         <source>MQTT broker or topic not set.</source>
         <translation>Falta el bróker o el tema MQTT.</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="86"/>
+        <location filename="../src/MqttPublisher.cpp" line="88"/>
         <source>MQTT broker is not keeping up; an older message for %1 was dropped.</source>
         <translation>El bróker MQTT no da abasto; se descartó un mensaje anterior para %1.</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="148"/>
+        <location filename="../src/MqttPublisher.cpp" line="150"/>
         <source>MQTT broker did not respond.</source>
         <translation>El bróker MQTT no respondió.</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="156"/>
+        <location filename="../src/MqttPublisher.cpp" line="158"/>
         <source>MQTT: %1</source>
         <translation>MQTT: %1</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="199"/>
+        <location filename="../src/MqttPublisher.cpp" line="201"/>
         <source>MQTT: unexpected reply from the broker.</source>
         <translation>MQTT: respuesta inesperada del bróker.</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="215"/>
+        <location filename="../src/MqttPublisher.cpp" line="217"/>
         <source>MQTT refused the connection: %1</source>
         <translation>MQTT rechazó la conexión: %1</translation>
     </message>
 </context>
 <context>
+    <name>leolink::Notifier</name>
+    <message>
+        <location filename="../src/Notifier.cpp" line="59"/>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+</context>
+<context>
     <name>leolink::OnvifEvents</name>
     <message>
-        <location filename="../src/OnvifEvents.cpp" line="212"/>
-        <location filename="../src/OnvifEvents.cpp" line="243"/>
-        <location filename="../src/OnvifEvents.cpp" line="297"/>
+        <location filename="../src/OnvifEvents.cpp" line="213"/>
+        <location filename="../src/OnvifEvents.cpp" line="244"/>
+        <location filename="../src/OnvifEvents.cpp" line="299"/>
         <source>ONVIF subscription failed.</source>
         <translation>Falló la suscripción ONVIF.</translation>
     </message>
 </context>
 <context>
-    <name>leolink::PlaybackBrowser</name>
+    <name>leolink::PlaybackWindow</name>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="31"/>
-        <source>%1 — recordings on the camera</source>
-        <translation>%1 — grabaciones en la cámara</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="45"/>
+        <source>Recordings</source>
+        <translation>Grabaciones</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="41"/>
+        <location filename="../src/PlaybackWindow.cpp" line="62"/>
+        <source>Saving</source>
+        <translation>Guardando</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="64"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="82"/>
+        <source>Cancelled.</source>
+        <translation>Cancelado.</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="102"/>
+        <source>This computer</source>
+        <translation>Este equipo</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="103"/>
+        <source>The camera&apos;s SD card</source>
+        <translation>La tarjeta SD de la cámara</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="105"/>
         <source>Main stream</source>
         <translation>Flujo principal</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="42"/>
+        <location filename="../src/PlaybackWindow.cpp" line="106"/>
         <source>Sub stream</source>
         <translation>Flujo secundario</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="44"/>
-        <source>Search</source>
-        <translation>Buscar</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="110"/>
+        <source>Camera</source>
+        <translation>Cámara</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="48"/>
-        <source>From</source>
-        <translation>Desde</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="111"/>
+        <source>Stored on</source>
+        <translation>Guardado en</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="50"/>
-        <source>to</source>
-        <translation>hasta</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="112"/>
+        <source>Stream</source>
+        <translation>Flujo</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
+        <location filename="../src/PlaybackWindow.cpp" line="115"/>
+        <source>All events</source>
+        <translation>Todos los eventos</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="118"/>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
+        <source>Events</source>
+        <translation>Eventos</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
         <source>Start</source>
         <translation>Comienzo</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
         <source>Length</source>
         <translation>Duración</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
         <source>Size</source>
         <translation>Tamaño</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
-        <source>File</source>
-        <translation>Archivo</translation>
-    </message>
-    <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="72"/>
-        <source>Play</source>
-        <translation>Reproducir</translation>
-    </message>
-    <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="73"/>
+        <location filename="../src/PlaybackWindow.cpp" line="158"/>
         <source>Download…</source>
         <translation>Descargar…</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="84"/>
-        <source>Pick a period and press Search. Recordings only exist if the camera has an SD card fitted.</source>
-        <translation>Elija un periodo y pulse Buscar. Solo hay grabaciones si la cámara lleva puesta una tarjeta SD.</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="207"/>
+        <source>Previous recording</source>
+        <translation>Grabación anterior</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="147"/>
-        <source>Asking %1…</source>
-        <translation>Preguntando a %1…</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="209"/>
+        <source>Back 10 seconds</source>
+        <translation>Retroceder 10 segundos</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="186"/>
-        <source>Nothing found in that period. Either nothing was recorded, or the camera has no SD card.</source>
-        <translation>No se encontró nada en ese periodo. O no se grabó nada, o la cámara no tiene tarjeta SD.</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="210"/>
+        <location filename="../src/PlaybackWindow.cpp" line="1010"/>
+        <source>Play</source>
+        <translation>Reproducir</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="211"/>
+        <source>Forward 10 seconds</source>
+        <translation>Avanzar 10 segundos</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="212"/>
+        <source>Next recording</source>
+        <translation>Grabación siguiente</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="215"/>
+        <source>Previous event</source>
+        <translation>Evento anterior</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="217"/>
+        <source>Next event</source>
+        <translation>Evento siguiente</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="235"/>
+        <source>Speed</source>
+        <translation>Velocidad</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="244"/>
+        <location filename="../src/PlaybackWindow.cpp" line="245"/>
+        <source>Volume</source>
+        <translation>Volumen</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="262"/>
+        <source>Clip begins here</source>
+        <translation>El fragmento empieza aquí</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="264"/>
+        <source>Clip ends here</source>
+        <translation>El fragmento termina aquí</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="266"/>
+        <source>Save clip…</source>
+        <translation>Guardar fragmento…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="369"/>
+        <source>This computer has no recording of that moment, and the camera&apos;s card cannot be read: %1</source>
+        <translation>Este equipo no tiene ninguna grabación de ese momento y no se puede leer la tarjeta de la cámara: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="372"/>
+        <source>There is no recording of that moment.</source>
+        <translation>No hay ninguna grabación de ese momento.</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="442"/>
+        <source>Nothing was recorded this month or last, on this computer or on the camera&apos;s card.</source>
+        <translation>No se grabó nada este mes ni el pasado, ni en este equipo ni en la tarjeta de la cámara.</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="507"/>
+        <source>Has recordings</source>
+        <translation>Tiene grabaciones</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="532"/>
+        <source>Looking for recordings…</source>
+        <translation>Buscando grabaciones…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="444"/>
+        <source>Nothing was recorded on this day.</source>
+        <translation>No se grabó nada ese día.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/PlaybackBrowser.cpp" line="189"/>
+        <location filename="../src/PlaybackWindow.cpp" line="594"/>
         <source>%n recording(s) found.</source>
         <translation><numerusform>%n grabación encontrada.</numerusform><numerusform>%n grabaciones encontradas.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="217"/>
-        <source>No session with the camera — search first.</source>
-        <translation>No hay sesión con la cámara — busque primero.</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="623"/>
+        <source>This computer has no recording of this camera, and the camera&apos;s card cannot be read: %1</source>
+        <translation>Este equipo no tiene ninguna grabación de esta cámara, y no se puede leer la tarjeta de la cámara: %1</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="227"/>
-        <source>No player</source>
-        <translation>Sin reproductor</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="669"/>
+        <location filename="../src/PlaybackWindow.cpp" line="790"/>
+        <source>Nothing was recorded after that.</source>
+        <translation>No se grabó nada después.</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="228"/>
-        <source>mpv was not found. The recording is at:
-
-%1</source>
-        <translation>No se encontró mpv. La grabación está en:
-
-%1</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="699"/>
+        <source>Loading…</source>
+        <translation>Cargando…</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="247"/>
+        <location filename="../src/PlaybackWindow.cpp" line="754"/>
+        <source>This recording cannot be played: %1</source>
+        <translation>No se puede reproducir esta grabación: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="970"/>
+        <source>No later event on this day.</source>
+        <translation>No hay ningún evento posterior en este día.</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="982"/>
+        <source>No earlier event on this day.</source>
+        <translation>No hay ningún evento anterior en este día.</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1010"/>
+        <source>Pause</source>
+        <translation>Pausa</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1108"/>
+        <source>Saving…</source>
+        <translation>Guardando…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1126"/>
         <source>Save recording</source>
         <translation>Guardar la grabación</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="264"/>
-        <source>Cannot write to %1.</source>
-        <translation>No se puede escribir en %1.</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1140"/>
+        <source>Save clip</source>
+        <translation>Guardar fragmento</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="305"/>
-        <source>Cannot save to %1: %2</source>
-        <translation>No se puede guardar en %1: %2</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1142"/>
+        <source>Videos (*.mkv *.mp4)</source>
+        <translation>Vídeos (*.mkv *.mp4)</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="319"/>
+        <location filename="../src/PlaybackWindow.cpp" line="1149"/>
         <source>Saved to %1</source>
         <translation>Guardado en %1</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="322"/>
-        <source>Download failed: %1</source>
-        <translation>Falló la descarga: %1</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1151"/>
+        <source>Not saved: %1</source>
+        <translation>No se guardó: %1</translation>
     </message>
 </context>
 <context>
@@ -3245,7 +3527,7 @@ Si el problema puede provocarlo usted, encienda antes el registro detallado en l
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="59"/>
-        <location filename="../src/PreferencesDialog.cpp" line="325"/>
+        <location filename="../src/PreferencesDialog.cpp" line="339"/>
         <source>Video</source>
         <translation>Vídeo</translation>
     </message>
@@ -3336,7 +3618,7 @@ Si el problema puede provocarlo usted, encienda antes el registro detallado en l
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="161"/>
-        <location filename="../src/PreferencesDialog.cpp" line="262"/>
+        <location filename="../src/PreferencesDialog.cpp" line="276"/>
         <source>Browse…</source>
         <translation>Examinar…</translation>
     </message>
@@ -3362,67 +3644,97 @@ Si el problema puede provocarlo usted, encienda antes el registro detallado en l
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="189"/>
+        <source>Never</source>
+        <translation>Nunca</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="190"/>
+        <source>While the window is hidden or minimised</source>
+        <translation>Mientras la ventana está oculta o minimizada</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="191"/>
+        <source>Whenever leolink is not in front</source>
+        <translation>Siempre que leolink no esté en primer plano</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="194"/>
+        <source>At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.</source>
+        <translation>Como máximo una por minuto y cámara, salvo que reconozca algo nuevo. Al hacer clic se muestra la grabación de ese momento.</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="197"/>
+        <source>Notify when a camera cannot be reached, and when it is back</source>
+        <translation>Avisar cuando no se pueda acceder a una cámara y cuando vuelva</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="199"/>
+        <source>Notification</source>
+        <translation>Notificación</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="203"/>
         <source>Report an event again when detection restarts</source>
         <translation>Avisar de nuevo de un evento cuando la detección se reinicia</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="191"/>
+        <location filename="../src/PreferencesDialog.cpp" line="205"/>
         <source>Changing a camera&apos;s detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.</source>
         <translation>Cambiar los ajustes de detección de una cámara, o cómo se decodifica el vídeo, reinicia su detección. Con esto activado, el movimiento que siga en curso se da por terminado y empieza un evento nuevo — con imagen, sonido y acciones. Desactivado, simplemente continúa.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="198"/>
+        <location filename="../src/PreferencesDialog.cpp" line="212"/>
         <source>On the screen</source>
         <translation>En la pantalla</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="202"/>
+        <location filename="../src/PreferencesDialog.cpp" line="216"/>
         <source>Bring the window up when motion is detected</source>
         <translation>Traer la ventana al frente cuando se detecte movimiento</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="206"/>
+        <location filename="../src/PreferencesDialog.cpp" line="220"/>
         <source>Previous size</source>
         <translation>Tamaño anterior</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="207"/>
+        <location filename="../src/PreferencesDialog.cpp" line="221"/>
         <source>Full screen</source>
         <translation>Pantalla completa</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="216"/>
+        <location filename="../src/PreferencesDialog.cpp" line="230"/>
         <source>Come back as</source>
         <translation>Volver como</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="218"/>
+        <location filename="../src/PreferencesDialog.cpp" line="232"/>
         <source>The window</source>
         <translation>La ventana</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="225"/>
+        <location filename="../src/PreferencesDialog.cpp" line="239"/>
         <source>Which cameras raise an event at all, and how, is set for each camera under Cameras ▸ Settings ▸ Detection by leolink.</source>
         <translation>Qué cámaras lanzan un evento y cómo se ajusta en cada una, en Cámaras ▸ Ajustes ▸ Detección por leolink.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="242"/>
+        <location filename="../src/PreferencesDialog.cpp" line="256"/>
         <source>What leolink does when a camera reports something. A camera follows these unless its own dialog says otherwise — all of them or none, never half: settings that are partly inherited are the hardest kind to reason about when something does not fire.</source>
         <translation>Lo que hace leolink cuando una cámara avisa de algo. Una cámara sigue esto salvo que su propio diálogo diga otra cosa — todo o nada, nunca a medias: los ajustes heredados en parte son los más difíciles de razonar cuando algo no se dispara.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="265"/>
-        <location filename="../src/PreferencesDialog.cpp" line="275"/>
+        <location filename="../src/PreferencesDialog.cpp" line="279"/>
+        <location filename="../src/PreferencesDialog.cpp" line="289"/>
         <source>Recordings folder</source>
         <translation>Carpeta de grabaciones</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="277"/>
+        <location filename="../src/PreferencesDialog.cpp" line="291"/>
         <source>Recordings and stills</source>
         <translation>Grabaciones e instantáneas</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="283"/>
+        <location filename="../src/PreferencesDialog.cpp" line="297"/>
         <source>Recordings are written as Matroska without re-encoding: the picture keeps the camera&apos;s original quality and the processor stays nearly idle.
 
 Whether a camera records at all is its own setting, under Cameras ▸ Settings ▸ Reactions.</source>
@@ -3431,27 +3743,27 @@ Whether a camera records at all is its own setting, under Cameras ▸ Settings �
 Si una cámara graba o no es su propio ajuste, en Cámaras ▸ Ajustes ▸ Reacciones.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="299"/>
+        <location filename="../src/PreferencesDialog.cpp" line="313"/>
         <source>Hardware (recommended)</source>
         <translation>Hardware (recomendado)</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="300"/>
+        <location filename="../src/PreferencesDialog.cpp" line="314"/>
         <source>Hardware, driver&apos;s choice</source>
         <translation>Hardware, a elección del controlador</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="301"/>
+        <location filename="../src/PreferencesDialog.cpp" line="315"/>
         <source>Hardware, with frame copy</source>
         <translation>Hardware, con copia de fotograma</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="302"/>
+        <location filename="../src/PreferencesDialog.cpp" line="316"/>
         <source>Software only</source>
         <translation>Solo software</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="304"/>
+        <location filename="../src/PreferencesDialog.cpp" line="318"/>
         <source>“Recommended” names the decoder explicitly so that decoding and drawing stay on the same graphics API. Left to itself, mpv may decode through one API and draw through another, which on some cards turns the picture solid green.
 
 If the picture is broken, try the others in turn. “Software only” always works but costs a whole processor core at full resolution.</source>
@@ -3460,60 +3772,170 @@ If the picture is broken, try the others in turn. “Software only” always wor
 Si la imagen sale rota, pruebe las otras por turno. «Solo software» siempre funciona pero cuesta un núcleo entero del procesador a resolución completa.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="315"/>
+        <location filename="../src/PreferencesDialog.cpp" line="329"/>
         <source>Favour low latency over smoothness</source>
         <translation>Preferir la baja latencia a la fluidez</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="318"/>
+        <location filename="../src/PreferencesDialog.cpp" line="332"/>
         <source>Keeps buffering to a minimum. Turn this off if a high-bitrate stream stutters over a busy network.</source>
         <translation>Reduce el búfer al mínimo. Apáguelo si un flujo de bitrate alto se entrecorta en una red cargada.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="322"/>
+        <location filename="../src/PreferencesDialog.cpp" line="336"/>
         <source>Decoding</source>
         <translation>Decodificación</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="341"/>
+        <location filename="../src/PreferencesDialog.cpp" line="355"/>
         <source>System language</source>
         <translation>Idioma del sistema</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="368"/>
-        <location filename="../src/PreferencesDialog.cpp" line="372"/>
+        <location filename="../src/PreferencesDialog.cpp" line="382"/>
+        <location filename="../src/PreferencesDialog.cpp" line="386"/>
         <source>Language</source>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="370"/>
+        <location filename="../src/PreferencesDialog.cpp" line="384"/>
         <source>Takes effect after restarting leolink.</source>
         <translation>Surte efecto al reiniciar leolink.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="375"/>
+        <location filename="../src/PreferencesDialog.cpp" line="389"/>
         <source>Detailed logging</source>
         <translation>Registro detallado</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="378"/>
+        <location filename="../src/PreferencesDialog.cpp" line="392"/>
         <source>Records every request to the camera, every decoder decision and every reconnect, in ~/.local/share/leolink/leolink.log.</source>
         <translation>Anota cada petición a la cámara, cada decisión del decodificador y cada reconexión, en ~/.local/share/leolink/leolink.log.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="381"/>
+        <location filename="../src/PreferencesDialog.cpp" line="395"/>
         <source>Open diagnostics…</source>
         <translation>Abrir el diagnóstico…</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="400"/>
+        <location filename="../src/PreferencesDialog.cpp" line="414"/>
         <source>Errors and warnings are always recorded. Detailed logging adds the conversation with the camera — switch it on when something is wrong, reproduce it, then send the report from Help ▸ Diagnostics. Passwords and tokens are removed before anything is written.</source>
         <translation>Los errores y los avisos se anotan siempre. El registro detallado añade la conversación con la cámara — enciéndalo cuando algo falle, reprodúzcalo y envíe el informe desde Ayuda ▸ Diagnóstico. Las contraseñas y los testigos de sesión se eliminan antes de escribir nada.</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="407"/>
+        <location filename="../src/PreferencesDialog.cpp" line="421"/>
         <source>Diagnostics</source>
         <translation>Diagnóstico</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::PtzMenu</name>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="41"/>
+        <source>No saved positions</source>
+        <translation>No hay posiciones guardadas</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="44"/>
+        <source>Save this position…</source>
+        <translation>Guardar esta posición…</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="48"/>
+        <source>Rename</source>
+        <translation>Cambiar nombre</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="49"/>
+        <source>Delete</source>
+        <translation>Eliminar</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="62"/>
+        <source>Go to the home position</source>
+        <translation>Ir a la posición de inicio</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="68"/>
+        <source>Make this the home position</source>
+        <translation>Usar esta como posición de inicio</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="69"/>
+        <source>%1: this is the home position now.</source>
+        <translation>%1: esta es ahora la posición de inicio.</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="72"/>
+        <source>Go home by itself</source>
+        <translation>Volver al inicio por sí sola</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="80"/>
+        <source>Never</source>
+        <translation>Nunca</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="81"/>
+        <source>After %1 min</source>
+        <translation>Tras %1 min</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="82"/>
+        <source>After %1 s</source>
+        <translation>Tras %1 s</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="87"/>
+        <source>%1: saved.</source>
+        <translation>%1: guardado.</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="105"/>
+        <source>%1: not done. %2</source>
+        <translation>%1: no se hizo. %2</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="107"/>
+        <location filename="../src/PtzMenu.cpp" line="117"/>
+        <source>Its settings have changed meanwhile.</source>
+        <translation>Su configuración ha cambiado entretanto.</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="124"/>
+        <source>Name:</source>
+        <translation>Nombre:</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="135"/>
+        <source>Save this position</source>
+        <translation>Guardar esta posición</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="138"/>
+        <location filename="../src/PtzMenu.cpp" line="147"/>
+        <source>%1: position “%2” saved.</source>
+        <translation>%1: posición «%2» guardada.</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="144"/>
+        <source>Rename position</source>
+        <translation>Cambiar el nombre de la posición</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="155"/>
+        <source>Delete position</source>
+        <translation>Eliminar posición</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="156"/>
+        <source>Delete the position “%1”?</source>
+        <translation>¿Eliminar la posición «%1»?</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="158"/>
+        <source>%1: position “%2” deleted.</source>
+        <translation>%1: posición «%2» eliminada.</translation>
     </message>
 </context>
 <context>
@@ -3559,12 +3981,17 @@ Si la imagen sale rota, pruebe las otras por turno. «Solo software» siempre fu
         <translation>Abajo a la derecha</translation>
     </message>
     <message>
-        <location filename="../src/PtzPad.cpp" line="30"/>
+        <location filename="../src/PtzPad.cpp" line="33"/>
+        <source>Saved positions</source>
+        <translation>Posiciones guardadas</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzPad.cpp" line="42"/>
         <source>Zoom in</source>
         <translation>Acercar</translation>
     </message>
     <message>
-        <location filename="../src/PtzPad.cpp" line="31"/>
+        <location filename="../src/PtzPad.cpp" line="43"/>
         <source>Zoom out</source>
         <translation>Alejar</translation>
     </message>
@@ -3572,32 +3999,32 @@ Si la imagen sale rota, pruebe las otras por turno. «Solo software» siempre fu
 <context>
     <name>leolink::Recorder</name>
     <message>
-        <location filename="../src/Recorder.cpp" line="58"/>
+        <location filename="../src/Recorder.cpp" line="46"/>
         <source>A file called %1 is already there.</source>
         <translation>Ya hay un archivo llamado %1.</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="66"/>
+        <location filename="../src/Recorder.cpp" line="54"/>
         <source>ffmpeg is not installed, so recording is unavailable.</source>
         <translation>ffmpeg no está instalado, así que no se puede grabar.</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="74"/>
+        <location filename="../src/Recorder.cpp" line="62"/>
         <source>No stream address for %1.</source>
         <translation>No hay dirección de flujo para %1.</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="116"/>
+        <location filename="../src/Recorder.cpp" line="103"/>
         <source>Recording failed: %1</source>
         <translation>Falló la grabación: %1</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="148"/>
+        <location filename="../src/Recorder.cpp" line="135"/>
         <source>Recording produced no data (ffmpeg exit %1).</source>
         <translation>La grabación no produjo datos (ffmpeg salió con %1).</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="164"/>
+        <location filename="../src/Recorder.cpp" line="151"/>
         <source>Could not start ffmpeg.</source>
         <translation>No se pudo iniciar ffmpeg.</translation>
     </message>
@@ -3605,207 +4032,217 @@ Si la imagen sale rota, pruebe las otras por turno. «Solo software» siempre fu
 <context>
     <name>leolink::ReolinkClient</name>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="293"/>
+        <location filename="../src/ReolinkClient.cpp" line="309"/>
         <source>File format not recognised.</source>
         <translation>Formato de archivo no reconocido.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="294"/>
+        <location filename="../src/ReolinkClient.cpp" line="310"/>
         <source>Invalid input.</source>
         <translation>Entrada no válida.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="295"/>
+        <location filename="../src/ReolinkClient.cpp" line="311"/>
         <source>The camera has no free sessions. It allows only a handful at once, shared with the phone app and its web page. Close those, or wait a minute for the old ones to lapse.</source>
         <translation>La cámara no tiene sesiones libres. Solo admite un puñado a la vez, compartidas con la aplicación del móvil y su página web. Ciérrelas, o espere un minuto a que caduquen las antiguas.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="299"/>
+        <location filename="../src/ReolinkClient.cpp" line="315"/>
         <source>Session expired.</source>
         <translation>La sesión ha caducado.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="300"/>
+        <location filename="../src/ReolinkClient.cpp" line="316"/>
         <source>Wrong user name or password.</source>
         <translation>Usuario o contraseña incorrectos.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="301"/>
+        <location filename="../src/ReolinkClient.cpp" line="317"/>
         <source>Timed out.</source>
         <translation>Se agotó el tiempo de espera.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="302"/>
+        <location filename="../src/ReolinkClient.cpp" line="318"/>
         <source>This firmware does not support that command.</source>
         <translation>Este firmware no admite ese comando.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="303"/>
+        <location filename="../src/ReolinkClient.cpp" line="319"/>
         <source>Could not read the configuration.</source>
         <translation>No se pudo leer la configuración.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="304"/>
+        <location filename="../src/ReolinkClient.cpp" line="320"/>
         <source>Could not verify the configuration.</source>
         <translation>No se pudo verificar la configuración.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="305"/>
+        <location filename="../src/ReolinkClient.cpp" line="321"/>
         <source>Part of the camera did not answer. Depending on what was asked, that means no SD card is fitted, or the camera has no way out to the internet.</source>
         <translation>Una parte de la cámara no respondió. Según lo que se preguntara, eso significa que no hay tarjeta SD puesta, o que la cámara no tiene salida a internet.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="308"/>
+        <location filename="../src/ReolinkClient.cpp" line="324"/>
         <source>Not permitted — this model lacks the hardware.</source>
         <translation>No permitido — este modelo no tiene el hardware.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="309"/>
+        <location filename="../src/ReolinkClient.cpp" line="325"/>
         <source>Account invalid, log in again.</source>
         <translation>Cuenta no válida, vuelva a iniciar sesión.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="310"/>
+        <location filename="../src/ReolinkClient.cpp" line="326"/>
         <source>User name already taken.</source>
         <translation>Ese nombre de usuario ya está cogido.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="311"/>
+        <location filename="../src/ReolinkClient.cpp" line="327"/>
         <source>Maximum number of users reached.</source>
         <translation>Se ha alcanzado el número máximo de usuarios.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="312"/>
+        <location filename="../src/ReolinkClient.cpp" line="328"/>
         <source>Camera busy, try again shortly.</source>
         <translation>Cámara ocupada, inténtelo de nuevo en breve.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="313"/>
+        <location filename="../src/ReolinkClient.cpp" line="329"/>
         <source>IP address conflict.</source>
         <translation>Conflicto de direcciones IP.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="314"/>
+        <location filename="../src/ReolinkClient.cpp" line="330"/>
         <source>Configuration test failed.</source>
         <translation>Falló la prueba de configuración.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="315"/>
+        <location filename="../src/ReolinkClient.cpp" line="331"/>
         <source>FTP login failed.</source>
         <translation>Falló el inicio de sesión FTP.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="316"/>
+        <location filename="../src/ReolinkClient.cpp" line="332"/>
         <source>FTP could not create the directory.</source>
         <translation>FTP no pudo crear el directorio.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="317"/>
+        <location filename="../src/ReolinkClient.cpp" line="333"/>
         <source>FTP upload failed.</source>
         <translation>Falló la subida por FTP.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="318"/>
+        <location filename="../src/ReolinkClient.cpp" line="334"/>
         <source>FTP could not reach the server.</source>
         <translation>FTP no pudo alcanzar el servidor.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="319"/>
+        <location filename="../src/ReolinkClient.cpp" line="335"/>
         <source>Camera reported error %1.</source>
         <translation>La cámara informó del error %1.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="553"/>
+        <location filename="../src/ReolinkClient.cpp" line="569"/>
         <source>The camera is not answering requests just now. It does this when it has had too many at once; it recovers on its own after a moment.</source>
         <translation>La cámara no está respondiendo peticiones ahora mismo. Lo hace cuando ha recibido demasiadas de golpe; se recupera sola en un momento.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="616"/>
+        <location filename="../src/ReolinkClient.cpp" line="632"/>
         <source>Cannot reach %1: %2</source>
         <translation>No se puede alcanzar %1: %2</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="605"/>
+        <location filename="../src/ReolinkClient.cpp" line="621"/>
         <source>Unexpected reply from %1.</source>
         <translation>Respuesta inesperada de %1.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="599"/>
+        <location filename="../src/ReolinkClient.cpp" line="615"/>
         <source>Not available without the camera&apos;s web server.</source>
         <translation>No disponible sin el servidor web de la cámara.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="700"/>
+        <location filename="../src/ReolinkClient.cpp" line="716"/>
         <source>Login returned no token.</source>
         <translation>El inicio de sesión no devolvió ningún testigo.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="739"/>
+        <location filename="../src/ReolinkClient.cpp" line="755"/>
         <source>%1 — firmware %2, %3 channel(s)</source>
         <translation>%1 — firmware %2, %3 canal(es)</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1133"/>
+        <location filename="../src/ReolinkClient.cpp" line="1292"/>
+        <source>The camera was turned before it could be done.</source>
+        <translation>La cámara se movió antes de poder hacerlo.</translation>
+    </message>
+    <message>
+        <location filename="../src/ReolinkClient.cpp" line="1332"/>
+        <source>It has no room for another position.</source>
+        <translation>No tiene espacio para otra posición.</translation>
+    </message>
+    <message>
+        <location filename="../src/ReolinkClient.cpp" line="1453"/>
         <source>The camera could not join that network: %1</source>
         <translation>La cámara no pudo unirse a esa red: %1</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1143"/>
+        <location filename="../src/ReolinkClient.cpp" line="1463"/>
         <source>E-mail</source>
         <translation>Correo electrónico</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1153"/>
+        <location filename="../src/ReolinkClient.cpp" line="1473"/>
         <source>FTP</source>
         <translation>FTP</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1193"/>
+        <location filename="../src/ReolinkClient.cpp" line="1513"/>
         <source>Update available: %1</source>
         <translation>Actualización disponible: %1</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1194"/>
+        <location filename="../src/ReolinkClient.cpp" line="1514"/>
         <source>The firmware is up to date.</source>
         <translation>El firmware está al día.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1211"/>
+        <location filename="../src/ReolinkClient.cpp" line="1531"/>
         <source>Upgrading. The camera will restart on its own and be unreachable for several minutes. Do not cut its power.</source>
         <translation>Actualizando. La cámara se reiniciará por su cuenta y estará inalcanzable varios minutos. No le corte la corriente.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1225"/>
+        <location filename="../src/ReolinkClient.cpp" line="1545"/>
         <source>Installing from a file needs the camera&apos;s port 9000, which it does not offer.</source>
         <translation>Instalar desde un archivo necesita el puerto 9000 de la cámara, que no ofrece.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1242"/>
+        <location filename="../src/ReolinkClient.cpp" line="1562"/>
         <source>Sent. The camera is installing it and will restart on its own, unreachable for several minutes. Do not cut its power.</source>
         <translation>Enviado. La cámara lo está instalando y se reiniciará sola, inaccesible durante varios minutos. No corte la alimentación.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1318"/>
+        <location filename="../src/ReolinkClient.cpp" line="1638"/>
         <source>The camera restarted on %1, the build it had before, so the update was not installed.</source>
         <translation>La cámara se reinició con %1, la versión que tenía antes, así que la actualización no se instaló.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ReolinkClient.cpp" line="1324"/>
+        <location filename="../src/ReolinkClient.cpp" line="1644"/>
         <source>The camera has not answered for %n minute(s). It may still be installing; leave its power on and look again later.</source>
         <translation><numerusform>La cámara no responde desde hace %n minuto. Quizá siga instalando; déjela con alimentación y vuelva a mirar más tarde.</numerusform><numerusform>La cámara no responde desde hace %n minutos. Quizá siga instalando; déjela con alimentación y vuelva a mirar más tarde.</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ReolinkClient.cpp" line="1327"/>
+        <location filename="../src/ReolinkClient.cpp" line="1647"/>
         <source>The camera still reports %1 after %n minute(s).</source>
         <translation><numerusform>La cámara sigue indicando %1 después de %n minuto.</numerusform><numerusform>La cámara sigue indicando %1 después de %n minutos.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1442"/>
+        <location filename="../src/ReolinkClient.cpp" line="1762"/>
         <source>Snapshots from %1 need its web server, which it does not have.</source>
         <translation>Las instantáneas de %1 necesitan su servidor web, que no tiene.</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1462"/>
+        <location filename="../src/ReolinkClient.cpp" line="1782"/>
         <source>Snapshot failed.</source>
         <translation>Falló la instantánea.</translation>
     </message>
@@ -3880,34 +4317,33 @@ Si la imagen sale rota, pruebe las otras por turno. «Solo software» siempre fu
 <context>
     <name>leolink::SegmentBuffer</name>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="93"/>
+        <location filename="../src/SegmentBuffer.cpp" line="76"/>
         <source>ffmpeg is not installed, so continuous recording is unavailable.</source>
         <translation>ffmpeg no está instalado, así que no se puede grabar sin parar.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="98"/>
+        <location filename="../src/SegmentBuffer.cpp" line="81"/>
         <source>No stream address for %1.</source>
         <translation>No hay dirección de flujo para %1.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="102"/>
-        <location filename="../src/SegmentBuffer.cpp" line="326"/>
+        <location filename="../src/SegmentBuffer.cpp" line="85"/>
+        <location filename="../src/SegmentBuffer.cpp" line="317"/>
         <source>Cannot write to %1.</source>
         <translation>No se puede escribir en %1.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="300"/>
+        <location filename="../src/SegmentBuffer.cpp" line="294"/>
         <source>Nothing had been buffered yet.</source>
         <translation>Todavía no había nada en el búfer.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="316"/>
+        <location filename="../src/SegmentBuffer.cpp" line="295"/>
         <source>That moment is no longer in the buffer.</source>
         <translation>Ese momento ya no está en el búfer.</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="373"/>
-        <location filename="../src/SegmentBuffer.cpp" line="389"/>
+        <location filename="../src/SegmentBuffer.cpp" line="306"/>
         <source>The recording could not be cut out of the buffer.</source>
         <translation>La grabación no se pudo recortar del búfer.</translation>
     </message>
@@ -4138,7 +4574,7 @@ Baichuan es lo que habla la aplicación de Reolink. Es la respuesta para las cá
     <message>
         <location filename="../src/SettingsDialog.cpp" line="272"/>
         <location filename="../src/SettingsDialog.cpp" line="281"/>
-        <location filename="../src/SettingsDialog.cpp" line="300"/>
+        <location filename="../src/SettingsDialog.cpp" line="304"/>
         <source>automatic</source>
         <translation>automático</translation>
     </message>
@@ -4154,153 +4590,163 @@ Baichuan es lo que habla la aplicación de Reolink. Es la respuesta para las cá
     </message>
     <message>
         <location filename="../src/SettingsDialog.cpp" line="292"/>
+        <source>List the cameras at the side</source>
+        <translation>Mostrar la lista de cámaras al lado</translation>
+    </message>
+    <message>
+        <location filename="../src/SettingsDialog.cpp" line="293"/>
+        <source>Shows the camera chosen in the list instead of the grid.</source>
+        <translation>Muestra la cámara elegida en la lista en lugar de la cuadrícula.</translation>
+    </message>
+    <message>
+        <location filename="../src/SettingsDialog.cpp" line="296"/>
         <source>Grid size</source>
         <translation>Tamaño de la cuadrícula</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="317"/>
+        <location filename="../src/SettingsDialog.cpp" line="321"/>
         <source>Row</source>
         <translation>Fila</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="318"/>
+        <location filename="../src/SettingsDialog.cpp" line="322"/>
         <source>Column</source>
         <translation>Columna</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="319"/>
+        <location filename="../src/SettingsDialog.cpp" line="323"/>
         <source>Row span</source>
         <translation>Filas que ocupa</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="320"/>
+        <location filename="../src/SettingsDialog.cpp" line="324"/>
         <source>Column span</source>
         <translation>Columnas que ocupa</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="322"/>
+        <location filename="../src/SettingsDialog.cpp" line="326"/>
         <source>Position of the selected camera</source>
         <translation>Posición de la cámara seleccionada</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="333"/>
+        <location filename="../src/SettingsDialog.cpp" line="338"/>
         <source>Leave row and column on “automatic” to let cameras fill the grid in order. Spans let one camera cover several cells.</source>
         <translation>Deje la fila y la columna en «automático» para que las cámaras llenen la cuadrícula por orden. Ocupando varias celdas, una cámara puede cubrir más de una.</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="492"/>
-        <location filename="../src/SettingsDialog.cpp" line="760"/>
+        <location filename="../src/SettingsDialog.cpp" line="498"/>
+        <location filename="../src/SettingsDialog.cpp" line="766"/>
         <source>New camera</source>
         <translation>Cámara nueva</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="510"/>
+        <location filename="../src/SettingsDialog.cpp" line="516"/>
         <source>Remove camera</source>
         <translation>Quitar la cámara</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="511"/>
+        <location filename="../src/SettingsDialog.cpp" line="517"/>
         <source>Remove “%1” from the list?</source>
         <translation>¿Quitar «%1» de la lista?</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="537"/>
+        <location filename="../src/SettingsDialog.cpp" line="543"/>
         <source>type it once; it moves to the keyring when you save</source>
         <translation>escríbala una vez; pasará al llavero al guardar</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="538"/>
+        <location filename="../src/SettingsDialog.cpp" line="544"/>
         <source>no keyring is answering — it will stay in the file</source>
         <translation>ningún llavero responde — se quedará en el archivo</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="552"/>
+        <location filename="../src/SettingsDialog.cpp" line="558"/>
         <source>Enter a host first.</source>
         <translation>Indique antes una dirección.</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="559"/>
+        <location filename="../src/SettingsDialog.cpp" line="565"/>
         <source>Contacting %1…</source>
         <translation>Contactando con %1…</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="608"/>
+        <location filename="../src/SettingsDialog.cpp" line="614"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="684"/>
+        <location filename="../src/SettingsDialog.cpp" line="690"/>
         <source>Cameras on this recorder</source>
         <translation>Cámaras en este grabador</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/SettingsDialog.cpp" line="687"/>
+        <location filename="../src/SettingsDialog.cpp" line="693"/>
         <source>%1 answers for %n channel(s). Which of them should be added?</source>
         <translation><numerusform>%1 responde por %n canal. ¿Quiere añadirlo?</numerusform><numerusform>%1 responde por %n canales. ¿Cuáles quiere añadir?</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="706"/>
-        <location filename="../src/SettingsDialog.cpp" line="784"/>
+        <location filename="../src/SettingsDialog.cpp" line="712"/>
+        <location filename="../src/SettingsDialog.cpp" line="790"/>
         <source>Channel %1</source>
         <translation>Canal %1</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="708"/>
+        <location filename="../src/SettingsDialog.cpp" line="714"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="710"/>
+        <location filename="../src/SettingsDialog.cpp" line="716"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="712"/>
+        <location filename="../src/SettingsDialog.cpp" line="718"/>
         <source>%1 — already in the list</source>
         <translation>%1 — ya está en la lista</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="714"/>
+        <location filename="../src/SettingsDialog.cpp" line="720"/>
         <source>%1 — nothing connected</source>
         <translation>%1 — nada conectado</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="726"/>
+        <location filename="../src/SettingsDialog.cpp" line="732"/>
         <source>All</source>
         <translation>Todos</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="727"/>
+        <location filename="../src/SettingsDialog.cpp" line="733"/>
         <source>None</source>
         <translation>Ninguno</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/SettingsDialog.cpp" line="814"/>
+        <location filename="../src/SettingsDialog.cpp" line="820"/>
         <source>Added %n camera(s) from this recorder.</source>
         <translation><numerusform>Añadida %n cámara de este grabador.</numerusform><numerusform>Añadidas %n cámaras de este grabador.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="823"/>
+        <location filename="../src/SettingsDialog.cpp" line="829"/>
         <source>Looking for cameras…</source>
         <translation>Buscando cámaras…</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="823"/>
+        <location filename="../src/SettingsDialog.cpp" line="829"/>
         <source>Stop</source>
         <translation>Detener</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/SettingsDialog.cpp" line="852"/>
+        <location filename="../src/SettingsDialog.cpp" line="858"/>
         <source>Found %n device(s)…</source>
         <translation><numerusform>%n aparato encontrado…</numerusform><numerusform>%n aparatos encontrados…</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="864"/>
+        <location filename="../src/SettingsDialog.cpp" line="870"/>
         <source>No cameras found</source>
         <translation>No se encontraron cámaras</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="865"/>
+        <location filename="../src/SettingsDialog.cpp" line="871"/>
         <source>No ONVIF device answered.
 
 Cameras only reply if ONVIF is switched on, and the probe does not cross routers or most VPNs. You can still add a camera by typing its address.</source>
@@ -4309,47 +4755,47 @@ Cameras only reply if ONVIF is switched on, and the probe does not cross routers
 Las cámaras solo contestan si ONVIF está encendido, y la consulta no atraviesa los routers ni la mayoría de las VPN. Aún puede añadir una cámara escribiendo su dirección.</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="890"/>
+        <location filename="../src/SettingsDialog.cpp" line="896"/>
         <source>unnamed device</source>
         <translation>aparato sin nombre</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="891"/>
+        <location filename="../src/SettingsDialog.cpp" line="897"/>
         <source> (Reolink)</source>
         <translation> (Reolink)</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="892"/>
+        <location filename="../src/SettingsDialog.cpp" line="898"/>
         <source>  · already added</source>
         <translation>  · ya añadida</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="898"/>
+        <location filename="../src/SettingsDialog.cpp" line="904"/>
         <source>Cameras found</source>
         <translation>Cámaras encontradas</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="899"/>
+        <location filename="../src/SettingsDialog.cpp" line="905"/>
         <source>Add which one?</source>
         <translation>¿Cuál añadir?</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="944"/>
+        <location filename="../src/SettingsDialog.cpp" line="951"/>
         <source>Incomplete camera</source>
         <translation>Cámara incompleta</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="945"/>
+        <location filename="../src/SettingsDialog.cpp" line="952"/>
         <source>“%1” has no host address.</source>
         <translation>«%1» no tiene dirección.</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="965"/>
+        <location filename="../src/SettingsDialog.cpp" line="972"/>
         <source>The keyring would not give it up</source>
         <translation>El llavero no la entregó</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="966"/>
+        <location filename="../src/SettingsDialog.cpp" line="973"/>
         <source>“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2
 
 Type the password in again.</source>
@@ -4358,12 +4804,12 @@ Type the password in again.</source>
 Escriba la contraseña de nuevo.</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="987"/>
+        <location filename="../src/SettingsDialog.cpp" line="994"/>
         <source>The keyring would not take it</source>
         <translation>El llavero no la aceptó</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="988"/>
+        <location filename="../src/SettingsDialog.cpp" line="995"/>
         <source>“%1” could not be saved in the system keyring: %2
 
 Its password has been left in the configuration file.</source>
@@ -4408,17 +4854,18 @@ Su contraseña se ha dejado en el archivo de configuración.</translation>
 <context>
     <name>leolink::TalkSession</name>
     <message>
-        <location filename="../src/TalkSession.cpp" line="88"/>
+        <location filename="../src/TalkSession.cpp" line="158"/>
         <source>Cannot reach the camera: %1</source>
         <translation>No se puede contactar con la cámara: %1</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="105"/>
+        <location filename="../src/TalkSession.cpp" line="175"/>
         <source>The camera did not answer on the RTSP port.</source>
         <translation>La cámara no respondió en el puerto RTSP.</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="165"/>
+        <location filename="../src/TalkSession.cpp" line="97"/>
+        <location filename="../src/TalkSession.cpp" line="239"/>
         <source>ffmpeg is needed to send sound and could not be started.</source>
         <translation>Para enviar sonido hace falta ffmpeg y no se pudo iniciar.</translation>
     </message>
@@ -4428,40 +4875,48 @@ Su contraseña se ha dejado en el archivo de configuración.</translation>
         <translation>No llega sonido del micrófono. ¿Hay uno conectado y elegido en los ajustes de sonido del sistema?</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="278"/>
+        <location filename="../src/TalkSession.cpp" line="352"/>
         <source>The camera rejected the user name or password.</source>
         <translation>La cámara rechazó el usuario o la contraseña.</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="287"/>
+        <location filename="../src/TalkSession.cpp" line="361"/>
         <source>The camera refused: %1</source>
         <translation>La cámara se negó: %1</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="322"/>
+        <location filename="../src/TalkSession.cpp" line="396"/>
         <source>This camera does not offer a speaker.</source>
         <translation>Esta cámara no ofrece altavoz.</translation>
     </message>
 </context>
 <context>
+    <name>leolink::Timeline</name>
+    <message>
+        <location filename="../src/Timeline.cpp" line="26"/>
+        <source>Time of day</source>
+        <translation>Hora del día</translation>
+    </message>
+</context>
+<context>
     <name>leolink::VideoTile</name>
     <message>
-        <location filename="../src/VideoTile.cpp" line="196"/>
+        <location filename="../src/VideoTile.cpp" line="215"/>
         <source>stream ended (%1) — reconnecting</source>
         <translation>el flujo terminó (%1) — reconectando</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="272"/>
+        <location filename="../src/VideoTile.cpp" line="291"/>
         <source>WEAK SIGNAL</source>
         <translation>SEÑAL DÉBIL</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="272"/>
+        <location filename="../src/VideoTile.cpp" line="291"/>
         <source>BAD STREAM</source>
         <translation>FLUJO DEFECTUOSO</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/VideoTile.cpp" line="279"/>
+        <location filename="../src/VideoTile.cpp" line="298"/>
         <source>%n damaged frame(s) in the last ten seconds.
 
 Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolink repairs what it can — this is what it could not.</source>
@@ -4472,151 +4927,157 @@ Normalmente es una señal wifi débil, o un bitrate demasiado bajo para la resol
 Normalmente es una señal wifi débil, o un bitrate demasiado bajo para la resolución. leolink repara lo que puede — esto es lo que no pudo.</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="291"/>
-        <location filename="../src/VideoTile.cpp" line="322"/>
-        <location filename="../src/VideoTile.cpp" line="368"/>
-        <location filename="../src/VideoTile.cpp" line="1083"/>
-        <location filename="../src/VideoTile.cpp" line="1592"/>
-        <location filename="../src/VideoTile.cpp" line="1593"/>
+        <location filename="../src/VideoTile.cpp" line="310"/>
+        <location filename="../src/VideoTile.cpp" line="341"/>
+        <location filename="../src/VideoTile.cpp" line="387"/>
+        <location filename="../src/VideoTile.cpp" line="1109"/>
+        <location filename="../src/VideoTile.cpp" line="1691"/>
+        <location filename="../src/VideoTile.cpp" line="1692"/>
         <source>connecting…</source>
         <translation>conectando…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="297"/>
+        <location filename="../src/VideoTile.cpp" line="316"/>
         <source>Show the whole picture</source>
         <translation>Mostrar la imagen completa</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="383"/>
-        <location filename="../src/VideoTile.cpp" line="899"/>
+        <location filename="../src/VideoTile.cpp" line="402"/>
+        <location filename="../src/VideoTile.cpp" line="924"/>
         <source>Mute this camera</source>
         <translation>Silenciar esta cámara</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="394"/>
+        <location filename="../src/VideoTile.cpp" line="414"/>
+        <location filename="../src/VideoTile.cpp" line="415"/>
         <source>Volume</source>
         <translation>Volumen</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="399"/>
-        <location filename="../src/VideoTile.cpp" line="1297"/>
+        <location filename="../src/VideoTile.cpp" line="421"/>
+        <location filename="../src/VideoTile.cpp" line="1337"/>
         <source>Record this camera</source>
         <translation>Grabar esta cámara</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="410"/>
-        <location filename="../src/VideoTile.cpp" line="1275"/>
+        <location filename="../src/VideoTile.cpp" line="439"/>
+        <location filename="../src/VideoTile.cpp" line="1301"/>
         <source>Speak through the camera</source>
         <translation>Hablar a través de la cámara</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="421"/>
+        <location filename="../src/VideoTile.cpp" line="459"/>
         <source>Turn the camera</source>
         <translation>Girar la cámara</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="443"/>
+        <location filename="../src/VideoTile.cpp" line="483"/>
         <source>Camera settings</source>
         <translation>Ajustes de la cámara</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="571"/>
+        <location filename="../src/VideoTile.cpp" line="568"/>
         <source>no host configured</source>
         <translation>sin dirección configurada</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="176"/>
-        <location filename="../src/VideoTile.cpp" line="664"/>
-        <location filename="../src/VideoTile.cpp" line="1129"/>
+        <location filename="../src/VideoTile.cpp" line="190"/>
+        <location filename="../src/VideoTile.cpp" line="668"/>
+        <location filename="../src/VideoTile.cpp" line="1156"/>
         <source>connecting over Baichuan…</source>
         <translation>conectando por Baichuan…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="438"/>
+        <location filename="../src/VideoTile.cpp" line="429"/>
+        <source>Watch this camera&apos;s recordings</source>
+        <translation>Ver las grabaciones de esta cámara</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="450"/>
         <source>MIC ON</source>
         <translation>MICRO ACTIVO</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="689"/>
-        <location filename="../src/VideoTile.cpp" line="1217"/>
+        <location filename="../src/VideoTile.cpp" line="693"/>
+        <location filename="../src/VideoTile.cpp" line="1223"/>
         <source>custom stream</source>
         <translation>flujo propio</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="691"/>
-        <location filename="../src/VideoTile.cpp" line="1219"/>
+        <location filename="../src/VideoTile.cpp" line="695"/>
+        <location filename="../src/VideoTile.cpp" line="1225"/>
         <source>main stream</source>
         <translation>flujo principal</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="692"/>
-        <location filename="../src/VideoTile.cpp" line="1220"/>
+        <location filename="../src/VideoTile.cpp" line="696"/>
+        <location filename="../src/VideoTile.cpp" line="1226"/>
         <source>sub stream</source>
         <translation>flujo secundario</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="898"/>
+        <location filename="../src/VideoTile.cpp" line="923"/>
         <source>Unmute this camera</source>
         <translation>Quitar el silencio a esta cámara</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="916"/>
+        <location filename="../src/VideoTile.cpp" line="942"/>
         <source>MOTION</source>
         <translation>MOVIMIENTO</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1040"/>
-        <location filename="../src/VideoTile.cpp" line="1063"/>
+        <location filename="../src/VideoTile.cpp" line="1066"/>
+        <location filename="../src/VideoTile.cpp" line="1089"/>
         <source>camera is reconfiguring… %1 s</source>
         <translation>la cámara se está reconfigurando… %1 s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1065"/>
+        <location filename="../src/VideoTile.cpp" line="1091"/>
         <source>camera is reconfiguring…</source>
         <translation>la cámara se está reconfigurando…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1186"/>
+        <location filename="../src/VideoTile.cpp" line="1192"/>
         <source>stream lost — reconnecting (%1)</source>
         <translation>flujo perdido — reconectando (%1)</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1223"/>
+        <location filename="../src/VideoTile.cpp" line="1229"/>
         <source>%1 fps</source>
         <translation>%1 fps</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1226"/>
+        <location filename="../src/VideoTile.cpp" line="1232"/>
         <source>%1 Mbit/s</source>
         <translation>%1 Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1227"/>
+        <location filename="../src/VideoTile.cpp" line="1233"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <location filename="../src/VideoTile.cpp" line="1284"/>
         <source>Microphone</source>
         <translation>Micrófono</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <location filename="../src/VideoTile.cpp" line="1284"/>
         <source>Sound file…</source>
         <translation>Archivo de sonido…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1274"/>
+        <location filename="../src/VideoTile.cpp" line="1300"/>
         <source>Stop speaking</source>
         <translation>Dejar de hablar</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1296"/>
+        <location filename="../src/VideoTile.cpp" line="1336"/>
         <source>Stop recording</source>
         <translation>Detener la grabación</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1528"/>
+        <location filename="../src/VideoTile.cpp" line="1625"/>
         <source>unreachable since %1 · next try %2</source>
         <translation>inaccesible desde %1 · próximo intento %2</translation>
     </message>

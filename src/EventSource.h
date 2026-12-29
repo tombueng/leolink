@@ -1,12 +1,22 @@
 // One protocol's report of what a camera sees.
 #pragma once
 
+#include <QList>
 #include <QObject>
 #include <QString>
 
 #include "Log.h"
 
 namespace leolink {
+
+/// Something the camera reports started or ended.
+struct EventReport {
+    int channel{-1};   ///< the input it names, or -1 when it names none
+    /// Tells apart the things a camera reports separately — plain motion, a
+    /// person, a vehicle — so one ending does not end the others.
+    QString what;
+    bool on{false};
+};
 
 /// A device's own motion events, from whichever protocol carries them.
 ///
@@ -27,11 +37,9 @@ public:
     virtual Log::Category category() const = 0;
 
 signals:
-    /// Something the camera reports started or ended. `channel` is the input
-    /// it names, or -1 when it names none. `what` tells apart the things a
-    /// camera reports separately — plain motion, a person, a vehicle — so one
-    /// ending does not end the others.
-    void happened(int channel, const QString &what, bool on);
+    /// What one message from the camera says, in its order: kept together, so
+    /// that motion and the person who caused it are heard of as one.
+    void happened(const QList<leolink::EventReport> &reports);
     /// The connection went, so nothing it said is happening can be heard to
     /// end. The source comes back by itself; `reason` is for the user.
     void lost(const QString &reason);

@@ -48,6 +48,11 @@ public:
     void setPropertyDouble(const QString &name, double value);
     void setPropertyFlag(const QString &name, bool value);
 
+    /// What every player in leolink is set to: `hwdec` as configured, or
+    /// empty for the usual choice; damaged pictures patched up rather than
+    /// lost; none of mpv's own scripts, keys or on-screen controls.
+    void setCommonOptions(const QString &hwdec);
+
     void play(const QString &url);
     void stop();
 
@@ -84,6 +89,8 @@ public:
     /// still one that merely looks alive.
     quint64 renderedFrames() const { return m_frames; }
     bool isReady() const { return m_mpv != nullptr; }
+    /// Whether it has been on screen, and so can play, shown or not.
+    bool canPlay() const { return m_render != nullptr; }
 
     /// Video frames mpv has actually decoded. Unlike renderedFrames() this
     /// does not move when Qt merely repaints, which is what made an earlier
@@ -98,8 +105,13 @@ signals:
     void frameReady();
     /// mpv has events waiting. Emitted from mpv's thread, handled queued.
     void eventsPending();
+    /// The file play() was last asked for is open and about to play.
+    void fileLoaded();
+    /// Where in that file the player is, in seconds.
+    void positionChanged(double seconds);
     /// Playback ended, with mpv's own reason ("eof", "error", …).
-    void endOfFile(const QString &reason);
+    /// \a superseded: of a file that play() or stop() has taken the place of.
+    void endOfFile(const QString &reason, bool superseded = false);
     /// A message mpv logged: everything at warning level or worse, and with
     /// detailed logging on its informational and verbose messages too, which
     /// are not warnings and come with \a warning false.
@@ -110,6 +122,8 @@ protected:
     void paintGL() override;
 
 private:
+    /// Has the new picture drawn, or, where nobody sees it, taken all the same.
+    void onFrameReady();
     void ensureCreated();
     void destroyRender();
     /// Records the graphics stack and mpv's own versions in the log, once.
@@ -124,6 +138,10 @@ private:
     quint64 m_frames{0};
     quint64 m_decodedFrames{0};
     double m_lastPlaybackTime{-1.0};
+    /// mpv's numbers for the file last asked for and the one its events are
+    /// about: they come late, and may be about the one before.
+    qint64 m_wantedEntry{0};
+    qint64 m_entry{0};
     bool m_coreIdle{false};
     /// What mpv actually decodes with, which is not always what was asked for.
     QString m_activeDecoder;

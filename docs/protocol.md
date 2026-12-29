@@ -235,11 +235,33 @@ be about a particular one carries `channel`.
 Older firmware answers `-9` to it — including the RLC-410W above, which has one
 channel anyway. `channelNum` alone is then enough to offer a numbered list.
 
-### Playback — not verified
+### Recordings on the card
 
-`Search`, `Playback` and `Download` exist. The development camera has no SD card
-(`GetHddInfo` returns `[]`, `Search` answers `-17`), so their data formats are
-undocumented here.
+Seen on an E1 Zoom (HTTPS) and a Video Doorbell (HTTP). Without a card,
+`GetHddInfo` returns `[]` and `Search` answers `-17`.
+
+`Search` takes `channel`, `streamType` (`main` or `sub`), `onlyStatus`,
+`StartTime` and `EndTime`, the times as `year`, `mon`, `day`, `hour`, `min`, `sec`
+in the camera's own time.
+
+- `onlyStatus` 1 answers with `Status`: for each month `year`, `mon` and `table`,
+  one character per day, `1` where something was recorded. It covers several
+  months at once.
+- `onlyStatus` 0 answers with `File`: `name`, `StartTime`, `EndTime`, `type` and
+  `size`, which is text (`"35094503"`). **It covers only the day `StartTime` is
+  in**, however late `EndTime` is, and says nothing of the rest. A recording
+  under way at `StartTime` is included. With nothing found, `File` is missing.
+
+The file is fetched with a `GET`, `source` and `output` both being its `name`:
+
+| | E1 Zoom | Video Doorbell |
+|---|---|---|
+| `name` | `Mp4Record/<date>/….mp4` | `/mnt/sda/Mp4Record/<date>/….mp4` |
+| `/` in `source` as `%2F` | accepted | hangs up |
+| `Playback` | yes, in parts (`Range`) | 404 |
+| `Download` | yes, but `503` to a player asking for a second part | yes, chunked, whole only |
+| a session that has run out | 401 | 401 |
+| bytes sent | as listed | fewer than listed, and still complete |
 
 ---
 
@@ -464,7 +486,7 @@ plain Annex-B behind it as usual.
 Taking 32 and 24 for constants therefore does not merely mis-parse an unfamiliar
 camera; it hands the decoder every frame with a hundred-odd bytes of header on
 the front and the same number missing off the end, which H.264 survives well
-enough that nothing looks wrong. Measure the header instead — see below.
+enough that nothing looks wrong. The header says how long it is, at +12.
 
 The names are AVI's, which is presumably where they came from: `00dc` is
 compressed video on stream 0, `wb` is audio.
@@ -475,7 +497,7 @@ Video block layout:
 +0   magic          "00dc" / "01dc"
 +4   codec          "H264" / "H265"
 +8   payload size   u32
-+12  unknown        u32
++12  more header    u32   (its length is 24 plus this)
 +16  microseconds   u32   (low word of a 64-bit count — see below)
 +20  microseconds   u32   (high word; 118 on a camera up for 141 hours)
 +24  unix time      u32   (key frames only)
@@ -495,17 +517,18 @@ Info block:
 The payload is plain Annex-B, so **the check that the layout is right is that
 the first bytes of every payload are `00 00 00 01`**. That is what turned this
 from guesswork into something verifiable — and rather than an assertion, it is
-better used as the measurement itself: search the block for the first start
-code and take that as the end of the header. It costs a scan of a few dozen
-bytes per frame and it is right on every firmware, instead of on the one the
-constants were taken from.
+better used as the measurement itself. An E1 and an E1 Pro give the header's
+length at +12, right in every one of thousands of pictures; where a start code
+is found there, that settles it. For a camera that does not, search the block
+for the first start code and take that as the end of the header.
 
-One trap comes with that. A start code is four bytes and three of them are
+One trap comes with that search. A start code is four bytes and three of them are
 zero, so a field of zeroes followed by a timestamp whose lowest byte is `01`
 reads as one — about one frame in a hundred on the E1 Pro capture. The byte
 after a real start code is a NAL header, whose top bit is a reserved zero and
 whose type is one of the handful a camera opens a frame with (1, 5, 6, 7, 8,
-9), and that is enough to tell them apart.
+9). That tells most of them apart, not all: an E1 Pro's header holds a whole
+false `00 00 00 01 67` once in a few hundred pictures.
 
 **The two words at +16 and +20 are one 64-bit microsecond counter, low word
 first.** Measured across 495 frames of the E1 Pro capture: steps of exactly
@@ -731,6 +754,34 @@ The keep-alive also keeps that session from being dropped as idle, which an
 E1 Pro otherwise does within a minute. A camera reached only over Baichuan
 costs two sessions in all: that one, and the video.
 
+### Recordings on the card
+
+Seen on an E1 and an E1 Pro, neither of which has a web server. The message
+numbers and the XML are reolink_aio's. Times are the camera's own, written as
+`<startTime><year>…</year><month>…</month><day>…</day><hour>…</hour><minute>…</minute><second>…</second></startTime>`.
+
+- **142**, `<DayRecords version="1.1">` with `startTime`, `endTime` (within one
+  month) and `<DayRecordList><DayRecord><index>0</index><channelId>0</channelId></DayRecord></DayRecordList>`:
+  the days with recordings, as `<dayType><index>`, **counted from 0**.
+- **14** opens a search, `<FileInfoList version="1.1"><FileInfo>` with `channelId`,
+  `searchAITrack` 1, `logicChnBitmap` 255, `streamType` (`mainStream` or
+  `subStream`), `recordType` (a list of kinds), `startTime` and `endTime`, within
+  one day. It answers with a `handle`. **15** with that handle gets the next 40
+  recordings, an empty list being the end, and **16** closes the search. An E1
+  Zoom refuses message 14 with 400; it has the HTTP API for this.
+- Each recording has `Id` (its path on the card), `streamType`, `sizeL` and
+  `sizeH`, `startTime` and `endTime`. One whose two times are the same is listed,
+  but nothing is sent of it.
+- **143** sends what was recorded between two times: `logicChnBitmap` 255,
+  `channelId`, `supportSub` (1 for the sub stream), `streamType`, `startTime`,
+  `endTime`, in the same two elements. The first answer has the size in bytes;
+  then come messages of the same number carrying the BcMedia container exactly as
+  live video does, several times faster than it was filmed; then an empty one
+  with **status 300**, which is the end. Anything else that ends it means that a
+  part is missing. Sound is `05wb`: AAC with ADTS headers, 1024 samples each at
+  16 kHz, without a time of its own. Counted from the first picture, it stays
+  with the pictures to within a tenth of a second.
+
 ### PTZ
 
 ```xml
@@ -747,6 +798,24 @@ costs two sessions in all: that one, and the video.
 <presetList><preset><id>1</id><command>toPos</command></preset></presetList>
 </PtzPreset>
 ```
+
+Message 19 also saves (`setPos`, with a `<name>`) and deletes (`delPos`), as an
+E1 does. Saving where there is a position already moves it to where the camera
+points now, whatever the name, and there is no known message for the name
+alone; over HTTP that is `SetPtzPreset` without `enable`. The list (190) lags a
+moment behind both.
+Message **190** lists what is saved, and only that, with the most there can be
+in `<maxPresetNum>`: 64 on an E1 Pro and an E1 Zoom; an E1 does not say. Over
+HTTP, `GetPtzPreset` lists the free places too, with `enable` 0, and
+`SetPtzPreset` writes one.
+
+The **home position**, which Reolink calls the guard point, is message **332**
+(`GetPtzGuard`): `<bvalid>` whether there is one (`bexistPos` over HTTP),
+`<benable>` whether the camera goes there by itself, `<timeout>` after how many
+seconds: 10 to 300 on an E1 Zoom, though Reolink's guide allows only 60. Message **331** (`SetPtzGuard`) sets it with the command
+`setGrd`, taking where the camera points now if `<needSetPos>` is 1, and goes
+there with `toGrd`; over HTTP these are `cmdStr` `setPos`, `bSaveCurrentPos` and
+`toPos`. Setting and going follow reolink_aio, as above.
 
 The commands are the CGI API's `PtzCtrl` operations — `Left`, `RightUp`,
 `ZoomInc`, `Stop` — and an E1, an E1 Pro and an E1 Zoom accept `Stop` in that

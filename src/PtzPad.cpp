@@ -27,6 +27,18 @@ PtzPad::PtzPad(QWidget *parent) : QFrame(parent)
     grid->addWidget(button(QStringLiteral("Down"), QStringLiteral("↓"), tr("Down")), 2, 1);
     grid->addWidget(button(QStringLiteral("RightDown"), QStringLiteral("↘"), tr("Down and right")), 2, 2);
 
+    // In the middle, and clicked, not held.
+    auto *positions = new QToolButton(this);
+    positions->setText(QStringLiteral("★"));
+    positions->setToolTip(tr("Saved positions"));
+    positions->setAccessibleName(positions->toolTip());
+    positions->setAutoRaise(true);
+    positions->setFixedSize(28, 28);
+    connect(positions, &QToolButton::clicked, this, [this, positions] {
+        emit positionsRequested(positions->mapToGlobal(QPoint(0, positions->height())));
+    });
+    grid->addWidget(positions, 1, 1);
+
     m_zoomIn = button(QStringLiteral("ZoomInc"), QStringLiteral("+"), tr("Zoom in"));
     m_zoomOut = button(QStringLiteral("ZoomDec"), QStringLiteral("−"), tr("Zoom out"));
     grid->addWidget(m_zoomIn, 0, 3);

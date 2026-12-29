@@ -7,6 +7,7 @@
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <QRegularExpression>
+#include <QWindow>
 #include <QtGlobal>
 
 #include <mpv/client.h>
@@ -43,7 +44,7 @@ MpvWidget::MpvWidget(QWidget *parent) : QOpenGLWidget(parent)
     // Queued: the signal is emitted from mpv's render thread, and everything
     // touching OpenGL has to happen on the GUI thread.
     connect(this, &MpvWidget::frameReady, this,
-            QOverload<>::of(&MpvWidget::update), Qt::QueuedConnection);
+            &MpvWidget::onFrameReady, Qt::QueuedConnection);
     // Same reasoning for events: mpv signals from its own thread, the queue is
     // drained on the GUI thread.
     connect(this, &MpvWidget::eventsPending, this, &MpvWidget::drainEvents,
@@ -121,9 +122,16 @@ void MpvWidget::drainEvents()
                 reason += QStringLiteral(": ") +
                           QString::fromUtf8(mpv_error_string(end->error));
             }
-            emit endOfFile(reason);
+            emit endOfFile(reason, end->playlist_entry_id != m_wantedEntry);
             break;
         }
+        case MPV_EVENT_START_FILE:
+            m_entry = static_cast<mpv_event_start_file *>(event->data)->playlist_entry_id;
+            break;
+        case MPV_EVENT_FILE_LOADED:
+            if (m_entry == m_wantedEntry)
+                emit fileLoaded();
+            break;
         case MPV_EVENT_PROPERTY_CHANGE: {
             auto *property = static_cast<mpv_event_property *>(event->data);
             if (qstrcmp(property->name, "playback-time") == 0 &&
@@ -134,6 +142,8 @@ void MpvWidget::drainEvents()
                 if (now > m_lastPlaybackTime)
                     ++m_decodedFrames;
                 m_lastPlaybackTime = now;
+                if (m_entry == m_wantedEntry)
+                    emit positionChanged(now);
             } else if (qstrcmp(property->name, "core-idle") == 0 &&
                        property->format == MPV_FORMAT_FLAG) {
                 m_coreIdle = *static_cast<int *>(property->data) != 0;
@@ -372,6 +382,35 @@ void MpvWidget::reportEnvironment()
     }
 }
 
+void MpvWidget::onFrameReady()
+{
+    const QWindow *shownIn = window()->windowHandle();
+    if (isVisible() && !window()->isMinimized() && shownIn && shownIn->isExposed()) {
+        update();
+        return;
+    }
+    // A widget that is not on screen is not painted, and mpv waits 0.2 s for
+    // each picture that nobody takes: at 15 a second the stream fell behind by
+    // two thirds of the time it was hidden, and its stills with it.
+    if (!m_render)
+        return;
+    // Qt drops the OpenGL context as a widget is first shown and makes the
+    // next one when it is painted. Hidden before that, it is made here.
+    if (!isValid()) {
+        grabFramebuffer();   // paints, and so takes the picture
+        return;
+    }
+    makeCurrent();
+    int yes = 1, no = 0;
+    mpv_render_param params[]{
+        {MPV_RENDER_PARAM_SKIP_RENDERING, &yes},
+        {MPV_RENDER_PARAM_BLOCK_FOR_TARGET_TIME, &no},
+        {MPV_RENDER_PARAM_INVALID, nullptr},
+    };
+    mpv_render_context_render(m_render, params);
+    doneCurrent();
+}
+
 void MpvWidget::paintGL()
 {
     if (!m_render)
@@ -411,6 +450,58 @@ void MpvWidget::destroyRender()
     doneCurrent();
 }
 
+void MpvWidget::setCommonOptions(const QString &hwdec)
+{
+    const auto set = [this](const char *name, const QString &value) {
+        setOption(QString::fromLatin1(name), value);
+    };
+
+    // ── surviving a damaged stream ──────────────────────────────────────────
+    // Cameras on marginal Wi-Fi, or squeezed into too low a bitrate, emit
+    // H.264 with broken slice headers and missing packets. Left alone the
+    // decoder gives up on those frames and the picture fills with green
+    // blocks or freezes.
+    //
+    // enable_er lets the decoder carry on through damaged frames, and ec
+    // conceals what is missing by borrowing from neighbours instead of
+    // showing raw garbage. Measured against a genuinely broken stream from
+    // this camera: 74 visible decode errors in 35 seconds without them,
+    // 2 with. That is the difference between unusable and watchable.
+    set("vd-lavc-o", QStringLiteral("enable_er=1,ec=favor_inter+deblock"));
+    // If hardware decoding keeps failing, fall back to software rather than
+    // showing nothing — slower is better than blank.
+    //
+    // Not 3, which was the first value here and far too eager. An RTSP stream
+    // is joined mid-picture: the first packets are predicted frames whose
+    // reference has already gone past, and a hardware decoder errors on every
+    // one of them. Three was reached before the first key frame arrived, so
+    // hardware decoding was abandoned on every single start and the whole
+    // stream ran in software — quietly, since the fallback is the decoder
+    // working as designed. Twenty is past the opening burst and still well
+    // short of what a genuinely broken driver produces.
+    set("hwdec-software-fallback", QStringLiteral("20"));
+    // Named explicitly rather than left to mpv. Measured on this hardware:
+    // mpv chose vulkan-copy while rendering through OpenGL, and the picture
+    // came out solid green. Keeping decode and rendering on one API fixes it.
+    set("hwdec", hwdec.isEmpty() ? QStringLiteral("vaapi,nvdec,no") : hwdec);
+
+    set("keep-open", QStringLiteral("no"));
+    set("idle", QStringLiteral("yes"));
+    set("osc", QStringLiteral("no"));
+    // mpv loads its bundled Lua scripts by default, including the one that
+    // hands unknown URLs to youtube-dl. A camera viewer has no use for any of
+    // them, and one fewer thing between the network and the decoder is worth
+    // having.
+    set("load-scripts", QStringLiteral("no"));
+    set("input-default-bindings", QStringLiteral("no"));
+    set("input-vo-keyboard", QStringLiteral("no"));
+
+    if (qEnvironmentVariableIsSet("LEOLINK_MPV_DEBUG")) {
+        set("terminal", QStringLiteral("yes"));
+        set("msg-level", QStringLiteral("all=v"));
+    }
+}
+
 void MpvWidget::play(const QString &url)
 {
     if (!m_render) {
@@ -418,12 +509,27 @@ void MpvWidget::play(const QString &url)
         m_pendingUrl = url;
         return;
     }
-    command({QStringLiteral("loadfile"), url});
+    const QByteArray address = url.toUtf8();
+    const char *args[] = {"loadfile", address.constData(), nullptr};
+    mpv_node result;
+    m_wantedEntry = 0;
+    if (const int error = mpv_command_ret(m_mpv, args, &result); error < 0) {
+        const QString reason = QStringLiteral("error: ") + QString::fromUtf8(mpv_error_string(error));
+        QMetaObject::invokeMethod(this, [this, reason] { emit endOfFile(reason); }, Qt::QueuedConnection);
+        return;
+    }
+    if (result.format == MPV_FORMAT_NODE_MAP) {
+        for (int i = 0; i < result.u.list->num; ++i)
+            if (qstrcmp(result.u.list->keys[i], "playlist_entry_id") == 0)
+                m_wantedEntry = result.u.list->values[i].u.int64;
+    }
+    mpv_free_node_contents(&result);
 }
 
 void MpvWidget::stop()
 {
     m_pendingUrl.clear();
+    m_wantedEntry = 0;
     command({QStringLiteral("stop")});
 }
 

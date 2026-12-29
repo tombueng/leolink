@@ -5,6 +5,94 @@ from __future__ import annotations
 # Source string -> Hindi. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    "List the cameras at the side": "कैमरों की सूची किनारे पर दिखाएँ",
+    "Shows the camera chosen in the list instead of the grid.": "ग्रिड के बजाय सूची में चुना गया कैमरा दिखाता है।",
+    "&List the cameras at the side": "कैमरों की &सूची किनारे पर दिखाएँ",
+    "not reachable": "पहुँच से बाहर",
+    "motion": "हलचल",
+    "sound": "आवाज़",
+    # ── recordings, clips, events, saved positions ──
+    "Cannot be reached": "संपर्क नहीं हो पा रहा",
+    "Cancelled.": "रद्द किया गया।",
+    "The camera sent nothing of this recording.": "कैमरे ने इस रिकॉर्डिंग का कुछ भी नहीं भेजा।",
+    "Saving a clip needs ffmpeg, which could not be started.":
+        "क्लिप सहेजने के लिए ffmpeg चाहिए, जो शुरू नहीं हो सका।",
+    "Nothing was recorded in that time.": "उस समय कुछ भी रिकॉर्ड नहीं हुआ।",
+    "The recordings in it differ in format (%1) and cannot be joined.":
+        "इसमें शामिल रिकॉर्डिंग के फ़ॉर्मैट अलग हैं (%1) और उन्हें जोड़ा नहीं जा सकता।",
+    "Camera not reachable": "कैमरे से संपर्क नहीं",
+    "Show in Recordings": "रिकॉर्डिंग में दिखाएँ",
+    "What was recorded at that moment, by leolink or on the camera's card":
+        "उस पल जो रिकॉर्ड हुआ, leolink से या कैमरे के कार्ड पर",
+    "This recording is no longer there.": "यह रिकॉर्डिंग अब मौजूद नहीं है।",
+    "The camera cannot be reached": "कैमरे से संपर्क नहीं हो पा रहा",
+    "Can be reached again": "फिर से संपर्क में",
+    "Can be reached again: %1": "फिर से संपर्क में: %1",
+    "Recor&dings…": "रिकॉर्डिंग (&D)…",
+    "Watch what leolink recorded, or what is on a camera's own SD card.":
+        "leolink ने जो रिकॉर्ड किया या कैमरे के अपने SD कार्ड पर जो है, उसे देखें।",
+    "Open": "खोलें",
+    "Saving": "सहेजा जा रहा है",
+    "Cancel": "रद्द करें",
+    "This computer": "यह कंप्यूटर",
+    "The camera's SD card": "कैमरे का SD कार्ड",
+    "Stored on": "कहाँ रखा है",
+    "Previous recording": "पिछली रिकॉर्डिंग",
+    "Back 10 seconds": "10 सेकंड पीछे",
+    "Forward 10 seconds": "10 सेकंड आगे",
+    "Next recording": "अगली रिकॉर्डिंग",
+    "Previous event": "पिछली घटना",
+    "Next event": "अगली घटना",
+    "Speed": "गति",
+    "Clip begins here": "क्लिप यहाँ से शुरू",
+    "Clip ends here": "क्लिप यहाँ समाप्त",
+    "Save clip…": "क्लिप सहेजें…",
+    "This computer has no recording of that moment, and the camera's card cannot be read: %1":
+        "इस कंप्यूटर पर उस पल की कोई रिकॉर्डिंग नहीं है, और कैमरे का कार्ड पढ़ा नहीं जा सकता: %1",
+    "There is no recording of that moment.": "उस पल की कोई रिकॉर्डिंग नहीं है।",
+    "Has recordings": "रिकॉर्डिंग मौजूद है",
+    "Looking for recordings…": "रिकॉर्डिंग खोजी जा रही हैं…",
+    "Nothing was recorded on this day.": "इस दिन कुछ भी रिकॉर्ड नहीं हुआ।",
+    "Nothing was recorded after that.": "उसके बाद कुछ भी रिकॉर्ड नहीं हुआ।",
+    "Loading…": "लोड हो रहा है…",
+    "This recording cannot be played: %1": "यह रिकॉर्डिंग नहीं चलाई जा सकती: %1",
+    "No later event on this day.": "इस दिन इसके बाद कोई घटना नहीं है।",
+    "No earlier event on this day.": "इस दिन इससे पहले कोई घटना नहीं है।",
+    "Pause": "रोकें",
+    "Saving…": "सहेजा जा रहा है…",
+    "Save clip": "क्लिप सहेजें",
+    "Videos (*.mkv *.mp4)": "वीडियो (*.mkv *.mp4)",
+    "Not saved: %1": "सहेजा नहीं गया: %1",
+    "While the window is hidden or minimised": "जब विंडो छिपी या छोटी की हुई हो",
+    "Whenever leolink is not in front": "जब भी leolink सामने न हो",
+    "At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.":
+        "हर कैमरे के लिए एक मिनट में अधिकतम एक, जब तक वह कुछ नया न पहचाने। क्लिक करने पर उस पल की रिकॉर्डिंग दिखती है।",
+    "Notify when a camera cannot be reached, and when it is back":
+        "कैमरे से संपर्क टूटने और लौटने पर सूचित करें",
+    "Notification": "सूचना",
+    "Its settings have changed meanwhile.": "इस बीच इसकी सेटिंग बदल गई।",
+    "The camera was turned before it could be done.": "ऐसा होने से पहले ही कैमरा घुमा दिया गया।",
+    "It has no room for another position.": "इसमें एक और स्थिति के लिए जगह नहीं है।",
+    "No saved positions": "कोई सहेजी हुई स्थिति नहीं",
+    "Save this position…": "यह स्थिति सहेजें…",
+    "Rename": "नाम बदलें",
+    "Go to the home position": "मूल स्थिति पर जाएँ",
+    "Make this the home position": "इसे मूल स्थिति बनाएँ",
+    "%1: this is the home position now.": "%1: अब यही मूल स्थिति है।",
+    "Go home by itself": "अपने आप मूल स्थिति पर लौटे",
+    "After %1 min": "%1 मिनट बाद",
+    "After %1 s": "%1 सेकंड बाद",
+    "%1: saved.": "%1: सहेजा गया।",
+    "%1: not done. %2": "%1: नहीं हुआ। %2",
+    "Name:": "नाम:",
+    "Save this position": "यह स्थिति सहेजें",
+    "%1: position “%2” saved.": "%1: स्थिति “%2” सहेजी गई।",
+    "Rename position": "स्थिति का नाम बदलें",
+    "Delete position": "स्थिति मिटाएँ",
+    "Delete the position “%1”?": "स्थिति “%1” मिटाएँ?",
+    "%1: position “%2” deleted.": "%1: स्थिति “%2” मिटाई गई।",
+    "Saved positions": "सहेजी हुई स्थितियाँ",
+    "Time of day": "दिन का समय",
     # ── closing to the tray (A9) ──
     "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
         "खिड़की बंद करने पर भी leolink सूचना क्षेत्र में चलता रहता है: कैमरे रिकॉर्ड करते रहते हैं और घटनाएँ आप तक पहुँचती रहती हैं।",
@@ -583,7 +671,6 @@ STRINGS: dict[str, str] = {
     "Camera:": "कैमरा:",
     "Show:": "दिखाएँ:",
     "All events": "सभी घटनाएँ",
-    "Motion": "गति",
     "With recording": "रिकॉर्डिंग सहित",
     "Refresh": "ताज़ा करें",
     "When": "कब",
@@ -680,6 +767,10 @@ STRINGS: dict[str, str] = {
         "पल भर के लिए गायब हो सकता है।",
     "&Record all cameras": "सभी कैमरे रिकॉर्ड करें (&R)",
     "Record this camera": "यह कैमरा रिकॉर्ड करें",
+    "Watch this camera's recordings": "इस कैमरे की रिकॉर्डिंग देखें",
+    "Recordings…": "रिकॉर्डिंग…",
+    "Nothing was recorded this month or last, on this computer or on the camera's card.": "इस महीने या पिछले महीने कुछ भी रिकॉर्ड नहीं हुआ, न इस कंप्यूटर पर, न कैमरे के कार्ड पर।",
+    "This computer has no recording of this camera, and the camera's card cannot be read: %1": "इस कंप्यूटर पर इस कैमरे की कोई रिकॉर्डिंग नहीं है, और कैमरे का कार्ड पढ़ा नहीं जा सकता: %1",
     "Stop recording": "रिकॉर्डिंग रोकें",
     "Recording all cameras": "सभी कैमरे रिकॉर्ड हो रहे हैं",
     "Recording stopped": "रिकॉर्डिंग रुक गई",
@@ -766,39 +857,15 @@ STRINGS: dict[str, str] = {
     "Fetching a picture from %1…": "%1 से चित्र लिया जा रहा है…",
     "No picture: %1 — the zones can still be set.":
         "कोई चित्र नहीं: %1 — क्षेत्र फिर भी तय किए जा सकते हैं।",
-    "Recordings on the &camera…": "कैमरे में रखी रिकॉर्डिंग (&C)…",
-    "Browse what is stored on the camera's own SD card.":
-        "देखें कि कैमरे के अपने SD कार्ड पर क्या रखा है।",
-    "Which camera": "कौन-सा कैमरा",
-    "Show recordings from": "इनकी रिकॉर्डिंग दिखाएँ",
-    "%1 — recordings on the camera": "%1 — कैमरे में रखी रिकॉर्डिंग",
-    "Search": "खोजें",
     "From": "से",
-    "to": "तक",
     "Start": "आरंभ",
     "Length": "अवधि",
     "Size": "आकार",
-    "File": "फ़ाइल",
     "Play": "चलाएँ",
     "Download…": "डाउनलोड करें…",
-    "Pick a period and press Search. Recordings only exist if the camera has "
-    "an SD card fitted.":
-        "एक अवधि चुनें और «खोजें» दबाएँ। रिकॉर्डिंग तभी होती हैं जब कैमरे में "
-        "SD कार्ड लगा हो।",
-    "Asking %1…": "%1 से पूछा जा रहा है…",
-    "Nothing found in that period. Either nothing was recorded, or the camera "
-    "has no SD card.":
-        "उस अवधि में कुछ नहीं मिला। या तो कुछ रिकॉर्ड ही नहीं हुआ, या कैमरे "
-        "में SD कार्ड नहीं है।",
-    "No session with the camera — search first.":
-        "कैमरे के साथ कोई सत्र नहीं — पहले खोजें।",
-    "No player": "कोई प्लेयर नहीं",
-    "mpv was not found. The recording is at:\n\n%1":
-        "mpv नहीं मिला। रिकॉर्डिंग यहाँ है:\n\n%1",
     "Save recording": "रिकॉर्डिंग सहेजें",
     "Cannot write to %1.": "%1 में नहीं लिखा जा सकता।",
     "Saved to %1": "%1 में सहेजा गया",
-    "Download failed: %1": "डाउनलोड विफल: %1",
     "Maintenance": "रखरखाव",
     "Restart": "पुनःआरंभ",
     "Restart the camera": "कैमरा दोबारा चालू करें",
@@ -1574,8 +1641,6 @@ STRINGS: dict[str, str] = {
         "समय-सारणी जैसी थी वैसी छोड़ी गई",
     "MQTT broker is not keeping up; an older message for %1 was dropped.":
         "MQTT ब्रोकर साथ नहीं दे पा रहा; %1 का एक पुराना संदेश छोड़ दिया गया।",
-    "Cannot save to %1: %2":
-        "%1 में सहेजा नहीं जा सका: %2",
     "Report an event again when detection restarts":
         "पहचान फिर शुरू होने पर घटना दोबारा बताएँ",
     "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
@@ -1586,6 +1651,27 @@ STRINGS: dict[str, str] = {
         "कीरिंग ने इसे नहीं लौटाया",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "“%1” को अपना पासवर्ड सेटिंग फ़ाइल में रखना है, पर कीरिंग ने उसे नहीं लौटाया: %2\n\nपासवर्ड फिर से लिखें।",
+    # ── what the camera recognised ──
+    "Person":
+        "व्यक्ति",
+    "Vehicle":
+        "वाहन",
+    "Animal":
+        "जानवर",
+    "Face":
+        "चेहरा",
+    "Package":
+        "पैकेज",
+    "Visitor":
+        "आगंतुक",
+    "Detected: %1":
+        "पहचाना गया: %1",
+    "%o what was recognised":
+        "%o क्या पहचाना गया",
+    "Act again when the camera recognises something more":
+        "कैमरा कुछ और पहचाने तो फिर से चलाएँ",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "कैमरा अक्सर पहले गति बताता है और एक क्षण बाद व्यक्ति, वाहन या जानवर। इसे चालू करने पर, हर बार कुछ और पहचाने जाने पर ऊपर की क्रियाएँ %o भरकर फिर से चलती हैं।",
 }
 
 

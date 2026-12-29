@@ -14,7 +14,8 @@ camera and no vendor software is involved. See
 ## What it does
 
 - **Several cameras at once** in a grid you arrange yourself. A camera can cover
-  more than one cell (2×1, 1×2, 2×2 …), or be placed automatically.
+  more than one cell (2×1, 1×2, 2×2 …), or be placed automatically. Or one
+  camera at a time, chosen from a list at the side.
 - **Volume and mute per camera**, because eight rooms at once is not a feature.
 - **Motion alerts** either from the camera, over ONVIF or Baichuan, or worked
   out here from the picture — for cameras that report nothing. The local
@@ -28,7 +29,8 @@ camera and no vendor software is involved. See
 - **Zooms into the picture**: drag a rectangle over it, or use the wheel. A
   zoomed tile switches to the camera's main stream for the detail.
 - **Turns the camera**: buttons over the picture pan and tilt it for as long
-  as they are held, and zoom it where it has a zoom lens. Offered only on a
+  as they are held, and zoom it where it has a zoom lens. Saves positions and
+  returns to them, and sets the camera's home position. Offered only on a
   camera that says it has a motor.
 - **Speaks through the camera's speaker**: your microphone, or any sound
   file, over the camera's ONVIF audio backchannel. Offered only on a camera
@@ -42,7 +44,9 @@ camera and no vendor software is involved. See
 - **Reacts to events**: run a command, call an HTTP endpoint, publish MQTT.
   Configure it once globally or per camera.
 - **Event log** with the still and recording captured at the time, filterable
-  per camera.
+  per camera, and from each event to its place in the recordings.
+- **Notifications** of events, a click away from their recording, and of cameras
+  that cannot be reached.
 - **Finds cameras** on the network by ONVIF discovery.
 - **NVRs**: testing the connection to a recorder notices what it is and offers
   its cameras by name, so eight of them are added in one go. Each one is then
@@ -50,7 +54,9 @@ camera and no vendor software is involved. See
   recording — the recorder is only how it is reached.
 - **Fits the desktop**: follows the system light/dark palette, tray icon,
   hideable menu bar and window decoration for wall displays.
-- **Recordings on the camera's SD card**: search by period, play, download.
+- **Watching recordings**, leolink's own and those on a camera's SD card: a
+  calendar, a timeline of the day, skipping, speed from ¼ to 16×, saving a part;
+  download from the card.
 - **Any RTSP source**, not only Reolink — the custom-URL transport takes
   anything libmpv can open.
 - **Four ways to get the picture**: RTSP, HTTP-FLV, the camera's own Baichuan
@@ -194,7 +200,9 @@ machine's loopback interface. The tests cover:
   before it is sent, and whether there is a motor read from what each model
   says at login. Over the HTTP API, the same as `PtzCtrl`, and which cameras
   `GetAbility` says can turn and zoom. The buttons themselves: a press sends
-  the direction, the release sends Stop, and zoom only where there is a lens
+  the direction, the release sends Stop, and zoom only where there is a lens.
+  Saved positions and the home position: saved, renamed, gone to and deleted
+  through the menu, over Baichuan and the HTTP API, and a refusal said
 - **adding a camera:** the camera list driven as a person would. That covers
   add, remove, test connection and save, and the saved file read back on the
   next start, including files written by older versions.
@@ -265,11 +273,13 @@ line, and is pruned to 90 days on start.
 |---|---|
 | `Ctrl+K` | cameras — the list, the grid, and the way into each one |
 | `Ctrl+,` | settings |
+| `Ctrl+G` | the grid, or one camera and a list of the others |
 | `Ctrl+M` | menu bar on/off |
 | `Ctrl+Shift+D` | window decoration on/off |
 | `Ctrl+S` | snapshot every camera |
 | `Ctrl+R` | start/stop recording every camera |
 | `Ctrl+L` | event log |
+| `Ctrl+P` | recordings |
 | `Ctrl+D` | diagnostics |
 | `F1` | the handbook, the copy that came with this version |
 | `F11` | full screen — the whole grid, every bar hidden |
@@ -338,10 +348,13 @@ otherwise.
 | About page: model, hardware, firmware, serial | ✓ | | | | ✓ |
 | Still for drawing the detection area | ✓ | | | | — |
 | Motion alerts from the camera | | | | ✓ | when there is no ONVIF |
+| What the camera recognised: person, vehicle, animal … | | | | ✓ | when there is no ONVIF |
 | Motion and sound detected here | | ✓ | ✓ | | motion ² |
 | Recording to disk, pre-roll, round the clock | | ✓ | ✓ | | ✓ ² |
 | Turning and zooming the camera | ✓ | | | | when there is no web server |
-| Recordings on the SD card: search, play, download | ✓ | | | | — |
+| Saved positions and the home position | ✓ | | | | when there is no web server ⁵ |
+| Whether a card is fitted, for the clock button on the tile | ✓ | | | | when there is no web server |
+| Recordings on the SD card: search, play, download | ✓ | | | | when there is no web server |
 | Wi-Fi strength on the tile | ✓ | | | | — |
 | Firmware update, downloaded by the camera | ✓ | | | | — |
 | Firmware update from a .pak file ³ | | | | | ✓ |
@@ -396,6 +409,14 @@ build.
 and it has never met a P2P-capable camera. leolink cannot yet reach a camera by
 its UID; the UID field is kept for when it can.
 
+⁵ Everything but changing a position's name alone, which needs the web server.
+Without one, save the position again under the new name.
+
+Watching recordings that leolink made itself needs no protocol at all: they are
+files on this computer. So the clock button is on the tile of any camera that
+leolink records or has recorded, whatever its make, and otherwise only where the
+camera has a card.
+
 Inside, each protocol is spoken in one place, and the features above it do
 not know which one they are using. The HTTP API's commands — settings, PTZ,
 the SD card, the camera's own firmware check — go through a *link*:
@@ -415,12 +436,12 @@ protocols, and leolink asks each camera what it supports rather than assuming.
 
 Also run against these, with every protocol each one offers:
 
-| Camera | Firmware | Offers | Video (automatic) | Settings over |
-|---|---|---|---|---|
-| Video Doorbell WiFi | v3.0.0.6460, then 7106 | HTTP, HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV | HTTP API |
-| E1 Zoom | v3.1.0.4417 | HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV over HTTPS | HTTP API |
-| E1 Pro | v3.1.0.3149 | RTSP, ONVIF, Baichuan | RTSP | Baichuan |
-| E1, web server and RTSP off | v3.1.0.1643 | Baichuan | Baichuan | Baichuan |
+| Camera | Firmware | Offers | Video (automatic) | Settings over | Recordings on the card |
+|---|---|---|---|---|---|
+| Video Doorbell WiFi | v3.0.0.6460, then 7106 | HTTP, HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV | HTTP API | HTTP API, fetched whole |
+| E1 Zoom | v3.1.0.4417 | HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV over HTTPS | HTTP API | HTTP API, played as it comes |
+| E1 Pro | v3.1.0.3149 | RTSP, ONVIF, Baichuan | RTSP | Baichuan | Baichuan, fetched whole |
+| E1, web server and RTSP off | v3.1.0.1643 | Baichuan | Baichuan | Baichuan | Baichuan, fetched whole |
 
 The E1 Zoom answers both ways, so the Baichuan settings were checked against
 its HTTP API field by field. Writes over Baichuan were then tested on the E1
@@ -449,11 +470,11 @@ one: traffic footage changed 6.3% of watched pixels on average, a static camera
 0.00% with a peak of 0.03%. The default threshold of 15‰ sits between the two
 with room to spare.
 
-Not yet verified, because the test camera cannot: **playback from the SD card**
-(none fitted, so every search answers -17) and **mobile data** (no camera with
-a modem). Both are implemented from the documented protocol and report what
-the camera actually said rather than guessing, so a first run on real hardware
-should show plainly where reality differs. **P2P** is not implemented: only
+**Recordings on the SD card** were found, played and fetched on an E1 Zoom and a
+Video Doorbell, and over Baichuan on an E1 and an E1 Pro. Not yet verified, because no camera here can: **mobile data** (none
+has a modem). It is implemented from the documented protocol and reports what the
+camera actually said rather than guessing, so a first run on real hardware should
+show plainly where reality differs. **P2P** is not implemented: only
 the first lookup step exists, as a command-line probe, and it has never met a
 P2P-capable camera, so leolink cannot reach a camera by its UID.
 

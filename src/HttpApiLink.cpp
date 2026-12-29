@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QEventLoop>
+#include <QFileDevice>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
@@ -134,6 +135,35 @@ QNetworkReply *HttpApiLink::get(const QUrl &url)
     return m_net->get(request);
 }
 
+QString HttpApiLink::errorText(const QNetworkReply *reply)
+{
+    const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (status < 400)
+        return reply->errorString();
+    return QStringLiteral("HTTP %1 %2")
+        .arg(status)
+        .arg(reply->attribute(QNetworkRequest::HttpReasonPhraseAttribute).toString())
+        .trimmed();
+}
+
+void HttpApiLink::save(QNetworkReply *reply, QFileDevice *file, QObject *context,
+                       const std::function<void(const QString &error)> &done)
+{
+    QObject::connect(reply, &QNetworkReply::readyRead, context, [reply, file] {
+        if (file->write(reply->readAll()) < 0)
+            reply->abort();
+    });
+    QObject::connect(reply, &QNetworkReply::finished, context, [reply, file, done] {
+        reply->deleteLater();
+        if (reply->isReadable())
+            file->write(reply->readAll());
+        if (!file->flush() || file->error() != QFileDevice::NoError)
+            done(file->errorString());
+        else
+            done(reply->error() == QNetworkReply::NoError ? QString() : errorText(reply));
+    });
+}
+
 void HttpApiLink::send(const QString &command, const QJsonObject &param, int action,
                        QObject *context, Done done)
 {
@@ -169,7 +199,7 @@ void HttpApiLink::send(const QString &command, const QJsonObject &param, int act
             // request while it is busy.
             r.kind = r.status == 502 || r.status == 503 ? LinkReply::Kind::Busy
                                                          : LinkReply::Kind::Unreachable;
-            r.detail = reply->errorString();
+            r.detail = errorText(reply);
             done(r);
             return;
         }

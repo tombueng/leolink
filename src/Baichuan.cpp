@@ -108,7 +108,8 @@ constexpr char kMagicAdpcm[] = "01wb";
 /// and only of it: an E1 Pro puts 152 bytes in front of a key frame and either
 /// 120 or 144 in front of a predicted one — varying between frames of the same
 /// stream, because the header carries a metadata section whose length changes.
-/// So these are the fallback, not the rule; see the search in feed().
+/// So these are the fallback, not the rule: the header states its length, and
+/// see the search in feed() for where it does not.
 constexpr int kIFrameHeaderLen = 32;
 constexpr int kPFrameHeaderLen = 24;
 
@@ -142,6 +143,7 @@ constexpr int kVideoSizeOffset = 8;     ///< payload length, u32
 /// high half on an E1 Pro — 118 on a camera up for 141 hours — but what that
 /// word means is firmware's business, so only this one is read and the wrap is
 /// undone by watching it.
+constexpr int kVideoExtraOffset = 12;   ///< how much header follows the first 24 bytes, u32
 constexpr int kVideoTimeOffset = 16;
 /// A step larger than this is not a gap between two pictures. It is a clock
 /// that jumped, or a field that means something else on this firmware.
@@ -331,7 +333,20 @@ void BcMediaParser::feed(const QByteArray &data)
                 m_buffer.mid(kVideoCodecOffset, 4) == QByteArrayLiteral("H265");
             const QByteArray startCode("\x00\x00\x00\x01", 4);
 
-            for (int at = head.indexOf(startCode, kVideoSizeOffset + 4); at >= 0;
+            // The header says how long it is, and where a start code is right
+            // there, that settles it. Searched for alone, one was found inside
+            // the header in one picture of a few hundred: that picture then
+            // had a piece of header in front and its end missing.
+            const quint32 extra = readU32(m_buffer, kVideoExtraOffset);
+            const bool plausible = extra <= quint32(kMaxVideoHeaderLen - kPFrameHeaderLen - 4);
+            const int stated = plausible ? kPFrameHeaderLen + int(extra) : 0;
+            if (plausible && short_of(stated + 4))
+                return;
+            const bool settled = plausible && head.mid(stated, 4) == startCode;
+            if (settled)
+                headerLen = stated;
+
+            for (int at = settled ? -1 : head.indexOf(startCode, kVideoSizeOffset + 4); at >= 0;
                  at = head.indexOf(startCode, at + 1)) {
                 if (at + 4 >= head.size())
                     break;
@@ -426,7 +441,7 @@ void BcMediaParser::feed(const QByteArray &data)
             }
 
             headerLen = measured >= 0 ? measured : assumed;
-            if (measured >= 0 && measured != assumed) {
+            if (!settled && measured >= 0 && measured != assumed) {
                 // Judged with everything in hand, or not at all: an answer
                 // weighed against half a buffer is worse than no answer.
                 const int enough =
@@ -523,10 +538,13 @@ void BcMediaParser::feed(const QByteArray &data)
             const int payload = int(readU16(m_buffer, 4));
             if (short_of(kAudioHeaderLen + payload))
                 return;
-            // Carried but unused: sound comes from RTSP, and decoding the
-            // camera's ADPCM here would add work for no gain until Baichuan is
-            // the only transport left.
+            // Live, it is unused: sound comes from RTSP. A recording's is kept.
+            const QByteArray sound = magic == kMagicAac && onAudio
+                                         ? m_buffer.mid(kAudioHeaderLen, payload)
+                                         : QByteArray();
             dropFront(kAudioHeaderLen + payload);
+            if (!sound.isEmpty())
+                onAudio(sound);
             continue;
         }
 
@@ -922,6 +940,45 @@ bool BaichuanClient::requestVideo(int channel, bool mainStream)
     return m_socket->state() == QAbstractSocket::ConnectedState;
 }
 
+QString baichuan::timeXml(const QString &name, const QDateTime &when)
+{
+    const QDate d = when.date();
+    const QTime t = when.time();
+    return QStringLiteral("<%1>\n<year>%2</year>\n<month>%3</month>\n<day>%4</day>\n"
+                          "<hour>%5</hour>\n<minute>%6</minute>\n<second>%7</second>\n</%1>\n")
+        .arg(name).arg(d.year()).arg(d.month()).arg(d.day())
+        .arg(t.hour()).arg(t.minute()).arg(t.second());
+}
+
+bool BaichuanClient::requestRecording(int channel, bool mainStream, const QDateTime &from,
+                                      const QDateTime &to, qint64 *size)
+{
+    // By time rather than by name, following reolink_aio (MIT, see LICENSE):
+    // the camera answers with the size, then sends the same container as live
+    // video, and a last empty message with status 300.
+    int status = -1;
+    const QString reply = request(
+        kRecording,
+        QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n"
+                       "<FileInfoList version=\"1.1\">\n<FileInfo>\n"
+                       "<logicChnBitmap>255</logicChnBitmap>\n<channelId>%1</channelId>\n"
+                       "<supportSub>%2</supportSub>\n<streamType>%3</streamType>\n")
+                .arg(channel).arg(mainStream ? 0 : 1)
+                .arg(mainStream ? QStringLiteral("mainStream") : QStringLiteral("subStream")) +
+            baichuan::timeXml(QStringLiteral("startTime"), from) +
+            baichuan::timeXml(QStringLiteral("endTime"), to) +
+            QStringLiteral("</FileInfo>\n</FileInfoList>\n</body>\n"),
+        {}, &status);
+    if (status != 200)
+        return false;
+    if (size)
+        *size = (xml::text(reply, QStringLiteral("sizeH")).toLongLong() << 32) +
+                xml::text(reply, QStringLiteral("sizeL")).toLongLong();
+    m_mediaType = kRecording;
+    m_mediaEnded = false;
+    return true;
+}
+
 bool BaichuanClient::readMediaChunk(QByteArray &media, int timeoutMs)
 {
     BcHeader header;
@@ -938,8 +995,14 @@ bool BaichuanClient::readMediaChunk(QByteArray &media, int timeoutMs)
     if (onMessage)
         onMessage(header);
 
-    if (header.msgType != kVideo)
+    if (header.msgType != m_mediaType)
         return true;   // status replies and keep-alives share the connection
+    if (m_mediaType == kRecording && header.status() != 200) {
+        m_mediaEnded = header.status() == 300;
+        if (!m_mediaEnded)
+            m_error = QStringLiteral("the recording ended with status %1").arg(header.status());
+        return m_mediaEnded;
+    }
 
     // The first `payloadOffset` bytes are an XML preamble, not media. The
     // camera puts one in front of the very first video message, and under AES

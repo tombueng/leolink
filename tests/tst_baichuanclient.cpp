@@ -363,6 +363,31 @@ private slots:
                                 }())));
     }
 
+    /// The header says how long it is: 24 bytes and so many more. Something in
+    /// it that looks like the start of a picture then misleads nobody, and
+    /// nothing is held back from the first one on. Seen in one picture of a
+    /// few hundred from an E1 Pro: garbage in front, the end missing.
+    void theHeaderSaysHowLongItIs()
+    {
+        leolink::BcMediaParser parser;
+        QList<QByteArray> pictures;
+        parser.onVideo = [&](const QByteArray &nal, bool, qint64) { pictures << nal; };
+        quint32 t = 0;
+        for (int i = 0; i < 12; ++i) {
+            const int header = i == 0 ? 152 : i % 2 ? 120 : 144;
+            QByteArray block = frameBlock(i == 0, 2000, 2000, t += 40000, header);
+            block[12] = char(header - 24);
+            block.replace(header - 9, 5, i == 0 ? QByteArray("\x00\x00\x00\x01\x67", 5)
+                                                : QByteArray("\x00\x00\x00\x01\x41", 5));
+            const QByteArray whole = block.mid(header, 2000);
+            // In two parts, the first ending inside the header.
+            parser.feed(block.left(header - 2));
+            parser.feed(block.mid(header - 2));
+            QCOMPARE(pictures.size(), i + 1);
+            QCOMPARE(pictures.last(), whole);
+        }
+    }
+
     /// Trust in the measured header is not for ever. A frame whose header
     /// holds something that looks like the start of the picture is cut in
     /// the wrong place; what follows it is then no block, and from there each

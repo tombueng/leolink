@@ -14,6 +14,8 @@ namespace leolink {
 /// switched on and off from its own app, and an answer saved last month would
 /// be a guess today.
 struct Capabilities {
+    bool operator==(const Capabilities &) const = default;
+
     /// False until the camera has been asked. Everything below is then
     /// assumed present, which is how leolink behaved before it asked anything.
     bool known{false};
@@ -189,6 +191,9 @@ public:
     /// gives the familiar 1x1, 2x1, 2x2, 3x3 progression.
     int gridColumns{0};
     int gridRows{0};
+    /// The cameras as a list at the side and the one chosen there beside it,
+    /// in place of the grid.
+    bool cameraList{false};
 
     /// Default reactions to an event. A camera either follows these or
     /// replaces them entirely (CameraConfig::useGlobalActions).
@@ -262,6 +267,12 @@ public:
     bool flashOnMotion{true};
     int flashMilliseconds{1500};
     bool soundOnMotion{false};
+    /// When an event also is a notification: "never", "hidden" for while the
+    /// window is hidden or minimised, or "behind" for whenever nobody has
+    /// leolink in front of them.
+    QString notifyEvents{QStringLiteral("hidden")};
+    /// A camera that cannot be reached, and its coming back.
+    bool notifyUnreachable{true};
     /// Sound file to play. Empty falls back to a freedesktop theme sound.
     QString soundFile;
     QString effectiveSoundFile() const;

@@ -5,6 +5,90 @@ from __future__ import annotations
 # Source string -> Japanese. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    "List the cameras at the side": "カメラを横に一覧表示",
+    "Shows the camera chosen in the list instead of the grid.": "グリッドの代わりに、一覧で選んだカメラを表示します。",
+    "&List the cameras at the side": "カメラを横に一覧表示(&L)",
+    "not reachable": "接続できません",
+    "motion": "動き",
+    "sound": "音",
+    # ── recordings, clips, events, saved positions ──
+    "Cannot be reached": "接続できません",
+    "Cancelled.": "キャンセルしました。",
+    "The camera sent nothing of this recording.": "カメラからこの録画のデータが何も送られてきませんでした。",
+    "Saving a clip needs ffmpeg, which could not be started.": "クリップの保存には ffmpeg が必要ですが、起動できませんでした。",
+    "Nothing was recorded in that time.": "その時間には何も録画されていません。",
+    "The recordings in it differ in format (%1) and cannot be joined.": "含まれる録画の形式が異なるため (%1)、つなげられません。",
+    "Camera not reachable": "カメラに接続できません",
+    "Show in Recordings": "録画で表示",
+    "What was recorded at that moment, by leolink or on the camera's card": "そのときに leolink またはカメラのカードに録画された映像",
+    "This recording is no longer there.": "この録画はもうありません。",
+    "The camera cannot be reached": "カメラに接続できません",
+    "Can be reached again": "再び接続できます",
+    "Can be reached again: %1": "再び接続できます: %1",
+    "Recor&dings…": "録画(&D)…",
+    "Watch what leolink recorded, or what is on a camera's own SD card.":
+        "leolink が録画した映像や、カメラの SD カードにある映像を見ます。",
+    "Open": "開く",
+    "Saving": "保存中",
+    "Cancel": "キャンセル",
+    "This computer": "このコンピューター",
+    "The camera's SD card": "カメラの SD カード",
+    "Stored on": "保存場所",
+    "Previous recording": "前の録画",
+    "Back 10 seconds": "10 秒戻る",
+    "Forward 10 seconds": "10 秒進む",
+    "Next recording": "次の録画",
+    "Previous event": "前のイベント",
+    "Next event": "次のイベント",
+    "Speed": "速度",
+    "Clip begins here": "クリップの始まりをここにする",
+    "Clip ends here": "クリップの終わりをここにする",
+    "Save clip…": "クリップを保存…",
+    "This computer has no recording of that moment, and the camera's card cannot be read: %1":
+        "このコンピューターにはそのときの録画がなく、カメラのカードも読み取れません: %1",
+    "There is no recording of that moment.": "そのときの録画はありません。",
+    "Has recordings": "録画あり",
+    "Looking for recordings…": "録画を探しています…",
+    "Nothing was recorded on this day.": "この日は何も録画されていません。",
+    "Nothing was recorded after that.": "それより後には何も録画されていません。",
+    "Loading…": "読み込み中…",
+    "This recording cannot be played: %1": "この録画は再生できません: %1",
+    "No later event on this day.": "この日にはこれより後のイベントはありません。",
+    "No earlier event on this day.": "この日にはこれより前のイベントはありません。",
+    "Pause": "一時停止",
+    "Saving…": "保存中…",
+    "Save clip": "クリップを保存",
+    "Videos (*.mkv *.mp4)": "動画 (*.mkv *.mp4)",
+    "Not saved: %1": "保存できませんでした: %1",
+    "While the window is hidden or minimised": "ウィンドウが隠れているか最小化されている間",
+    "Whenever leolink is not in front": "leolink が前面にないときは常に",
+    "At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.":
+        "新しいものを認識した場合を除き、カメラごとに 1 分に 1 回までです。クリックするとそのときの録画が表示されます。",
+    "Notify when a camera cannot be reached, and when it is back": "カメラに接続できなくなったときと、復旧したときに通知する",
+    "Notification": "通知",
+    "Its settings have changed meanwhile.": "その間に設定が変更されました。",
+    "The camera was turned before it could be done.": "実行する前にカメラの向きが変えられました。",
+    "It has no room for another position.": "これ以上の位置を保存できません。",
+    "No saved positions": "保存された位置はありません",
+    "Save this position…": "この位置を保存…",
+    "Rename": "名前を変更",
+    "Go to the home position": "ホーム位置へ移動",
+    "Make this the home position": "この位置をホーム位置にする",
+    "%1: this is the home position now.": "%1: ここがホーム位置になりました。",
+    "Go home by itself": "自動でホーム位置に戻る",
+    "After %1 min": "%1 分後",
+    "After %1 s": "%1 秒後",
+    "%1: saved.": "%1: 保存しました。",
+    "%1: not done. %2": "%1: 実行できませんでした。%2",
+    "Name:": "名前:",
+    "Save this position": "この位置を保存",
+    "%1: position “%2” saved.": "%1: 位置「%2」を保存しました。",
+    "Rename position": "位置の名前を変更",
+    "Delete position": "位置を削除",
+    "Delete the position “%1”?": "位置「%1」を削除しますか?",
+    "%1: position “%2” deleted.": "%1: 位置「%2」を削除しました。",
+    "Saved positions": "保存された位置",
+    "Time of day": "時刻",
     # ── closing to the tray (A9) ──
     "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
         "ウィンドウを閉じても leolink は通知領域で動き続けます。カメラの録画は続き、イベントも引き続き届きます。",
@@ -511,7 +595,6 @@ STRINGS: dict[str, str] = {
     "Camera:": "カメラ:",
     "Show:": "表示:",
     "All events": "すべてのイベント",
-    "Motion": "動体",
     "With recording": "録画あり",
     "Refresh": "更新",
     "When": "日時",
@@ -596,6 +679,10 @@ STRINGS: dict[str, str] = {
         "保存しました。エンコーダーを変えるとストリームが再起動するので、映像が一瞬途切れることがあります。",
     "&Record all cameras": "すべてのカメラを録画(&R)",
     "Record this camera": "このカメラを録画",
+    "Watch this camera's recordings": "このカメラの録画を見る",
+    "Recordings…": "録画…",
+    "Nothing was recorded this month or last, on this computer or on the camera's card.": "今月も先月も、このコンピューターにもカメラのカードにも録画はありません。",
+    "This computer has no recording of this camera, and the camera's card cannot be read: %1": "このコンピューターにこのカメラの録画はなく、カメラのカードも読み取れません: %1",
     "Stop recording": "録画を停止",
     "Recording all cameras": "すべてのカメラを録画中",
     "Recording stopped": "録画を停止しました",
@@ -673,37 +760,15 @@ STRINGS: dict[str, str] = {
     "Fetching a picture from %1…": "%1 から映像を取得しています…",
     "No picture: %1 — the zones can still be set.":
         "映像なし: %1 — ゾーンはそれでも設定できます。",
-    "Recordings on the &camera…": "カメラ内の録画(&C)…",
-    "Browse what is stored on the camera's own SD card.":
-        "カメラ自身の SD カードに入っているものを一覧します。",
-    "Which camera": "どのカメラ",
-    "Show recordings from": "録画を表示するカメラ",
-    "%1 — recordings on the camera": "%1 — カメラ内の録画",
-    "Search": "検索",
     "From": "開始",
-    "to": "終了",
     "Start": "開始時刻",
     "Length": "長さ",
     "Size": "サイズ",
-    "File": "ファイル",
     "Play": "再生",
     "Download…": "ダウンロード…",
-    "Pick a period and press Search. Recordings only exist if the camera has "
-    "an SD card fitted.":
-        "期間を選んで「検索」を押してください。録画があるのは、カメラに SD カードが入っている場合だけです。",
-    "Asking %1…": "%1 に問い合わせています…",
-    "Nothing found in that period. Either nothing was recorded, or the camera "
-    "has no SD card.":
-        "その期間には何も見つかりませんでした。何も録画されなかったか、カメラに SD カードが無いかのどちらかです。",
-    "No session with the camera — search first.":
-        "カメラとのセッションがありません — 先に検索してください。",
-    "No player": "プレーヤーがありません",
-    "mpv was not found. The recording is at:\n\n%1":
-        "mpv が見つかりませんでした。録画はこちらにあります:\n\n%1",
     "Save recording": "録画を保存",
     "Cannot write to %1.": "%1 に書き込めません。",
     "Saved to %1": "%1 に保存しました",
-    "Download failed: %1": "ダウンロードに失敗しました: %1",
     "Maintenance": "メンテナンス",
     "Restart": "再起動",
     "Restart the camera": "カメラを再起動",
@@ -1406,8 +1471,6 @@ STRINGS: dict[str, str] = {
         "スケジュールはそのままにしました",
     "MQTT broker is not keeping up; an older message for %1 was dropped.":
         "MQTT ブローカーが追いついていません。%1 の古いメッセージを破棄しました。",
-    "Cannot save to %1: %2":
-        "%1 に保存できません: %2",
     "Report an event again when detection restarts":
         "検知が再起動したらイベントを改めて通知する",
     "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
@@ -1418,6 +1481,27 @@ STRINGS: dict[str, str] = {
         "キーリングが渡してくれませんでした",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "「%1」はパスワードを設定ファイルに置くことになっていますが、キーリングが渡してくれませんでした: %2\n\nパスワードをもう一度入力してください。",
+    # ── what the camera recognised ──
+    "Person":
+        "人物",
+    "Vehicle":
+        "車両",
+    "Animal":
+        "動物",
+    "Face":
+        "顔",
+    "Package":
+        "荷物",
+    "Visitor":
+        "来客",
+    "Detected: %1":
+        "検出: %1",
+    "%o what was recognised":
+        "%o 認識されたもの",
+    "Act again when the camera recognises something more":
+        "カメラがさらに何かを認識したら再度実行する",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "カメラは多くの場合、まず動きを報告し、少し後に人物・車両・動物を報告します。オンにすると、さらに何かが認識されるたびに、上のアクションが %o を埋めて再度実行されます。",
 }
 
 

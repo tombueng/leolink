@@ -123,6 +123,7 @@ private slots:
         hall.actions.callWebhook = true;
         hall.actions.webhookUrl = QStringLiteral("http://example.com/hook?cam=%n");
         hall.actions.publishMqtt = true;
+        hall.actions.againWhenRecognised = true;
         hall.actions.mqttHost = QStringLiteral("broker.example.com");
         hall.actions.mqttTopic = QStringLiteral("home/%n/motion");
         config.cameras.append(hall);
@@ -132,6 +133,8 @@ private slots:
         porch.passwordCommand = QStringLiteral("pass show cameras/porch");
         config.cameras.append(porch);
         config.gridColumns = 3;
+        QVERIFY(!config.cameraList);   // off unless asked for
+        config.cameraList = true;
         config.language = QStringLiteral("de");
         config.hwdec = QStringLiteral("off");
         config.frameless = true;
@@ -161,6 +164,7 @@ private slots:
         QCOMPARE(h.continuousRetentionHours, 168);
         QVERIFY(!h.useGlobalActions);
         QVERIFY(h.actions.callWebhook);
+        QVERIFY(h.actions.againWhenRecognised);
         QCOMPARE(h.actions.webhookUrl, hall.actions.webhookUrl);
         QCOMPARE(h.actions.mqttTopic, hall.actions.mqttTopic);
         const CameraConfig &p = back.cameras.at(1);
@@ -168,6 +172,7 @@ private slots:
         QCOMPARE(p.passwordSource, QStringLiteral("command"));
         QCOMPARE(p.passwordCommand, porch.passwordCommand);
         QCOMPARE(back.gridColumns, 3);
+        QVERIFY(back.cameraList);
         QCOMPARE(back.language, QStringLiteral("de"));
         QCOMPARE(back.hwdec, QStringLiteral("off"));
         QVERIFY(back.frameless);
@@ -225,6 +230,7 @@ private slots:
         const CameraConfig &cam = c.cameras.first();
         QCOMPARE(cam.motionSource, QStringLiteral("off"));
         QVERIFY(cam.actions.runCommand);
+        QVERIFY(!cam.actions.againWhenRecognised);   // not asked for: as it always was
         QCOMPARE(cam.actions.command, QStringLiteral("notify-send %n"));
         QVERIFY(!cam.useGlobalActions);
         QCOMPARE(cam.passwordSource, QStringLiteral("command"));

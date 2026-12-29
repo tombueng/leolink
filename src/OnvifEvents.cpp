@@ -315,12 +315,15 @@ void OnvifEvents::pull()
         // possible to tell whose they are; a camera's reply usually holds one
         // message and the split changes nothing.
         const QStringList messages = xml::all(answer, QStringLiteral("NotificationMessage"));
+        QList<EventReport> reports;
         for (const QString &message : messages)
-            read(message);
+            reports += read(message);
         // Firmware that does not wrap its events the way the standard says
         // still gets read, exactly as before this could tell channels apart.
         if (messages.isEmpty())
-            read(answer);
+            reports = read(answer);
+        if (!reports.isEmpty())
+            emit happened(reports);
 
         pull();   // straight back into the long poll
     });
@@ -349,14 +352,15 @@ int OnvifEvents::channelOf(const QString &message) const
     return -1;
 }
 
-void OnvifEvents::read(const QString &message)
+QList<EventReport> OnvifEvents::read(const QString &message) const
 {
+    QList<EventReport> reports;
     const QRegularExpression itemRe(
         QStringLiteral("<(?:\\w+:)?SimpleItem\\s+Name=\"(IsMotion|State)\"\\s+"
                        "Value=\"([^\"]+)\""));
     auto it = itemRe.globalMatch(message);
     if (!it.hasNext())
-        return;
+        return reports;
 
     // Each topic has its state of its own. A camera reports plain motion and
     // each kind of recognised object separately — CellMotionDetector/Motion,
@@ -369,8 +373,9 @@ void OnvifEvents::read(const QString &message)
         const auto m = it.next();
         const bool on = m.captured(2).compare(QLatin1String("true"),
                                               Qt::CaseInsensitive) == 0;
-        emit happened(channel, topic + QLatin1Char('/') + m.captured(1), on);
+        reports.append({channel, topic + QLatin1Char('/') + m.captured(1), on});
     }
+    return reports;
 }
 
 } // namespace leolink
