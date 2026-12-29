@@ -177,6 +177,7 @@ private slots:
             {QStringLiteral("About page"), Feature::Settings},
             {QStringLiteral("Still for drawing"), Feature::Snapshot},
             {QStringLiteral("Motion alerts from the camera"), Feature::CameraMotion},
+            {QStringLiteral("What the camera recognised"), Feature::CameraMotion},
             {QStringLiteral("Motion and sound detected here"), Feature::Video},
             {QStringLiteral("Recording to disk"), Feature::Video},
             {QStringLiteral("Turning and zooming"), Feature::Ptz},

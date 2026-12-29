@@ -26,11 +26,11 @@ class AudioDetector;
 class DiagnosticsDialog;
 class HandbookWindow;
 class EventDispatcher;
+class EventLog;
 class MotionDetector;
 class Recorder;
 class ReolinkClient;
 class SegmentBuffer;
-class EventLog;
 class MotionWatcher;
 class SoundPlayer;
 class TalkSession;
@@ -70,6 +70,9 @@ private slots:
     /// Combined here, so one source ending does not end what another still
     /// reports — see m_eventSources.
     void onEventSource(const QString &cameraId, const QString &source, bool active);
+    /// The camera recognised something. Added to the motion event under way,
+    /// or kept for the one about to begin.
+    void onRecognised(const QString &cameraId, const QStringList &kinds);
     /// Really stops the application, from wherever Quit was chosen.
     void quitApplication();
     /// Brings a modal dialog that is open to the front, and says whether
@@ -268,6 +271,9 @@ private:
     /// "off" ended everything: sound going quiet cleared the motion badge,
     /// and local detection ending stopped a recording the camera still held.
     QHash<QString, QSet<QString>> m_eventSources;
+    /// Per camera, what was recognised just before the motion it belongs to
+    /// was reported. The event under way itself is the log's to keep.
+    QHash<QString, QStringList> m_recognisedFirst;
     /// While detection restarts, the "off" its sources report on stopping is
     /// held here, per camera, rather than ending the event — unless
     /// Config::reportAgainOnRestart. The fresh sources settle it: still going

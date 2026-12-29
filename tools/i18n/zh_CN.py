@@ -1366,6 +1366,27 @@ STRINGS: dict[str, str] = {
         "密钥环不肯交出密码",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "“%1”应把密码保存在配置文件中，但密钥环不肯交出：%2\n\n请重新输入密码。",
+    # ── what the camera recognised ──
+    "Person":
+        "人员",
+    "Vehicle":
+        "车辆",
+    "Animal":
+        "动物",
+    "Face":
+        "人脸",
+    "Package":
+        "包裹",
+    "Visitor":
+        "访客",
+    "Detected: %1":
+        "检测到：%1",
+    "%o what was recognised":
+        "%o 识别到的内容",
+    "Act again when the camera recognises something more":
+        "摄像头识别到更多内容时再次执行",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "摄像头通常先报告移动，片刻之后才报告人员、车辆或动物。启用后，每当识别到更多内容，上面的操作都会再次执行，并填入 %o。",
 }
 
 

@@ -7,6 +7,7 @@
 #include <QPointer>
 #include <QSet>
 #include <QString>
+#include <QStringList>
 
 #include "Config.h"
 
@@ -15,6 +16,7 @@ class QNetworkAccessManager;
 namespace leolink {
 
 class EventSource;
+struct EventReport;
 
 /// Says when a camera's own detection sees something and when it stops.
 ///
@@ -52,18 +54,26 @@ signals:
     /// the camera reports its current state as a property event, which gives
     /// the UI a defined starting point.
     void motionChanged(const QString &cameraId, bool active);
+    /// The camera recognised something new: `kinds` is all it sees now, in
+    /// detectionKinds()' words. Comes before motionChanged() when both do, and
+    /// often later than it: a camera reports the motion first and what moved
+    /// a second after.
+    void recognised(const QString &cameraId, const QStringList &kinds);
     void error(const QString &cameraId, const QString &reason);
 
 private:
-    /// One event from the source: the camera it is about, if any, has `what`
-    /// happening or not.
-    void heard(int channel, const QString &what, bool on);
+    /// One message from the source.
+    void heard(const QList<EventReport> &reports);
+    /// Whether what a report says is about this camera.
+    bool concerns(const EventReport &report, const CameraConfig &camera) const;
     /// The source lost its connection: nothing it reported can be heard to
     /// end, so everything ends here, and the next subscription says afresh.
     void lost(const QString &reason);
     /// Records one topic of one camera as happening or not, and reports the
-    /// camera's motion if that changed it.
-    void setHappening(const CameraConfig &camera, const QString &what, bool on);
+    /// camera's motion if that changed it. `coming`: the kinds the rest of
+    /// the same message says are there too.
+    void setHappening(const CameraConfig &camera, const QString &what, bool on,
+                      const QStringList &coming = {});
 
     QPointer<EventSource> m_source;
     QNetworkAccessManager *m_net{nullptr};
@@ -78,6 +88,8 @@ private:
     /// and item: "tns1:RuleEngine/CellMotionDetector/Motion/IsMotion". A
     /// camera is seeing motion while any of them is.
     QHash<QString, QSet<QString>> m_happening;
+    /// The kinds each camera was last said to see, so each is said once.
+    QHash<QString, QStringList> m_saidKinds;
     bool m_active{false};
 };
 

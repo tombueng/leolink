@@ -289,6 +289,12 @@ Placeholders work in every template:
 | `%s` | `on` or `off` |
 | `%f` | recording file, if one was started |
 | `%p` | still image |
+| `%o` | what the camera recognised: `person`, `vehicle`, `animal`, `face`, `package` or `visitor` (a doorbell pressed, from cameras that report it over ONVIF), several separated by commas; empty for plain motion |
+
+A camera often reports motion first and what moved a moment later. The event in
+the log is brought up to date then. Actions run once, when the event begins, so
+`%o` may still be empty; tick **Act again when the camera recognises something
+more** to have them run again each time it does.
 
 Examples:
 
@@ -624,13 +630,6 @@ add — particularly for hardware nobody here owns, such as an LTE model.
 ---
 
 ## Known limits
-
-**Playback from an SD card** is implemented but never tested against a card.
-The development camera has none fitted, so every search answers -17 and there
-was nothing to check the file listing or the download against. The commands
-come from the documented API — see the [protocol notes](protocol.md) — and the
-dialog reports what the camera actually said, so a first run with a card in
-should show plainly where reality differs.
 
 **P2P access by UID** does not exist yet: leolink cannot reach a camera by its
 UID. Only the first lookup step does, written from the protocol description, as

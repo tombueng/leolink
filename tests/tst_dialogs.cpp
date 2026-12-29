@@ -28,10 +28,12 @@
 #include <QTest>
 #include <QTimer>
 
+#include "ActionEditor.h"
 #include "CameraSettingsDialog.h"
 #include "Config.h"
 #include "Discovery.h"
 #include "EventLog.h"
+#include "DetectionKind.h"
 #include "EventLogDialog.h"
 #include "FakeCamera.h"
 #include "FakeWebServer.h"
@@ -184,6 +186,46 @@ private slots:
         auto *table = dialog.findChild<QTableWidget *>();
         QCOMPARE(table->rowCount(), 1);
         QVERIFY2(pane().contains(QLatin1String("Beta")) && !pane().contains(QLatin1String("Alpha")), qPrintable(pane()));
+        log.clear();
+    }
+
+    void actionEditorKeepsActingAgain()
+    {
+        leolink::ActionEditor editor;
+        QVERIFY(!editor.actions().againWhenRecognised);
+        leolink::ActionConfig actions;
+        actions.againWhenRecognised = true;
+        editor.setActions(actions);
+        QVERIFY(editor.actions().againWhenRecognised);
+    }
+
+    /// An event the camera put a name to can be found by it, and says so.
+    void eventLogFiltersByKind()
+    {
+        EventLog log;
+        log.clear();
+        for (const QStringList &kinds : {QStringList(), QStringList{QStringLiteral("person")},
+                                         QStringList{QStringLiteral("person"), QStringLiteral("vehicle")}}) {
+            EventEntry e;
+            e.time = QDateTime::currentDateTime();
+            e.type = QStringLiteral("motion");
+            e.message = leolink::detectionMessage(kinds);
+            e.kinds = kinds;
+            log.append(e);
+        }
+        EventLogDialog dialog(Config(), &log);
+        auto *type = dialog.findChildren<QComboBox *>().value(1);
+        auto *table = dialog.findChild<QTableWidget *>();
+        QVERIFY(type && table);
+        const auto rows = [&](const QString &name) {
+            type->setCurrentIndex(type->findText(name));
+            return table->rowCount();
+        };
+        QCOMPARE(rows(QStringLiteral("Person")), 2);
+        QCOMPARE(table->item(0, 2)->text(), QStringLiteral("Detected: Person, Vehicle"));
+        QCOMPARE(rows(QStringLiteral("Vehicle")), 1);
+        QCOMPARE(rows(QStringLiteral("Animal")), 0);
+        QCOMPARE(rows(QStringLiteral("Motion")), 3);
         log.clear();
     }
 
@@ -1626,6 +1668,105 @@ private slots:
         }
 
         QCOMPARE(read(theirs), QByteArray("a browser's half download"));
+    }
+
+    /// One question at a time: with Search free again while an answer was
+    /// still out, a late one filled the list with the wrong period. And what a
+    /// refusal says holds no token, saves nothing and costs no file.
+    void playbackAsksOneThingAtATime()
+    {
+        int status = 503;
+        int expired = 0;
+        QByteArray body = "refused";
+        QByteArray type = "text/html";
+        QStringList asked;
+        FakeWebServer server([&](const FakeWebServer::Request &request) {
+            FakeWebServer::Response r;
+            const QString cmd = request.query.queryItemValue(QStringLiteral("cmd"));
+            asked << cmd;
+            if (request.method == "GET") {
+                r.status = expired-- > 0 ? 401 : status;
+                r.body = body;
+                r.contentType = type;
+                r.delayMs = cmd == QLatin1String("Playback") ? 500 : 0;
+                return r;
+            }
+            if (cmd != QLatin1String("Search"))
+                return httpCamera(request);
+            r.body = R"([{"cmd":"Search","code":0,"value":{"SearchResult":{"channel":0,)"
+                     R"("Status":[{"year":2026,"mon":12,"table":"1000000000000000000000000000000"}],)"
+                     R"("File":[{"name":"a.mp4","size":"2097152","type":"main"},{"name":"b.mp4","size":"5","type":"main"}]}}}])";
+            return r;
+        });
+        ReolinkClient::setNetworkFactory(
+            [&server](QObject *owner) { return new RedirectingNetwork(server.port(), owner); });
+        CameraConfig c;
+        c.id = QStringLiteral("e1zoom");
+        c.host = QStringLiteral("192.0.2.10");
+        c.password = kPassword;
+        PlaybackBrowser dialog(c);
+        dialog.show();
+        auto *table = dialog.findChild<QTableWidget *>();
+        QPushButton *search = button(&dialog, QStringLiteral("Search"));
+        QPushButton *play = button(&dialog, QStringLiteral("Play"));
+        QPushButton *download = button(&dialog, QStringLiteral("Download…"));
+        const auto says = [&dialog](const QString &what) {
+            for (QLabel *l : dialog.findChildren<QLabel *>())
+                if (l->text().contains(what))
+                    return !l->text().contains(QLatin1String("token"));
+            return false;
+        };
+
+        search->click();
+        QVERIFY(!search->isEnabled());
+        QTRY_COMPARE_WITH_TIMEOUT(table->rowCount(), 2, 10000);
+        QVERIFY(search->isEnabled() && play->isEnabled() && download->isEnabled());
+        QVERIFY(table->item(0, 2)->text().contains(QLatin1Char('2')));   // its size
+
+        play->click();
+        QVERIFY(!search->isEnabled() && !play->isEnabled());
+        table->selectRow(1);
+        QVERIFY(!play->isEnabled());
+        emit table->cellDoubleClicked(1, 0);
+        QTRY_VERIFY_WITH_TIMEOUT(says(QStringLiteral("503")), 10000);
+        QVERIFY(search->isEnabled() && play->isEnabled());
+        QCOMPARE(asked.count(QStringLiteral("Playback")), 1);
+
+        QTemporaryDir dir;
+        const QString target = dir.filePath(QStringLiteral("kept.mp4"));
+        const auto kept = [&target] {
+            QFile f(target);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        {
+            QFile f(target);
+            QVERIFY(f.open(QIODevice::WriteOnly) && f.write("older") == 5);
+        }
+        Recording recording;
+        recording.name = QStringLiteral("a.mp4");
+        dialog.downloadTo(recording, target);
+        QVERIFY(!download->isEnabled());
+        QTRY_VERIFY_WITH_TIMEOUT(says(QStringLiteral("Download failed: HTTP 503")), 10000);
+        QVERIFY(download->isEnabled());
+
+        // Refused under a 200: not a recording to be saved.
+        status = 200;
+        type = "application/json";
+        body = R"([{"cmd":"Download","code":1,"error":{"rspCode":-17}}])";
+        dialog.downloadTo(recording, target);
+        QTRY_VERIFY_WITH_TIMEOUT(
+            says(QStringLiteral("Download failed: ") + ReolinkClient::describeError(-17)), 10000);
+        QCOMPARE(kept(), QByteArray("older"));
+
+        // A session that has run out costs a login, not the download.
+        type = "video/mp4";
+        body = "the recording";
+        expired = 1;
+        dialog.downloadTo(recording, target);
+        QTRY_VERIFY_WITH_TIMEOUT(says(QStringLiteral("Saved to")), 10000);
+        QCOMPARE(kept(), QByteArray("the recording"));
+        QCOMPARE(asked.count(QStringLiteral("Login")), 2);
+        QCOMPARE(QDir(dir.path()).entryList(QDir::Files).size(), 1);
     }
 
     /// Whatever a test changed of what every client shares goes back, whether

@@ -1,5 +1,6 @@
 #include "EventActions.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
@@ -9,6 +10,7 @@
 #include <QProcessEnvironment>
 #include <QUrl>
 
+#include "HttpApiLink.h"
 #include "Log.h"
 #include "MqttPublisher.h"
 
@@ -36,6 +38,7 @@ const char *shellVariable(QChar placeholder)
     case 's': return "LEOLINK_STATE";
     case 'f': return "LEOLINK_RECORDING";
     case 'p': return "LEOLINK_IMAGE";
+    case 'o': return "LEOLINK_DETECTED";
     default: return nullptr;
     }
 }
@@ -78,6 +81,7 @@ QString EventDispatcher::expand(const QString &tmpl, const EventContext &c)
         case 's': out += c.active ? QStringLiteral("on") : QStringLiteral("off"); break;
         case 'f': out += c.recordingPath; break;
         case 'p': out += c.imagePath; break;
+        case 'o': out += c.kinds.join(QLatin1Char(',')); break;
         default:
             out += tmpl.at(i);
             continue;   // not a placeholder: the next character stays as it is
@@ -137,6 +141,8 @@ QByteArray EventDispatcher::defaultPayload(const EventContext &c)
         o[QStringLiteral("recording")] = c.recordingPath;
     if (!c.imagePath.isEmpty())
         o[QStringLiteral("image")] = c.imagePath;
+    if (!c.kinds.isEmpty())
+        o[QStringLiteral("detected")] = QJsonArray::fromStringList(c.kinds);
     return QJsonDocument(o).toJson(QJsonDocument::Compact);
 }
 
@@ -177,7 +183,7 @@ void EventDispatcher::runCommand(const ActionConfig &actions,
     process.setProgram(QStringLiteral("/bin/sh"));
     process.setArguments({QStringLiteral("-c"), shellCommand(actions.command)});
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
-    for (const QChar placeholder : QStringLiteral("nihtesfp"))
+    for (const QChar placeholder : QStringLiteral("nihtesfpo"))
         environment.insert(QLatin1String(shellVariable(placeholder)),
                            expand(QStringLiteral("%") + placeholder, context));
     process.setProcessEnvironment(environment);
@@ -245,8 +251,8 @@ void EventDispatcher::callWebhook(const ActionConfig &actions,
         if (reply->error() != QNetworkReply::NoError) {
             LEO_WARN(Event, camera,
                      QStringLiteral("Webhook to %1 failed (HTTP %2): %3")
-                         .arg(url.host()).arg(status).arg(reply->errorString()));
-            emit actionFailed(tr("Webhook"), reply->errorString());
+                         .arg(url.host()).arg(status).arg(HttpApiLink::errorText(reply)));
+            emit actionFailed(tr("Webhook"), HttpApiLink::errorText(reply));
             return;
         }
         LEO_INFO(Event, camera,

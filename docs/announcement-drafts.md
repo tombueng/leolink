@@ -136,9 +136,9 @@ Keep it short, answer what was asked first, mention the project second:
 >
 > Honest about the state of it: it is new. Developed against an RLC-410W and a
 > Duo 2 PoE, and it asks each camera what it supports rather than assuming, so
-> other models should work — but "should" is doing some lifting there. Playback
-> from an SD card and the P2P path are written from the protocol and have never
-> run against hardware that has them.
+> other models should work — but "should" is doing some lifting there. The P2P
+> path is written from the protocol and has never run against hardware that has
+> it.
 >
 > MIT, source and .deb/.rpm/AppImage/Flatpak at
 > https://github.com/tombueng/leolink
