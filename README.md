@@ -421,12 +421,12 @@ protocols, and leolink asks each camera what it supports rather than assuming.
 
 Also run against these, with every protocol each one offers:
 
-| Camera | Firmware | Offers | Video (automatic) | Settings over |
-|---|---|---|---|---|
-| Video Doorbell WiFi | v3.0.0.6460, then 7106 | HTTP, HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV | HTTP API |
-| E1 Zoom | v3.1.0.4417 | HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV over HTTPS | HTTP API |
-| E1 Pro | v3.1.0.3149 | RTSP, ONVIF, Baichuan | RTSP | Baichuan |
-| E1, web server and RTSP off | v3.1.0.1643 | Baichuan | Baichuan | Baichuan |
+| Camera | Firmware | Offers | Video (automatic) | Settings over | Recordings on the card |
+|---|---|---|---|---|---|
+| Video Doorbell WiFi | v3.0.0.6460, then 7106 | HTTP, HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV | HTTP API | HTTP API, fetched whole |
+| E1 Zoom | v3.1.0.4417 | HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV over HTTPS | HTTP API | HTTP API, played as it comes |
+| E1 Pro | v3.1.0.3149 | RTSP, ONVIF, Baichuan | RTSP | Baichuan | Baichuan, fetched whole |
+| E1, web server and RTSP off | v3.1.0.1643 | Baichuan | Baichuan | Baichuan | Baichuan, fetched whole |
 
 The E1 Zoom answers both ways, so the Baichuan settings were checked against
 its HTTP API field by field. Writes over Baichuan were then tested on the E1
