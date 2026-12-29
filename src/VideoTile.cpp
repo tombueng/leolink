@@ -9,6 +9,7 @@
 
 #if defined(__GLIBC__)
 #include <malloc.h>
+#include <utility>
 #endif
 
 #include <QFrame>
@@ -1108,6 +1109,8 @@ void VideoTile::checkAlive()
         m_offlineStep = 0;
         m_offlineSince = QDateTime();
         m_gaveUpOn.clear();
+        if (!std::exchange(m_reachable, true))
+            emit reachableChanged(m_config.id, true);
         return;
     }
 
@@ -1553,8 +1556,11 @@ void VideoTile::goOffline(const QString &why)
         m_reloadTimer->stop();
         m_firstFrameTimer->stop();
         m_surface->stop();
-        if (!m_offlineSince.isValid())
+        if (!m_offlineSince.isValid()) {
             m_offlineSince = now;
+            m_reachable = false;
+            emit reachableChanged(m_config.id, false);
+        }
     }
     // Up to a fifth either way, so cameras that went down together spread out.
     const int base = backoffSeconds(m_offlineStep);

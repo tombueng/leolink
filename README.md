@@ -42,7 +42,9 @@ camera and no vendor software is involved. See
 - **Reacts to events**: run a command, call an HTTP endpoint, publish MQTT.
   Configure it once globally or per camera.
 - **Event log** with the still and recording captured at the time, filterable
-  per camera.
+  per camera, and from each event to its place in the recordings.
+- **Notifications** of events, a click away from their recording, and of cameras
+  that cannot be reached.
 - **Finds cameras** on the network by ONVIF discovery.
 - **NVRs**: testing the connection to a recorder notices what it is and offers
   its cameras by name, so eight of them are added in one go. Each one is then

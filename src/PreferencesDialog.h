@@ -56,6 +56,8 @@ private:
     QSpinBox *m_flashMilliseconds{nullptr};
     QCheckBox *m_soundOnMotion{nullptr};
     QLineEdit *m_soundFile{nullptr};
+    QComboBox *m_notifyEvents{nullptr};
+    QCheckBox *m_notifyUnreachable{nullptr};
     QCheckBox *m_raiseOnMotion{nullptr};
     QCheckBox *m_reportAgain{nullptr};
     QComboBox *m_raiseMode{nullptr};

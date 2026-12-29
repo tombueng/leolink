@@ -21,7 +21,7 @@ namespace leolink {
 
 EventLogDialog::EventLogDialog(const Config &config, EventLog *log,
                                QWidget *parent)
-    : QDialog(parent), m_config(config), m_log(log)
+    : QDialog(parent), m_log(log)
 {
     setWindowTitle(tr("Event log"));
     resize(900, 560);
@@ -29,8 +29,10 @@ EventLogDialog::EventLogDialog(const Config &config, EventLog *log,
     // ── filters ─────────────────────────────────────────────────────────────
     m_cameraFilter = new QComboBox(this);
     m_cameraFilter->addItem(tr("All cameras"), QString());
-    for (const CameraConfig &c : m_config.cameras)
+    for (const CameraConfig &c : config.cameras)
         m_cameraFilter->addItem(c.label(), c.id);
+    for (const CameraConfig &c : config.active())
+        m_watchable.insert(c.id);
     connect(m_cameraFilter, &QComboBox::currentIndexChanged,
             this, &EventLogDialog::reload);
 
@@ -38,6 +40,7 @@ EventLogDialog::EventLogDialog(const Config &config, EventLog *log,
     m_typeFilter->addItem(tr("All events"), QString());
     for (const QString &sort : eventSorts())
         m_typeFilter->addItem(detectionName(sort), sort);
+    m_typeFilter->addItem(tr("Camera not reachable"), QStringLiteral("unreachable"));
     m_typeFilter->addItem(tr("With recording"), QStringLiteral("__video"));
     connect(m_typeFilter, &QComboBox::currentIndexChanged,
             this, &EventLogDialog::reload);
@@ -71,7 +74,14 @@ EventLogDialog::EventLogDialog(const Config &config, EventLog *log,
     connect(m_table, &QTableWidget::currentCellChanged, this,
             [this](int row, int, int, int) { onRowSelected(row); });
     connect(m_table, &QTableWidget::cellDoubleClicked, this,
-            [this](int, int) { openSelectedMedia(); });
+            [this](int row, int) {
+                // A picture has no recording to go to.
+                if (m_watchButton->isEnabled() && row < m_entries.size() &&
+                    !m_entries.at(row).videoPath.isEmpty())
+                    watchSelected();
+                else
+                    openSelectedMedia();
+            });
 
     // ── preview pane ────────────────────────────────────────────────────────
     m_preview = new QLabel(this);
@@ -90,9 +100,15 @@ EventLogDialog::EventLogDialog(const Config &config, EventLog *log,
     connect(m_openButton, &QPushButton::clicked,
             this, &EventLogDialog::openSelectedMedia);
 
+    m_watchButton = new QPushButton(tr("Show in Recordings"), this);
+    m_watchButton->setToolTip(tr("What was recorded at that moment, by leolink or on the camera's card"));
+    m_watchButton->setEnabled(false);
+    connect(m_watchButton, &QPushButton::clicked, this, &EventLogDialog::watchSelected);
+
     auto *side = new QVBoxLayout;
     side->addWidget(m_preview, 1);
     side->addWidget(m_details);
+    side->addWidget(m_watchButton);
     side->addWidget(m_openButton);
 
     auto *middle = new QHBoxLayout;
@@ -149,6 +165,7 @@ void EventLogDialog::reload()
         m_preview->setText(tr("no events recorded yet"));
         m_details->clear();
         m_openButton->setEnabled(false);
+        m_watchButton->setEnabled(false);
     } else {
         // The pane is filled here as well as from currentCellChanged: when the
         // row picked before was row 0 too, selecting it again changes nothing
@@ -165,9 +182,11 @@ void EventLogDialog::onRowSelected(int row)
 {
     if (row < 0 || row >= m_entries.size()) {
         m_openButton->setEnabled(false);
+        m_watchButton->setEnabled(false);
         return;
     }
     const EventEntry &e = m_entries.at(row);
+    m_watchButton->setEnabled(m_watchable.contains(e.cameraId));
 
     // Prefer the still; a video frame would need decoding to show here.
     if (!e.imagePath.isEmpty() && QFileInfo::exists(e.imagePath)) {
@@ -202,6 +221,16 @@ void EventLogDialog::onRowSelected(int row)
         (!e.imagePath.isEmpty() && QFileInfo::exists(e.imagePath)));
     m_openButton->setText(e.videoPath.isEmpty() ? tr("Open image")
                                                 : tr("Open recording"));
+}
+
+void EventLogDialog::watchSelected()
+{
+    const int row = m_table->currentRow();
+    if (row < 0 || row >= m_entries.size())
+        return;
+    const EventEntry e = m_entries.at(row);
+    accept();   // or it would stand before the window it asks for, and block it
+    emit watchRequested(e.cameraId, e.time);
 }
 
 void EventLogDialog::openSelectedMedia()

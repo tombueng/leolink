@@ -27,7 +27,7 @@ include(GNUInstallDirs)
 # Widgets  – UI.  Network – CGI/ONVIF over HTTP.  Xml – ONVIF SOAP replies.
 # Svg      – the application icon is vector art, rendered at any size.
 # LinguistTools supplies qt_add_translations (lupdate/lrelease at build time).
-find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Network Xml Svg OpenGLWidgets LinguistTools)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Widgets Network Xml Svg OpenGLWidgets DBus LinguistTools)
 
 # libmpv does the heavy lifting: RTSP, hardware decoding, audio, volume.
 # Reimplementing that on top of raw FFmpeg would buy us nothing.
@@ -73,6 +73,7 @@ set(LEOLINK_SOURCES
     src/PlaybackWindow.cpp    src/PlaybackWindow.h
     src/Footage.cpp           src/Footage.h
     src/ClipSaver.cpp         src/ClipSaver.h
+    src/Notifier.cpp          src/Notifier.h
     src/Timeline.cpp          src/Timeline.h
     src/Aes128.cpp            src/Aes128.h
     src/Baichuan.cpp          src/Baichuan.h
@@ -111,7 +112,7 @@ target_compile_definitions(leolink PRIVATE
 )
 
 target_link_libraries(leolink PRIVATE
-    Qt6::Widgets Qt6::Network Qt6::Xml Qt6::Svg Qt6::OpenGLWidgets
+    Qt6::Widgets Qt6::Network Qt6::Xml Qt6::Svg Qt6::OpenGLWidgets Qt6::DBus
     PkgConfig::MPV
 )
 
@@ -263,6 +264,7 @@ set(leolink_deb_depends
     "libqt6network6 (>= 6.4.0) | libqt6network6t64 (>= 6.4.0)"
     "libqt6widgets6 (>= 6.4.0) | libqt6widgets6t64 (>= 6.4.0)"
     "libqt6openglwidgets6 (>= 6.4.0) | libqt6openglwidgets6t64 (>= 6.4.0)"
+    "libqt6dbus6 (>= 6.4.0) | libqt6dbus6t64 (>= 6.4.0)"
     "libqt6xml6 (>= 6.4.0) | libqt6xml6t64 (>= 6.4.0)"
     # The application and tray icons are vector art, and so are the menu icons
     # every desktop theme ships, so the SVG icon engine is not optional — but

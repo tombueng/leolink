@@ -366,7 +366,10 @@ in it — that is what its error -17 means.
 
 Every event with the still captured at that moment and the recording if there
 was one. Filter by camera, or show only events that produced a recording.
-Double-click opens the file.
+**Show in Recordings**, or a double-click, plays what was recorded at that
+moment, by leolink or on the camera's card; **Open recording** opens the file in
+the desktop's own player. A camera that could not be reached is listed too, with
+the time it was away.
 
 Clearing the log removes the history, not the recordings.
 
@@ -498,6 +501,17 @@ size or takes over the screen, whichever you pick.
 A red flash over the tile for a moment, and optionally a sound. Both are
 adjustable; the sound falls back to the desktop's own notification sound if no
 file is given. The same page decides whether the window comes to the front.
+
+An event is also a desktop notification while the window is hidden or minimised;
+or, if you choose so, whenever another program is in front; or never. Clicking
+it plays the recording of that moment. There is at most one a minute for each
+camera, in the place of the one before, unless the camera recognises something
+new, such as a person.
+
+Another notification says when cameras cannot be reached, and when they are
+back: all in one, since a network that fails takes all of them along. A camera
+that keeps coming and going is mentioned at most every ten minutes. None of
+these appear while you have leolink in front of you.
 
 Which cameras raise an event at all is not here — that is per camera, under
 Cameras… → Settings for this camera… → Detection by leolink.

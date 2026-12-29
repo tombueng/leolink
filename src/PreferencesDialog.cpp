@@ -185,6 +185,20 @@ QWidget *PreferencesDialog::buildAlertTab()
     alertForm->addRow(QString(), m_soundOnMotion);
     alertForm->addRow(tr("Sound file"), soundRow);
 
+    m_notifyEvents = new QComboBox(page);
+    m_notifyEvents->addItem(tr("Never"), QStringLiteral("never"));
+    m_notifyEvents->addItem(tr("While the window is hidden or minimised"), QStringLiteral("hidden"));
+    m_notifyEvents->addItem(tr("Whenever leolink is not in front"), QStringLiteral("behind"));
+    m_notifyEvents->setCurrentIndex(qMax(0, m_notifyEvents->findData(m_config.notifyEvents)));
+    m_notifyEvents->setToolTip(
+        tr("At most one a minute for each camera, unless it recognises something new. "
+           "A click shows the recording of that moment."));
+    m_notifyUnreachable = new QCheckBox(
+        tr("Notify when a camera cannot be reached, and when it is back"), page);
+    m_notifyUnreachable->setChecked(m_config.notifyUnreachable);
+    alertForm->addRow(tr("Notification"), m_notifyEvents);
+    alertForm->addRow(QString(), m_notifyUnreachable);
+
     m_reportAgain = new QCheckBox(
         tr("Report an event again when detection restarts"), page);
     m_reportAgain->setToolTip(
@@ -428,6 +442,8 @@ void PreferencesDialog::onAccept()
     m_config.flashMilliseconds = m_flashMilliseconds->value();
     m_config.soundOnMotion = m_soundOnMotion->isChecked();
     m_config.soundFile = m_soundFile->text();
+    m_config.notifyEvents = m_notifyEvents->currentData().toString();
+    m_config.notifyUnreachable = m_notifyUnreachable->isChecked();
     m_config.raiseOnMotion = m_raiseOnMotion->isChecked();
     m_config.reportAgainOnRestart = m_reportAgain->isChecked();
     m_config.raiseMode = m_raiseMode->currentData().toString();

@@ -7,6 +7,7 @@
 #include <functional>
 #include <QMainWindow>
 #include <QPointer>
+#include <QTimer>
 
 #include "Config.h"
 
@@ -19,6 +20,7 @@ class QSystemTrayIcon;
 class QTimer;
 
 class TestMainWindow;
+class TestNotifier;
 
 namespace leolink {
 
@@ -32,6 +34,8 @@ class Recorder;
 class ReolinkClient;
 class SegmentBuffer;
 class MotionWatcher;
+struct EventEntry;
+class Notifier;
 class PlaybackWindow;
 class SoundPlayer;
 class TalkSession;
@@ -40,6 +44,7 @@ class VideoTile;
 class MainWindow : public QMainWindow {
     Q_OBJECT
     friend class ::TestMainWindow;
+    friend class ::TestNotifier;
 
 public:
     explicit MainWindow(QWidget *parent = nullptr);
@@ -238,6 +243,15 @@ private:
     /// Opens the window that plays recordings, at a camera and a moment if
     /// given; the one that is open already, if there is one.
     void showRecordings(const QString &cameraId = {}, const QDateTime &when = {});
+    /// The same for an event, from a little before it.
+    void showMoment(const QString &cameraId, const QDateTime &when);
+    void showEventLog();
+    void notifyEvent(const CameraConfig &camera, const EventEntry &event);
+    void onNotificationClicked(const QString &key);
+    void onReachable(const QString &cameraId, bool reachable);
+    /// Says which cameras went and came back, all in one: when the network
+    /// goes, all of them do.
+    void notifyUnreachable();
     QPointer<PlaybackWindow> m_playback;
     /// Where a camera's round-the-clock archive lives:
     /// <recordDir>/continuous/<name>/
@@ -328,6 +342,18 @@ private:
     EventDispatcher *m_dispatcher{nullptr};
     SoundPlayer *m_sound{nullptr};
     QSystemTrayIcon *m_tray{nullptr};
+    Notifier *m_notifier{nullptr};
+    /// The last notification about a camera's events.
+    struct Notified {
+        QDateTime at;
+        QDateTime event;
+        QStringList kinds;
+    };
+    QHash<QString, Notified> m_notified;
+    QSet<QString> m_unreachable;
+    QSet<QString> m_unreachableTold;       ///< whose return is to be told too
+    QHash<QString, QDateTime> m_lastTold;  ///< when a camera's going was
+    QTimer m_unreachableTimer;
     QAction *m_menuBarAction{nullptr};
     QAction *m_toolBarAction{nullptr};
     QAction *m_statusBarAction{nullptr};

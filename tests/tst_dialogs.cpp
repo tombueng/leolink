@@ -199,6 +199,54 @@ private slots:
         QVERIFY(editor.actions().againWhenRecognised);
     }
 
+    /// From an event to what was recorded then: the button, and a double click
+    /// where there is a recording. Not for a camera that is gone.
+    void eventLogLeadsToTheRecordings()
+    {
+        Config config;
+        CameraConfig c;
+        c.id = c.name = QStringLiteral("here");
+        c.host = QStringLiteral("192.0.2.1");
+        config.cameras.append(c);
+        EventLog log;
+        log.clear();
+        const QDateTime when(QDate(2026, 5, 4), QTime(12, 0));
+        for (const char *id : {"gone", "here"}) {
+            EventEntry e;
+            e.time = when;
+            e.type = QStringLiteral("motion");
+            e.cameraId = e.cameraName = QLatin1String(id);
+            e.videoPath = QStringLiteral("/nowhere/at-all.mkv");
+            log.append(e);
+        }
+        for (const bool twice : {false, true}) {
+            EventLogDialog dialog(config, &log);
+            QSignalSpy watch(&dialog, &EventLogDialog::watchRequested);
+            auto *table = dialog.findChild<QTableWidget *>();
+            QPushButton *show = button(&dialog, QStringLiteral("Show in Recordings"));
+            QVERIFY(table && show);
+            const auto pick = [&](const char *id) {
+                for (int row = 0; row < table->rowCount(); ++row)
+                    if (table->item(row, 1)->text() == QLatin1String(id))
+                        table->setCurrentCell(row, 0);
+            };
+            pick("gone");
+            QVERIFY(!show->isEnabled());
+            pick("here");
+            QVERIFY(show->isEnabled());
+            dialog.show();
+            if (twice)
+                emit table->cellDoubleClicked(table->currentRow(), 0);
+            else
+                show->click();
+            QCOMPARE(watch.count(), 1);
+            QCOMPARE(watch.first().at(0).toString(), QStringLiteral("here"));
+            QCOMPARE(watch.first().at(1).toDateTime(), when);
+            QVERIFY(!dialog.isVisible());   // it is modal, and would block them
+        }
+        log.clear();
+    }
+
     /// An event the camera put a name to can be found by it, and says so.
     void eventLogFiltersByKind()
     {
