@@ -43,6 +43,7 @@ QJsonObject actionsToJson(const ActionConfig &a)
     o[QStringLiteral("mqttPassword")] = a.mqttPassword;
     o[QStringLiteral("mqttPayload")] = a.mqttPayload;
     o[QStringLiteral("mqttRetain")] = a.mqttRetain;
+    o[QStringLiteral("againWhenRecognised")] = a.againWhenRecognised;
     return o;
 }
 
@@ -65,6 +66,7 @@ ActionConfig actionsFromJson(const QJsonObject &o)
     a.mqttPassword = o.value(QStringLiteral("mqttPassword")).toString();
     a.mqttPayload = o.value(QStringLiteral("mqttPayload")).toString();
     a.mqttRetain = o.value(QStringLiteral("mqttRetain")).toBool(false);
+    a.againWhenRecognised = o.value(QStringLiteral("againWhenRecognised")).toBool(false);
     return a;
 }
 
@@ -332,6 +334,9 @@ Config Config::load()
     cfg.flashMilliseconds =
         root.value(QStringLiteral("flashMilliseconds")).toInt(1500);
     cfg.soundOnMotion = root.value(QStringLiteral("soundOnMotion")).toBool(false);
+    cfg.notifyEvents = root.value(QStringLiteral("notifyEvents"))
+                           .toString(QStringLiteral("hidden"));
+    cfg.notifyUnreachable = root.value(QStringLiteral("notifyUnreachable")).toBool(true);
     cfg.soundFile = root.value(QStringLiteral("soundFile")).toString();
     cfg.hwdec = root.value(QStringLiteral("hwdec")).toString(QStringLiteral("hw"));
     cfg.lowLatency = root.value(QStringLiteral("lowLatency")).toBool(true);
@@ -483,6 +488,8 @@ bool Config::save() const
     root[QStringLiteral("flashOnMotion")] = flashOnMotion;
     root[QStringLiteral("flashMilliseconds")] = flashMilliseconds;
     root[QStringLiteral("soundOnMotion")] = soundOnMotion;
+    root[QStringLiteral("notifyEvents")] = notifyEvents;
+    root[QStringLiteral("notifyUnreachable")] = notifyUnreachable;
     root[QStringLiteral("soundFile")] = soundFile;
     root[QStringLiteral("hwdec")] = hwdec;
     root[QStringLiteral("lowLatency")] = lowLatency;

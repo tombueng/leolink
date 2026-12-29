@@ -41,6 +41,7 @@
 
 #include "CameraProbe.h"
 #include "CameraSettingsDialog.h"
+#include "DetectionKind.h"
 #include "DiagnosticsDialog.h"
 #include "EventActions.h"
 #include "Keyring.h"
@@ -52,7 +53,8 @@
 #include "AudioDetector.h"
 #include "MotionDetector.h"
 #include "MotionWatcher.h"
-#include "PlaybackBrowser.h"
+#include "Notifier.h"
+#include "PlaybackWindow.h"
 #include "Protocols.h"
 #include "HttpApiLink.h"
 #include "Recorder.h"
@@ -95,17 +97,16 @@ MainWindow::MainWindow(QWidget *parent)
     // failures land in the event log rather than in a dialog.
     connect(m_dispatcher, &EventDispatcher::actionFailed, this,
             [this](const QString &what, const QString &reason) {
-                EventEntry entry;
-                entry.time = QDateTime::currentDateTime();
-                entry.type = QStringLiteral("error");
-                entry.cameraName = what;
-                entry.message = reason;
-                m_eventLog->append(entry);
+                m_eventLog->note(QStringLiteral("error"), {}, what, reason);
                 statusBar()->showMessage(tr("%1 failed: %2").arg(what, reason), 8000);
             });
 
     // Keep the history from growing without bound on a machine left running.
     m_eventLog->prune(90);
+    m_notifier = new Notifier(this);
+    connect(m_notifier, &Notifier::clicked, this, &MainWindow::onNotificationClicked);
+    m_unreachableTimer.setSingleShot(true);
+    connect(&m_unreachableTimer, &QTimer::timeout, this, &MainWindow::notifyUnreachable);
     // An old archive folder that same-named cameras shared has no buffer to
     // prune it; it is looked at again each hour until it is gone.
     auto *oldArchives = new QTimer(this);
@@ -382,39 +383,12 @@ void MainWindow::buildMenus()
     auto *eventLogAction = fileMenu->addAction(tr("&Event log…"));
     eventLogAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+L")));
     eventLogAction->setIcon(QIcon::fromTheme(QStringLiteral("view-list-details")));
-    connect(eventLogAction, &QAction::triggered, this, [this] {
-        EventLogDialog dialog(m_config, m_eventLog, this);
-        dialog.exec();
-    });
+    connect(eventLogAction, &QAction::triggered, this, &MainWindow::showEventLog);
 
-    auto *cameraRecordings = fileMenu->addAction(tr("Recordings on the &camera…"));
-    cameraRecordings->setToolTip(
-        tr("Browse what is stored on the camera's own SD card."));
-    connect(cameraRecordings, &QAction::triggered, this, [this] {
-        const QList<CameraConfig> cameras = m_config.active();
-        if (cameras.isEmpty()) {
-            statusBar()->showMessage(tr("No cameras configured"), 5000);
-            return;
-        }
-        // With one camera there is nothing to choose; with several, ask.
-        CameraConfig chosen = cameras.first();
-        if (cameras.size() > 1) {
-            QStringList names;
-            for (const CameraConfig &c : cameras)
-                names << c.label();
-            bool ok = false;
-            const QString picked = QInputDialog::getItem(
-                this, tr("Which camera"), tr("Show recordings from"),
-                names, 0, false, &ok);
-            if (!ok)
-                return;
-            const int index = names.indexOf(picked);
-            if (index >= 0)
-                chosen = cameras.at(index);
-        }
-        PlaybackBrowser browser(chosen, this);
-        browser.exec();
-    });
+    auto *playback = fileMenu->addAction(tr("Recor&dings…"));
+    playback->setToolTip(tr("Watch what leolink recorded, or what is on a camera's own SD card."));
+    playback->setShortcut(QKeySequence(QStringLiteral("Ctrl+P")));
+    connect(playback, &QAction::triggered, this, [this] { showRecordings(); });
 
     auto *openRecordings = fileMenu->addAction(tr("Open &recordings folder"));
     connect(openRecordings, &QAction::triggered, this, [this] {
@@ -626,10 +600,7 @@ void MainWindow::buildContextMenu()
     auto *settings = m_contextMenu->addAction(tr("Cameras…"));
     connect(settings, &QAction::triggered, this, &MainWindow::openSettings);
     auto *log = m_contextMenu->addAction(tr("Event log…"));
-    connect(log, &QAction::triggered, this, [this] {
-        EventLogDialog dialog(m_config, m_eventLog, this);
-        dialog.exec();
-    });
+    connect(log, &QAction::triggered, this, &MainWindow::showEventLog);
     m_contextMenu->addSeparator();
     auto *quit = m_contextMenu->addAction(tr("Quit"));
     connect(quit, &QAction::triggered, this, &MainWindow::quitApplication);
@@ -784,6 +755,7 @@ VideoTile *MainWindow::createTile(const CameraConfig &camera)
     auto *tile = new VideoTile(camera, m_config.mpvHwdecValue(),
                                m_config.lowLatency, m_central);
     connect(tile, &VideoTile::volumeChanged, this, &MainWindow::onVolumeChanged);
+    connect(tile, &VideoTile::reachableChanged, this, &MainWindow::onReachable);
     connect(tile, &VideoTile::fullscreenRequested,
             this, &MainWindow::toggleFullscreenTile);
     connect(tile, &VideoTile::settingsRequested, this,
@@ -845,6 +817,25 @@ VideoTile *MainWindow::createTile(const CameraConfig &camera)
     return tile;
 }
 
+bool MainWindow::isActive(const QString &cameraId) const
+{
+    const QList<CameraConfig> cameras = m_config.active();
+    return std::any_of(cameras.cbegin(), cameras.cend(),
+                       [&](const CameraConfig &c) { return c.id == cameraId; });
+}
+
+void MainWindow::forgetUnreachable()
+{
+    const QSet<QString> away = m_unreachable;
+    for (const QString &id : away) {
+        if (isActive(id))
+            continue;
+        m_unreachable.remove(id);
+        m_unreachableTold.remove(id);
+        m_eventLog->finish(QStringLiteral("unreachable"), id);
+    }
+}
+
 void MainWindow::rebuildGrid()
 {
     // The camera filling the screen, if one is, fills it again afterwards.
@@ -855,6 +846,7 @@ void MainWindow::rebuildGrid()
     const auto released = qScopeGuard([this] { endRestartHold(); });
 
     const QList<CameraConfig> cameras = m_config.active();
+    forgetUnreachable();
     if (cameras.isEmpty()) {
         m_grid->addWidget(m_placeholder, 0, 0);
         m_placeholder->show();
@@ -996,6 +988,7 @@ void MainWindow::startWatchers()
                 [this](const QString &id, bool active) {
                     onEventSource(id, QStringLiteral("camera"), active);
                 });
+        connect(watcher, &MotionWatcher::recognised, this, &MainWindow::onRecognised);
         watcher->watch(onThisHost);
         m_watchers.insert(host, watcher);
     }
@@ -1461,6 +1454,8 @@ void MainWindow::dispatchActions(const CameraConfig &camera, const QString &type
     context.active = active;
     context.recordingPath = recording;
     context.imagePath = still;
+    if (const EventEntry *event = m_eventLog->open(type, camera.id))
+        context.kinds = event->kinds;
 
     m_dispatcher->dispatch(actions, context);
 }
@@ -1473,14 +1468,14 @@ void MainWindow::beginMotionRecording(const CameraConfig &camera)
     if (SegmentBuffer *buffer = bufferFor(camera.id)) {
         if (m_bufferedStart.contains(camera.id))
             return;   // the same event, still going
-        const QString path = recordingPathFor(camera);
+        const QDateTime from = QDateTime::currentDateTime().addSecs(
+            -qMax(0, camera.recordPreSeconds));
+        const QString path = recordingPathFor(camera, from);
         if (path.isEmpty()) {
             statusBar()->showMessage(
                 tr("Cannot create %1").arg(m_config.effectiveRecordDir()), 8000);
             return;
         }
-        const QDateTime from = QDateTime::currentDateTime().addSecs(
-            -qMax(0, camera.recordPreSeconds));
         buffer->holdFrom(from);
         m_bufferedStart.insert(camera.id, from);
         m_bufferedPath.insert(camera.id, path);
@@ -1632,27 +1627,15 @@ Recorder *MainWindow::recorderFor(const CameraConfig &camera)
                 if (path.isEmpty())
                     return;
                 statusBar()->showMessage(tr("Saved %1").arg(path), 6000);
-                EventEntry entry;
-                entry.time = QDateTime::currentDateTime();
-                entry.cameraId = id;
-                entry.cameraName = name;
-                entry.type = QStringLiteral("recording");
-                entry.message = tr("Recording stopped");
-                entry.videoPath = path;
-                m_eventLog->append(entry);
+                m_eventLog->note(QStringLiteral("recording"), id, name,
+                                 tr("Recording stopped"), path);
             });
     connect(recorder, &Recorder::failed, this, [this, id, name](const QString &why) {
         m_motionRecordings.remove(id);
         if (auto *tile = m_tiles.value(id))
             tile->setRecording(false);
         statusBar()->showMessage(tr("%1: %2").arg(name, why), 10000);
-        EventEntry entry;
-        entry.time = QDateTime::currentDateTime();
-        entry.cameraId = id;
-        entry.cameraName = name;
-        entry.type = QStringLiteral("error");
-        entry.message = why;
-        m_eventLog->append(entry);
+        m_eventLog->note(QStringLiteral("error"), id, name, why);
     });
 
     m_recorders.insert(camera.id, recorder);
@@ -1691,7 +1674,7 @@ QString MainWindow::safeName(const CameraConfig &camera)
     return labelForPath(camera) + QLatin1Char('-') + id;
 }
 
-QString MainWindow::recordingPathFor(const CameraConfig &camera) const
+QString MainWindow::recordingPathFor(const CameraConfig &camera, const QDateTime &from) const
 {
     const QString dir = m_config.effectiveRecordDir();
     if (!QDir().mkpath(dir))
@@ -1702,8 +1685,8 @@ QString MainWindow::recordingPathFor(const CameraConfig &camera) const
     // a number rather than the first's file.
     const QString base = QStringLiteral("%1/%2-%3")
                              .arg(dir, safeName(camera),
-                                  QDateTime::currentDateTime().toString(
-                                      QStringLiteral("yyyyMMdd-HHmmss")));
+                                  from.toString(
+                                      kRecordingStamp));
     // Taken also when it is only spoken for: a recording made from the
     // buffer has its name from the start of the event, and its file only
     // once the event is over.
@@ -1719,6 +1702,47 @@ QString MainWindow::recordingPathFor(const CameraConfig &camera) const
     for (int n = 2; taken(path); ++n)
         path = QStringLiteral("%1-%2.mkv").arg(base).arg(n);
     return path;
+}
+
+void MainWindow::showMoment(const QString &cameraId, const QDateTime &when)
+{
+    showRecordings(cameraId, when, true);
+}
+
+void MainWindow::showEventLog()
+{
+    EventLogDialog dialog(m_config, m_eventLog, this);
+    connect(&dialog, &EventLogDialog::watchRequested, this, &MainWindow::showMoment,
+            Qt::QueuedConnection);
+    dialog.exec();
+}
+
+void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when, bool event)
+{
+    QList<FootageCamera> cameras;
+    for (const CameraConfig &camera : m_config.active())
+        cameras.append({camera, continuousDirFor(camera), m_config.effectiveRecordDir(),
+                        safeName(camera) + QLatin1Char('-')});
+    if (cameras.isEmpty()) {
+        statusBar()->showMessage(tr("No cameras configured"), 5000);
+        return;
+    }
+    const bool open = m_playback;
+    if (open) {
+        m_playback->setCameras(cameras);
+    } else {
+        m_playback = new PlaybackWindow(cameras, m_eventLog, m_config.mpvHwdecValue(), this);
+        m_playback->setAttribute(Qt::WA_DeleteOnClose);
+    }
+    // Before it plays: the picture needs a window to be drawn in.
+    m_playback->show();
+    m_playback->raise();
+    m_playback->activateWindow();
+    // One that is open already goes on with what it does, unless told where to.
+    if (event)
+        m_playback->showEvent(cameraId, when);
+    else if (!open || !cameraId.isEmpty())
+        m_playback->showCamera(cameraId.isEmpty() ? cameras.first().camera.id : cameraId, when);
 }
 
 QString MainWindow::continuousDirFor(const CameraConfig &camera) const
@@ -1827,14 +1851,8 @@ void MainWindow::onRecordToggled(const QString &cameraId, bool recording)
         return;
     }
 
-    EventEntry entry;
-    entry.time = QDateTime::currentDateTime();
-    entry.cameraId = camera->id;
-    entry.cameraName = camera->label();
-    entry.type = QStringLiteral("recording");
-    entry.message = tr("Recording started");
-    entry.videoPath = path;
-    m_eventLog->append(entry);
+    m_eventLog->note(QStringLiteral("recording"), camera->id, camera->label(),
+                     tr("Recording started"), path);
 }
 
 void MainWindow::toggleRecordAll()
@@ -1868,7 +1886,7 @@ QString MainWindow::captureEventStill(const CameraConfig &camera)
     const QString base = QStringLiteral("%1/%2-%3")
                              .arg(dir, safeName(camera),
                                   QDateTime::currentDateTime().toString(
-                                      QStringLiteral("yyyyMMdd-HHmmss")));
+                                      kRecordingStamp));
     QString path = base + QStringLiteral(".jpg");
     for (int n = 2; QFileInfo::exists(path); ++n)
         path = QStringLiteral("%1-%2.jpg").arg(base).arg(n);
@@ -1898,6 +1916,7 @@ void MainWindow::raiseEvent(const CameraConfig &camera, const QString &type,
         // Tell the outside world it is over: a webhook or MQTT consumer needs
         // the falling edge to close its own state.
         dispatchActions(camera, type, false, QString(), QString());
+        m_eventLog->finish(type, camera.id);
         // Not while another source still reports something: that event is
         // still under way, and its recording with it.
         if (camera.recordOnMotion && m_eventSources.value(camera.id).isEmpty())
@@ -1921,9 +1940,11 @@ void MainWindow::raiseEvent(const CameraConfig &camera, const QString &type,
     entry.cameraName = camera.label();
     entry.type = type;
     entry.message = message;
+    if (type == QLatin1String("motion"))
+        entry.kinds = m_recognisedFirst.take(camera.id);
     entry.videoPath = recording;
     entry.imagePath = captureEventStill(camera);
-    m_eventLog->append(entry);
+    m_eventLog->begin(entry);
 
     if (m_config.flashOnMotion && tile)
         tile->flashAlert(m_config.flashMilliseconds);
@@ -1934,11 +1955,133 @@ void MainWindow::raiseEvent(const CameraConfig &camera, const QString &type,
     dispatchActions(camera, type, true, recording, entry.imagePath);
 
     statusBar()->showMessage(tr("%1 at %2").arg(message, camera.label()), 8000);
-    if (m_tray && !isVisible())
-        m_tray->showMessage(message, camera.label(),
-                            QSystemTrayIcon::Information, 5000);
+    notifyEvent(camera, entry);
     if (m_config.raiseOnMotion)
         raiseForEvent();
+}
+
+namespace {
+
+/// Whether `then` was less than so many seconds ago. Not if the clock has been
+/// set back since: that could take hours to come true again.
+bool within(int seconds, const QDateTime &then, const QDateTime &now)
+{
+    return then.isValid() && then <= now && then.secsTo(now) < seconds;
+}
+
+} // namespace
+
+void MainWindow::notifyEvent(const CameraConfig &camera, const EventEntry &event)
+{
+    // Wayland does not say "minimised", only that there is nothing to draw for.
+    const bool hidden = !isVisible() || isMinimized() || !windowHandle()->isExposed();
+    const bool wanted = m_config.notifyEvents == QLatin1String("hidden")
+                            ? hidden
+                            : m_config.notifyEvents == QLatin1String("behind") &&
+                                  !QApplication::activeWindow();
+    if (!wanted)
+        return;
+    Notified &last = m_notified[camera.id];
+    const QDateTime now = QDateTime::currentDateTime();
+    const bool recent = within(60, last.at, now);
+    if (!recent)
+        last.kinds.clear();
+    const bool news = std::any_of(event.kinds.cbegin(), event.kinds.cend(), [&](const QString &kind) {
+        return !last.kinds.contains(kind);
+    });
+    if (recent && !news)
+        return;
+    last.at = now;
+    last.event = event.time;
+    last.kinds += event.kinds;
+    m_notifier->show(QStringLiteral("event/") + camera.id, event.message, camera.label());
+}
+
+void MainWindow::onNotificationClicked(const QString &key)
+{
+    if (raiseOpenDialog())
+        return;
+    // Minimised, it would keep the recordings out of sight too. In the tray it
+    // can stay there.
+    if (isVisible())
+        bringToFront();
+    const QString id = key.section(QLatin1Char('/'), 1);
+    if (key.startsWith(QLatin1String("event/")) && isActive(id))
+        showMoment(id, m_notified.value(id).event);
+    else
+        bringToFront();
+}
+
+void MainWindow::onReachable(const QString &cameraId, bool reachable)
+{
+    const QString type = QStringLiteral("unreachable");
+    if (reachable) {
+        if (!m_unreachable.remove(cameraId))
+            return;
+        m_eventLog->finish(type, cameraId);
+    } else {
+        if (m_unreachable.contains(cameraId))
+            return;   // the tile is a new one, the trouble is not
+        m_unreachable.insert(cameraId);
+        const CameraConfig *camera = cameraById(cameraId);
+        EventEntry entry;
+        entry.cameraId = cameraId;
+        entry.cameraName = camera ? camera->label() : cameraId;
+        entry.type = type;
+        entry.message = tr("The camera cannot be reached");
+        m_eventLog->begin(entry);
+    }
+    // Not put off by each further one: that could be for good.
+    if (!m_unreachableTimer.isActive() || m_unreachableTimer.remainingTime() > 10000)
+        m_unreachableTimer.start(10000);
+}
+
+void MainWindow::notifyUnreachable()
+{
+    // One that comes and goes is told about now and then, not each time.
+    constexpr int kAgain = 600;
+    const QDateTime now = QDateTime::currentDateTime();
+    QStringList gone, back, held;
+    bool news = false;
+    for (const CameraConfig &camera : m_config.active()) {
+        if (!m_unreachable.contains(camera.id)) {
+            if (m_unreachableTold.remove(camera.id))
+                back << camera.label();
+            continue;
+        }
+        gone << camera.label();   // the ones told before too: this takes their place
+        if (m_unreachableTold.contains(camera.id))
+            continue;
+        if (within(kAgain, m_lastTold.value(camera.id), now)) {
+            held << camera.id;
+        } else {
+            news = true;
+            m_unreachableTold.insert(camera.id);
+            m_lastTold.insert(camera.id, now);
+        }
+    }
+    if (news || !back.isEmpty()) {
+        for (const QString &id : std::as_const(held))
+            m_unreachableTold.insert(id);   // named along with the others
+    } else if (!held.isEmpty()) {
+        m_unreachableTimer.start(kAgain * 1000);   // should it stay away
+    }
+    const QString key = QStringLiteral("unreachable");
+    // Whoever has leolink in front of them sees it there.
+    if (!m_config.notifyUnreachable || QApplication::activeWindow()) {
+        m_notifier->withdraw(key);
+        return;
+    }
+    if (!news && back.isEmpty())
+        return;
+    const QString again = back.join(QStringLiteral(", "));
+    if (gone.isEmpty())
+        m_notifier->show(key, tr("Can be reached again"), again);
+    else
+        m_notifier->show(key, tr("Cannot be reached"),
+                         gone.join(QStringLiteral(", ")) +
+                             (again.isEmpty() ? QString()
+                                              : QLatin1Char('\n') + tr("Can be reached again: %1").arg(again)));
 }
 
 void MainWindow::beginRestartHold()
@@ -2024,15 +2167,48 @@ void MainWindow::onEventSource(const QString &cameraId, const QString &source, b
         tile->setMotionActive(anything);
 
     const CameraConfig *camera = cameraById(cameraId);
-    if (!camera)
+    if (!camera) {
+        // Gone from the settings in the middle of an event: it ends here.
+        m_recognisedFirst.remove(cameraId);
+        if (!motionNow)
+            m_eventLog->finish(QStringLiteral("motion"), cameraId);
+        if (!soundNow)
+            m_eventLog->finish(QStringLiteral("sound"), cameraId);
         return;
+    }
 
     // With "both" sources, either can start the motion event and it ends
     // with the last of them; a second report of the same state does nothing.
     if (motionNow != motionBefore)
-        raiseEvent(*camera, QStringLiteral("motion"), tr("Motion detected"), motionNow);
+        raiseEvent(*camera, QStringLiteral("motion"),
+                   detectionMessage(m_recognisedFirst.value(cameraId)), motionNow);
     if (soundNow != soundBefore)
         raiseEvent(*camera, QStringLiteral("sound"), tr("Sound detected"), soundNow);
+}
+
+void MainWindow::onRecognised(const QString &cameraId, const QStringList &kinds)
+{
+    const QString motion = QStringLiteral("motion");
+    if (!m_eventLog->open(motion, cameraId)) {
+        // The motion this belongs to is the next thing said.
+        m_recognisedFirst.insert(cameraId, kinds);
+        return;
+    }
+    // Nothing new: reported again by a restarted detection, or one kind gone
+    // and back.
+    if (!m_eventLog->recognise(cameraId, kinds))
+        return;
+
+    const CameraConfig *camera = cameraById(cameraId);
+    const EventEntry *open = m_eventLog->open(motion, cameraId);
+    if (!camera || !open)
+        return;
+    statusBar()->showMessage(tr("%1 at %2").arg(open->message, camera->label()), 8000);
+    notifyEvent(*camera, *open);
+    const ActionConfig &actions =
+        camera->useGlobalActions ? m_config.actions : camera->actions;
+    if (actions.againWhenRecognised)
+        dispatchActions(*camera, motion, true, open->videoPath, open->imagePath);
 }
 
 // ── actions ─────────────────────────────────────────────────────────────────
@@ -2547,6 +2723,8 @@ void MainWindow::reconcileGrid(const Config &previous)
     for (const CameraConfig &camera : cameras)
         live.insert(camera.id);
 
+    forgetUnreachable();
+
     // Gone, or switched off.
     for (const QString &id : m_tiles.keys()) {
         if (live.contains(id))
@@ -2698,7 +2876,7 @@ void MainWindow::snapshotAll()
         return;
 
     const QString stamp =
-        QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+        QDateTime::currentDateTime().toString(kRecordingStamp);
 
     int saved = 0;
     for (auto it = m_tiles.cbegin(); it != m_tiles.cend(); ++it) {

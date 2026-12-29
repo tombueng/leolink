@@ -7,6 +7,7 @@
 #include <functional>
 #include <QMainWindow>
 #include <QPointer>
+#include <QTimer>
 
 #include "Config.h"
 
@@ -19,6 +20,7 @@ class QSystemTrayIcon;
 class QTimer;
 
 class TestMainWindow;
+class TestNotifier;
 
 namespace leolink {
 
@@ -26,12 +28,15 @@ class AudioDetector;
 class DiagnosticsDialog;
 class HandbookWindow;
 class EventDispatcher;
+class EventLog;
 class MotionDetector;
 class Recorder;
 class ReolinkClient;
 class SegmentBuffer;
-class EventLog;
 class MotionWatcher;
+struct EventEntry;
+class Notifier;
+class PlaybackWindow;
 class SoundPlayer;
 class TalkSession;
 class VideoTile;
@@ -39,6 +44,7 @@ class VideoTile;
 class MainWindow : public QMainWindow {
     Q_OBJECT
     friend class ::TestMainWindow;
+    friend class ::TestNotifier;
 
 public:
     explicit MainWindow(QWidget *parent = nullptr);
@@ -70,6 +76,9 @@ private slots:
     /// Combined here, so one source ending does not end what another still
     /// reports — see m_eventSources.
     void onEventSource(const QString &cameraId, const QString &source, bool active);
+    /// The camera recognised something. Added to the motion event under way,
+    /// or kept for the one about to begin.
+    void onRecognised(const QString &cameraId, const QStringList &kinds);
     /// Really stops the application, from wherever Quit was chosen.
     void quitApplication();
     /// Brings a modal dialog that is open to the front, and says whether
@@ -228,7 +237,25 @@ private:
     void raiseForEvent();
     /// Builds a recording path for a camera, <recordDir>/<name>-<stamp>.mkv,
     /// that no file has yet.
-    QString recordingPathFor(const CameraConfig &camera) const;
+    /// A free name for a recording that begins at `from`.
+    QString recordingPathFor(const CameraConfig &camera,
+                             const QDateTime &from = QDateTime::currentDateTime()) const;
+    /// Opens the window that plays recordings, at a camera and a moment if
+    /// given; the one that is open already, if there is one.
+    void showRecordings(const QString &cameraId = {}, const QDateTime &when = {}, bool event = false);
+    /// The same for an event, from a little before it.
+    void showMoment(const QString &cameraId, const QDateTime &when);
+    /// Nobody waits any more for a camera that was switched off or removed.
+    void forgetUnreachable();
+    bool isActive(const QString &cameraId) const;
+    void showEventLog();
+    void notifyEvent(const CameraConfig &camera, const EventEntry &event);
+    void onNotificationClicked(const QString &key);
+    void onReachable(const QString &cameraId, bool reachable);
+    /// Says which cameras went and came back, all in one: when the network
+    /// goes, all of them do.
+    void notifyUnreachable();
+    QPointer<PlaybackWindow> m_playback;
     /// Where a camera's round-the-clock archive lives:
     /// <recordDir>/continuous/<name>/
     QString continuousDirFor(const CameraConfig &camera) const;
@@ -268,6 +295,9 @@ private:
     /// "off" ended everything: sound going quiet cleared the motion badge,
     /// and local detection ending stopped a recording the camera still held.
     QHash<QString, QSet<QString>> m_eventSources;
+    /// Per camera, what was recognised just before the motion it belongs to
+    /// was reported. The event under way itself is the log's to keep.
+    QHash<QString, QStringList> m_recognisedFirst;
     /// While detection restarts, the "off" its sources report on stopping is
     /// held here, per camera, rather than ending the event — unless
     /// Config::reportAgainOnRestart. The fresh sources settle it: still going
@@ -315,6 +345,18 @@ private:
     EventDispatcher *m_dispatcher{nullptr};
     SoundPlayer *m_sound{nullptr};
     QSystemTrayIcon *m_tray{nullptr};
+    Notifier *m_notifier{nullptr};
+    /// The last notification about a camera's events.
+    struct Notified {
+        QDateTime at;
+        QDateTime event;
+        QStringList kinds;
+    };
+    QHash<QString, Notified> m_notified;
+    QSet<QString> m_unreachable;
+    QSet<QString> m_unreachableTold;       ///< whose return is to be told too
+    QHash<QString, QDateTime> m_lastTold;  ///< when a camera's going was
+    QTimer m_unreachableTimer;
     QAction *m_menuBarAction{nullptr};
     QAction *m_toolBarAction{nullptr};
     QAction *m_statusBarAction{nullptr};

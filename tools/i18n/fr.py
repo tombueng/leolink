@@ -1645,6 +1645,27 @@ STRINGS: dict[str, str] = {
         "Le trousseau n'a pas voulu le rendre",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "« %1 » doit garder son mot de passe dans le fichier de configuration, mais le trousseau ne l'a pas rendu : %2\n\nSaisissez à nouveau le mot de passe.",
+    # ── what the camera recognised ──
+    "Person":
+        "Personne",
+    "Vehicle":
+        "Véhicule",
+    "Animal":
+        "Animal",
+    "Face":
+        "Visage",
+    "Package":
+        "Colis",
+    "Visitor":
+        "Visiteur",
+    "Detected: %1":
+        "Détecté : %1",
+    "%o what was recognised":
+        "%o ce qui a été reconnu",
+    "Act again when the camera recognises something more":
+        "Agir de nouveau quand la caméra reconnaît autre chose",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Une caméra signale souvent d'abord un mouvement, puis un instant après une personne, un véhicule ou un animal. Si cette option est activée, les actions ci-dessus sont relancées chaque fois qu'autre chose est reconnu, avec %o renseigné.",
 }
 
 

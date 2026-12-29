@@ -42,7 +42,9 @@ camera and no vendor software is involved. See
 - **Reacts to events**: run a command, call an HTTP endpoint, publish MQTT.
   Configure it once globally or per camera.
 - **Event log** with the still and recording captured at the time, filterable
-  per camera.
+  per camera, and from each event to its place in the recordings.
+- **Notifications** of events, a click away from their recording, and of cameras
+  that cannot be reached.
 - **Finds cameras** on the network by ONVIF discovery.
 - **NVRs**: testing the connection to a recorder notices what it is and offers
   its cameras by name, so eight of them are added in one go. Each one is then
@@ -50,7 +52,9 @@ camera and no vendor software is involved. See
   recording — the recorder is only how it is reached.
 - **Fits the desktop**: follows the system light/dark palette, tray icon,
   hideable menu bar and window decoration for wall displays.
-- **Recordings on the camera's SD card**: search by period, play, download.
+- **Watching recordings**, leolink's own and those on a camera's SD card: a
+  calendar, a timeline of the day, skipping, speed from ¼ to 16×, saving a part; download from
+  the card.
 - **Any RTSP source**, not only Reolink — the custom-URL transport takes
   anything libmpv can open.
 - **Four ways to get the picture**: RTSP, HTTP-FLV, the camera's own Baichuan
@@ -270,6 +274,7 @@ line, and is pruned to 90 days on start.
 | `Ctrl+S` | snapshot every camera |
 | `Ctrl+R` | start/stop recording every camera |
 | `Ctrl+L` | event log |
+| `Ctrl+P` | recordings |
 | `Ctrl+D` | diagnostics |
 | `F1` | the handbook, the copy that came with this version |
 | `F11` | full screen — the whole grid, every bar hidden |
@@ -338,10 +343,11 @@ otherwise.
 | About page: model, hardware, firmware, serial | ✓ | | | | ✓ |
 | Still for drawing the detection area | ✓ | | | | — |
 | Motion alerts from the camera | | | | ✓ | when there is no ONVIF |
+| What the camera recognised: person, vehicle, animal … | | | | ✓ | when there is no ONVIF |
 | Motion and sound detected here | | ✓ | ✓ | | motion ² |
 | Recording to disk, pre-roll, round the clock | | ✓ | ✓ | | ✓ ² |
 | Turning and zooming the camera | ✓ | | | | when there is no web server |
-| Recordings on the SD card: search, play, download | ✓ | | | | — |
+| Recordings on the SD card: search, play, download | ✓ | | | | when there is no web server |
 | Wi-Fi strength on the tile | ✓ | | | | — |
 | Firmware update, downloaded by the camera | ✓ | | | | — |
 | Firmware update from a .pak file ³ | | | | | ✓ |
@@ -415,12 +421,12 @@ protocols, and leolink asks each camera what it supports rather than assuming.
 
 Also run against these, with every protocol each one offers:
 
-| Camera | Firmware | Offers | Video (automatic) | Settings over |
-|---|---|---|---|---|
-| Video Doorbell WiFi | v3.0.0.6460, then 7106 | HTTP, HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV | HTTP API |
-| E1 Zoom | v3.1.0.4417 | HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV over HTTPS | HTTP API |
-| E1 Pro | v3.1.0.3149 | RTSP, ONVIF, Baichuan | RTSP | Baichuan |
-| E1, web server and RTSP off | v3.1.0.1643 | Baichuan | Baichuan | Baichuan |
+| Camera | Firmware | Offers | Video (automatic) | Settings over | Recordings on the card |
+|---|---|---|---|---|---|
+| Video Doorbell WiFi | v3.0.0.6460, then 7106 | HTTP, HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV | HTTP API | HTTP API, fetched whole |
+| E1 Zoom | v3.1.0.4417 | HTTPS, RTMP, RTSP, ONVIF, Baichuan | HTTP-FLV over HTTPS | HTTP API | HTTP API, played as it comes |
+| E1 Pro | v3.1.0.3149 | RTSP, ONVIF, Baichuan | RTSP | Baichuan | Baichuan, fetched whole |
+| E1, web server and RTSP off | v3.1.0.1643 | Baichuan | Baichuan | Baichuan | Baichuan, fetched whole |
 
 The E1 Zoom answers both ways, so the Baichuan settings were checked against
 its HTTP API field by field. Writes over Baichuan were then tested on the E1
@@ -449,11 +455,11 @@ one: traffic footage changed 6.3% of watched pixels on average, a static camera
 0.00% with a peak of 0.03%. The default threshold of 15‰ sits between the two
 with room to spare.
 
-Not yet verified, because the test camera cannot: **playback from the SD card**
-(none fitted, so every search answers -17) and **mobile data** (no camera with
-a modem). Both are implemented from the documented protocol and report what
-the camera actually said rather than guessing, so a first run on real hardware
-should show plainly where reality differs. **P2P** is not implemented: only
+**Recordings on the SD card** were found, played and fetched on an E1 Zoom and a
+Video Doorbell, and over Baichuan on an E1 and an E1 Pro. Not yet verified, because no camera here can: **mobile data** (none
+has a modem). It is implemented from the documented protocol and reports what the
+camera actually said rather than guessing, so a first run on real hardware should
+show plainly where reality differs. **P2P** is not implemented: only
 the first lookup step exists, as a command-line probe, and it has never met a
 P2P-capable camera, so leolink cannot reach a camera by its UID.
 

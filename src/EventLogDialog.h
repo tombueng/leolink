@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QDialog>
+#include <QSet>
 
 #include "Config.h"
 #include "EventLog.h"
@@ -19,14 +20,19 @@ class EventLogDialog : public QDialog {
 public:
     EventLogDialog(const Config &config, EventLog *log, QWidget *parent = nullptr);
 
+signals:
+    /// The recordings of a camera are to be shown, from a moment on.
+    void watchRequested(const QString &cameraId, const QDateTime &when);
+
 private slots:
     void reload();
     void onRowSelected(int row);
     void openSelectedMedia();
+    void watchSelected();
     void onClear();
 
 private:
-    const Config &m_config;
+    QSet<QString> m_watchable;   ///< cameras whose recordings can be shown
     EventLog *m_log;
     QList<EventEntry> m_entries;
 
@@ -36,6 +42,7 @@ private:
     QLabel *m_preview{nullptr};
     QLabel *m_details{nullptr};
     QPushButton *m_openButton{nullptr};
+    QPushButton *m_watchButton{nullptr};
 };
 
 } // namespace leolink

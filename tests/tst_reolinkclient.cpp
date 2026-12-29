@@ -5,6 +5,8 @@
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMap>
+#include <QNetworkReply>
 #include <QSignalSpy>
 #include <QSslConfiguration>
 #include <QSslSocket>
@@ -17,6 +19,7 @@
 #include "ReolinkClient.h"
 
 using leolink::CameraConfig;
+using leolink::Recording;
 using leolink::ReolinkClient;
 
 namespace {
@@ -38,6 +41,66 @@ struct HttpCamera {
     QHash<QString, QJsonObject> values;
     /// Commands turned down, with the code to give.
     QHash<QString, int> refuse;
+    /// What is on the card, by day; a search answers as real cameras do, for
+    /// the day it starts on and no other.
+    QMap<QDate, QJsonArray> card;
+    /// Every `Search` as it was asked.
+    QList<QJsonObject> searches;
+    /// How `Playback` is answered: 404 on a Video Doorbell.
+    int playback{200};
+    /// Answers with this error as JSON instead, under a 200.
+    int refusal{0};
+    /// Turns the search for this day down.
+    QDate broken;
+
+    static QJsonObject clip(const QString &name, const QDateTime &start, int seconds,
+                            const QJsonValue &size)
+    {
+        const auto fields = [](const QDateTime &t) {
+            return QJsonObject{{QStringLiteral("year"), t.date().year()},
+                               {QStringLiteral("mon"), t.date().month()},
+                               {QStringLiteral("day"), t.date().day()},
+                               {QStringLiteral("hour"), t.time().hour()},
+                               {QStringLiteral("min"), t.time().minute()},
+                               {QStringLiteral("sec"), t.time().second()}};
+        };
+        return {{QStringLiteral("name"), name}, {QStringLiteral("size"), size},
+                {QStringLiteral("type"), QStringLiteral("main")},
+                {QStringLiteral("StartTime"), fields(start)},
+                {QStringLiteral("EndTime"), fields(start.addSecs(seconds))}};
+    }
+
+    QJsonObject search(const QJsonObject &asked)
+    {
+        searches << asked;
+        const auto day = [&asked](const char *which) {
+            const QJsonObject t = asked.value(QLatin1String(which)).toObject();
+            return QDate(t.value(QStringLiteral("year")).toInt(), t.value(QStringLiteral("mon")).toInt(),
+                         t.value(QStringLiteral("day")).toInt());
+        };
+        QJsonObject result{{QStringLiteral("channel"), 0}};
+        if (asked.value(QStringLiteral("onlyStatus")).toInt() == 0) {
+            if (card.contains(day("StartTime")))
+                result[QStringLiteral("File")] = card.value(day("StartTime"));
+        } else {
+            QJsonArray status;
+            // Whole months, whatever part of them was asked about.
+            for (QDate m(day("StartTime").year(), day("StartTime").month(), 1);
+                 m <= day("EndTime"); m = m.addMonths(1)) {
+                QString table;
+                for (int d = 0; d < m.daysInMonth(); ++d)
+                    table += card.contains(m.addDays(d)) ? QLatin1Char('1') : QLatin1Char('0');
+                if (table.contains(QLatin1Char('1')))
+                    status.append(QJsonObject{{QStringLiteral("year"), m.year()},
+                                              {QStringLiteral("mon"), m.month()},
+                                              {QStringLiteral("table"), table}});
+            }
+            if (!status.isEmpty())
+                result[QStringLiteral("Status")] = status;
+        }
+        return {{QStringLiteral("SearchResult"), result}};
+    }
+
     /// Commands left unanswered for a minute, as a camera that has gone does.
     QStringList hang;
     /// Commands answered late, by how much.
@@ -60,6 +123,22 @@ struct HttpCamera {
         if (overloaded > 0) {
             --overloaded;
             response.status = 502;
+            return response;
+        }
+        if (request.method == "GET") {
+            asked << request.query.queryItemValue(QStringLiteral("cmd"));
+            if (token.isEmpty() ||
+                request.query.queryItemValue(QStringLiteral("token")) != token) {
+                response.status = 401;
+                return response;
+            }
+            response.status = playback;
+            response.contentType = refusal ? "application/json" : "video/mp4";
+            response.body = refusal ? QJsonDocument(QJsonArray{failure(asked.last(), refusal)}).toJson()
+                                    : QByteArray(200000, 'v');
+            // The rest never comes: whoever wants all of it waits in vain.
+            if (playback == 200 && !refusal)
+                response.stallAfterBytes = 1000;
             return response;
         }
         const QJsonObject entry = QJsonDocument::fromJson(request.body).array().first().toObject();
@@ -91,6 +170,16 @@ struct HttpCamera {
             reply = failure(cmd, -6);
         } else if (refuse.contains(cmd)) {
             reply = failure(cmd, refuse.value(cmd));
+        } else if (cmd == QLatin1String("Search") && broken.isValid() &&
+                   entry.value(QStringLiteral("param")).toObject().value(QStringLiteral("Search"))
+                           .toObject().value(QStringLiteral("StartTime")).toObject()
+                           .value(QStringLiteral("day")).toInt() == broken.day()) {
+            reply = failure(cmd, -31);
+        } else if (cmd == QLatin1String("Search")) {
+            reply = {{QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 0},
+                     {QStringLiteral("value"),
+                      search(entry.value(QStringLiteral("param")).toObject()
+                                 .value(QStringLiteral("Search")).toObject())}};
         } else if (values.contains(cmd)) {
             reply = {{QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 0},
                      {QStringLiteral("value"), values.value(cmd)}};
@@ -180,8 +269,16 @@ private slots:
         connectTo(camera);
         leolink::Recording recording;
         recording.name = QStringLiteral("a.mp4");
-        const QNetworkRequest request = m_client->downloadRequest(recording);
-        QCOMPARE(request.url().scheme(), QStringLiteral("https"));
+        QNetworkRequest request;
+        m_client->download(recording, [&request](QNetworkReply *reply, int, const QString &) {
+            if (reply) {
+                request = reply->request();
+                reply->abort();
+                reply->deleteLater();
+            }
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(request.url().isValid(), 5000);
+        QCOMPARE(m_net->intended().last().scheme(), QStringLiteral("https"));
         QCOMPARE(request.sslConfiguration().peerVerifyMode(), QSslSocket::VerifyNone);
     }
 
@@ -587,8 +684,8 @@ private slots:
         QVERIFY(!failed.first().first().toString().isEmpty());
     }
 
-    /// What no protocol on the camera carries — the SD card, on one without a
-    /// web server — is turned down without asking anyone, and like any other
+    /// What no protocol on the camera carries — the SD card, on one with
+    /// RTSP alone — is turned down without asking anyone, and like any other
     /// answer: after the request has returned, not inside it.
     void nothingCarriesItIsTold()
     {
@@ -596,17 +693,168 @@ private slots:
         camera.host = QStringLiteral("127.0.0.1");
         camera.caps.known = true;
         camera.caps.rtsp = true;
-        camera.caps.baichuan = true;
         connectTo(camera);
-        QSignalSpy failed(m_client.get(), &ReolinkClient::failed);
+        QStringList failed;
         m_client->searchRecordings(QDateTime::currentDateTime().addDays(-1),
-                                   QDateTime::currentDateTime());
+                                   QDateTime::currentDateTime(), QStringLiteral("main"),
+                                   [&](const QList<Recording> &, const QString &e) { failed << e; });
         QCOMPARE(failed.size(), 0);
-        QVERIFY(failed.wait(5000));
-        QVERIFY2(failed.first().first().toString().contains(QLatin1String("web server")),
-                 qPrintable(failed.first().first().toString()));
+        QTRY_COMPARE_WITH_TIMEOUT(failed.size(), 1, 5000);
+        QVERIFY2(failed.first().contains(QLatin1String("web server")),
+                 qPrintable(failed.first()));
         QCOMPARE(m_client->lastErrorCode(), -9);
         QVERIFY(m_server->requests().isEmpty());
+    }
+
+    /// A camera answers a search over several days with the first of them, and
+    /// leolink showed that as all there was. It also sends a file's size as
+    /// text, which was read as nothing.
+    void searchOverSeveralDays()
+    {
+        const auto at = [](int month, int day, int h, int m, int s = 0) {
+            return QDateTime(QDate(2026, month, day), QTime(h, m, s));
+        };
+        const auto midnight =
+            HttpCamera::clip(QStringLiteral("/mnt/sda/c.mp4"), at(11, 30, 23, 59, 50), 30,
+                             QStringLiteral("3000000000"));
+        m_camera.card = {
+            {QDate(2026, 11, 27), {HttpCamera::clip(QStringLiteral("before.mp4"), at(11, 27, 8, 0), 9, 1)}},
+            {QDate(2026, 11, 28), {HttpCamera::clip(QStringLiteral("a.mp4"), at(11, 28, 9, 0), 75, QStringLiteral("35094503")),
+                                   HttpCamera::clip(QStringLiteral("b.mp4"), at(11, 28, 10, 0), 20, 1234)}},
+            {QDate(2026, 11, 30), {midnight}},
+            {QDate(2026, 12, 1), {midnight,   // still going on when the day began
+                                  HttpCamera::clip(QStringLiteral("d.mp4"), at(12, 1, 7, 0), 20, QStringLiteral("x"))}},
+            {QDate(2026, 12, 2), {HttpCamera::clip(QStringLiteral("after.mp4"), at(12, 2, 8, 0), 9, 1)}}};
+        connectTo(config());
+        QList<QList<Recording>> ready;
+        QString error;
+        const auto search = [&](const QDateTime &from, const QDateTime &to) {
+            ready.clear();
+            m_client->searchRecordings(from, to, QStringLiteral("main"),
+                                       [&](const QList<Recording> &found, const QString &e) {
+                                           ready << found;
+                                           error = e;
+                                       });
+        };
+        search(at(11, 28, 9, 30), at(12, 1, 12, 0));
+        QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        const auto found = ready.first();
+        QStringList names;
+        for (const Recording &r : found)
+            names << r.name;
+        QCOMPARE(names, (QStringList{QStringLiteral("a.mp4"), QStringLiteral("b.mp4"),
+                                     QStringLiteral("/mnt/sda/c.mp4"), QStringLiteral("d.mp4")}));
+        QCOMPARE(found.at(0).size, 35094503);
+        QCOMPARE(found.at(0).durationSeconds(), 75);
+        QCOMPARE(found.at(1).size, 1234);
+        QCOMPARE(found.at(2).size, 3000000000LL);
+        QCOMPARE(found.at(2).durationSeconds(), 30);
+        QCOMPARE(found.at(3).size, 0);
+
+        // The days, then one request for each that has something, and none of
+        // them past the times that were asked for.
+        QCOMPARE(m_camera.searches.size(), 4);
+        QCOMPARE(m_camera.searches.at(0).value(QStringLiteral("onlyStatus")).toInt(), 1);
+        const auto hour = [this](int i, const char *which) {
+            return m_camera.searches.at(i).value(QLatin1String(which)).toObject()
+                .value(QStringLiteral("hour")).toInt();
+        };
+        QCOMPARE(hour(1, "StartTime"), 9);
+        QCOMPARE(hour(1, "EndTime"), 23);
+        QCOMPARE(hour(3, "StartTime"), 0);
+        QCOMPARE(hour(3, "EndTime"), 12);
+
+        // The first day is asked about whether it is marked or not: something
+        // begun the evening before may run into it.
+        m_camera.searches.clear();
+        search(at(11, 29, 0, 0), at(12, 1, 23, 59, 59));
+        QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
+        QCOMPARE(m_camera.searches.size(), 4);
+
+        // The camera fails on the way: what it gave until then, and the error.
+        m_camera.broken = QDate(2026, 11, 30);
+        search(at(11, 28, 0, 0), at(12, 1, 23, 59, 59));
+        QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
+        QVERIFY(!error.isEmpty());
+        QCOMPARE(ready.first().size(), 2);
+        m_camera.broken = {};
+
+        // One day is one request.
+        m_camera.searches.clear();
+        search(at(12, 2, 0, 0), at(12, 2, 23, 59, 59));
+        QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
+        QCOMPARE(ready.first().size(), 1);
+        QCOMPARE(m_camera.searches.size(), 1);
+
+        // Nothing anywhere: said once, and not an error.
+        m_camera.card.clear();
+        search(at(11, 1, 0, 0), at(12, 2, 23, 59, 59));
+        QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
+        QVERIFY(ready.first().isEmpty());
+
+        // No card.
+        m_camera.refuse[QStringLiteral("Search")] = -17;
+        search(at(11, 1, 0, 0), at(12, 2, 23, 59, 59));
+        QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
+        QCOMPARE(m_client->lastErrorCode(), -17);
+        QVERIFY(!error.isEmpty() && ready.first().isEmpty());
+    }
+
+    /// A player gets `Playback` where the camera has it, and is told where it
+    /// has not, with the name's slashes as they are; a refusal is told
+    /// without the address, which holds the session's token.
+    void findsWhereARecordingPlays()
+    {
+        connectTo(config());
+        Recording recording;
+        recording.name = QStringLiteral("/mnt/sda/Mp4Record/2026-12-01/a b.mp4");
+        QList<QUrl> found;
+        QStringList failed;
+        const auto ask = [&](int status) {
+            m_camera.playback = status;
+            found.clear();
+            failed.clear();
+            m_client->findPlaybackUrl(recording, [&](const QUrl &url, const QString &error) {
+                if (error.isEmpty())
+                    found << url;
+                else
+                    failed << error;
+            });
+            return QTest::qWaitFor([&] { return found.size() + failed.size() == 1; }, 10000);
+        };
+        const auto address = [&found] { return found.first().toEncoded(); };
+
+        QVERIFY(ask(200));
+        QCOMPARE(found.size(), 1);
+        QVERIFY(address().contains("cmd=Playback"));
+        QVERIFY(address().contains("source=/mnt/sda/Mp4Record/2026-12-01/a%20b.mp4&"));
+        QVERIFY(address().contains("token=token"));
+
+        QVERIFY(ask(404));
+        QCOMPARE(found.size(), 1);
+        QVERIFY(address().isEmpty());   // only to be downloaded
+
+        // The session has run out: another one, without a word.
+        m_camera.token = QStringLiteral("newer");
+        const int logins = m_camera.logins;
+        QVERIFY(ask(200));
+        QCOMPARE(found.size(), 1);
+        QCOMPARE(m_camera.logins, logins + 1);
+        QVERIFY(address().contains(("token=" + m_camera.token).toLatin1()));
+
+        // A refusal dressed as an answer.
+        m_camera.refusal = -17;
+        QVERIFY(ask(200));
+        QCOMPARE(failed.size(), 1);
+        QCOMPARE(failed.first(), ReolinkClient::describeError(-17));
+        m_camera.refusal = 0;
+
+        QVERIFY(ask(503));
+        QCOMPARE(failed.size(), 1);
+        const QString said = failed.first();
+        QVERIFY2(said.contains(QLatin1String("503")) && !said.contains(QLatin1String("token")),
+                 qPrintable(said));
     }
 
     void errorsAreExplained()

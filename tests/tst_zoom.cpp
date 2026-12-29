@@ -345,11 +345,19 @@ private slots:
         // Nor does the stall watchdog reload it, or count the wait towards
         // giving up on Baichuan.
         QSignalSpy gaveUp(&tile, &VideoTile::transportFailed);
+        QSignalSpy reachable(&tile, &VideoTile::reachableChanged);
         for (int i = 0; i < 5 * 4; ++i)
             tile.checkAlive();
         QCOMPARE(tile.m_reconnectAttempts, 0);
         QCOMPARE(gaveUp.count(), 0);
         QCOMPARE(tile.m_statusText, tile.tr("connecting over Baichuan…"));
+        // Told once that it cannot be reached, and once that it can again.
+        QCOMPARE(reachable.count(), 1);
+        QCOMPARE(reachable.last().at(1).toBool(), false);
+        tile.m_lastFrameCount = 12345;   // as if pictures had come since
+        tile.checkAlive();
+        QCOMPARE(reachable.count(), 2);
+        QCOMPARE(reachable.last().at(1).toBool(), true);
         tile.stop();
     }
 
@@ -407,6 +415,7 @@ private slots:
     void aCameraThatStaysAwayIsLeftAlone()
     {
         VideoTile tile(camera(QStringLiteral("rtsp")), QStringLiteral("no"), true);
+        QSignalSpy reachable(&tile, &VideoTile::reachableChanged);
         tile.start();
         tile.m_watchdog->start();
         // Three quick reloads, a stall period (five checks) each.
@@ -431,6 +440,22 @@ private slots:
         for (int i = 0; i < 5 * 4; ++i)
             tile.checkAlive();
         QCOMPARE(tile.m_reconnectAttempts, 4);
+
+        // Said once, whatever the port answers, and again only with pictures.
+        QCOMPARE(reachable.count(), 1);
+        QCOMPARE(reachable.last().at(1).toBool(), false);
+        tile.leaveOffline();
+        tile.goOffline(QStringLiteral("still nothing"));
+        QCOMPARE(reachable.count(), 1);
+        tile.leaveOffline();
+        for (int i = 0; i < 2; ++i) {
+            ++tile.m_surface->m_decodedFrames;
+            tile.checkAlive();
+        }
+        QCOMPARE(reachable.count(), 2);
+        QCOMPARE(reachable.last().at(1).toBool(), true);
+        tile.goOffline(QStringLiteral("gone"));
+        QCOMPARE(reachable.count(), 3);
 
         tile.stop();
         QVERIFY(!tile.m_offline);

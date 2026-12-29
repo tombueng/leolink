@@ -1540,6 +1540,27 @@ STRINGS: dict[str, str] = {
         "لم تُسلّمها حلقة المفاتيح",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "يُفترض أن يحفظ «%1» كلمة مروره في ملف الإعدادات، لكن حلقة المفاتيح لم تُسلّمها: %2\n\nاكتب كلمة المرور مجددًا.",
+    # ── what the camera recognised ──
+    "Person":
+        "شخص",
+    "Vehicle":
+        "مركبة",
+    "Animal":
+        "حيوان",
+    "Face":
+        "وجه",
+    "Package":
+        "طرد",
+    "Visitor":
+        "زائر",
+    "Detected: %1":
+        "رُصد: %1",
+    "%o what was recognised":
+        "%o ما تم التعرف عليه",
+    "Act again when the camera recognises something more":
+        "التنفيذ مجددًا عندما تتعرف الكاميرا على شيء آخر",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "كثيرًا ما تبلّغ الكاميرا عن الحركة أولًا، ثم بعد لحظة عن شخص أو مركبة أو حيوان. عند تفعيل هذا الخيار تُنفَّذ الإجراءات أعلاه مجددًا كلما تم التعرف على شيء آخر، مع تعبئة %o.",
 }
 
 

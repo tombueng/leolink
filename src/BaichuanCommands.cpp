@@ -3,6 +3,7 @@
 #include <QDomDocument>
 #include <QHash>
 #include <QJsonArray>
+#include <QTimeZone>
 
 #include "Baichuan.h"
 #include "BaichuanMessages.h"
@@ -133,10 +134,20 @@ struct Exchange {
                               "</Extension>\n").arg(channel);
     }
 
-    Doc get(quint32 msg)
+    Doc get(quint32 msg) { return read(msg, {}, extension()); }
+
+    /// A question that needs more than a channel: what goes in `<body>`, the
+    /// channel with it.
+    Doc ask(quint32 msg, const QString &question)
+    {
+        return read(msg, QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n%1</body>\n")
+                             .arg(question), {});
+    }
+
+    Doc read(quint32 msg, const QString &body, const QString &extension)
     {
         Doc doc;
-        const QString xml = client.request(msg, QString(), extension(), &doc.status);
+        const QString xml = client.request(msg, body, extension, &doc.status);
         if (doc.status < 0)
             lost = true;
         if (doc.ok() && !doc.dom.setContent(xml))
@@ -1664,6 +1675,158 @@ QJsonObject getHddInfo(Exchange &x)
     return x.ok({{QStringLiteral("HddInfo"), disks}});
 }
 
+/// The camera's clock as it reads, in a zone where every time exists: in this
+/// computer's own, one can fall into the hour that the clocks skip.
+QDateTime cameraClock(const QDate &date, const QTime &time)
+{
+    return QDateTime(date, time, QTimeZone::utc());
+}
+
+QDateTime fromHttpTime(const QJsonObject &o)
+{
+    const auto n = [&o](const char *key) { return o.value(QLatin1String(key)).toInt(); };
+    return cameraClock(QDate(n("year"), n("mon"), n("day")), QTime(n("hour"), n("min"), n("sec")));
+}
+
+QJsonObject toHttpTime(const QDomElement &e)
+{
+    QJsonObject o;
+    for (const auto &[http, xml] : {std::pair{"year", "year"}, std::pair{"mon", "month"},
+                                    std::pair{"day", "day"}, std::pair{"hour", "hour"},
+                                    std::pair{"min", "minute"}, std::pair{"sec", "second"}})
+        o[QLatin1String(http)] = number(e, QLatin1String(xml));
+    return o;
+}
+
+/// A search the camera turned down. It says no more than that; no card is what
+/// it mostly comes to.
+QJsonObject noCard(Exchange &x, const Doc &doc)
+{
+    return doc.status < 0 ? x.missing(doc)
+                          : x.error(kRefused, QStringLiteral("The camera did not search its SD card "
+                                                             "(status %1). Is there one in it?")
+                                                  .arg(doc.status));
+}
+
+/// Which days have recordings. Asked month by month: over more than one, the
+/// camera does not answer, by reolink_aio's account.
+QJsonObject searchDays(Exchange &x, const QDateTime &from, const QDateTime &to)
+{
+    QJsonArray months;
+    for (QDate month(from.date().year(), from.date().month(), 1); month <= to.date();
+         month = month.addMonths(1)) {
+        const QDateTime first = qMax(from, cameraClock(month, QTime(0, 0)));
+        const QDateTime last =
+            qMin(to, cameraClock(month.addMonths(1).addDays(-1), QTime(23, 59, 59)));
+        const Doc doc = x.ask(kRecordingDays, QStringLiteral(
+            "<DayRecords version=\"1.1\">\n%1%2<DayRecordList>\n<DayRecord>\n<index>0</index>\n"
+            "<channelId>%3</channelId>\n</DayRecord>\n</DayRecordList>\n</DayRecords>\n")
+                .arg(timeXml(QStringLiteral("startTime"), first),
+                     timeXml(QStringLiteral("endTime"), last))
+                .arg(x.channel));
+        if (!doc.ok())
+            return noCard(x, doc);
+        // Days are counted from the first of the month, from 0.
+        QString table(31, QLatin1Char('0'));
+        const QDomNodeList days = doc.dom.elementsByTagName(QStringLiteral("dayType"));
+        for (int i = 0; i < days.size(); ++i) {
+            const int day = int(number(days.at(i).toElement(), QStringLiteral("index")));
+            if (day >= 0 && day < table.size())
+                table[day] = QLatin1Char('1');
+        }
+        months.append(QJsonObject{{QStringLiteral("year"), month.year()},
+                                  {QStringLiteral("mon"), month.month()},
+                                  {QStringLiteral("table"), table}});
+    }
+    return x.ok({{QStringLiteral("SearchResult"),
+                  QJsonObject{{QStringLiteral("Status"), months}}}});
+}
+
+/// The card's recordings of one day: a search is opened, read a page at a time
+/// until a page is empty, and closed. The camera has only a few to give.
+QJsonObject search(Exchange &x)
+{
+    const QJsonObject asked = x.section(QStringLiteral("Search"));
+    const QDateTime from = fromHttpTime(asked.value(QStringLiteral("StartTime")).toObject());
+    QDateTime to = fromHttpTime(asked.value(QStringLiteral("EndTime")).toObject());
+    if (!from.isValid() || !to.isValid() || to < from || from.daysTo(to) > 3700)
+        return x.error(-4, QStringLiteral("no such period"));
+    if (asked.value(QStringLiteral("onlyStatus")).toInt() == 1)
+        return searchDays(x, from, to);
+
+    // Over midnight an E1 finds nothing at all, by reolink_aio's account; the
+    // HTTP API answers with the first day.
+    to = qMin(to, cameraClock(from.date(), QTime(23, 59, 59)));
+    const bool sub = asked.value(QStringLiteral("streamType")).toString() == QLatin1String("sub");
+    const QString stream = sub ? QStringLiteral("subStream") : QStringLiteral("mainStream");
+    const QString files = QStringLiteral("<FileInfoList version=\"1.1\">\n<FileInfo>\n%1"
+                                         "</FileInfo>\n</FileInfoList>\n");
+    const QString channel = QStringLiteral("<channelId>%1</channelId>\n"
+                                           "<searchAITrack>1</searchAITrack>\n").arg(x.channel);
+    const Doc opened = x.ask(kFilesOpen, files.arg(
+        channel + QStringLiteral("<logicChnBitmap>255</logicChnBitmap>\n<streamType>%1</streamType>\n"
+                                 "<recordType>manual, sched, io, md, people, face, vehicle, dog_cat, "
+                                 "visitor, other, package</recordType>\n").arg(stream) +
+        timeXml(QStringLiteral("startTime"), from) + timeXml(QStringLiteral("endTime"), to)));
+    if (!opened.ok())
+        return noCard(x, opened);
+    const QString handle = text(at(opened.body(), QStringLiteral("FileInfoList/FileInfo")),
+                                QStringLiteral("handle"));
+    if (handle.isEmpty())
+        return x.error(kRefused, QStringLiteral("the camera opened no search"));
+
+    const QString next = files.arg(channel + QStringLiteral("<handle>%1</handle>\n")
+                                                 .arg(handle.toHtmlEscaped()));
+    QJsonArray found;
+    Doc page;
+    // A day has 86400 seconds, and a page has had 40: a camera that never
+    // comes to an end is not waited for.
+    for (int pages = 0; pages < 500; ++pages) {
+        page = x.ask(kFilesNext, next);
+        bool any = false;
+        if (page.ok()) {
+            for (QDomElement f = at(page.body(), QStringLiteral("FileInfoList/FileInfo")); !f.isNull();
+                 f = f.nextSiblingElement(QStringLiteral("FileInfo"))) {
+                QString name = text(f, QStringLiteral("Id"));
+                if (name.isEmpty())
+                    name = text(f, QStringLiteral("name"));
+                if (name.isEmpty())
+                    continue;
+                any = true;
+                const QString type = text(f, QStringLiteral("streamType"));
+                if (!type.isEmpty() && type != stream)
+                    continue;
+                // An .mp4 on the card, but what comes of it over Baichuan is
+                // not that file: see RecordingMuxer.
+                if (name.endsWith(QLatin1String(".mp4")))
+                    name.chop(4);
+                const QDomElement begun = f.firstChildElement(QStringLiteral("startTime"));
+                const QJsonObject end = toHttpTime(f.firstChildElement(QStringLiteral("endTime")));
+                // One that ends as it begins is listed, but the camera sends
+                // nothing of it.
+                if (end == toHttpTime(begun))
+                    continue;
+                found.append(QJsonObject{
+                    {QStringLiteral("name"), name + QStringLiteral(".ts")},
+                    {QStringLiteral("type"), sub ? QStringLiteral("sub") : QStringLiteral("main")},
+                    {QStringLiteral("size"),
+                     QString::number((text(f, QStringLiteral("sizeH")).toLongLong() << 32) +
+                                     text(f, QStringLiteral("sizeL")).toLongLong())},
+                    {QStringLiteral("StartTime"), toHttpTime(begun)},
+                    {QStringLiteral("EndTime"), end}});
+            }
+        }
+        if (!any)
+            break;
+    }
+    if (!x.lost)
+        x.ask(kFilesClose, next);
+    // Part of a day is not the day.
+    if (!page.ok())
+        return noCard(x, page);
+    return x.ok({{QStringLiteral("SearchResult"), QJsonObject{{QStringLiteral("File"), found}}}});
+}
+
 QJsonObject getPtzPreset(Exchange &x)
 {
     const Doc doc = x.get(kPtzPresets);
@@ -1826,6 +1989,7 @@ QJsonObject translate(BaichuanClient &client, int channel, const QString &comman
         {QStringLiteral("GetPowerLed"), [](Exchange &e) { return getLed(e, false); }},
         {QStringLiteral("SetPowerLed"), [](Exchange &e) { return setLed(e, false); }},
         {QStringLiteral("GetHddInfo"), getHddInfo},
+        {QStringLiteral("Search"), search},
         {QStringLiteral("GetPtzPreset"), getPtzPreset},
         {QStringLiteral("PtzCtrl"), ptzCtrl},
         {QStringLiteral("GetAbility"), getAbility},

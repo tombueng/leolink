@@ -144,6 +144,33 @@ private slots:
         QCOMPARE(streams.first().pid, 0x0100);
     }
 
+    /// With sound: a second stream in the table, and its packets have a length
+    /// and a time of their own.
+    void soundGoesAlong()
+    {
+        TsMuxer muxer;
+        muxer.setAudio(true);
+        const Section pmt = sections(muxer.tables()).at(1);
+        QCOMPARE(pmt.declared, 23);
+        QCOMPARE(pmt.bytes.size(), 3 + pmt.declared);
+        QCOMPARE(crc32Mpeg2(pmt.bytes), 0u);
+        const QList<Stream> streams = streamsIn(pmt);
+        QCOMPARE(streams.size(), 2);
+        QCOMPARE(streams.last().type, 0x0f);
+        QCOMPARE(streams.last().pid, 0x0101);
+
+        const QByteArray sound(300, 's');
+        const QByteArray out = muxer.audio(sound, 1000000);
+        QCOMPARE(out.size(), 2 * 188);
+        QCOMPARE(((quint8(out.at(1)) & 0x1f) << 8) | quint8(out.at(2)), 0x0101);
+        const int start = out.indexOf(QByteArray("\x00\x00\x01\xc0", 4));
+        QVERIFY(start > 0 && start < 188);
+        QCOMPARE((quint8(out.at(start + 4)) << 8) | quint8(out.at(start + 5)), 8 + 300);
+        QCOMPARE(out.count('s'), 300);
+        QCOMPARE(quint8(out.at(3)) & 0x0f, 0);
+        QCOMPARE(quint8(out.at(188 + 3)) & 0x0f, 1);   // counted on its own
+    }
+
     void h265IsAnnounced()
     {
         TsMuxer muxer(QStringLiteral("H265"));
