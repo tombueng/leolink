@@ -5,6 +5,8 @@
 #include <QImage>
 #include <QPointer>
 #include <QSet>
+#include <optional>
+
 #include <QWidget>
 
 #include "Config.h"
@@ -264,7 +266,8 @@ private:
     QTimer *m_probeTimer{nullptr};
     QTcpSocket *m_probe{nullptr};
     bool m_offline{false};
-    bool m_reachable{false};   ///< as said by reachableChanged()
+    void setReachable(bool reachable);
+    std::optional<bool> m_reachable;   ///< as said by reachableChanged(), if ever
     int m_offlineStep{0};
     QDateTime m_offlineSince;
     QDateTime m_nextTry;

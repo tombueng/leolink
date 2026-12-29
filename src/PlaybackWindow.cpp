@@ -305,6 +305,59 @@ void PlaybackWindow::showCamera(const QString &cameraId, const QDateTime &when)
     m_playWhenFound = when;
 }
 
+namespace {
+
+/// Until when an event lasted. One whose end is not known, being under way or
+/// cut off, is given a moment.
+QDateTime endOf(const QDateTime &time, const QDateTime &end = {})
+{
+    return end.isValid() ? end : time.addSecs(10);
+}
+
+} // namespace
+
+void PlaybackWindow::showEvent(const QString &cameraId, const QDateTime &time)
+{
+    {
+        const QSignalBlocker quiet(m_place);
+        m_place->setCurrentIndex(0);
+    }
+    showCamera(cameraId, time);
+    m_playWhenFound = {};
+    m_eventAsked = time;
+}
+
+QDateTime PlaybackWindow::momentOf(const QDateTime &time, const QDateTime &end) const
+{
+    // Whoever set it off was there before the camera said so.
+    const QDateTime early = qMax(m_day.startOfDay(), time.addSecs(-3));
+    const int clip = clipAt(m_clips, early);
+    if (clip < 0 || m_clips.at(clip).start >= qMax(end, time.addSecs(1)))
+        return {};
+    return qMax(early, m_clips.at(clip).start);
+}
+
+void PlaybackWindow::playEvent(const QString &error)
+{
+    const QDateTime time = std::exchange(m_eventAsked, {});
+    const QDateTime from = error.isEmpty() ? momentOf(time, endOf(time)) : QDateTime();
+    if (from.isValid()) {
+        playFrom(from, true);
+    } else if (m_place->currentIndex() == 0) {
+        {
+            const QSignalBlocker quiet(m_place);
+            m_place->setCurrentIndex(1);
+        }
+        changeSource();
+        m_eventAsked = time;
+    } else if (!error.isEmpty()) {
+        say(tr("This computer has no recording of that moment, and the camera's card "
+               "cannot be read: %1").arg(error), Tone::Bad);
+    } else {
+        say(tr("There is no recording of that moment."));
+    }
+}
+
 void PlaybackWindow::changeSource()
 {
     const bool card = m_place->currentIndex() == 1;
@@ -404,6 +457,7 @@ void PlaybackWindow::changeDay(const QDate &day)
 {
     stop();
     m_playWhenFound = {};
+    m_eventAsked = {};
     m_day = day;
     m_clips.clear();
     m_listed = {};
@@ -472,6 +526,8 @@ void PlaybackWindow::onClipsFound(const QDate &day, const QList<FootageClip> &cl
             m_source->findDayAfter(day);
         else
             nothingMore();
+    } else if (m_eventAsked.isValid()) {
+        playEvent();
     } else if (clips.isEmpty()) {
         say(tr("Nothing was recorded on this day."));
     } else {
@@ -501,7 +557,10 @@ void PlaybackWindow::onFailed(const QString &reason)
         stop();
     m_onward = {};
     m_nextEvent = false;
-    say(reason, Tone::Bad);
+    if (m_eventAsked.isValid())
+        playEvent(reason);
+    else if (!m_status->text().endsWith(reason))   // of the days, after the same of the day
+        say(reason, Tone::Bad);
     updateButtons();   // Play asks again
 }
 
@@ -681,8 +740,12 @@ void PlaybackWindow::playPrevious()
 void PlaybackWindow::skip(int seconds)
 {
     int index = m_current.isValid() ? currentIndex() : clipAt(m_clips, m_at);
-    if (index < 0 && seconds < 0)
-        index = int(m_clips.size()) - 1;   // from after the last one, back into it
+    if (index < 0 && seconds < 0) {
+        // From after the last one, back into it; also if what plays is gone
+        // from the list.
+        while (index + 1 < m_clips.size() && m_clips.at(index + 1).start <= m_at)
+            ++index;
+    }
     if (index < 0) {
         playFrom(m_at.addSecs(seconds));
         return;
@@ -730,11 +793,9 @@ void PlaybackWindow::togglePause()
 
 namespace {
 
-/// Until when an event lasted. One whose end is not known, being under way or
-/// cut off, is given a moment.
 QDateTime endOf(const EventEntry &event)
 {
-    return event.end.isValid() ? event.end : event.time.addSecs(10);
+    return endOf(event.time, event.end);
 }
 
 bool shownInPlayback(const EventEntry &event)
@@ -795,11 +856,8 @@ void PlaybackWindow::showEvents()
         for (const QString &one : sorts)
             marks.append({event.time, end, one});
 
-        // Whoever set it off was there before the camera said so.
-        const QDateTime early = qMax(from, event.time.addSecs(-3));
-        const int clip = clipAt(m_clips, early);
-        if (clip >= 0 && m_clips.at(clip).start < qMax(end, event.time.addSecs(1)))
-            m_moments << qMax(early, m_clips.at(clip).start);
+        if (const QDateTime moment = momentOf(event.time, end); moment.isValid())
+            m_moments << moment;
     }
     std::sort(m_moments.begin(), m_moments.end());
     m_timeline->setMarks(marks);

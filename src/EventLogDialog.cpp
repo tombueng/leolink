@@ -75,9 +75,9 @@ EventLogDialog::EventLogDialog(const Config &config, EventLog *log,
             [this](int row, int, int, int) { onRowSelected(row); });
     connect(m_table, &QTableWidget::cellDoubleClicked, this,
             [this](int row, int) {
-                // A picture has no recording to go to.
-                if (m_watchButton->isEnabled() && row < m_entries.size() &&
-                    !m_entries.at(row).videoPath.isEmpty())
+                // Also with no recording of its own: the round-the-clock
+                // archive or the camera's card may have the moment.
+                if (m_watchButton->isEnabled() && row < m_entries.size())
                     watchSelected();
                 else
                     openSelectedMedia();

@@ -185,6 +185,13 @@ void ClipSaver::save(const Card &card, const QList<FootageClip> &clips, const QD
     } else {
         const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
         QDir().mkpath(cache);
+        // Left behind by a leolink that was killed: whole recordings. Not one
+        // that another leolink may be filling now.
+        const QFileInfoList left = QDir(cache).entryInfoList(
+            {QStringLiteral("clip-*")}, QDir::Dirs | QDir::NoSymLinks | QDir::NoDotAndDotDot);
+        for (const QFileInfo &old : left)
+            if (old.lastModified() < QDateTime::currentDateTime().addDays(-1))
+                QDir(old.filePath()).removeRecursively();
         m_dir = std::make_unique<QTemporaryDir>(cache + QStringLiteral("/clip-XXXXXX"));
         if (m_dir->isValid())
             fetchNext();

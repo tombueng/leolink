@@ -6,10 +6,10 @@
 
 #include <cmath>
 #include <iterator>
+#include <utility>
 
 #if defined(__GLIBC__)
 #include <malloc.h>
-#include <utility>
 #endif
 
 #include <QFrame>
@@ -1109,8 +1109,7 @@ void VideoTile::checkAlive()
         m_offlineStep = 0;
         m_offlineSince = QDateTime();
         m_gaveUpOn.clear();
-        if (!std::exchange(m_reachable, true))
-            emit reachableChanged(m_config.id, true);
+        setReachable(true);
         return;
     }
 
@@ -1131,8 +1130,10 @@ void VideoTile::checkAlive()
         setStatusText(tr("connecting over Baichuan…"));
         // Its relay retries the camera on its own, backing off; the tile only
         // stops turning its ring once that has gone on a while.
-        if (++m_relayWaits >= kQuickTries)
+        if (++m_relayWaits >= kQuickTries) {
             m_spinner->setAnimated(false);
+            setReachable(false);
+        }
         return;
     }
 
@@ -1544,6 +1545,12 @@ bool VideoTile::giveUp(const QString &why)
     return false;
 }
 
+void VideoTile::setReachable(bool reachable)
+{
+    if (std::exchange(m_reachable, reachable) != reachable)
+        emit reachableChanged(m_config.id, reachable);
+}
+
 void VideoTile::goOffline(const QString &why)
 {
     if (!m_wantPlayback || !m_surface)
@@ -1558,8 +1565,7 @@ void VideoTile::goOffline(const QString &why)
         m_surface->stop();
         if (!m_offlineSince.isValid()) {
             m_offlineSince = now;
-            m_reachable = false;
-            emit reachableChanged(m_config.id, false);
+            setReachable(false);
         }
     }
     // Up to a fifth either way, so cameras that went down together spread out.

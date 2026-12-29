@@ -85,6 +85,7 @@ struct Card {
     int stallAfter{-1};
     int delayMs{0};
     int searchDelayMs{0};
+    int searchError{0};         ///< as `rspCode`: -17 without a card
     QByteArray body{"the recording"};
     QByteArray type{"video/mp4"};
     QStringList asked;
@@ -145,6 +146,13 @@ struct Card {
                 r.delayMs = searchDelayMs;
             }
             value = {{QStringLiteral("SearchResult"), result}};
+            if (searchError) {
+                r.body = QJsonDocument(QJsonArray{QJsonObject{
+                    {QStringLiteral("cmd"), cmd}, {QStringLiteral("code"), 1},
+                    {QStringLiteral("error"), QJsonObject{{QStringLiteral("rspCode"), searchError},
+                                                          {QStringLiteral("detail"), QStringLiteral("no card")}}}}}).toJson();
+                return r;
+            }
         }
         r.body = QJsonDocument(QJsonArray{QJsonObject{{QStringLiteral("cmd"), cmd},
                                                       {QStringLiteral("code"), 0},
@@ -983,6 +991,41 @@ private slots:
 
     /// The timeline ends with the day, one that runs over midnight does not;
     /// and a step back with the keys goes over a gap.
+    /// An event's recording, wherever it is, and nothing else in its place.
+    void playsAnEventOrSaysNo()
+    {
+        QVERIFY(!archive(at(m_day, 9), at(m_day, 9, 10)).isEmpty());
+        QVERIFY(!archive(at(m_day, 15), at(m_day, 15, 10)).isEmpty());
+        Driven w(local());
+        const QString id = local().camera.id;
+
+        w.window.showEvent(id, at(m_day, 9, 5));
+        QTRY_VERIFY(w.playing());
+        QCOMPARE(w.timeline->time(), at(m_day, 9, 4, 57));
+        // Begun just after it.
+        w.window.showEvent(id, at(m_day, 14, 59, 55));
+        QTRY_VERIFY(w.playing());
+        QCOMPARE(w.timeline->time(), at(m_day, 15));
+
+        // Hours before the next: not here, then not on the card either.
+        w.window.showEvent(id, at(m_day, 12));
+        QTRY_VERIFY(w.says(QStringLiteral("There is no recording of that moment.")));
+        QVERIFY(!w.playing());
+        m_card.searchError = -17;
+        w.window.showEvent(id, at(m_day, 12));
+        QTRY_VERIFY(w.says(QStringLiteral("cannot be read")));
+        QVERIFY(!w.playing());
+        // And the next one starts here again.
+        w.window.showEvent(id, at(m_day, 9, 5));
+        QTRY_VERIFY(w.playing());
+
+        // Just after midnight, not on the day before.
+        QVERIFY(!archive(at(m_day, 0), at(m_day, 0, 10)).isEmpty());
+        w.window.showEvent(id, at(m_day, 0, 0, 1));
+        QTRY_VERIFY(w.playing());
+        QCOMPARE(w.timeline->time(), at(m_day, 0));
+    }
+
     void skipsPastMidnightAndOverGaps()
     {
         QVERIFY(!archive(at(m_day, 8), at(m_day, 8, 10)).isEmpty());

@@ -129,6 +129,11 @@ void SegmentBuffer::startProcess()
         QStringLiteral("-segment_time"),
         QString::number(m_settings.segmentSeconds),
         QStringLiteral("-segment_format"), QStringLiteral("matroska"),
+        // An event is cut out of a segment that is still being written, and
+        // what ffmpeg holds back until then is missing at its end: up to five
+        // seconds, as it comes.
+        QStringLiteral("-segment_format_options"),
+        QStringLiteral("cluster_time_limit=1000:flush_packets=1"),
         // Segments are cut on key frames — ffmpeg's default when copying, and
         // what makes this work at all: a segment opening mid-GOP could not be
         // decoded from its start, which is precisely what a pre-recording is

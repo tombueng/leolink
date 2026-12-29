@@ -44,10 +44,15 @@ public:
         QString body;
     };
     QList<Shown> shown;
+    QList<uint> closed;
     int delay = 0;   ///< before it answers, in ms
 
     bool handleMessage(const QDBusMessage &message, const QDBusConnection &connection) override
     {
+        if (message.member() == QLatin1String("CloseNotification")) {
+            closed.append(message.arguments().first().toUInt());
+            return true;
+        }
         if (message.member() != QLatin1String("Notify"))
             return false;
         const QVariantList a = message.arguments();
@@ -129,6 +134,7 @@ private slots:
     void init()
     {
         m_desktop.shown.clear();
+        m_desktop.closed.clear();
         m_desktop.delay = 0;
     }
 
@@ -158,13 +164,50 @@ private slots:
         m_desktop.tell(QStringLiteral("ActionInvoked"), id, QStringLiteral("default"));
         QTRY_COMPARE(clicked.count(), 1);
         QCOMPARE(clicked.first().first().toString(), QStringLiteral("k"));
-        QCOMPARE(qgetenv("XDG_ACTIVATION_TOKEN"), QByteArray("ours"));
-        qunsetenv("XDG_ACTIVATION_TOKEN");
+        // Only Wayland has a use for it; elsewhere it would be left lying for
+        // every program started from here.
+        QVERIFY(qEnvironmentVariableIsEmpty("XDG_ACTIVATION_TOKEN"));
+
+        // One can be clicked while its next version is on its way.
+        m_desktop.delay = 300;
+        notifier.show(QStringLiteral("k"), QStringLiteral("2a"), {});
+        m_desktop.tell(QStringLiteral("ActionInvoked"), id, QStringLiteral("default"));
+        QTest::qWait(150);
+        QCOMPARE(clicked.count(), 2);
+        QTest::qWait(400);
+        m_desktop.delay = 0;
 
         // Once closed there is nothing to replace.
         m_desktop.tell(QStringLiteral("NotificationClosed"), id, 2u);
         settle();
         notifier.show(QStringLiteral("k"), QStringLiteral("4"), {});
+        settle();
+        QCOMPARE(m_desktop.shown.last().replaces, 0u);
+
+        // Taken back.
+        notifier.withdraw(QStringLiteral("k"));
+        QTRY_COMPARE(m_desktop.closed, QList<uint>{m_desktop.shown.last().id});
+        notifier.withdraw(QStringLiteral("k"));
+        settle();
+        QCOMPARE(m_desktop.closed.size(), 1);
+    }
+
+    /// The desktop's service was restarted and counts from 1 again: our old
+    /// number is another program's.
+    void aNewDesktopKnowsNothingOfTheOld()
+    {
+        Notifier notifier;
+        QSignalSpy clicked(&notifier, &Notifier::clicked);
+        notifier.show(QStringLiteral("k"), QStringLiteral("1"), {});
+        settle();
+        QDBusConnection bus(QStringLiteral("desktop"));
+        QVERIFY(bus.unregisterService(kInterface));
+        QVERIFY(bus.registerService(kInterface));
+        settle();
+        m_desktop.tell(QStringLiteral("ActionInvoked"), m_desktop.shown.last().id, QStringLiteral("default"));
+        settle();
+        QCOMPARE(clicked.count(), 0);
+        notifier.show(QStringLiteral("k"), QStringLiteral("2"), {});
         settle();
         QCOMPARE(m_desktop.shown.last().replaces, 0u);
     }
@@ -220,11 +263,17 @@ private slots:
         settle();
         QCOMPARE(m_desktop.shown.size(), 4);
 
+        // The clock was set back since the last one.
+        window.m_notified[a].at = QDateTime::currentDateTime().addSecs(3600);
+        motion(window, "a");
+        settle();
+        QCOMPARE(m_desktop.shown.size(), 5);
+
         window.m_config.notifyEvents = QStringLiteral("never");
         window.m_notified.clear();
         motion(window, "a");
         settle();
-        QCOMPARE(m_desktop.shown.size(), 4);
+        QCOMPARE(m_desktop.shown.size(), 5);
 
         // Open, with another program in front.
         window.show();
@@ -234,13 +283,13 @@ private slots:
         QApplication::setActiveWindow(&window);
         motion(window, "a");
         settle();
-        QCOMPARE(m_desktop.shown.size(), 4);
+        QCOMPARE(m_desktop.shown.size(), 5);
         QApplication::setActiveWindow(nullptr);
         QT_WARNING_POP
         QVERIFY(!QApplication::activeWindow());
         motion(window, "a");
         settle();
-        QCOMPARE(m_desktop.shown.size(), 5);
+        QCOMPARE(m_desktop.shown.size(), 6);
     }
 
     void aClickShowsTheMoment()
@@ -261,10 +310,12 @@ private slots:
         QTest::qWait(200);
         QCOMPARE(lastClosed.count(), 0);
 
-        // The camera is gone from the settings: the window, then.
-        window.m_config.cameras.removeIf([](const CameraConfig &c) { return c.id == QLatin1String("b"); });
+        // The camera was switched off in the settings: the window, then, and
+        // not another camera's recordings.
+        window.m_config.cameras.last().enabled = false;
         m_desktop.tell(QStringLiteral("ActionInvoked"), m_desktop.shown.first().id, QStringLiteral("default"));
         QTRY_VERIFY(window.isVisible());
+        QVERIFY(!window.m_playback || !window.m_playback->isVisible());
     }
 
     void camerasThatGoAndComeBack()
@@ -302,10 +353,13 @@ private slots:
         QCOMPARE(m_desktop.shown.last().body, QStringLiteral("Cam &lt;a&gt;, Cam &lt;b&gt;"));
         QCOMPARE(window.m_eventLog->read(a).size(), 2);
 
+        // One is back; the other is still said to be away.
         window.onReachable(a, true);
         now();
         QCOMPARE(m_desktop.shown.size(), 3);
-        QCOMPARE(m_desktop.shown.last().body, QStringLiteral("Cam &lt;a&gt;"));
+        QCOMPARE(m_desktop.shown.last().title, window.tr("Cannot be reached"));
+        QCOMPARE(m_desktop.shown.last().body,
+                 QStringLiteral("Cam &lt;b&gt;\nCan be reached again: Cam &lt;a&gt;"));
 
         // Gone again soon: later, if it still is.
         window.onReachable(a, false);
@@ -318,15 +372,19 @@ private slots:
         QCOMPARE(m_desktop.shown.size(), 4);
 
         // Switched off in the settings: nothing is waited for.
+        const Config before = window.m_config;
         window.m_config.cameras.first().enabled = false;
-        window.rebuildGrid();
+        window.reconcileGrid(before);
         QCOMPARE(window.m_unreachable, QSet<QString>{b});
         QVERIFY(!window.m_eventLog->open(QStringLiteral("unreachable"), a));
 
+        // All back, and nobody to be told: the old word is taken back.
+        QCOMPARE(m_desktop.closed.size(), 0);
         window.m_config.notifyUnreachable = false;
         window.onReachable(b, true);
         now();
         QCOMPARE(m_desktop.shown.size(), 4);
+        QCOMPARE(m_desktop.closed.size(), 1);
     }
 };
 

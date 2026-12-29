@@ -817,6 +817,25 @@ VideoTile *MainWindow::createTile(const CameraConfig &camera)
     return tile;
 }
 
+bool MainWindow::isActive(const QString &cameraId) const
+{
+    const QList<CameraConfig> cameras = m_config.active();
+    return std::any_of(cameras.cbegin(), cameras.cend(),
+                       [&](const CameraConfig &c) { return c.id == cameraId; });
+}
+
+void MainWindow::forgetUnreachable()
+{
+    const QSet<QString> away = m_unreachable;
+    for (const QString &id : away) {
+        if (isActive(id))
+            continue;
+        m_unreachable.remove(id);
+        m_unreachableTold.remove(id);
+        m_eventLog->finish(QStringLiteral("unreachable"), id);
+    }
+}
+
 void MainWindow::rebuildGrid()
 {
     // The camera filling the screen, if one is, fills it again afterwards.
@@ -827,16 +846,7 @@ void MainWindow::rebuildGrid()
     const auto released = qScopeGuard([this] { endRestartHold(); });
 
     const QList<CameraConfig> cameras = m_config.active();
-    // Nobody waits any more for one that was switched off or removed.
-    const QSet<QString> away = m_unreachable;
-    for (const QString &id : away) {
-        if (std::none_of(cameras.cbegin(), cameras.cend(),
-                         [&](const CameraConfig &c) { return c.id == id; })) {
-            m_unreachable.remove(id);
-            m_unreachableTold.remove(id);
-            m_eventLog->finish(QStringLiteral("unreachable"), id);
-        }
-    }
+    forgetUnreachable();
     if (cameras.isEmpty()) {
         m_grid->addWidget(m_placeholder, 0, 0);
         m_placeholder->show();
@@ -1696,8 +1706,7 @@ QString MainWindow::recordingPathFor(const CameraConfig &camera, const QDateTime
 
 void MainWindow::showMoment(const QString &cameraId, const QDateTime &when)
 {
-    // Whoever set it off was there before the camera said so.
-    showRecordings(cameraId, when.addSecs(-3));
+    showRecordings(cameraId, when, true);
 }
 
 void MainWindow::showEventLog()
@@ -1708,7 +1717,7 @@ void MainWindow::showEventLog()
     dialog.exec();
 }
 
-void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when)
+void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when, bool event)
 {
     QList<FootageCamera> cameras;
     for (const CameraConfig &camera : m_config.active())
@@ -1730,7 +1739,9 @@ void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when)
     m_playback->raise();
     m_playback->activateWindow();
     // One that is open already goes on with what it does, unless told where to.
-    if (!open || !cameraId.isEmpty())
+    if (event)
+        m_playback->showEvent(cameraId, when);
+    else if (!open || !cameraId.isEmpty())
         m_playback->showCamera(cameraId.isEmpty() ? cameras.first().camera.id : cameraId, when);
 }
 
@@ -1949,6 +1960,17 @@ void MainWindow::raiseEvent(const CameraConfig &camera, const QString &type,
         raiseForEvent();
 }
 
+namespace {
+
+/// Whether `then` was less than so many seconds ago. Not if the clock has been
+/// set back since: that could take hours to come true again.
+bool within(int seconds, const QDateTime &then, const QDateTime &now)
+{
+    return then.isValid() && then <= now && then.secsTo(now) < seconds;
+}
+
+} // namespace
+
 void MainWindow::notifyEvent(const CameraConfig &camera, const EventEntry &event)
 {
     // Wayland does not say "minimised", only that there is nothing to draw for.
@@ -1961,7 +1983,7 @@ void MainWindow::notifyEvent(const CameraConfig &camera, const EventEntry &event
         return;
     Notified &last = m_notified[camera.id];
     const QDateTime now = QDateTime::currentDateTime();
-    const bool recent = last.at.isValid() && last.at.secsTo(now) < 60;
+    const bool recent = within(60, last.at, now);
     if (!recent)
         last.kinds.clear();
     const bool news = std::any_of(event.kinds.cbegin(), event.kinds.cend(), [&](const QString &kind) {
@@ -1984,7 +2006,7 @@ void MainWindow::onNotificationClicked(const QString &key)
     if (isVisible())
         bringToFront();
     const QString id = key.section(QLatin1Char('/'), 1);
-    if (key.startsWith(QLatin1String("event/")) && cameraById(id))
+    if (key.startsWith(QLatin1String("event/")) && isActive(id))
         showMoment(id, m_notified.value(id).event);
     else
         bringToFront();
@@ -2019,7 +2041,7 @@ void MainWindow::notifyUnreachable()
     // One that comes and goes is told about now and then, not each time.
     constexpr int kAgain = 600;
     const QDateTime now = QDateTime::currentDateTime();
-    QStringList gone, back;
+    QStringList gone, back, held;
     bool news = false;
     for (const CameraConfig &camera : m_config.active()) {
         if (!m_unreachable.contains(camera.id)) {
@@ -2027,28 +2049,39 @@ void MainWindow::notifyUnreachable()
                 back << camera.label();
             continue;
         }
-        if (!m_unreachableTold.contains(camera.id)) {
-            const QDateTime last = m_lastTold.value(camera.id);
-            if (last.isValid() && last.secsTo(now) < kAgain) {
-                m_unreachableTimer.start(kAgain * 1000);   // should it stay away
-                continue;
-            }
+        gone << camera.label();   // the ones told before too: this takes their place
+        if (m_unreachableTold.contains(camera.id))
+            continue;
+        if (within(kAgain, m_lastTold.value(camera.id), now)) {
+            held << camera.id;
+        } else {
+            news = true;
             m_unreachableTold.insert(camera.id);
             m_lastTold.insert(camera.id, now);
-            news = true;
         }
-        gone << camera.label();   // the ones told before too: this takes their place
     }
-    // Whoever has leolink in front of them sees it there.
-    if (!m_config.notifyUnreachable || QApplication::activeWindow())
-        return;
+    if (news || !back.isEmpty()) {
+        for (const QString &id : std::as_const(held))
+            m_unreachableTold.insert(id);   // named along with the others
+    } else if (!held.isEmpty()) {
+        m_unreachableTimer.start(kAgain * 1000);   // should it stay away
+    }
     const QString key = QStringLiteral("unreachable");
-    if (news)
+    // Whoever has leolink in front of them sees it there.
+    if (!m_config.notifyUnreachable || QApplication::activeWindow()) {
+        m_notifier->withdraw(key);
+        return;
+    }
+    if (!news && back.isEmpty())
+        return;
+    const QString again = back.join(QStringLiteral(", "));
+    if (gone.isEmpty())
+        m_notifier->show(key, tr("Can be reached again"), again);
+    else
         m_notifier->show(key, tr("Cannot be reached"),
-                         gone.join(QStringLiteral(", ")));
-    else if (!back.isEmpty())
-        m_notifier->show(key, tr("Can be reached again"),
-                         back.join(QStringLiteral(", ")));
+                         gone.join(QStringLiteral(", ")) +
+                             (again.isEmpty() ? QString()
+                                              : QLatin1Char('\n') + tr("Can be reached again: %1").arg(again)));
 }
 
 void MainWindow::beginRestartHold()
@@ -2689,6 +2722,8 @@ void MainWindow::reconcileGrid(const Config &previous)
     QSet<QString> live;
     for (const CameraConfig &camera : cameras)
         live.insert(camera.id);
+
+    forgetUnreachable();
 
     // Gone, or switched off.
     for (const QString &id : m_tiles.keys()) {

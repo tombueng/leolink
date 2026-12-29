@@ -54,6 +54,9 @@ public:
     /// Shows a camera's footage of the day `when` is in, and plays from there.
     /// With no `when`, today, and nothing plays until asked.
     void showCamera(const QString &cameraId, const QDateTime &when = {});
+    /// Plays what there is of an event, from a little before it: on this
+    /// computer, or else on the camera's card. Nothing else is played instead.
+    void showEvent(const QString &cameraId, const QDateTime &time);
 
     /// Fetches the recording chosen in the list, from a card, or saves the
     /// clip between the two marks. The buttons reach these once a place has
@@ -83,6 +86,10 @@ private:
     void ask();
     void onDaysFound(const QList<QDate> &days);
     void onClipsFound(const QDate &day, const QList<FootageClip> &clips);
+    /// Where to play an event from, a little before it; not valid without footage.
+    QDateTime momentOf(const QDateTime &time, const QDateTime &end) const;
+    /// The day's list is there, or cannot be had: plays what showEvent() asked for.
+    void playEvent(const QString &error = {});
     void onDayAfterFound(const QDate &day);
     void onFailed(const QString &reason);
     void onOpenFailed(const QString &reason);
@@ -155,6 +162,7 @@ private:
     QList<FootageClip> m_clips;   ///< of m_day
     QDateTime m_listed;           ///< when m_clips was found; not valid before that
     QDateTime m_playWhenFound;    ///< what playFrom() was asked for, on a day not yet known
+    QDateTime m_eventAsked;       ///< by showEvent(), while the day is not yet known
     FootageClip m_current;        ///< what plays, or is about to
     QDateTime m_from;             ///< where in m_current it is to begin
     QDateTime m_begun;            ///< where the player was told to begin

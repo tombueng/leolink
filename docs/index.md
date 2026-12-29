@@ -502,7 +502,8 @@ A red flash over the tile for a moment, and optionally a sound. Both are
 adjustable; the sound falls back to the desktop's own notification sound if no
 file is given. The same page decides whether the window comes to the front.
 
-An event is also a desktop notification while the window is hidden or minimised;
+An event is also a desktop notification while the main window is hidden or
+minimised, even if the recordings are open;
 or, if you choose so, whenever another program is in front; or never. Clicking
 it plays the recording of that moment. There is at most one a minute for each
 camera, in the place of the one before, unless the camera recognises something
@@ -510,8 +511,8 @@ new, such as a person.
 
 Another notification says when cameras cannot be reached, and when they are
 back: all in one, since a network that fails takes all of them along. A camera
-that keeps coming and going is mentioned at most every ten minutes. None of
-these appear while you have leolink in front of you.
+that keeps coming and going is mentioned at most every ten minutes. This does not
+appear while you have leolink in front of you, where the tiles say it.
 
 Which cameras raise an event at all is not here — that is per camera, under
 Cameras… → Settings for this camera… → Detection by leolink.

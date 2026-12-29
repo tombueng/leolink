@@ -3,6 +3,7 @@
 
 #include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QString>
 
 namespace leolink {
@@ -22,6 +23,8 @@ public:
     explicit Notifier(QObject *parent = nullptr);
 
     void show(const QString &key, const QString &title, const QString &body);
+    /// Takes back what it says, if it is still there.
+    void withdraw(const QString &key);
 
 signals:
     void clicked(const QString &key);
@@ -38,7 +41,8 @@ private:
     };
     void send(const QString &key, const Message &message);
 
-    QHash<QString, uint> m_ids;          ///< 0 while the service has not answered
+    QHash<QString, uint> m_ids;
+    QSet<QString> m_asked;               ///< the service has not answered yet
     QHash<QString, Message> m_waiting;   ///< came in the meantime; only the last counts
 };
 

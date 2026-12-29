@@ -242,9 +242,12 @@ private:
                              const QDateTime &from = QDateTime::currentDateTime()) const;
     /// Opens the window that plays recordings, at a camera and a moment if
     /// given; the one that is open already, if there is one.
-    void showRecordings(const QString &cameraId = {}, const QDateTime &when = {});
+    void showRecordings(const QString &cameraId = {}, const QDateTime &when = {}, bool event = false);
     /// The same for an event, from a little before it.
     void showMoment(const QString &cameraId, const QDateTime &when);
+    /// Nobody waits any more for a camera that was switched off or removed.
+    void forgetUnreachable();
+    bool isActive(const QString &cameraId) const;
     void showEventLog();
     void notifyEvent(const CameraConfig &camera, const EventEntry &event);
     void onNotificationClicked(const QString &key);

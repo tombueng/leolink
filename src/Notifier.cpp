@@ -1,10 +1,11 @@
 #include "Notifier.h"
 
-#include <QCoreApplication>
+#include <QGuiApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QDBusServiceWatcher>
 #include <QVariantMap>
 
 namespace leolink {
@@ -23,14 +24,29 @@ Notifier::Notifier(QObject *parent) : QObject(parent)
                 SLOT(onToken(uint,QString)));
     bus.connect(kService, kPath, kService, QStringLiteral("NotificationClosed"), this,
                 SLOT(onClosed(uint,uint)));
+    // One that was restarted counts from 1 again: what was our number may be
+    // another program's by now.
+    auto *service = new QDBusServiceWatcher(kService, bus, QDBusServiceWatcher::WatchForOwnerChange, this);
+    connect(service, &QDBusServiceWatcher::serviceOwnerChanged, this, [this] { m_ids.clear(); });
 }
 
 void Notifier::show(const QString &key, const QString &title, const QString &body)
 {
-    if (m_ids.contains(key) && m_ids.value(key) == 0)
+    if (m_asked.contains(key))
         m_waiting.insert(key, {title, body});
     else
         send(key, {title, body});
+}
+
+void Notifier::withdraw(const QString &key)
+{
+    m_waiting.remove(key);
+    if (!m_ids.contains(key))
+        return;
+    QDBusMessage call = QDBusMessage::createMethodCall(kService, kPath, kService,
+                                                       QStringLiteral("CloseNotification"));
+    call << m_ids.take(key);
+    QDBusConnection::sessionBus().send(call);
 }
 
 void Notifier::send(const QString &key, const Message &message)
@@ -42,10 +58,11 @@ void Notifier::send(const QString &key, const Message &message)
          << QStringLiteral(LEOLINK_APP_ID) << message.title << message.body.toHtmlEscaped()
          << QStringList{QStringLiteral("default"), tr("Open")}
          << QVariantMap{{QStringLiteral("desktop-entry"), QStringLiteral(LEOLINK_APP_ID)}} << -1;
-    m_ids.insert(key, 0);
+    m_asked.insert(key);
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, key, watcher] {
         watcher->deleteLater();
+        m_asked.remove(key);
         const QDBusPendingReply<uint> reply = *watcher;
         if (reply.isError())
             m_ids.remove(key);
@@ -65,8 +82,9 @@ void Notifier::onAction(uint id, const QString &)
 
 void Notifier::onToken(uint id, const QString &token)
 {
-    // What lets a window come forward on Wayland; Qt takes it from here.
-    if (id != 0 && !m_ids.key(id).isEmpty())
+    // What lets a window come forward on Wayland; Qt takes it from here. On X11
+    // nothing would, and every program started from here would inherit it.
+    if (QGuiApplication::platformName().startsWith(QLatin1String("wayland")) && id != 0 && !m_ids.key(id).isEmpty())
         qputenv("XDG_ACTIVATION_TOKEN", token.toUtf8());
 }
 
