@@ -799,7 +799,12 @@ numbers and the XML are reolink_aio's. Times are the camera's own, written as
 </PtzPreset>
 ```
 
-Message 19 also saves (`setPos`, with a `<name>`) and deletes (`delPos`).
+Message 19 also saves (`setPos`, with a `<name>`) and deletes (`delPos`), as an
+E1 does. Saving where there is a position already moves it to where the camera
+points now, whatever the name, and there is no known message for the name
+alone; over HTTP that is `SetPtzPreset` without `enable`. The list (190) lags a
+moment behind both. Message **433** says where the camera points: `<pPos>`,
+`<tPos>` and `<zPos>`, in steps of its own.
 Message **190** lists what is saved, and only that, with the most there can be
 in `<maxPresetNum>`: 64 on an E1 Pro and an E1 Zoom; an E1 does not say. Over
 HTTP, `GetPtzPreset` lists the free places too, with `enable` 0, and
@@ -808,7 +813,7 @@ HTTP, `GetPtzPreset` lists the free places too, with `enable` 0, and
 The **home position**, which Reolink calls the guard point, is message **332**
 (`GetPtzGuard`): `<bvalid>` whether there is one (`bexistPos` over HTTP),
 `<benable>` whether the camera goes there by itself, `<timeout>` after how many
-seconds, 10 to 300. Message **331** (`SetPtzGuard`) sets it with the command
+seconds: 10 to 300 on an E1 Zoom, though Reolink's guide allows only 60. Message **331** (`SetPtzGuard`) sets it with the command
 `setGrd`, taking where the camera points now if `<needSetPos>` is 1, and goes
 there with `toGrd`; over HTTP these are `cmdStr` `setPos`, `bSaveCurrentPos` and
 `toPos`. Setting and going follow reolink_aio, as above.

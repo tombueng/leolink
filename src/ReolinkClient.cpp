@@ -204,7 +204,8 @@ CommandLink *ReolinkClient::linkFor(const QString &command)
 
 QString ReolinkClient::secret()
 {
-    if (!m_secret)
+    // Not an empty one: a keyring may be unlocked by the next time.
+    if (!m_secret || m_secret->isEmpty())
         m_secret = m_camera.secret();
     return *m_secret;
 }
@@ -279,6 +280,7 @@ void ReolinkClient::setCamera(const CameraConfig &camera)
     m_http->releaseSession();
     m_camera = camera;
     m_secret.reset();
+    m_ptzUsed.clear();
     m_http->setCamera(camera);
     m_baichuan.reset();
 
@@ -1161,14 +1163,18 @@ QHash<QString, quint64> &ptzIssued()
 
 } // namespace
 
-std::function<bool()> ReolinkClient::newPtzCommand() const
+QString ReolinkClient::ptzKey() const
 {
     // By camera: two cameras behind one address on different ports, both on
     // channel 0, are not one camera. Host and channel only for a camera
     // that has no id, which a configured one always has.
-    const QString key = !m_camera.id.isEmpty()
-                            ? m_camera.id
-                            : QStringLiteral("%1|%2").arg(m_camera.host).arg(channel());
+    return !m_camera.id.isEmpty() ? m_camera.id
+                                  : QStringLiteral("%1|%2").arg(m_camera.host).arg(channel());
+}
+
+std::function<bool()> ReolinkClient::newPtzCommand() const
+{
+    const QString key = ptzKey();
     const quint64 mine = ++ptzIssued()[key];
     return [key, mine] { return ptzIssued().value(key) == mine; };
 }
@@ -1225,8 +1231,8 @@ void ReolinkClient::fetchPtzPositions(
                 const QString name = one.value(QStringLiteral("name")).toString();
                 if (one.value(QStringLiteral("enable")).toInt() == 1)
                     found.saved.append({id, name.isEmpty() ? QString::number(id) : name});
-                else if (found.free < 0)
-                    found.free = id;
+                else
+                    found.free.append(id);
             }
             // Not every camera has a home position; without one, the rest
             // stands.
@@ -1246,37 +1252,66 @@ void ReolinkClient::fetchPtzPositions(
     fail);
 }
 
-void ReolinkClient::change(const QString &command, const QJsonObject &param, const Told &done)
+void ReolinkClient::change(const QString &command, const QJsonObject &param, const Told &done, bool here)
 {
-    login([this, command, param, done] {
-        post(command, param, [done](const QJsonObject &) { done({}); }, done);
+    std::function<bool()> stillWanted;
+    if (here) {
+        const QString key = ptzKey();
+        stillWanted = [key, moves = ptzIssued().value(key), done] {
+            if (ptzIssued().value(key) == moves)
+                return true;
+            done(tr("The camera was turned before it could be done."));
+            return false;
+        };
+    }
+    login([this, command, param, done, stillWanted] {
+        post(command, param, [done](const QJsonObject &) { done({}); }, done, 0, kRetries, stillWanted);
     },
     done);
 }
 
-void ReolinkClient::savePtzPosition(int id, const QString &name, const Told &done)
+void ReolinkClient::setPtzPreset(QJsonObject preset, const Told &done, bool here)
 {
-    change(QStringLiteral("SetPtzPreset"),
-           {{QStringLiteral("PtzPreset"),
-             QJsonObject{{QStringLiteral("channel"), channel()},
-                         {QStringLiteral("enable"), 1},
-                         {QStringLiteral("id"), id},
-                         {QStringLiteral("name"), name}}}},
-           done);
+    preset[QStringLiteral("channel")] = channel();
+    change(QStringLiteral("SetPtzPreset"), {{QStringLiteral("PtzPreset"), preset}}, done, here);
+}
+
+void ReolinkClient::savePtzPosition(const QString &name, const Told &done)
+{
+    fetchPtzPositions([this, name, done](const PtzPositions &now, const QString &error) {
+        if (!error.isEmpty()) {
+            done(error);
+            return;
+        }
+        const auto place = std::find_if(now.free.cbegin(), now.free.cend(),
+                                        [this](int id) { return !m_ptzUsed.contains(id); });
+        if (place == now.free.cend()) {
+            done(tr("It has no room for another position."));
+            return;
+        }
+        const int id = *place;
+        m_ptzUsed.insert(id);
+        setPtzPreset({{QStringLiteral("enable"), 1}, {QStringLiteral("id"), id},
+                      {QStringLiteral("name"), name}},
+                     [this, id, done](const QString &e) {
+            if (!e.isEmpty())
+                m_ptzUsed.remove(id);
+            done(e);
+        }, true);
+    });
 }
 
 void ReolinkClient::renamePtzPosition(int id, const QString &name, const Told &done)
 {
-    savePtzPosition(id, name, done);
+    // Without "enable" it is the name alone, by Reolink's API guide. With it,
+    // the position would become where the camera points now.
+    setPtzPreset({{QStringLiteral("id"), id}, {QStringLiteral("name"), name}}, done, false);
 }
 
 void ReolinkClient::deletePtzPosition(int id, const Told &done)
 {
-    change(QStringLiteral("SetPtzPreset"),
-           {{QStringLiteral("PtzPreset"), QJsonObject{{QStringLiteral("channel"), channel()},
-                                                      {QStringLiteral("enable"), 0},
-                                                      {QStringLiteral("id"), id}}}},
-           done);
+    m_ptzUsed.remove(id);
+    setPtzPreset({{QStringLiteral("enable"), 0}, {QStringLiteral("id"), id}}, done, false);
 }
 
 void ReolinkClient::savePtzHome(const Told &done)
@@ -1286,7 +1321,7 @@ void ReolinkClient::savePtzHome(const Told &done)
              QJsonObject{{QStringLiteral("channel"), channel()},
                          {QStringLiteral("cmdStr"), QStringLiteral("setPos")},
                          {QStringLiteral("bSaveCurrentPos"), 1}}}},
-           done);
+           done, true);
 }
 
 void ReolinkClient::setPtzHomeAfter(int seconds, const Told &done)

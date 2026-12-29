@@ -96,6 +96,8 @@ private slots:
     void hideToTray();
     void onPtzRequested(const QString &cameraId, const QString &op);
     void onPtzPositionsRequested(const QString &cameraId, const QPoint &global);
+    /// Says something for a moment, where it can be seen.
+    void tell(const QString &what);
 
 private:
     /// Asks every camera not yet asked what it offers (CameraProbe), all at

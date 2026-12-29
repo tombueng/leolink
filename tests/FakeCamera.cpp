@@ -35,6 +35,7 @@ constexpr quint32 kPtzPreset = 19;
 constexpr quint32 kPtzPresets = 190;
 constexpr quint32 kSetPtzHome = 331;
 constexpr quint32 kPtzHome = 332;
+constexpr quint32 kPtzAim = 433;
 constexpr quint32 kAlarmSubscribe = 31;
 constexpr quint32 kAlarm = 33;
 constexpr quint32 kUpgradeFile = 67;
@@ -256,7 +257,9 @@ void FakeCamera::position(const QString &asked)
     using leolink::xml::text;
     const QString command = text(asked, QStringLiteral("command"));
     const QString id = text(asked, QStringLiteral("id"));
-    if (command == QLatin1String("setGrd")) {
+    if (command == QLatin1String("toPos")) {
+        aim = savedAims.value(id, aim);
+    } else if (command == QLatin1String("setGrd")) {
         const bool had = text(document(kPtzHome), QStringLiteral("bvalid")) == QLatin1String("1");
         const bool here = text(asked, QStringLiteral("needSetPos")) == QLatin1String("1");
         setDocument(kPtzHome, QStringLiteral(
@@ -265,6 +268,7 @@ void FakeCamera::position(const QString &asked)
             "</PtzGuard>\n</body>\n").arg(text(asked, QStringLiteral("timeout")),
                                          text(asked, QStringLiteral("benable"))).arg(had || here ? 1 : 0));
     } else if (command == QLatin1String("setPos") || command == QLatin1String("delPos")) {
+        savedAims[id] = aim;
         QString list;
         for (const QString &one : leolink::xml::all(document(kPtzPresets), QStringLiteral("preset")))
             if (text(one, QStringLiteral("id")) != id)
@@ -509,6 +513,12 @@ void FakeCamera::serve(QTcpSocket &socket)
         if (h.msg == kFilesClose && request.body.contains(QLatin1String("<handle>7</handle>"))) {
             --m_openSearches;
             send(h.msg, h.handle, 200);
+            continue;
+        }
+        if (h.msg == kPtzAim) {
+            send(h.msg, h.handle, 200, QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n"
+                "<ptzCurPos version=\"1.1\">\n<pPos>%1</pPos>\n<tPos>0</tPos>\n<zPos>0</zPos>\n"
+                "</ptzCurPos>\n</body>\n").arg(aim.load()));
             continue;
         }
         if ((h.msg == kPtzPreset && !document(kPtzPresets).isEmpty()) ||

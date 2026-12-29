@@ -1,5 +1,7 @@
 // The buttons laid over a tile's picture to turn the camera.
 
+#include <memory>
+
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QSignalSpy>
@@ -126,8 +128,8 @@ private slots:
 
         /// Chooses one entry of a menu asked for anew; what was said of it.
         const auto choose = [&](const QString &path, const QString &typed = {}) {
-            PtzMenu menu(&client, QStringLiteral("Porch"));
-            QSignalSpy said(&menu, &PtzMenu::said);
+            QStringList said;
+            PtzMenu menu(&client, QStringLiteral("Porch"), [&said](const QString &what) { said << what; });
             if (!QTest::qWaitFor([&] { return entry(menu, path) != nullptr; }, 10000))
                 return QStringLiteral("not there: ") + entries(menu).join(QStringLiteral(", "));
             QTimer::singleShot(100, &menu, [typed] {
@@ -139,13 +141,14 @@ private slots:
                 }
             });
             entry(menu, path)->trigger();
-            if (said.isEmpty())
-                said.wait(3000);
-            return said.isEmpty() ? QString() : said.first().first().toString();
+            (void)QTest::qWaitFor([&] { return !said.isEmpty(); }, 4000);
+            return said.value(0);
         };
         const auto offered = [&] {
-            PtzMenu menu(&client, QStringLiteral("Porch"));
-            (void)QTest::qWaitFor([&] { return menu.actions().size() > 1; }, 10000);
+            PtzMenu menu(&client, QStringLiteral("Porch"), [](const QString &) {});
+            QSignalSpy ready(&menu, &PtzMenu::ready);
+            if (!ready.wait(10000) || menu.actions().isEmpty())
+                return QStringList{};
             return entries(menu);
         };
 
@@ -171,7 +174,10 @@ private slots:
                    r.body.contains(QStringLiteral("<id>2</id>"));
         }));
 
+        // Another name for the same place, wherever the camera points by now.
+        camera.aim = 500;
         choose(QStringLiteral("Rename/Yard"), QStringLiteral("Garden"));
+        QCOMPARE(camera.savedAims.value(QStringLiteral("2")), 100);
         QVERIFY(offered().contains(QStringLiteral("Rename/Garden")));
         QCOMPARE(choose(QStringLiteral("Delete/Gate && <drive>")),
                  QStringLiteral("Porch: position “Gate & <drive>” deleted."));
@@ -195,7 +201,8 @@ private slots:
 
         // Turned down: said, with the camera's name.
         camera.statusFor.insert(19, 400);
-        QVERIFY(choose(QStringLiteral("Delete/Garden")).startsWith(QStringLiteral("Porch: not done.")));
+        QCOMPARE(choose(QStringLiteral("Delete/Garden")),
+                 QStringLiteral("Porch: not done. The camera refused the change (message 19)."));
     }
 
     /// Gone with the camera's client, or before it is answered.
@@ -208,11 +215,45 @@ private slots:
         config.caps.known = true;
         config.caps.baichuan = true;
         client->setCamera(config);
-        delete new PtzMenu(client, QStringLiteral("Porch"));
-        PtzMenu menu(client, QStringLiteral("Porch"));
-        QTRY_VERIFY(menu.actions().size() == 1 && menu.actions().first()->text() != QStringLiteral("Asking the camera…"));
+        delete new PtzMenu(client, QStringLiteral("Porch"), [](const QString &) {});
+        QStringList said;
+        PtzMenu menu(client, QStringLiteral("Porch"), [&said](const QString &what) { said << what; });
+        QSignalSpy ready(&menu, &PtzMenu::ready);
+        QVERIFY(ready.wait(10000));
+        QCOMPARE(menu.actions().size(), 1);   // why it has nothing to offer
         delete client;
         QTest::qWait(50);
+    }
+
+    /// The camera gets a new client while a name is being typed: said, not
+    /// swallowed.
+    void aClientGoneMeanwhileIsSaid()
+    {
+        FakeCamera camera(QStringLiteral("admin"), QStringLiteral("made-up"));
+        camera.loadDocuments(QStringLiteral(LEOLINK_FIXTURES "/e1pro"));
+        camera.begin();
+        leolink::CameraConfig config;
+        config.host = QStringLiteral("127.0.0.1");
+        config.user = QStringLiteral("admin");
+        config.password = QStringLiteral("made-up");
+        config.baichuanPort = camera.port();
+        config.caps.known = true;
+        config.caps.baichuan = true;
+        auto client = std::make_unique<ReolinkClient>();
+        client->setCamera(config);
+        QStringList said;
+        PtzMenu menu(client.get(), QStringLiteral("Porch"), [&said](const QString &what) { said << what; });
+        QTRY_VERIFY_WITH_TIMEOUT(entry(menu, QStringLiteral("Save this position…")), 10000);
+        QTimer::singleShot(100, &menu, [&client] {
+            client.reset();
+            auto *name = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+            QVERIFY(name);
+            name->setTextValue(QStringLiteral("Gate"));
+            name->accept();
+        });
+        entry(menu, QStringLiteral("Save this position…"))->trigger();
+        QCOMPARE(said.size(), 1);
+        QVERIFY(said.first().startsWith(QStringLiteral("Porch: not done.")));
     }
 
     /// Hidden while an arrow is held — the full-screen view hides its

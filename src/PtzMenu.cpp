@@ -1,30 +1,31 @@
 #include "PtzMenu.h"
 
+#include <algorithm>
+
 #include <QActionGroup>
 #include <QInputDialog>
+#include <QLineEdit>
 #include <QMessageBox>
 
 namespace leolink {
 
-PtzMenu::PtzMenu(ReolinkClient *client, const QString &camera, QWidget *parent)
-    : QMenu(parent), m_client(client), m_camera(camera)
+PtzMenu::PtzMenu(ReolinkClient *client, const QString &camera, const Say &say, QWidget *parent)
+    : QMenu(parent), m_client(client), m_camera(camera), m_say(say)
 {
-    addAction(tr("Asking the camera…"))->setEnabled(false);
     client->fetchPtzPositions([self = QPointer(this)](const PtzPositions &positions,
                                                       const QString &error) {
         if (!self)
             return;
-        self->clear();
         if (error.isEmpty())
             self->fill(positions);
         else
             self->addAction(error)->setEnabled(false);
+        emit self->ready();
     });
 }
 
 void PtzMenu::fill(const PtzPositions &positions)
 {
-    m_positions = positions;
     // A name is the user's: an "&" in it is no shortcut.
     const auto label = [](QString name) { return name.replace(QLatin1Char('&'), QLatin1String("&&")); };
 
@@ -39,7 +40,7 @@ void PtzMenu::fill(const PtzPositions &positions)
     addSeparator();
 
     QAction *save = addAction(tr("Save this position…"));
-    save->setEnabled(positions.free >= 0);
+    save->setEnabled(!positions.free.isEmpty());
     connect(save, &QAction::triggered, this, &PtzMenu::askToSave);
     if (!positions.saved.isEmpty()) {
         QMenu *rename = addMenu(tr("Rename"));
@@ -62,8 +63,8 @@ void PtzMenu::fill(const PtzPositions &positions)
             m_client->ptzGoHome();
     });
     connect(addAction(tr("Make this the home position")), &QAction::triggered, this, [this] {
-        if (m_client)
-            m_client->savePtzHome(report(tr("%1: this is the home position now.").arg(m_camera)));
+        change(tr("%1: this is the home position now.").arg(m_camera),
+               [](ReolinkClient &c, const ReolinkClient::Told &done) { c.savePtzHome(done); });
     });
     QMenu *back = addMenu(tr("Go home by itself"));
     back->setEnabled(positions.hasHome);
@@ -80,18 +81,23 @@ void PtzMenu::fill(const PtzPositions &positions)
         choice->setChecked(seconds == positions.homeAfter);
         one->addAction(choice);
         connect(choice, &QAction::triggered, this, [this, seconds] {
-            if (m_client)
-                m_client->setPtzHomeAfter(seconds, report(tr("%1: saved.").arg(m_camera)));
+            change(tr("%1: saved.").arg(m_camera), [seconds](ReolinkClient &c, const ReolinkClient::Told &done) {
+                c.setPtzHomeAfter(seconds, done);
+            });
         });
     }
 }
 
-std::function<void(const QString &)> PtzMenu::report(const QString &worked)
+void PtzMenu::change(const QString &worked,
+                     const std::function<void(ReolinkClient &, const ReolinkClient::Told &)> &what)
 {
-    return [self = QPointer(this), worked, camera = m_camera](const QString &error) {
-        if (self)
-            emit self->said(error.isEmpty() ? worked : tr("%1: not done. %2").arg(camera, error));
+    const auto told = [say = m_say, worked, camera = m_camera](const QString &error) {
+        say(error.isEmpty() ? worked : tr("%1: not done. %2").arg(camera, error));
     };
+    if (m_client)
+        what(*m_client, told);
+    else
+        told(tr("Its settings have changed meanwhile."));
 }
 
 QString PtzMenu::askName(const QString &title, const QString &name)
@@ -100,34 +106,42 @@ QString PtzMenu::askName(const QString &title, const QString &name)
     dialog.setWindowTitle(title);
     dialog.setLabelText(tr("Name:"));
     dialog.setTextValue(name);
+    if (auto *edit = dialog.findChild<QLineEdit *>())
+        edit->setMaxLength(kNameLength);
     if (dialog.exec() != QDialog::Accepted)
         return {};
-    return dialog.textValue().simplified().left(kNameLength);
+    return dialog.textValue().simplified();
 }
 
 void PtzMenu::askToSave()
 {
     const QString name = askName(tr("Save this position"), {});
-    if (!name.isEmpty() && m_client)
-        m_client->savePtzPosition(m_positions.free, name,
-                                  report(tr("%1: position “%2” saved.").arg(m_camera, name)));
+    if (name.isEmpty())
+        return;
+    change(tr("%1: position “%2” saved.").arg(m_camera, name),
+           [name](ReolinkClient &c, const ReolinkClient::Told &done) { c.savePtzPosition(name, done); });
 }
 
 void PtzMenu::askToRename(const PtzPositions::Saved &position)
 {
     const QString name = askName(tr("Rename position"), position.name);
-    if (!name.isEmpty() && name != position.name && m_client)
-        m_client->renamePtzPosition(position.id, name,
-                                    report(tr("%1: position “%2” saved.").arg(m_camera, name)));
+    if (name.isEmpty() || name == position.name)
+        return;
+    change(tr("%1: position “%2” saved.").arg(m_camera, name),
+           [name, id = position.id](ReolinkClient &c, const ReolinkClient::Told &done) {
+        c.renamePtzPosition(id, name, done);
+    });
 }
 
 void PtzMenu::askToDelete(const PtzPositions::Saved &position)
 {
     if (QMessageBox::question(parentWidget(), tr("Delete position"),
-                              tr("Delete the position “%1”?").arg(position.name)) == QMessageBox::Yes &&
-        m_client)
-        m_client->deletePtzPosition(position.id,
-                                    report(tr("%1: position “%2” deleted.").arg(m_camera, position.name)));
+                              tr("Delete the position “%1”?").arg(position.name)) != QMessageBox::Yes)
+        return;
+    change(tr("%1: position “%2” deleted.").arg(m_camera, position.name),
+           [id = position.id](ReolinkClient &c, const ReolinkClient::Told &done) {
+        c.deletePtzPosition(id, done);
+    });
 }
 
 } // namespace leolink

@@ -141,7 +141,8 @@ pick one and the camera goes there. The same menu saves where the camera points
 now under a name, renames or deletes a position, and, on a camera that has one,
 sets its **home position**: one to go to at a press, or by itself some time
 after the camera was turned. They are kept in the camera, so Reolink's own app
-shows the same ones.
+shows the same ones. On a camera without a web server, renaming a position
+makes the camera go there: it knows no other way.
 
 The button appears only on a camera that says it has a motor: over the HTTP API
 where it has one, otherwise from what it reports over Baichuan when leolink logs

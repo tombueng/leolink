@@ -283,7 +283,10 @@ void CardFootage::cancelOpen()
 {
     ++m_opening;
     m_settle.stop();
-    delete m_indexing;   // and its file
+    if (m_indexing) {
+        m_indexing->disconnect(this);   // its end is no news any more
+        delete m_indexing;              // and its file
+    }
     if (m_reply) {
         m_reply->disconnect(this);
         m_reply->abort();

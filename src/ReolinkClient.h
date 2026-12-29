@@ -9,6 +9,7 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
+#include <QSet>
 #include <QString>
 
 #include <memory>
@@ -61,7 +62,7 @@ struct PtzPositions {
         QString name;
     };
     QList<Saved> saved;
-    int free{-1};           ///< where the next one can go; -1 when all are taken
+    QList<int> free;        ///< where the next one can go
     bool canHome{false};    ///< it knows of a home position
     bool hasHome{false};    ///< ... and has been given one
     int homeAfter{0};       ///< goes there by itself after so many seconds; 0 never
@@ -173,8 +174,9 @@ public:
     using Told = std::function<void(const QString &error)>;
     void fetchPtzPositions(
         const std::function<void(const PtzPositions &, const QString &error)> &done);
-    /// Keeps where the camera points now, under `id`.
-    void savePtzPosition(int id, const QString &name, const Told &done);
+    /// Keeps where the camera points now, in a place that is free.
+    void savePtzPosition(const QString &name, const Told &done);
+    /// Over Baichuan the camera goes there for it: see SetPtzPreset.
     void renamePtzPosition(int id, const QString &name, const Told &done);
     void deletePtzPosition(int id, const Told &done);
     /// Makes where the camera points now its home position.
@@ -350,8 +352,14 @@ private:
                  const std::function<bool()> &stillWanted = {});
     /// A command that moves the camera; ptzFailed() if it was turned down.
     void move(const QString &command, const QJsonObject &param);
-    /// A command that changes something, and how that went.
-    void change(const QString &command, const QJsonObject &param, const Told &done);
+    /// A command that changes something, and how that went. With `here` it is
+    /// about where the camera points now: turned away for the moment, it is not
+    /// asked again once the camera has been moved.
+    void change(const QString &command, const QJsonObject &param, const Told &done, bool here = false);
+    void setPtzPreset(QJsonObject preset, const Told &done, bool here);
+    /// Places used by this client. The camera's own list lags behind a save.
+    QSet<int> m_ptzUsed;
+    QString ptzKey() const;
     /// Counts a new PTZ command for this camera, and answers, later, whether
     /// it is still the latest one.
     std::function<bool()> newPtzCommand() const;

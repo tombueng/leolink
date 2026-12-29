@@ -451,8 +451,8 @@ void VideoTile::buildUi()
     connect(m_ptzButton, &QToolButton::toggled, this, [this](bool on) {
         if (!m_ptzPad)
             return;
-        if (!on)
-            emit ptzRequested(m_config.id, QStringLiteral("Stop"));
+        // Hidden with an arrow held, it says Stop itself. Not without: the
+        // camera may be on its way to a saved position.
         m_ptzPad->setVisible(on);
         if (on) {
             layoutPtzPad();

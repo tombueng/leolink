@@ -2514,8 +2514,7 @@ ReolinkClient *MainWindow::ptzClient(const CameraConfig &camera)
                 });
         connect(client, &ReolinkClient::ptzFailed, this,
                 [this](const QString &why) {
-                    statusBar()->showMessage(tr("The camera would not move: %1")
-                                                 .arg(why), 8000);
+                    tell(tr("The camera would not move: %1").arg(why));
                 });
         // Once, here. setCamera() logs out and drops the Baichuan session, so
         // calling it on every press and release put a whole login between
@@ -2556,14 +2555,23 @@ void MainWindow::onPtzPositionsRequested(const QString &cameraId, const QPoint &
     const CameraConfig *camera = cameraById(cameraId);
     if (!camera)
         return;
-    // Not deleted on closing: what was picked is still to be asked about, and
-    // answered by the camera. The next one takes its place.
+    // One at a time; the last one stays until then, since what was picked in it
+    // may still have a question to ask.
     delete m_ptzMenu;
-    auto *menu = new PtzMenu(ptzClient(*camera), camera->label(), this);
-    m_ptzMenu = menu;
-    connect(menu, &PtzMenu::said, this,
-            [this](const QString &what) { statusBar()->showMessage(what, 8000); });
-    menu->popup(global);
+    m_ptzMenu = new PtzMenu(ptzClient(*camera), camera->label(),
+                            [self = QPointer(this)](const QString &what) {
+        if (self)
+            self->tell(what);
+    }, this);
+    connect(m_ptzMenu, &PtzMenu::ready, m_ptzMenu, [menu = m_ptzMenu.data(), global] { menu->popup(global); });
+}
+
+void MainWindow::tell(const QString &what)
+{
+    if (m_fullscreen)
+        showFullscreenHint(what);   // no status bar there
+    else
+        statusBar()->showMessage(what, 8000);
 }
 
 void MainWindow::askAboutSpeakers()

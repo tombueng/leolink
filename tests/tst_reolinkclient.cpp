@@ -672,18 +672,26 @@ private slots:
         QCOMPARE(got.saved.at(0).id, 0);
         QCOMPARE(got.saved.at(0).name, QStringLiteral("Gate"));
         QCOMPARE(got.saved.at(1).name, QStringLiteral("2"));   // unnamed: its number
-        QCOMPARE(got.free, 1);
+        QCOMPARE(got.free, (QList<int>{1, 3}));
         QVERIFY(got.canHome && got.hasHome);
         QCOMPARE(got.homeAfter, 45);
 
         QStringList told;
         const auto tell = [&told](const QString &e) { told << e; };
-        m_client->savePtzPosition(1, QStringLiteral("Yard"), tell);
+        m_client->savePtzPosition(QStringLiteral("Yard"), tell);
+        QTRY_COMPARE(told.size(), 1);
+        // The list still says that 1 is free; a real one lags like that.
+        m_client->savePtzPosition(QStringLiteral("Shed"), tell);
+        QTRY_COMPARE(told.size(), 2);
+        m_client->savePtzPosition(QStringLiteral("One too many"), tell);
+        QTRY_COMPARE(told.size(), 3);
+        QVERIFY(!told.takeLast().isEmpty());
+        m_client->renamePtzPosition(2, QStringLiteral("Barn"), tell);
         m_client->deletePtzPosition(0, tell);
         m_client->savePtzHome(tell);
         m_client->setPtzHomeAfter(0, tell);
         m_client->setPtzHomeAfter(120, tell);
-        QTRY_COMPARE(told.size(), 5);
+        QTRY_COMPARE(told.size(), 7);
         QCOMPARE(told.join(QString()), QString());
 
         QList<QJsonObject> sent;
@@ -695,8 +703,12 @@ private slots:
                     param.contains(QLatin1String(section)))
                     sent << param.value(QLatin1String(section)).toObject();
         }
-        QCOMPARE(sent.size(), 5);
-        QCOMPARE(sent.at(0), place(1, 1, "Yard"));
+        QCOMPARE(sent.size(), 7);
+        QCOMPARE(sent.takeFirst(), place(1, 1, "Yard"));
+        QCOMPARE(sent.takeFirst(), place(3, 1, "Shed"));
+        // A name alone: with "enable" it would become where the camera points.
+        QCOMPARE(sent.first().value(QStringLiteral("name")).toString(), QStringLiteral("Barn"));
+        QVERIFY(!sent.first().contains(QStringLiteral("enable")));
         QCOMPARE(sent.at(1).value(QStringLiteral("enable")).toInt(), 0);
         QCOMPARE(sent.at(1).value(QStringLiteral("id")).toInt(-1), 0);
         QCOMPARE(sent.at(2).value(QStringLiteral("bSaveCurrentPos")).toInt(), 1);
@@ -715,9 +727,30 @@ private slots:
 
         m_camera.refuse.insert(QStringLiteral("SetPtzPreset"), -26);
         told.clear();
-        m_client->savePtzPosition(1, QStringLiteral("Yard"), tell);
+        m_client->deletePtzPosition(2, tell);
         QTRY_COMPARE(told.size(), 1);
         QVERIFY(!told.first().isEmpty());
+    }
+
+    /// Turned away for now, and the camera moved before it is asked again: it
+    /// would keep another place than the one that was meant.
+    void aPlaceIsNotSavedAfterAMove()
+    {
+        m_camera.values.insert(QStringLiteral("SetPtzGuard"), {});
+        m_camera.values.insert(QStringLiteral("PtzCtrl"), {});
+        connectTo(config());
+        QStringList told;
+        m_client->ptz(QStringLiteral("Stop"));
+        QTRY_VERIFY(m_camera.asked.contains(QStringLiteral("PtzCtrl")));
+        QTest::qWait(100);
+        m_camera.asked.clear();
+        m_camera.overloaded = 1;
+        m_client->savePtzHome([&told](const QString &e) { told << e; });
+        m_client->ptz(QStringLiteral("Left"));   // before the refusal is back
+        QTRY_COMPARE_WITH_TIMEOUT(told.size(), 1, 15000);
+        QVERIFY(!told.first().isEmpty());
+        QTRY_VERIFY_WITH_TIMEOUT(m_camera.asked.contains(QStringLiteral("PtzCtrl")), 15000);
+        QVERIFY(!m_camera.asked.contains(QStringLiteral("SetPtzGuard")));
     }
 
     /// A move, its stop and a preset, as PtzCtrl on the camera's channel.

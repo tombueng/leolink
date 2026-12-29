@@ -3,6 +3,7 @@
 #include <QDomDocument>
 #include <QHash>
 #include <QJsonArray>
+#include <QThread>
 #include <QTimeZone>
 
 #include "Baichuan.h"
@@ -1844,17 +1845,16 @@ QJsonObject getPtzPreset(Exchange &x)
         used.insert(number(p, QStringLiteral("id")));
     }
     // Only the saved ones are listed. The HTTP API lists the free places too,
-    // and that is how one finds where to put the next.
+    // and that is how one finds where to put the next. It counts them from 0
+    // on an E1 Zoom and from 1 on a doorbell: these are right either way.
     const int most = number(doc.body(), QStringLiteral("PtzPreset/maxPresetNum"), 64);
-    for (int id = 1; id <= most; ++id) {
-        if (used.contains(id))
-            continue;
-        presets.append(QJsonObject{{QStringLiteral("channel"), x.channel},
-                                   {QStringLiteral("enable"), 0},
-                                   {QStringLiteral("id"), id},
-                                   {QStringLiteral("name"), QString()},
-                                   {QStringLiteral("imgName"), QString()}});
-        break;
+    for (int id = 1; id < most; ++id) {
+        if (!used.contains(id))
+            presets.append(QJsonObject{{QStringLiteral("channel"), x.channel},
+                                       {QStringLiteral("enable"), 0},
+                                       {QStringLiteral("id"), id},
+                                       {QStringLiteral("name"), QString()},
+                                       {QStringLiteral("imgName"), QString()}});
     }
     return x.ok({{QStringLiteral("PtzPreset"), presets}});
 }
@@ -1883,8 +1883,9 @@ QJsonObject getAbility(Exchange &x)
                   QJsonObject{{QStringLiteral("abilityChn"), channels}}}});
 }
 
-/// Something for the camera to do, rather than a document to replace.
-QJsonObject act(Exchange &x, quint32 msg, const QString &inner)
+/// Something for the camera to do, rather than a document to replace: a move,
+/// or a change to what it remembers.
+QJsonObject act(Exchange &x, quint32 msg, const QString &inner, bool change = false)
 {
     int status = -1;
     x.client.request(msg,
@@ -1897,7 +1898,7 @@ QJsonObject act(Exchange &x, quint32 msg, const QString &inner)
         return x.done();
     // A camera without the motor turns the message down like any other it
     // has not got.
-    return x.lost ? x.refused(msg) : x.unsupported();
+    return x.lost || change ? x.refused(msg) : x.unsupported();
 }
 
 /// Message 19: to a saved position ("toPos"), or save ("setPos") or delete
@@ -1913,16 +1914,49 @@ QJsonObject presetDoes(Exchange &x, const QString &command, int id, const QStrin
                    .arg(x.channel).arg(id)
                    .arg(name.isEmpty() ? QString()
                                        : QStringLiteral("<name>%1</name>\n").arg(name.toHtmlEscaped()),
-                        command));
+                        command),
+               command != QLatin1String("toPos"));
 }
 
+/// Until the camera stands still. It says where it points, in steps of its own.
+bool arrived(Exchange &x)
+{
+    QString last;
+    for (int i = 0; i < 40; ++i) {
+        QThread::msleep(500);
+        const Doc doc = x.get(kPtzAim);
+        if (!doc.ok())
+            return false;
+        const QDomElement aim = at(doc.body(), QStringLiteral("ptzCurPos"));
+        const QString now = text(aim, QStringLiteral("pPos")) + QLatin1Char(' ') +
+                            text(aim, QStringLiteral("tPos")) + QLatin1Char(' ') +
+                            text(aim, QStringLiteral("zPos"));
+        if (now == last)
+            return true;
+        last = now;
+    }
+    return false;
+}
+
+/// Saves a position ("enable" 1), deletes it (0) or, without either, gives it
+/// another name. There is no message for a name alone: saved again under one,
+/// a position becomes where the camera points now, as an E1 does it. So the
+/// camera goes there first.
 QJsonObject setPtzPreset(Exchange &x)
 {
     const QJsonObject preset = x.section(QStringLiteral("PtzPreset"));
-    const bool keep = preset.value(QStringLiteral("enable")).toInt(1) == 1;
-    return presetDoes(x, keep ? QStringLiteral("setPos") : QStringLiteral("delPos"),
-                      preset.value(QStringLiteral("id")).toInt(),
-                      preset.value(QStringLiteral("name")).toString());
+    const int id = preset.value(QStringLiteral("id")).toInt();
+    const QString name = preset.value(QStringLiteral("name")).toString();
+    if (!preset.contains(QStringLiteral("enable"))) {
+        const QJsonObject went = presetDoes(x, QStringLiteral("toPos"), id);
+        if (went.value(QStringLiteral("code")).toInt() != 0)
+            return went;
+        if (!arrived(x))
+            return x.refused(kPtzAim);
+    } else if (preset.value(QStringLiteral("enable")).toInt() == 0) {
+        return presetDoes(x, QStringLiteral("delPos"), id);
+    }
+    return presetDoes(x, QStringLiteral("setPos"), id, name);
 }
 
 /// The home position, which Reolink calls the guard point.
@@ -1959,7 +1993,8 @@ QJsonObject setPtzGuard(Exchange &x)
                    .arg(go ? QStringLiteral("toGrd") : QStringLiteral("setGrd"))
                    .arg(wanted.value(QStringLiteral("timeout"))
                             .toInt(number(g, QStringLiteral("timeout"), 60)))
-                   .arg(go ? 0 : wanted.value(QStringLiteral("bSaveCurrentPos")).toInt()));
+                   .arg(go ? 0 : wanted.value(QStringLiteral("bSaveCurrentPos")).toInt()),
+               !go);
 }
 
 /// Moves the camera, as PtzCtrl does over HTTP: `op` is one of the HTTP API's
