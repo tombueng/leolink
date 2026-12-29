@@ -1,5 +1,7 @@
 #include "Timeline.h"
 
+#include <utility>
+
 #include <QHelpEvent>
 #include <QLocale>
 #include <QMouseEvent>
@@ -19,10 +21,15 @@ Timeline::Timeline(QWidget *parent) : QAbstractSlider(parent)
     setAccessibleName(tr("Time of day"));
     setDay(QDate::currentDate());
     // The keys, the wheel and a screen reader all end up here.
+    connect(this, &QAbstractSlider::actionTriggered, this, [this](int action) {
+        m_stepping = action >= SliderSingleStepAdd && action <= SliderPageStepSub;
+    });
     connect(this, &QAbstractSlider::valueChanged, this, [this] {
         update();
-        if (!m_following && !isSliderDown())
-            emit picked(time());
+        if (!m_following && !isSliderDown()) {
+            describe();
+            emit picked(time(), std::exchange(m_stepping, false));
+        }
     });
 }
 
@@ -61,6 +68,17 @@ void Timeline::setTime(const QDateTime &when)
     m_following = true;
     setValue(secondsAt(when));
     m_following = false;
+}
+
+void Timeline::describe()
+{
+    setAccessibleDescription(QLocale().toString(time().time(), QStringLiteral("HH:mm:ss")));
+}
+
+void Timeline::focusInEvent(QFocusEvent *event)
+{
+    describe();
+    QAbstractSlider::focusInEvent(event);
 }
 
 QRect Timeline::barRect() const

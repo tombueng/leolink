@@ -5,6 +5,7 @@
 #include <QAction>
 #include <QCalendarWidget>
 #include <QComboBox>
+#include <QEvent>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFormLayout>
@@ -34,7 +35,7 @@ namespace leolink {
 
 PlaybackWindow::PlaybackWindow(const QList<FootageCamera> &cameras, const QString &hwdec,
                                QWidget *parent)
-    : QDialog(parent), m_cameras(cameras), m_day(QDate::currentDate())
+    : QDialog(parent), m_day(QDate::currentDate())
 {
     setWindowTitle(tr("Recordings"));
     setWindowFlag(Qt::WindowMinMaxButtonsHint);
@@ -52,6 +53,9 @@ PlaybackWindow::PlaybackWindow(const QList<FootageCamera> &cameras, const QStrin
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(split, 1);
     layout->addWidget(m_status);
+    m_settle.setSingleShot(true);
+    connect(&m_settle, &QTimer::timeout, this, &PlaybackWindow::ask);
+    setCameras(cameras);
     updateButtons();
 }
 
@@ -67,8 +71,6 @@ QWidget *PlaybackWindow::buildChoice()
     layout->setContentsMargins(0, 0, 0, 0);
 
     m_camera = new QComboBox(box);
-    for (const FootageCamera &c : std::as_const(m_cameras))
-        m_camera->addItem(c.camera.label(), c.camera.id);
     m_place = new QComboBox(box);
     m_place->addItem(tr("This computer"));
     m_place->addItem(tr("The camera's SD card"));
@@ -83,8 +85,9 @@ QWidget *PlaybackWindow::buildChoice()
     choices->addRow(tr("Stream"), m_stream);
     m_streamLabel = choices->labelForField(m_stream);
     layout->addLayout(choices);
-    for (QComboBox *choice : {m_camera, m_place, m_stream})
+    for (QComboBox *choice : {m_camera, m_place})
         connect(choice, &QComboBox::currentIndexChanged, this, &PlaybackWindow::changeSource);
+    connect(m_stream, &QComboBox::currentIndexChanged, this, &PlaybackWindow::changeStream);
 
     m_calendar = new QCalendarWidget(box);
     m_calendar->setMaximumDate(QDate::currentDate());
@@ -92,7 +95,10 @@ QWidget *PlaybackWindow::buildChoice()
     layout->addWidget(m_calendar);
     connect(m_calendar, &QCalendarWidget::selectionChanged, this,
             [this] { changeDay(m_calendar->selectedDate()); });
-    connect(m_calendar, &QCalendarWidget::currentPageChanged, this, &PlaybackWindow::findDays);
+    connect(m_calendar, &QCalendarWidget::currentPageChanged, this, [this] {
+        m_askDays = true;
+        askSoon();
+    });
 
     m_table = new QTableWidget(box);
     m_table->setTabKeyNavigation(false);   // Tab goes on to the next widget, not the next cell
@@ -112,6 +118,7 @@ QWidget *PlaybackWindow::buildChoice()
     });
 
     m_downloadButton = new QPushButton(tr("Download…"), box);
+    m_downloadButton->setAutoDefault(false);   // Enter in the list plays, and nothing else
     connect(m_downloadButton, &QPushButton::clicked, this, &PlaybackWindow::onDownload);
     m_progress = new QProgressBar(box);
     m_progress->hide();
@@ -132,16 +139,24 @@ QWidget *PlaybackWindow::buildPlayer(const QString &hwdec)
     // A camera's certificate is its own; see HttpApiLink::secure().
     m_player->setOption(QStringLiteral("tls-verify"), QStringLiteral("no"));
     layout->addWidget(m_player, 1);
-    connect(m_player, &MpvWidget::fileLoaded, this, [this] {
-        m_loading = false;
-        say({});
-    });
+    connect(m_player, &MpvWidget::fileLoaded, this, &PlaybackWindow::onLoaded);
     connect(m_player, &MpvWidget::positionChanged, this, &PlaybackWindow::onPosition);
-    connect(m_player, &MpvWidget::endOfFile, this, &PlaybackWindow::onEnd);
+    connect(m_player, &MpvWidget::endOfFile, this,
+            [this](const QString &reason, bool superseded) {
+                if (!superseded)
+                    onEnd(reason);
+            });
 
     m_timeline = new Timeline(box);
     layout->addWidget(m_timeline);
-    connect(m_timeline, &Timeline::picked, this, &PlaybackWindow::playFrom);
+    connect(m_timeline, &Timeline::picked, this,
+            [this](const QDateTime &when, bool stepped) {
+                // A step back over a gap would come out where it started.
+                if (stepped && m_at.isValid())
+                    skip(int(m_at.secsTo(when)));
+                else
+                    playFrom(when);
+            });
 
     auto *row = new QHBoxLayout;
     layout->addLayout(row);
@@ -159,10 +174,7 @@ QWidget *PlaybackWindow::buildPlayer(const QString &hwdec)
              << button(QStyle::SP_MediaSeekBackward, tr("Back 10 seconds"), [this] { skip(-10); });
     m_playButton = button(QStyle::SP_MediaPlay, tr("Play"), [this] { togglePause(); });
     m_moving << button(QStyle::SP_MediaSeekForward, tr("Forward 10 seconds"), [this] { skip(10); })
-             << button(QStyle::SP_MediaSkipForward, tr("Next recording"), [this] {
-                    if (!playNext())
-                        say(tr("Nothing was recorded after that."));
-                });
+             << button(QStyle::SP_MediaSkipForward, tr("Next recording"), [this] { playNext(); });
 
     m_clock = new QLabel(box);
     row->addSpacing(8);
@@ -197,70 +209,120 @@ QWidget *PlaybackWindow::buildPlayer(const QString &hwdec)
 
 // ── what there is ───────────────────────────────────────────────────────────
 
+void PlaybackWindow::setCameras(const QList<FootageCamera> &cameras)
+{
+    const QString chosen = m_camera->currentData().toString();
+    m_cameras = cameras;
+    {
+        const QSignalBlocker quiet(m_camera);
+        m_camera->clear();
+        for (const FootageCamera &c : cameras)
+            m_camera->addItem(c.camera.label(), c.camera.id);
+        m_camera->setCurrentIndex(qMax(0, m_camera->findData(chosen)));
+    }
+    if (m_source && m_camera->currentData().toString() != chosen)
+        changeSource();
+}
+
 void PlaybackWindow::showCamera(const QString &cameraId, const QDateTime &when)
 {
     const int index = m_camera->findData(cameraId);
-    {
+    if (index >= 0) {
         const QSignalBlocker quiet(m_camera);
-        const QSignalBlocker still(m_calendar);
-        if (index >= 0)
-            m_camera->setCurrentIndex(index);
-        m_day = when.isValid() ? when.date() : QDate::currentDate();
-        m_calendar->setMaximumDate(QDate::currentDate());
-        m_calendar->setSelectedDate(m_day);
+        m_camera->setCurrentIndex(index);
     }
+    m_day = when.isValid() ? when.date() : QDate::currentDate();
+    showDay(m_day);
     changeSource();
     m_playWhenFound = when;
 }
 
 void PlaybackWindow::changeSource()
 {
-    stop();
-    m_playWhenFound = {};
     const bool card = m_place->currentIndex() == 1;
     m_stream->setVisible(card);
     m_streamLabel->setVisible(card);
     m_downloadButton->setVisible(card);
 
+    stop();
     // A new one rather than the old one asked anew: answers still under way
     // have nowhere to arrive.
     if (m_source) {
         m_source->disconnect(this);
-        m_source->deleteLater();
+        if (m_source != m_downloadSource)
+            m_source->deleteLater();
         m_source = nullptr;
     }
     const int index = m_camera->currentIndex();
-    if (index < 0 || index >= m_cameras.size())
-        return;
-    const FootageCamera &c = m_cameras.at(index);
-    if (card) {
-        auto *source = new CardFootage(c.camera, this);
-        source->setStream(m_stream->currentData().toString());
-        m_source = source;
-    } else {
-        m_source = new LocalFootage(c.archiveDir, c.eventDir, c.eventPrefix, this);
+    if (index >= 0 && index < m_cameras.size()) {
+        const FootageCamera &c = m_cameras.at(index);
+        if (card) {
+            auto *source = new CardFootage(c.camera, this);
+            source->setStream(m_stream->currentData().toString());
+            m_source = source;
+        } else {
+            m_source = new LocalFootage(c.archiveDir, c.eventDir, c.eventPrefix, this);
+        }
+        connect(m_source, &FootageSource::daysFound, this, &PlaybackWindow::onDaysFound);
+        connect(m_source, &FootageSource::clipsFound, this, &PlaybackWindow::onClipsFound);
+        connect(m_source, &FootageSource::dayAfterFound, this, &PlaybackWindow::onDayAfterFound);
+        connect(m_source, &FootageSource::opened, this, &PlaybackWindow::onOpened);
+        connect(m_source, &FootageSource::openFailed, this, &PlaybackWindow::onOpenFailed);
+        connect(m_source, &FootageSource::failed, this, &PlaybackWindow::onFailed);
     }
-    connect(m_source, &FootageSource::daysFound, this, &PlaybackWindow::onDaysFound);
-    connect(m_source, &FootageSource::clipsFound, this, &PlaybackWindow::onClipsFound);
-    connect(m_source, &FootageSource::opened, this, &PlaybackWindow::onOpened);
-    connect(m_source, &FootageSource::failed, this, &PlaybackWindow::onFailed);
     onDaysFound({});
-    findDays();
+    m_askDays = true;
     changeDay(m_day);
 }
 
-void PlaybackWindow::findDays()
+void PlaybackWindow::changeStream()
+{
+    auto *card = qobject_cast<CardFootage *>(m_source);
+    if (!card)
+        return;
+    card->setStream(m_stream->currentData().toString());
+    onDaysFound({});
+    m_askDays = true;
+    changeDay(m_day);
+}
+
+void PlaybackWindow::showDay(const QDate &day)
+{
+    const QSignalBlocker still(m_calendar);
+    const int month = m_calendar->monthShown();
+    m_calendar->setMaximumDate(QDate::currentDate());
+    m_calendar->setSelectedDate(day);
+    m_askDays = m_askDays || m_calendar->monthShown() != month;
+}
+
+void PlaybackWindow::changeEvent(QEvent *event)
+{
+    // One left open overnight.
+    if (event->type() == QEvent::ActivationChange && isActiveWindow())
+        m_calendar->setMaximumDate(QDate::currentDate());
+    QDialog::changeEvent(event);
+}
+
+void PlaybackWindow::askSoon()
+{
+    m_settle.start(m_place->currentIndex() == 1 ? 300 : 0);
+}
+
+void PlaybackWindow::ask()
 {
     if (!m_source)
         return;
-    const QDate first(m_calendar->yearShown(), m_calendar->monthShown(), 1);
-    m_source->findDays(first, first.addMonths(1).addDays(-1));
+    if (std::exchange(m_askClips, false))
+        m_source->findClips(m_day);
+    if (std::exchange(m_askDays, false)) {
+        const QDate first(m_calendar->yearShown(), m_calendar->monthShown(), 1);
+        m_source->findDays(first, first.addMonths(1).addDays(-1));
+    }
 }
 
 void PlaybackWindow::onDaysFound(const QList<QDate> &days)
 {
     m_calendar->setDateTextFormat({}, {});
-    m_days = days;
     // Not by colour alone.
     QTextCharFormat format;
     format.setFontWeight(QFont::Bold);
@@ -276,6 +338,8 @@ void PlaybackWindow::changeDay(const QDate &day)
     m_playWhenFound = {};
     m_day = day;
     m_clips.clear();
+    m_listed = {};
+    m_at = {};
     m_table->setRowCount(0);
     m_timeline->setDay(day);
     m_timeline->setEnabled(false);
@@ -284,20 +348,28 @@ void PlaybackWindow::changeDay(const QDate &day)
     if (!m_source)
         return;
     say(tr("Looking for recordings…"));
-    m_source->findClips(day);
+    m_askClips = true;
+    askSoon();
 }
 
 void PlaybackWindow::onClipsFound(const QDate &day, const QList<FootageClip> &clips)
 {
     if (day != m_day)
         return;
+    const bool first = !m_listed.isValid();
+    const int row = m_table->currentRow();
+    const FootageClip selected = row >= 0 && row < m_clips.size() ? m_clips.at(row) : FootageClip();
+    m_listed = QDateTime::currentDateTime();
     m_clips = clips;
     m_timeline->setClips(clips);
     m_timeline->setEnabled(!clips.isEmpty());
 
+    int select = 0;
     m_table->setRowCount(int(clips.size()));
-    for (int row = 0; row < clips.size(); ++row) {
-        const FootageClip &clip = clips.at(row);
+    for (int i = 0; i < clips.size(); ++i) {
+        const FootageClip &clip = clips.at(i);
+        if (selected.isValid() && clip.sameAs(selected))
+            select = i;
         const qint64 seconds = clip.start.secsTo(clip.end);
         const QStringList cells{
             clip.start.toString(clip.start.date() == day ? QStringLiteral("HH:mm:ss")
@@ -305,26 +377,48 @@ void PlaybackWindow::onClipsFound(const QDate &day, const QList<FootageClip> &cl
             QStringLiteral("%1:%2").arg(seconds / 60).arg(seconds % 60, 2, 10, QLatin1Char('0')),
             clip.size > 0 ? QLocale().formattedDataSize(clip.size) : QStringLiteral("–")};
         for (int column = 0; column < cells.size(); ++column)
-            m_table->setItem(row, column, new QTableWidgetItem(cells.at(column)));
+            m_table->setItem(i, column, new QTableWidgetItem(cells.at(column)));
+    }
+    if (!clips.isEmpty())
+        m_table->selectRow(select);
+    if (first && !clips.isEmpty()) {
+        m_at = qMax(clips.first().start, day.startOfDay());
+        m_timeline->setTime(m_at);
     }
 
     const QDateTime when = std::exchange(m_playWhenFound, {});
-    if (clips.isEmpty()) {
+    if (m_goingOn) {
+        playNext(true);
+    } else if (clips.isEmpty()) {
         say(tr("Nothing was recorded on this day."));
     } else {
         say(tr("%n recording(s) found.", nullptr, int(clips.size())));
-        m_table->selectRow(0);
-        m_timeline->setTime(clips.first().start);
         if (when.isValid())
             playFrom(when);
     }
     updateButtons();
 }
 
+void PlaybackWindow::onDayAfterFound(const QDate &day)
+{
+    if (!m_goingOn)
+        return;
+    if (day.isValid())
+        playFrom(qMax(day.startOfDay(), m_current.end));
+    else
+        nothingMore();
+}
+
 void PlaybackWindow::onFailed(const QString &reason)
 {
-    if (m_loading)
+    if (std::exchange(m_goingOn, false) && m_stage == Stage::Ended)
         stop();
+    say(reason, Tone::Bad);
+}
+
+void PlaybackWindow::onOpenFailed(const QString &reason)
+{
+    stop();
     say(reason, Tone::Bad);
 }
 
@@ -338,107 +432,134 @@ int PlaybackWindow::currentIndex() const
     return -1;
 }
 
-void PlaybackWindow::playClip(int index)
-{
-    // One over midnight begins, on the day after, with the day.
-    playFrom(qMax(m_clips.at(index).start, m_day.startOfDay()));
-}
-
-void PlaybackWindow::playFrom(QDateTime when)
+void PlaybackWindow::playFrom(const QDateTime &when)
 {
     if (when < m_day.startOfDay() || when >= m_day.addDays(1).startOfDay()) {
-        const QSignalBlocker still(m_calendar);
-        m_calendar->setSelectedDate(when.date());
-        changeDay(when.date());
-        findDays();
-        m_playWhenFound = when;
+        const QDateTime then = when;   // may be one that changeDay() clears
+        showDay(then.date());
+        changeDay(then.date());
+        m_playWhenFound = then;
         return;
     }
     const int index = clipAt(m_clips, when);
-    if (index < 0 || !m_source) {
+    if (index < 0)
         say(tr("Nothing was recorded after that."));
-        return;
-    }
-    const FootageClip &clip = m_clips.at(index);
-    m_from = qMax(when, clip.start);
-    m_timeline->setTime(m_from);
-    m_table->selectRow(index);
+    else
+        playClip(index, when);
+}
+
+void PlaybackWindow::playClip(int index, const QDateTime &when)
+{
+    const FootageClip clip = m_clips.at(index);
+    // The list goes along with what plays, unless something else was picked in
+    // it meanwhile.
+    if (m_stage != Stage::Ended || m_table->currentRow() == currentIndex())
+        m_table->selectRow(index);
+    m_goingOn = false;
+    m_playWhenFound = {};
+    // One over midnight begins, on the day after, with the day.
+    m_from = qMax(clip.start, m_day.startOfDay());
+    if (when.isValid())
+        m_from = qMax(m_from, when);
+    m_at = m_from;
+    m_timeline->setTime(m_at);
     setPaused(false);
-    say({});
-    if (!m_loading && m_current.isValid() && clip.sameAs(m_current)) {
-        m_player->command({QStringLiteral("seek"),
-                           QString::number(double(clip.start.secsTo(m_from))),
-                           QStringLiteral("absolute")});
+
+    const bool same = m_current.isValid() && clip.sameAs(m_current);
+    if (same && m_stage == Stage::Playing) {
+        say({});
+        seek();
         return;
     }
-    const bool asked = m_loading && clip.sameAs(m_current);
-    m_current = clip;
-    m_loading = true;
-    updateButtons();
     say(tr("Loading…"));
-    if (!asked)   // and if it was, m_from is read once it is there
-        m_source->open(clip);
+    if (same && (m_stage == Stage::Asked || m_stage == Stage::Opening))
+        return;   // m_from is read once it is there
+    m_current = clip;
+    m_stage = Stage::Asked;
+    updateButtons();
+    m_source->open(clip);
+}
+
+void PlaybackWindow::seek()
+{
+    m_player->command({QStringLiteral("seek"), QString::number(m_current.start.secsTo(m_from)),
+                       QStringLiteral("absolute")});
 }
 
 void PlaybackWindow::onOpened(const FootageClip &clip, const QString &address)
 {
-    if (!m_loading || !clip.sameAs(m_current))
+    if (m_stage != Stage::Asked || !clip.sameAs(m_current))
         return;
+    m_stage = Stage::Opening;
+    m_begun = m_from;
     m_player->setOption(QStringLiteral("start"),
                         QString::number(m_current.start.secsTo(m_from)));
     m_player->play(address);
 }
 
+void PlaybackWindow::onLoaded()
+{
+    if (m_stage != Stage::Opening)
+        return;   // the one before
+    m_stage = Stage::Playing;
+    say({});
+    if (m_from != m_begun)
+        seek();
+}
+
 void PlaybackWindow::onPosition(double seconds)
 {
-    if (m_loading || !m_current.isValid())
-        return;   // the one before, still
-    const QDateTime now = m_current.start.addMSecs(qint64(seconds * 1000));
-    const QString clock = QLocale().toString(now.time(), QStringLiteral("HH:mm:ss"));
+    if (m_stage != Stage::Playing)
+        return;
+    m_at = m_current.start.addMSecs(qint64(seconds * 1000));
+    const QString clock = QLocale().toString(m_at.time(), QStringLiteral("HH:mm:ss"));
     if (clock == m_clock->text())
         return;
     m_clock->setText(clock);
-    m_timeline->setTime(now);
+    m_timeline->setTime(m_at);
 }
 
 void PlaybackWindow::onEnd(const QString &reason)
 {
+    if (m_stage != Stage::Opening && m_stage != Stage::Playing)
+        return;   // the one before
     if (reason.startsWith(QLatin1String("error"))) {
         stop();
         say(tr("This recording cannot be played: %1").arg(reason), Tone::Bad);
-        return;
-    }
-    if (reason != QLatin1String("eof") || m_loading)
-        return;   // stopped, or another one is on its way
-    if (!playNext()) {
-        stop();
-        say(tr("Nothing was recorded after that."));
+    } else if (reason == QLatin1String("eof")) {
+        m_stage = Stage::Ended;
+        if (!m_goingOn)
+            playNext();
     }
 }
 
-bool PlaybackWindow::playNext()
+void PlaybackWindow::playNext(bool refreshed)
 {
-    const int index = currentIndex();
-    if (index < 0)
-        return false;
-    if (index + 1 < m_clips.size()) {
-        playClip(index + 1);
-        return true;
+    if (!m_current.isValid() || !m_source)
+        return;
+    int next = currentIndex() + 1;
+    if (next == 0)   // it is gone from the list
+        while (next < m_clips.size() && m_clips.at(next).start <= m_current.start)
+            ++next;
+    if (next < m_clips.size()) {
+        playClip(next);
+        return;
     }
-    // On to the next day that has something, as far as the calendar shows.
-    for (const QDate &day : std::as_const(m_days)) {
-        if (day > m_day) {
-            playFrom(qMax(day.startOfDay(), m_current.end));
-            return true;
-        }
-    }
-    // The last of the month: the next one is not known yet.
-    const QDate next = m_day.addDays(1);
-    if (next.day() == 1 && next <= QDate::currentDate()) {
-        playFrom(qMax(next.startOfDay(), m_current.end));
-        return true;
-    }
-    return false;
+    m_goingOn = true;
+    if (!refreshed && m_listed < m_day.addDays(1).startOfDay())
+        m_source->findClips(m_day);   // it was not over yet
+    else if (m_day < QDate::currentDate())
+        m_source->findDayAfter(m_day);
+    else
+        nothingMore();
+}
+
+void PlaybackWindow::nothingMore()
+{
+    m_goingOn = false;
+    if (m_stage == Stage::Ended)
+        stop();
+    say(tr("Nothing was recorded after that."));
 }
 
 void PlaybackWindow::playPrevious()
@@ -447,34 +568,49 @@ void PlaybackWindow::playPrevious()
     if (index < 0)
         return;
     // From well into one, to its beginning first, as every player does.
-    const bool begun = m_current.start.secsTo(m_timeline->time()) > 3;
+    const bool begun = qMax(m_current.start, m_day.startOfDay()).secsTo(m_at) > 3;
     playClip(begun ? index : qMax(0, index - 1));
 }
 
 void PlaybackWindow::skip(int seconds)
 {
-    const int index = currentIndex();
+    int index = m_current.isValid() ? currentIndex() : clipAt(m_clips, m_at);
     if (index < 0)
         return;
-    QDateTime to = m_timeline->time().addSecs(seconds);
-    // Back over a gap: into the end of what is before it.
-    if (seconds < 0 && to < m_current.start) {
-        to = m_current.start;
-        if (index > 0)
-            to = qMax(m_clips.at(index - 1).start, m_clips.at(index - 1).end.addSecs(seconds));
+    const QDateTime to = m_at.addSecs(seconds);
+    if (seconds < 0) {
+        // Over a gap: into the end of what is before it.
+        if (to < m_clips.at(index).start && index > 0) {
+            --index;
+            playClip(index, m_clips.at(index).end.addSecs(seconds));
+        } else {
+            playClip(index, to);
+        }
+        return;
     }
-    playFrom(qMax(to, m_day.startOfDay()));
+    while (index < m_clips.size() && m_clips.at(index).end <= to)
+        ++index;
+    if (index < m_clips.size()) {
+        playClip(index, to);
+        return;
+    }
+    m_timeline->setTime(m_at);
+    if (m_current.isValid())
+        playNext();
+    else
+        nothingMore();
 }
 
 void PlaybackWindow::togglePause()
 {
-    if (m_current.isValid()) {
+    if (m_stage == Stage::Ended) {
+        stop();   // there was more to come, which is not wanted
+    } else if (m_current.isValid()) {
         setPaused(!m_paused);
     } else if (m_source && m_day == QDate::currentDate()) {
         // Today's list grows while one looks at it.
-        const QDateTime when = m_timeline->time();
+        m_playWhenFound = m_timeline->time();
         m_source->findClips(m_day);
-        m_playWhenFound = when;
     } else {
         playFrom(m_timeline->time());
     }
@@ -491,7 +627,10 @@ void PlaybackWindow::setPaused(bool paused)
 void PlaybackWindow::stop()
 {
     m_current = {};
-    m_loading = false;
+    m_stage = Stage::Idle;
+    m_goingOn = false;
+    if (m_source)
+        m_source->cancelOpen();
     m_player->stop();
     setPaused(false);
 }
@@ -560,10 +699,7 @@ void PlaybackWindow::downloadTo(const Recording &recording, const QString &targe
     updateButtons();
     m_progress->setMaximum(0);   // until the camera has said how long it is
     m_progress->show();
-    // The download is this client's, and must not end with another choice of
-    // camera; the choices wait for it instead.
-    for (QComboBox *choice : {m_camera, m_place, m_stream})
-        choice->setEnabled(false);
+    m_downloadSource = card;
 
     // Gone, or another, once this download was cancelled.
     const QPointer<QSaveFile> file = m_target;
@@ -604,9 +740,8 @@ void PlaybackWindow::finishDownload(QString error)
         error = tr("Cannot save to %1: %2").arg(target, m_target->errorString());
     delete std::exchange(m_target, nullptr);
 
+    dropDownloadSource();
     m_progress->hide();
-    for (QComboBox *choice : {m_camera, m_place, m_stream})
-        choice->setEnabled(true);
     updateButtons();
     if (error.isEmpty())
         say(tr("Saved to %1").arg(target), Tone::Good);
@@ -614,9 +749,17 @@ void PlaybackWindow::finishDownload(QString error)
         say(tr("Download failed: %1").arg(error), Tone::Bad);
 }
 
+void PlaybackWindow::dropDownloadSource()
+{
+    if (m_downloadSource && m_downloadSource != m_source)
+        m_downloadSource->deleteLater();
+    m_downloadSource = nullptr;
+}
+
 void PlaybackWindow::cancelDownload()
 {
-    if (QNetworkReply *reply = std::exchange(m_download, nullptr)) {
+    if (QNetworkReply *reply = m_download) {
+        m_download = nullptr;
         QObject::disconnect(reply, nullptr, this, nullptr);
         reply->abort();
         reply->deleteLater();
@@ -625,6 +768,7 @@ void PlaybackWindow::cancelDownload()
         m_target->cancelWriting();   // its temporary file goes with it
         delete std::exchange(m_target, nullptr);
     }
+    dropDownloadSource();
 }
 
 } // namespace leolink

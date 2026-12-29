@@ -232,7 +232,9 @@ private:
     void raiseForEvent();
     /// Builds a recording path for a camera, <recordDir>/<name>-<stamp>.mkv,
     /// that no file has yet.
-    QString recordingPathFor(const CameraConfig &camera) const;
+    /// A free name for a recording that begins at `from`.
+    QString recordingPathFor(const CameraConfig &camera,
+                             const QDateTime &from = QDateTime::currentDateTime()) const;
     /// Opens the window that plays recordings, at a camera and a moment if
     /// given; the one that is open already, if there is one.
     void showRecordings(const QString &cameraId = {}, const QDateTime &when = {});

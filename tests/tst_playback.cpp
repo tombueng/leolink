@@ -175,6 +175,7 @@ struct Driven {
     bool playing() { return named<QToolButton>(QStringLiteral("Pause")) != nullptr; }
     void loaded(double position = 0.0)
     {
+        QTest::qWait(20);   // until the player was given it
         emit player->fileLoaded();
         emit player->positionChanged(position);
     }
@@ -287,13 +288,25 @@ private slots:
 
         // Pruned between the list and the click.
         QSignalSpy opened(&footage, &FootageSource::opened);
-        QSignalSpy failed(&footage, &FootageSource::failed);
+        QSignalSpy failed(&footage, &FootageSource::openFailed);
         QVERIFY(QFile::remove(found.at(1).path));
         footage.open(found.at(1));
         QVERIFY(failed.wait(5000));
         footage.open(found.at(2));
         QVERIFY(opened.wait(5000));
         QCOMPARE(opened.first().at(1).toString(), found.at(2).path);
+
+        // The next day with something: the one over midnight counts, once.
+        QSignalSpy next(&footage, &FootageSource::dayAfterFound);
+        const auto after = [&](const QDate &day) {
+            next.clear();
+            footage.findDayAfter(day);
+            return next.wait(5000) ? next.first().first().toDate() : QDate(1, 1, 1);
+        };
+        QCOMPARE(after(d.addDays(-9)), d.addDays(-1));
+        QCOMPARE(after(d.addDays(-1)), d);
+        QCOMPARE(after(d), d.addDays(2));
+        QCOMPARE(after(d.addDays(2)), QDate());
     }
 
     // ── the timeline ────────────────────────────────────────────────────────
@@ -421,7 +434,7 @@ private slots:
         w.loaded();
 
         emit w.player->endOfFile(QStringLiteral("eof"));
-        QVERIFY(w.says(QStringLiteral("Nothing was recorded after that.")));
+        QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Nothing was recorded after that.")), 5000);
         QVERIFY(!w.playing());
         QVERIFY(!forward->isEnabled());
     }
@@ -454,6 +467,179 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Nothing was recorded on this day.")), 5000);
         QVERIFY(!w.timeline->isEnabled() && !play->isEnabled());
         QCOMPARE(w.table->rowCount(), 0);
+    }
+
+    /// What the player says is late, and may be about the one before: that one
+    /// opening is not this one playing, nor its failure this one's.
+    void lateWordOfTheOneBefore()
+    {
+        QVERIFY(!archive(at(m_day, 8), at(m_day, 8, 10)).isEmpty());
+        QVERIFY(!archive(at(m_day, 9), at(m_day, 9, 10)).isEmpty());
+        Driven w(local(), at(m_day, 8));
+        QTRY_VERIFY_WITH_TIMEOUT(w.playing(), 5000);
+        QTest::qWait(50);   // the first was handed to the player
+        emit w.table->cellActivated(1, 0);
+        emit w.player->fileLoaded();   // which has it open just now
+        emit w.player->positionChanged(300);
+        emit w.player->endOfFile(QStringLiteral("error: loading failed"));
+        QVERIFY(w.playing());
+        QVERIFY(w.says(QStringLiteral("Loading")));
+        QCOMPARE(w.timeline->time(), at(m_day, 9));
+        QTest::qWait(50);
+        // The player itself knows of one that was asked for since.
+        emit w.player->endOfFile(QStringLiteral("error: loading failed"), true);
+        QVERIFY(w.playing());
+        w.loaded(300);
+        QCOMPARE(w.timeline->time(), at(m_day, 9, 5));
+    }
+
+    /// Two that overlap, an event's and one made by hand: each plays from its
+    /// own beginning, and one after the other.
+    void playsOverlappingOnes()
+    {
+        QVERIFY(!event(at(m_day, 15), at(m_day, 15, 1)).isEmpty());
+        QVERIFY(!event(at(m_day, 15, 0, 30), at(m_day, 15, 2)).isEmpty());
+        Driven w(local(), at(m_day, 15));
+        QTRY_VERIFY_WITH_TIMEOUT(w.playing(), 5000);
+        w.loaded(59);
+        emit w.player->endOfFile(QStringLiteral("eof"));
+        QCOMPARE(w.table->currentRow(), 1);
+        QVERIFY(w.says(QStringLiteral("Loading")));   // opened, not looked for in the one that ended
+        QCOMPARE(w.timeline->time(), at(m_day, 15, 0, 30));
+        w.loaded(1);
+        w.named<QToolButton>(QStringLiteral("Previous recording"))->click();
+        QCOMPARE(w.timeline->time(), at(m_day, 15));
+        w.loaded(1);
+        w.named<QToolButton>(QStringLiteral("Next recording"))->click();
+        QCOMPARE(w.timeline->time(), at(m_day, 15, 0, 30));
+    }
+
+    /// The day after is found whichever month the calendar shows, and past the
+    /// end of the month.
+    void goesOnWhateverTheCalendarShows()
+    {
+        const QDate d(2026, 11, 28);
+        QVERIFY(!archive(at(d, 8), at(d, 8, 10)).isEmpty());
+        QVERIFY(!archive(at({2026, 12, 2}, 9), at({2026, 12, 2}, 9, 10)).isEmpty());
+        for (const int month : {11, 9}) {
+            Driven w(local(), at(d, 8));
+            QTRY_VERIFY_WITH_TIMEOUT(w.playing(), 5000);
+            w.loaded(599);
+            w.calendar->setCurrentPage(2026, month);
+            emit w.player->endOfFile(QStringLiteral("eof"));
+            QTRY_COMPARE_WITH_TIMEOUT(w.timeline->time(), at({2026, 12, 2}, 9), 5000);
+            QTRY_VERIFY(w.playing());
+            QCOMPARE(w.calendar->monthShown(), 12);
+            QTRY_VERIFY(w.calendar->dateTextFormat({2026, 12, 2}).fontUnderline());
+        }
+    }
+
+    /// Today goes on being recorded while one watches.
+    void todayGrows()
+    {
+        const QDateTime now = QDateTime::fromSecsSinceEpoch(QDateTime::currentSecsSinceEpoch());
+        const QDateTime start = now.addSecs(-120);
+        if (start.date() != now.addSecs(60).date())
+            QSKIP("too close to midnight");
+        const QString first = archive(start, now.addSecs(-60));
+        Driven w(local(), start);
+        QTRY_VERIFY_WITH_TIMEOUT(w.playing(), 5000);
+        QTest::qWait(50);
+        // Written on since the list was made: past the end it had then.
+        QVERIFY(touch(first, now.addSecs(-20)));
+        w.loaded(90);
+        w.named<QToolButton>(QStringLiteral("Back 10 seconds"))->click();
+        QCOMPARE(start.secsTo(w.timeline->time()), 80);
+        w.loaded(100);
+        QVERIFY(!archive(now.addSecs(-20), now).isEmpty());
+        emit w.player->endOfFile(QStringLiteral("eof"));
+        QTRY_COMPARE_WITH_TIMEOUT(w.table->rowCount(), 2, 5000);
+        QCOMPARE(w.table->currentRow(), 1);
+        QVERIFY(w.playing());
+        w.loaded(20);
+        emit w.player->endOfFile(QStringLiteral("eof"));
+        QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Nothing was recorded after that.")), 5000);
+        QVERIFY(!w.playing());
+    }
+
+    /// The timeline ends with the day, one that runs over midnight does not;
+    /// and a step back with the keys goes over a gap.
+    void skipsPastMidnightAndOverGaps()
+    {
+        QVERIFY(!archive(at(m_day, 8), at(m_day, 8, 10)).isEmpty());
+        QVERIFY(!archive(at(m_day, 23, 55), at(m_day.addDays(1), 0, 5)).isEmpty());
+        Driven w(local(), at(m_day, 23, 55));
+        QTRY_VERIFY_WITH_TIMEOUT(w.playing(), 5000);
+        w.loaded(540);   // 00:04
+        w.named<QToolButton>(QStringLiteral("Forward 10 seconds"))->click();
+        emit w.player->positionChanged(551);
+        QVERIFY(w.says(QStringLiteral("00:04:11")));   // local time, though the file is named in UTC
+        QCOMPARE(w.table->item(1, 0)->text(), QStringLiteral("23:55:00"));
+        w.named<QToolButton>(QStringLiteral("Back 10 seconds"))->click();
+        QCOMPARE(w.calendar->selectedDate(), m_day);
+        QCOMPARE(w.table->currentRow(), 1);
+        emit w.table->cellActivated(1, 0);
+        QCOMPARE(w.timeline->time(), at(m_day, 23, 55));
+        QTest::keyClick(w.timeline, Qt::Key_Left);
+        QCOMPARE(w.table->currentRow(), 0);
+        QCOMPARE(w.timeline->time(), at(m_day, 8, 9, 50));
+        QVERIFY(w.timeline->accessibleDescription().contains(QLatin1String(":")));
+    }
+
+    /// Going over the cameras with the arrow keys logs into none of them; and
+    /// a list that has changed keeps the choice.
+    void choosingIsNotAsking()
+    {
+        m_card.days = {{14, {QStringLiteral("a.mp4")}}};
+        QList<FootageCamera> cameras;
+        for (int i = 0; i < 4; ++i) {
+            cameras << local();
+            cameras.last().camera.id = QString::number(i);
+            cameras.last().camera.name = QStringLiteral("Camera %1").arg(i);
+        }
+        PlaybackWindow window(cameras, {});
+        window.show();
+        window.showCamera(QStringLiteral("0"), at(m_day, 23));
+        const auto choices = window.findChildren<QComboBox *>();
+        choices.at(2)->setCurrentIndex(1);
+        for (int i = 1; i < 4; ++i)
+            choices.at(1)->setCurrentIndex(i);
+        auto *table = window.findChild<QTableWidget *>();
+        QTRY_COMPARE_WITH_TIMEOUT(table->rowCount(), 1, 5000);
+        QCOMPARE(m_card.asked.count(QStringLiteral("Login")), 1);
+        // The other stream is the same camera and the same session.
+        choices.at(3)->setCurrentIndex(1);
+        QTRY_VERIFY_WITH_TIMEOUT(m_card.asked.contains(QStringLiteral("day 14 sub")), 5000);
+        QTRY_COMPARE_WITH_TIMEOUT(table->rowCount(), 1, 5000);
+        QCOMPARE(m_card.asked.count(QStringLiteral("Login")), 1);
+
+        cameras.removeFirst();
+        window.setCameras(cameras);
+        QCOMPARE(choices.at(1)->currentText(), QStringLiteral("Camera 3"));
+        QCOMPARE(table->rowCount(), 1);
+        cameras.removeLast();
+        window.setCameras(cameras);
+        QCOMPARE(choices.at(1)->currentText(), QStringLiteral("Camera 1"));
+        QCOMPARE(table->rowCount(), 0);
+    }
+
+    /// Enter in the list plays, and does not press the only push button too.
+    void enterOnlyPlays()
+    {
+        m_card.days = {{14, {QStringLiteral("a.mp4"), QStringLiteral("b.mp4")}}};
+        Driven w(local(), at(m_day, 23));
+        w.window.findChildren<QComboBox *>().at(2)->setCurrentIndex(1);
+        QTRY_COMPARE_WITH_TIMEOUT(w.table->rowCount(), 2, 5000);
+        auto *download = w.window.findChild<QPushButton *>();
+        QVERIFY(download->isEnabled());
+        disconnect(download, &QPushButton::clicked, nullptr, nullptr);   // no dialog, if it should fail
+        QSignalSpy pressed(download, &QPushButton::clicked);
+        w.table->setFocus();
+        w.table->setCurrentCell(1, 0);
+        QTest::keyClick(w.table, Qt::Key_Return);
+        QVERIFY(w.playing());
+        QCOMPARE(w.timeline->time(), at(m_day, 9));
+        QCOMPARE(pressed.size(), 0);
     }
 
     /// Everything can be reached and used without a mouse, the calendar too.
@@ -494,7 +680,7 @@ private slots:
         QSignalSpy days(&footage, &FootageSource::daysFound);
         QSignalSpy clips(&footage, &FootageSource::clipsFound);
         QSignalSpy opened(&footage, &FootageSource::opened);
-        QSignalSpy failed(&footage, &FootageSource::failed);
+        QSignalSpy failed(&footage, &FootageSource::openFailed);
         footage.findDays({2026, 12, 1}, {2026, 12, 31});
         QVERIFY(days.wait(5000));
         QCOMPARE(days.first().first().value<QList<QDate>>(), (QList<QDate>{m_day, m_day.addDays(1)}));
@@ -581,9 +767,9 @@ private slots:
 
         m_card.status = 503;
         w.window.downloadTo(recording, target);
-        QVERIFY(!download->isEnabled() && !place->isEnabled());
+        QVERIFY(!download->isEnabled());
         QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Download failed: HTTP 503")), 10000);
-        QVERIFY(download->isEnabled() && place->isEnabled());
+        QVERIFY(download->isEnabled());
         QVERIFY(untouched());
 
         // Refused under a 200: not a recording to be saved.
@@ -618,6 +804,21 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Saved to")), 10000);
         QCOMPARE(read(target), m_card.body);
         QCOMPARE(QDir(dir.path()).entryList(QDir::Files).size(), 2);
+
+        // Another camera, day and place chosen meanwhile, by File, Recordings
+        // too: the download is not theirs to end.
+        m_card.delayMs = 500;
+        QVERIFY(QFile::remove(target));
+        w.window.downloadTo(recording, target);
+        place->setCurrentIndex(0);
+        w.window.showCamera(from.camera.id);
+        place->setCurrentIndex(1);
+        w.window.showCamera(from.camera.id);
+        QVERIFY(!QFile::exists(target));
+        QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(target), 10000);
+        QCOMPARE(read(target), m_card.body);
+        QVERIFY(w.says(QStringLiteral("Saved to")));
+        m_card.delayMs = 0;
 
         // Closed part-way.
         QVERIFY(touch(target, at(m_day, 1), "older"));

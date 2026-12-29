@@ -870,7 +870,7 @@ struct ReolinkClient::CardSearch {
     QDateTime from;
     QDateTime to;
     QString streamType;
-    int channel{0};
+    std::function<void(const QList<Recording> &, const QString &)> done;
     QList<QDate> days;         ///< still to be asked
     QList<Recording> found;
     QSet<QString> names;       ///< a clip over midnight is in both days' answers
@@ -913,14 +913,15 @@ QList<QDate> markedDays(const QJsonObject &result, const QDate &from, const QDat
 
 } // namespace
 
-void ReolinkClient::searchRecordings(const QDateTime &from, const QDateTime &to,
-                                     const QString &streamType, int channel)
+void ReolinkClient::searchRecordings(
+    const QDateTime &from, const QDateTime &to, const QString &streamType,
+    const std::function<void(const QList<Recording> &, const QString &)> &done)
 {
     auto search = std::make_shared<CardSearch>();
     search->from = from;
     search->to = to;
     search->streamType = streamType;
-    search->channel = channel < 0 ? m_camera.channel : channel;
+    search->done = done;
 
     login([this, search] {
         if (search->from.date() == search->to.date()) {
@@ -932,7 +933,7 @@ void ReolinkClient::searchRecordings(const QDateTime &from, const QDateTime &to,
         // and says nothing of the rest. So it is asked which days have
         // anything, and then for each of those.
         post(QStringLiteral("Search"),
-             searchParam(search->channel, search->streamType, search->from, search->to, true),
+             searchParam(m_camera.channel, search->streamType, search->from, search->to, true),
              [this, search](const QJsonObject &value) {
                  search->days = markedDays(value.value(QStringLiteral("SearchResult")).toObject(),
                                            search->from.date(), search->to.date());
@@ -941,36 +942,38 @@ void ReolinkClient::searchRecordings(const QDateTime &from, const QDateTime &to,
                      search->days.prepend(search->from.date());
                  searchNextDay(search);
              },
-             [this](const QString &e) { emit failed(e); });
+             [search](const QString &e) { search->done({}, e); });
     },
-    [this](const QString &e) { emit failed(e); });
+    [search](const QString &e) { search->done({}, e); });
 }
 
-void ReolinkClient::findRecordingDays(const QDate &from, const QDate &to,
-                                      const QString &streamType)
+void ReolinkClient::findRecordingDays(
+    const QDate &from, const QDate &to, const QString &streamType,
+    const std::function<void(const QList<QDate> &, const QString &)> &done)
 {
-    login([this, from, to, streamType] {
+    const auto fail = [done](const QString &e) { done({}, e); };
+    login([this, from, to, streamType, done, fail] {
         post(QStringLiteral("Search"),
              searchParam(m_camera.channel, streamType, QDateTime(from, QTime(0, 0, 0)),
                          QDateTime(to, QTime(23, 59, 59)), true),
-             [this, from, to](const QJsonObject &value) {
-                 emit recordingDaysReady(markedDays(
-                     value.value(QStringLiteral("SearchResult")).toObject(), from, to));
+             [from, to, done](const QJsonObject &value) {
+                 done(markedDays(value.value(QStringLiteral("SearchResult")).toObject(), from, to),
+                      {});
              },
-             [this](const QString &e) { emit failed(e); });
+             fail);
     },
-    [this](const QString &e) { emit failed(e); });
+    fail);
 }
 
 void ReolinkClient::searchNextDay(const std::shared_ptr<CardSearch> &search)
 {
     if (search->days.isEmpty()) {
-        emit recordingsReady(search->found);
+        search->done(search->found, {});
         return;
     }
     const QDate day = search->days.takeFirst();
     post(QStringLiteral("Search"),
-         searchParam(search->channel, search->streamType,
+         searchParam(m_camera.channel, search->streamType,
                      qMax(search->from, QDateTime(day, QTime(0, 0, 0))),
                      qMin(search->to, QDateTime(day, QTime(23, 59, 59))), false),
          [this, search](const QJsonObject &value) {
@@ -992,12 +995,8 @@ void ReolinkClient::searchNextDay(const std::shared_ptr<CardSearch> &search)
              }
              searchNextDay(search);
          },
-         [this, search](const QString &e) {
-             // What the days before it gave is still worth having.
-             if (!search->found.isEmpty())
-                 emit recordingsReady(search->found);
-             emit failed(e);
-         });
+         // What the days before it gave is still worth having.
+         [search](const QString &e) { search->done(search->found, e); });
 }
 
 QUrl ReolinkClient::recordingUrl(const QString &command, const Recording &recording) const
@@ -1053,19 +1052,18 @@ void ReolinkClient::openRecording(const QString &command, const Recording &recor
     [done](const QString &e) { done(nullptr, 0, e); });
 }
 
-void ReolinkClient::findPlaybackUrl(const Recording &recording)
+void ReolinkClient::findPlaybackUrl(
+    const Recording &recording, const std::function<void(const QUrl &, const QString &)> &done)
 {
     openRecording(QStringLiteral("Playback"), recording,
-                  [this, recording](QNetworkReply *reply, int status, const QString &error) {
+                  [this, recording, done](QNetworkReply *reply, int status, const QString &error) {
         if (reply) {
             // Only that it answers matters; the recording is for the player.
             reply->abort();
             reply->deleteLater();
-            emit playbackUrlReady(recording, recordingUrl(QStringLiteral("Playback"), recording));
-        } else if (status == 404) {
-            emit playbackUrlReady(recording, {});
+            done(recordingUrl(QStringLiteral("Playback"), recording), {});
         } else {
-            emit failed(error);
+            done({}, status == 404 ? QString() : error);
         }
     });
 }

@@ -121,11 +121,15 @@ void MpvWidget::drainEvents()
                 reason += QStringLiteral(": ") +
                           QString::fromUtf8(mpv_error_string(end->error));
             }
-            emit endOfFile(reason);
+            emit endOfFile(reason, end->playlist_entry_id != m_wantedEntry);
             break;
         }
+        case MPV_EVENT_START_FILE:
+            m_entry = static_cast<mpv_event_start_file *>(event->data)->playlist_entry_id;
+            break;
         case MPV_EVENT_FILE_LOADED:
-            emit fileLoaded();
+            if (m_entry == m_wantedEntry)
+                emit fileLoaded();
             break;
         case MPV_EVENT_PROPERTY_CHANGE: {
             auto *property = static_cast<mpv_event_property *>(event->data);
@@ -137,7 +141,8 @@ void MpvWidget::drainEvents()
                 if (now > m_lastPlaybackTime)
                     ++m_decodedFrames;
                 m_lastPlaybackTime = now;
-                emit positionChanged(now);
+                if (m_entry == m_wantedEntry)
+                    emit positionChanged(now);
             } else if (qstrcmp(property->name, "core-idle") == 0 &&
                        property->format == MPV_FORMAT_FLAG) {
                 m_coreIdle = *static_cast<int *>(property->data) != 0;
@@ -474,12 +479,24 @@ void MpvWidget::play(const QString &url)
         m_pendingUrl = url;
         return;
     }
-    command({QStringLiteral("loadfile"), url});
+    const QByteArray address = url.toUtf8();
+    const char *args[] = {"loadfile", address.constData(), nullptr};
+    mpv_node result;
+    m_wantedEntry = 0;
+    if (mpv_command_ret(m_mpv, args, &result) < 0)
+        return;
+    if (result.format == MPV_FORMAT_NODE_MAP) {
+        for (int i = 0; i < result.u.list->num; ++i)
+            if (qstrcmp(result.u.list->keys[i], "playlist_entry_id") == 0)
+                m_wantedEntry = result.u.list->values[i].u.int64;
+    }
+    mpv_free_node_contents(&result);
 }
 
 void MpvWidget::stop()
 {
     m_pendingUrl.clear();
+    m_wantedEntry = 0;
     command({QStringLiteral("stop")});
 }
 

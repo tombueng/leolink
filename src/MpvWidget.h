@@ -103,12 +103,13 @@ signals:
     void frameReady();
     /// mpv has events waiting. Emitted from mpv's thread, handled queued.
     void eventsPending();
-    /// A file is open and about to play.
+    /// The file play() was last asked for is open and about to play.
     void fileLoaded();
-    /// Where in the file the player is, in seconds.
+    /// Where in that file the player is, in seconds.
     void positionChanged(double seconds);
     /// Playback ended, with mpv's own reason ("eof", "error", …).
-    void endOfFile(const QString &reason);
+    /// \a superseded: of a file that play() or stop() has taken the place of.
+    void endOfFile(const QString &reason, bool superseded = false);
     /// A message mpv logged: everything at warning level or worse, and with
     /// detailed logging on its informational and verbose messages too, which
     /// are not warnings and come with \a warning false.
@@ -133,6 +134,10 @@ private:
     quint64 m_frames{0};
     quint64 m_decodedFrames{0};
     double m_lastPlaybackTime{-1.0};
+    /// mpv's numbers for the file last asked for and the one its events are
+    /// about: they come late, and may be about the one before.
+    qint64 m_wantedEntry{0};
+    qint64 m_entry{0};
     bool m_coreIdle{false};
     /// What mpv actually decodes with, which is not always what was asked for.
     QString m_activeDecoder;

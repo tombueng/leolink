@@ -1,16 +1,17 @@
 #include "Footage.h"
 
 #include <algorithm>
+#include <memory>
 #include <utility>
 
 #include <QDir>
 #include <QFileInfo>
 #include <QNetworkReply>
-#include <QPointer>
 #include <QRegularExpression>
-#include <QSet>
 #include <QTemporaryFile>
+#include <QThread>
 #include <QTimer>
+#include <QUrl>
 
 #include "HttpApiLink.h"
 #include "SegmentBuffer.h"
@@ -34,7 +35,8 @@ LocalFootage::LocalFootage(QString archiveDir, QString eventDir, QString eventPr
 {
 }
 
-QList<FootageClip> LocalFootage::clips() const
+QList<FootageClip> LocalFootage::scan(const QString &archiveDir, const QString &eventDir,
+                                      const QString &eventPrefix)
 {
     QList<FootageClip> archive;
     const auto add = [](QList<FootageClip> &to, const QString &path, const QDateTime &start) {
@@ -49,28 +51,28 @@ QList<FootageClip> LocalFootage::clips() const
             to.append(clip);
     };
 
-    const auto segments = SegmentBuffer::segmentsIn(m_archiveDir);
+    const auto segments = SegmentBuffer::segmentsIn(archiveDir);
     for (const auto &segment : segments)
-        add(archive, segment.path, segment.start);
+        add(archive, segment.path, segment.start.toLocalTime());   // named in UTC
     // One that was copied or touched since would reach over those after it.
     for (int i = 0; i + 1 < archive.size(); ++i)
         archive[i].end = qMin(archive.at(i).end, archive.at(i + 1).start);
 
     QList<FootageClip> all = archive;
     static const QRegularExpression stamp(QStringLiteral("^(\\d{8}-\\d{6})(-\\d+)?$"));
-    const QFileInfoList files =
-        QDir(m_eventDir).entryInfoList({QStringLiteral("*.mkv")}, QDir::Files, QDir::Name);
-    for (const QFileInfo &file : files) {
-        const QString name = file.completeBaseName();
-        if (!name.startsWith(m_eventPrefix))
-            continue;
-        const auto match = stamp.match(name.mid(m_eventPrefix.size()));
+    const QStringList files = QDir(eventDir).entryList({eventPrefix + QStringLiteral("*.mkv")},
+                                                       QDir::Files, QDir::Name);
+    for (const QString &file : files) {
+        const auto match = stamp.match(file.chopped(4).mid(eventPrefix.size()));
         const QDateTime start = QDateTime::fromString(match.captured(1), kRecordingStamp);
         if (!start.isValid())
             continue;
-        const int in = clipAt(archive, start);
-        if (in < 0 || archive.at(in).start > start)
-            add(all, file.absoluteFilePath(), start);
+        // The archive's do not overlap, so their ends are in order too.
+        const auto in = std::upper_bound(
+            archive.cbegin(), archive.cend(), start,
+            [](const QDateTime &when, const FootageClip &clip) { return when < clip.end; });
+        if (in == archive.cend() || in->start > start)
+            add(all, QDir(eventDir).filePath(file), start);
     }
     std::stable_sort(all.begin(), all.end(), [](const FootageClip &a, const FootageClip &b) {
         return a.start < b.start;
@@ -78,34 +80,78 @@ QList<FootageClip> LocalFootage::clips() const
     return all;
 }
 
+void LocalFootage::scanned(const Scanned &then)
+{
+    m_waiting.append(then);
+    if (m_waiting.size() > 1)
+        return;
+    const auto found = std::make_shared<QList<FootageClip>>();
+    QThread *thread = QThread::create(
+        [found, archive = m_archiveDir, events = m_eventDir, prefix = m_eventPrefix] {
+            *found = scan(archive, events, prefix);
+        });
+    connect(thread, &QThread::finished, this, [this, found] {
+        const QList<Scanned> waiting = std::exchange(m_waiting, {});
+        for (const Scanned &answer : waiting)
+            answer(*found);
+    });
+    connect(thread, &QThread::finished, thread, &QObject::deleteLater);
+    thread->start();
+}
+
 void LocalFootage::findDays(const QDate &from, const QDate &to)
 {
-    QSet<QDate> days;
-    for (const FootageClip &clip : clips())
-        for (QDate day = qMax(from, clip.start.date()); day <= qMin(to, clip.end.date());
-             day = day.addDays(1))
-            days.insert(day);
-    QList<QDate> sorted(days.begin(), days.end());
-    std::sort(sorted.begin(), sorted.end());
-    QTimer::singleShot(0, this, [this, sorted] { emit daysFound(sorted); });
+    m_month = from;
+    scanned([this, from, to](const QList<FootageClip> &clips) {
+        if (from != m_month)
+            return;
+        QList<QDate> days;
+        for (const FootageClip &clip : clips)
+            for (QDate day = qMax(from, clip.start.date()); day <= qMin(to, clip.end.date());
+                 day = day.addDays(1))
+                if (days.isEmpty() || days.last() < day)
+                    days.append(day);
+        emit daysFound(days);
+    });
 }
 
 void LocalFootage::findClips(const QDate &day)
 {
-    QList<FootageClip> found;
-    for (const FootageClip &clip : clips())
-        if (clip.end > day.startOfDay() && clip.start < day.addDays(1).startOfDay())
-            found.append(clip);
-    QTimer::singleShot(0, this, [this, day, found] { emit clipsFound(day, found); });
+    m_day = day;
+    scanned([this, day](const QList<FootageClip> &clips) {
+        if (day != m_day)
+            return;
+        const QDateTime from = day.startOfDay();
+        const QDateTime to = day.addDays(1).startOfDay();
+        QList<FootageClip> found;
+        for (const FootageClip &clip : clips)
+            if (clip.end > from && clip.start < to)
+                found.append(clip);
+        emit clipsFound(day, found);
+    });
+}
+
+void LocalFootage::findDayAfter(const QDate &day)
+{
+    m_after = day;
+    scanned([this, day](const QList<FootageClip> &clips) {
+        if (day != m_after)
+            return;
+        const int next = clipAt(clips, day.addDays(1).startOfDay());
+        emit dayAfterFound(next < 0 ? QDate()
+                                    : qMax(day.addDays(1), clips.at(next).start.date()));
+    });
 }
 
 void LocalFootage::open(const FootageClip &clip)
 {
-    QTimer::singleShot(0, this, [this, clip] {
+    QTimer::singleShot(0, this, [this, clip, mine = ++m_opening] {
+        if (mine != m_opening)
+            return;
         if (QFileInfo::exists(clip.path))
             emit opened(clip, clip.path);
         else
-            emit failed(tr("This recording is no longer there."));   // pruned meanwhile
+            emit openFailed(tr("This recording is no longer there."));   // pruned meanwhile
     });
 }
 
@@ -115,79 +161,107 @@ CardFootage::CardFootage(const CameraConfig &camera, QObject *parent)
     : FootageSource(parent), m_client(new ReolinkClient(this))
 {
     m_client->setCamera(camera);
-    connect(m_client, &ReolinkClient::recordingDaysReady, this, &FootageSource::daysFound);
-    connect(m_client, &ReolinkClient::recordingsReady, this,
-            [this](const QList<Recording> &recordings) {
-        if (searchAgain())
+}
+
+void CardFootage::findDays(const QDate &from, const QDate &to)
+{
+    m_month = from;
+    m_client->findRecordingDays(from, to, m_stream,
+                                [this, from, stream = m_stream](const QList<QDate> &days,
+                                                                const QString &error) {
+        if (from != m_month || stream != m_stream)
             return;
+        if (error.isEmpty())
+            emit daysFound(days);
+        else
+            emit failed(error);
+    });
+}
+
+void CardFootage::findDayAfter(const QDate &day)
+{
+    m_after = day;
+    m_client->findRecordingDays(day.addDays(1), QDate::currentDate(), m_stream,
+                                [this, day, stream = m_stream](const QList<QDate> &days,
+                                                               const QString &error) {
+        if (day != m_after || stream != m_stream)
+            return;
+        if (!error.isEmpty())
+            emit failed(error);
+        else
+            emit dayAfterFound(days.isEmpty() ? QDate() : days.first());
+    });
+}
+
+void CardFootage::findClips(const QDate &day)
+{
+    m_day = day;
+    if (!m_searching)
+        search();
+}
+
+void CardFootage::search()
+{
+    m_searching = true;
+    m_client->searchRecordings(
+        QDateTime(m_day, QTime(0, 0, 0)), QDateTime(m_day, QTime(23, 59, 59)), m_stream,
+        [this, day = m_day, stream = m_stream](const QList<Recording> &recordings,
+                                               const QString &error) {
+        m_searching = false;
+        if (day != m_day || stream != m_stream) {
+            search();   // another day was asked about since
+            return;
+        }
+        if (!error.isEmpty()) {
+            emit failed(error);
+            return;
+        }
         QList<FootageClip> clips;
         for (const Recording &recording : recordings) {
-            if (recording.end <= recording.start)
-                continue;   // or it could never be reached on a timeline
             FootageClip clip;
             clip.start = recording.start;
             clip.end = recording.end;
+            // The camera says what its clock showed. One recorded while that
+            // was set back an hour seems to end before it began.
+            if (clip.end <= clip.start)
+                clip.end = clip.end.addSecs(3600);
+            if (clip.end <= clip.start)
+                clip.end = clip.start.addSecs(1);
             clip.recording = recording;
             clip.size = recording.size;
             clips.append(clip);
         }
         std::stable_sort(clips.begin(), clips.end(),
                          [](const FootageClip &a, const FootageClip &b) { return a.start < b.start; });
-        emit clipsFound(m_day, clips);
-    });
-    connect(m_client, &ReolinkClient::playbackUrlReady, this,
-            [this](const Recording &recording, const QUrl &url) {
-        if (recording.name != m_wanted.recording.name)
-            return;   // another one was asked for since
-        if (url.isEmpty())
-            fetch(m_wanted);
-        else
-            emit opened(m_wanted, QString::fromUtf8(url.toEncoded()));
-    });
-    connect(m_client, &ReolinkClient::failed, this, [this](const QString &reason) {
-        if (!searchAgain())
-            emit failed(reason);
+        emit clipsFound(day, clips);
     });
 }
 
-void CardFootage::findDays(const QDate &from, const QDate &to)
+void CardFootage::cancelOpen()
 {
-    m_client->findRecordingDays(from, to, m_stream);
-}
-
-void CardFootage::findClips(const QDate &day)
-{
-    m_day = day;
-    if (!m_asked.isValid())
-        search();
-}
-
-void CardFootage::search()
-{
-    m_asked = m_day;
-    m_askedStream = m_stream;
-    m_client->searchRecordings(QDateTime(m_day, QTime(0, 0, 0)),
-                               QDateTime(m_day, QTime(23, 59, 59)), m_stream);
-}
-
-bool CardFootage::searchAgain()
-{
-    const bool stale = m_asked.isValid() && (m_asked != m_day || m_askedStream != m_stream);
-    m_asked = {};
-    if (stale)
-        search();
-    return stale;
+    ++m_opening;
+    if (m_reply) {
+        m_reply->disconnect(this);
+        m_reply->abort();
+        m_reply->deleteLater();
+        m_reply = nullptr;
+    }
 }
 
 void CardFootage::open(const FootageClip &clip)
 {
-    if (QNetworkReply *reply = std::exchange(m_reply, nullptr)) {
-        QObject::disconnect(reply, nullptr, this, nullptr);
-        reply->abort();
-        reply->deleteLater();
-    }
-    m_wanted = clip;
-    m_client->findPlaybackUrl(clip.recording);
+    cancelOpen();
+    m_client->findPlaybackUrl(clip.recording, [this, clip, mine = m_opening](const QUrl &url,
+                                                                            const QString &error) {
+        if (mine != m_opening)
+            return;   // another one was asked for since
+        if (!error.isEmpty())
+            emit openFailed(error);
+        else if (url.isEmpty())
+            fetch(clip);
+        else
+            emit opened(clip, QString::fromUtf8(url.toEncoded()));
+    });
 }
 
 void CardFootage::fetch(const FootageClip &clip)
@@ -195,8 +269,9 @@ void CardFootage::fetch(const FootageClip &clip)
     // Such a camera sends a recording from its start to its end and no other
     // way, so there would be no going to a moment in it. They are minutes long.
     m_client->download(clip.recording,
-                       [this, clip](QNetworkReply *reply, int, const QString &error) {
-        if (!clip.sameAs(m_wanted)) {
+                       [this, clip, mine = m_opening](QNetworkReply *reply, int,
+                                                      const QString &error) {
+        if (mine != m_opening) {
             if (reply) {
                 reply->abort();
                 reply->deleteLater();
@@ -204,7 +279,7 @@ void CardFootage::fetch(const FootageClip &clip)
             return;
         }
         if (!reply) {
-            emit failed(error);
+            emit openFailed(error);
             return;
         }
         auto *file = new QTemporaryFile(QDir::tempPath() + QStringLiteral("/leolink-play-XXXXXX.mp4"),
@@ -212,14 +287,14 @@ void CardFootage::fetch(const FootageClip &clip)
         if (!file->open()) {
             reply->abort();
             reply->deleteLater();
-            emit failed(tr("Cannot write to %1.").arg(QDir::tempPath()));
+            emit openFailed(tr("Cannot write to %1.").arg(QDir::tempPath()));
             return;
         }
         m_reply = reply;
         HttpApiLink::save(reply, file, this, [this, file, clip](const QString &error) {
             m_reply = nullptr;
             if (!error.isEmpty()) {
-                emit failed(error);
+                emit openFailed(error);
                 return;
             }
             // The one before is still open in the player, which keeps it.

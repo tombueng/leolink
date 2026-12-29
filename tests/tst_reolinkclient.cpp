@@ -695,13 +695,14 @@ private slots:
         camera.caps.rtsp = true;
         camera.caps.baichuan = true;
         connectTo(camera);
-        QSignalSpy failed(m_client.get(), &ReolinkClient::failed);
+        QStringList failed;
         m_client->searchRecordings(QDateTime::currentDateTime().addDays(-1),
-                                   QDateTime::currentDateTime());
+                                   QDateTime::currentDateTime(), QStringLiteral("main"),
+                                   [&](const QList<Recording> &, const QString &e) { failed << e; });
         QCOMPARE(failed.size(), 0);
-        QVERIFY(failed.wait(5000));
-        QVERIFY2(failed.first().first().toString().contains(QLatin1String("web server")),
-                 qPrintable(failed.first().first().toString()));
+        QTRY_COMPARE_WITH_TIMEOUT(failed.size(), 1, 5000);
+        QVERIFY2(failed.first().contains(QLatin1String("web server")),
+                 qPrintable(failed.first()));
         QCOMPARE(m_client->lastErrorCode(), -9);
         QVERIFY(m_server->requests().isEmpty());
     }
@@ -726,12 +727,20 @@ private slots:
                                   HttpCamera::clip(QStringLiteral("d.mp4"), at(12, 1, 7, 0), 20, QStringLiteral("x"))}},
             {QDate(2026, 12, 2), {HttpCamera::clip(QStringLiteral("after.mp4"), at(12, 2, 8, 0), 9, 1)}}};
         connectTo(config());
-        QSignalSpy ready(m_client.get(), &ReolinkClient::recordingsReady);
-        QSignalSpy failed(m_client.get(), &ReolinkClient::failed);
-        m_client->searchRecordings(at(11, 28, 9, 30), at(12, 1, 12, 0));
+        QList<QList<Recording>> ready;
+        QString error;
+        const auto search = [&](const QDateTime &from, const QDateTime &to) {
+            ready.clear();
+            m_client->searchRecordings(from, to, QStringLiteral("main"),
+                                       [&](const QList<Recording> &found, const QString &e) {
+                                           ready << found;
+                                           error = e;
+                                       });
+        };
+        search(at(11, 28, 9, 30), at(12, 1, 12, 0));
         QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
-        QCOMPARE(failed.size(), 0);
-        const auto found = ready.first().first().value<QList<Recording>>();
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        const auto found = ready.first();
         QStringList names;
         for (const Recording &r : found)
             names << r.name;
@@ -760,43 +769,37 @@ private slots:
         // The first day is asked about whether it is marked or not: something
         // begun the evening before may run into it.
         m_camera.searches.clear();
-        ready.clear();
-        m_client->searchRecordings(at(11, 29, 0, 0), at(12, 1, 23, 59, 59));
+        search(at(11, 29, 0, 0), at(12, 1, 23, 59, 59));
         QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
         QCOMPARE(m_camera.searches.size(), 4);
 
         // The camera fails on the way: what it gave until then, and the error.
         m_camera.broken = QDate(2026, 11, 30);
-        ready.clear();
-        m_client->searchRecordings(at(11, 28, 0, 0), at(12, 1, 23, 59, 59));
-        QTRY_COMPARE_WITH_TIMEOUT(failed.size(), 1, 10000);
-        QCOMPARE(ready.size(), 1);
-        QCOMPARE(ready.first().first().value<QList<Recording>>().size(), 2);
+        search(at(11, 28, 0, 0), at(12, 1, 23, 59, 59));
+        QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
+        QVERIFY(!error.isEmpty());
+        QCOMPARE(ready.first().size(), 2);
         m_camera.broken = {};
-        failed.clear();
 
         // One day is one request.
         m_camera.searches.clear();
-        ready.clear();
-        m_client->searchRecordings(at(12, 2, 0, 0), at(12, 2, 23, 59, 59));
+        search(at(12, 2, 0, 0), at(12, 2, 23, 59, 59));
         QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
-        QCOMPARE(ready.first().first().value<QList<Recording>>().size(), 1);
+        QCOMPARE(ready.first().size(), 1);
         QCOMPARE(m_camera.searches.size(), 1);
 
         // Nothing anywhere: said once, and not an error.
         m_camera.card.clear();
-        ready.clear();
-        m_client->searchRecordings(at(11, 1, 0, 0), at(12, 2, 23, 59, 59));
+        search(at(11, 1, 0, 0), at(12, 2, 23, 59, 59));
         QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
-        QVERIFY(ready.first().first().value<QList<Recording>>().isEmpty());
+        QVERIFY(ready.first().isEmpty());
 
         // No card.
         m_camera.refuse[QStringLiteral("Search")] = -17;
-        ready.clear();
-        m_client->searchRecordings(at(11, 1, 0, 0), at(12, 2, 23, 59, 59));
-        QTRY_COMPARE_WITH_TIMEOUT(failed.size(), 1, 10000);
+        search(at(11, 1, 0, 0), at(12, 2, 23, 59, 59));
+        QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 10000);
         QCOMPARE(m_client->lastErrorCode(), -17);
-        QCOMPARE(ready.size(), 0);
+        QVERIFY(!error.isEmpty() && ready.first().isEmpty());
     }
 
     /// A player gets `Playback` where the camera has it, and is told where it
@@ -807,16 +810,21 @@ private slots:
         connectTo(config());
         Recording recording;
         recording.name = QStringLiteral("/mnt/sda/Mp4Record/2026-12-01/a b.mp4");
-        QSignalSpy found(m_client.get(), &ReolinkClient::playbackUrlReady);
-        QSignalSpy failed(m_client.get(), &ReolinkClient::failed);
+        QList<QUrl> found;
+        QStringList failed;
         const auto ask = [&](int status) {
             m_camera.playback = status;
             found.clear();
             failed.clear();
-            m_client->findPlaybackUrl(recording);
+            m_client->findPlaybackUrl(recording, [&](const QUrl &url, const QString &error) {
+                if (error.isEmpty())
+                    found << url;
+                else
+                    failed << error;
+            });
             return QTest::qWaitFor([&] { return found.size() + failed.size() == 1; }, 10000);
         };
-        const auto address = [&found] { return found.first().at(1).toUrl().toEncoded(); };
+        const auto address = [&found] { return found.first().toEncoded(); };
 
         QVERIFY(ask(200));
         QCOMPARE(found.size(), 1);
@@ -840,12 +848,12 @@ private slots:
         m_camera.refusal = -17;
         QVERIFY(ask(200));
         QCOMPARE(failed.size(), 1);
-        QCOMPARE(failed.first().first().toString(), ReolinkClient::describeError(-17));
+        QCOMPARE(failed.first(), ReolinkClient::describeError(-17));
         m_camera.refusal = 0;
 
         QVERIFY(ask(503));
         QCOMPARE(failed.size(), 1);
-        const QString said = failed.first().first().toString();
+        const QString said = failed.first();
         QVERIFY2(said.contains(QLatin1String("503")) && !said.contains(QLatin1String("token")),
                  qPrintable(said));
     }

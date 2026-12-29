@@ -339,7 +339,8 @@ whole recording, and the speed goes from a quarter to sixteen times.
 
 **Download…** saves a recording from the card as the camera wrote it. A Video
 Doorbell can only send a recording whole, so there leolink fetches it first and
-then plays it; the copy goes when the window closes.
+then plays it. It keeps one such copy at a time, and none once the window is
+closed. A download goes on while you look at another day or camera.
 
 If a card's every day says the subsystem is unavailable, the camera has no card
 in it — that is what its error -17 means.

@@ -33,8 +33,9 @@ public:
     QDateTime timeAt(int seconds) const;
 
 signals:
-    /// Someone chose this moment, by mouse or keyboard.
-    void picked(const QDateTime &when);
+    /// Someone chose this moment: by pointing at it, or \a stepped, a step
+    /// from where it was.
+    void picked(const QDateTime &when, bool stepped = false);
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -42,10 +43,13 @@ protected:
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     bool event(QEvent *event) override;
+    void focusInEvent(QFocusEvent *event) override;
     QSize sizeHint() const override;
     QSize minimumSizeHint() const override;
 
 private:
+    /// The value is a number of seconds; this is what it means.
+    void describe();
     QRect barRect() const;
     int xAt(int seconds) const;
     int secondsAtX(int x) const;
@@ -54,6 +58,7 @@ private:
     QDateTime m_start;
     QList<FootageClip> m_clips;
     bool m_following{false};   ///< moved by the program, which is no choice
+    bool m_stepping{false};
 };
 
 } // namespace leolink

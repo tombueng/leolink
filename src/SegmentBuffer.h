@@ -14,6 +14,15 @@ class TestRecording;
 namespace leolink {
 
 /// How a moment is written in the name of a recording.
+///
+/// Segments are named by the moment they start, which is the only reason the
+/// buffer can answer "what did you have at 21:42" without opening a file.
+///
+/// In UTC, marked by a trailing Z. Local time repeats an hour every autumn:
+/// the segments written in the second pass through it were named before the
+/// ones from the first, so they sorted wrong, and pruning took them — the
+/// one being written included — for old. Names without the Z were written
+/// before this and are read as local time.
 inline const QString kRecordingStamp = QStringLiteral("yyyyMMdd-HHmmss");
 
 struct CameraConfig;

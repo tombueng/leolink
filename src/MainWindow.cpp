@@ -383,7 +383,7 @@ void MainWindow::buildMenus()
         dialog.exec();
     });
 
-    auto *playback = fileMenu->addAction(tr("&Recordings…"));
+    auto *playback = fileMenu->addAction(tr("Recor&dings…"));
     playback->setToolTip(tr("Watch what leolink recorded, or what is on a camera's own SD card."));
     playback->setShortcut(QKeySequence(QStringLiteral("Ctrl+P")));
     connect(playback, &QAction::triggered, this, [this] { showRecordings(); });
@@ -1448,14 +1448,14 @@ void MainWindow::beginMotionRecording(const CameraConfig &camera)
     if (SegmentBuffer *buffer = bufferFor(camera.id)) {
         if (m_bufferedStart.contains(camera.id))
             return;   // the same event, still going
-        const QString path = recordingPathFor(camera);
+        const QDateTime from = QDateTime::currentDateTime().addSecs(
+            -qMax(0, camera.recordPreSeconds));
+        const QString path = recordingPathFor(camera, from);
         if (path.isEmpty()) {
             statusBar()->showMessage(
                 tr("Cannot create %1").arg(m_config.effectiveRecordDir()), 8000);
             return;
         }
-        const QDateTime from = QDateTime::currentDateTime().addSecs(
-            -qMax(0, camera.recordPreSeconds));
         buffer->holdFrom(from);
         m_bufferedStart.insert(camera.id, from);
         m_bufferedPath.insert(camera.id, path);
@@ -1654,7 +1654,7 @@ QString MainWindow::safeName(const CameraConfig &camera)
     return labelForPath(camera) + QLatin1Char('-') + id;
 }
 
-QString MainWindow::recordingPathFor(const CameraConfig &camera) const
+QString MainWindow::recordingPathFor(const CameraConfig &camera, const QDateTime &from) const
 {
     const QString dir = m_config.effectiveRecordDir();
     if (!QDir().mkpath(dir))
@@ -1665,7 +1665,7 @@ QString MainWindow::recordingPathFor(const CameraConfig &camera) const
     // a number rather than the first's file.
     const QString base = QStringLiteral("%1/%2-%3")
                              .arg(dir, safeName(camera),
-                                  QDateTime::currentDateTime().toString(
+                                  from.toString(
                                       kRecordingStamp));
     // Taken also when it is only spoken for: a recording made from the
     // buffer has its name from the start of the event, and its file only
@@ -1694,7 +1694,10 @@ void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when)
         statusBar()->showMessage(tr("No cameras configured"), 5000);
         return;
     }
-    if (!m_playback) {
+    const bool open = m_playback;
+    if (open) {
+        m_playback->setCameras(cameras);
+    } else {
         m_playback = new PlaybackWindow(cameras, m_config.mpvHwdecValue(), this);
         m_playback->setAttribute(Qt::WA_DeleteOnClose);
     }
@@ -1702,7 +1705,9 @@ void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when)
     m_playback->show();
     m_playback->raise();
     m_playback->activateWindow();
-    m_playback->showCamera(cameraId.isEmpty() ? cameras.first().camera.id : cameraId, when);
+    // One that is open already goes on with what it does, unless told where to.
+    if (!open || !cameraId.isEmpty())
+        m_playback->showCamera(cameraId.isEmpty() ? cameras.first().camera.id : cameraId, when);
 }
 
 QString MainWindow::continuousDirFor(const CameraConfig &camera) const

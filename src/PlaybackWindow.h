@@ -4,6 +4,7 @@
 #include <QDialog>
 #include <QList>
 #include <QPointer>
+#include <QTimer>
 
 #include "Config.h"
 #include "Footage.h"
@@ -41,6 +42,9 @@ public:
                    QWidget *parent = nullptr);
     ~PlaybackWindow() override;
 
+    /// The cameras to choose from. The one chosen stays, if it is still there.
+    void setCameras(const QList<FootageCamera> &cameras);
+
     /// Shows a camera's footage of the day `when` is in, and plays from there.
     /// With no `when`, today, and nothing plays until asked.
     void showCamera(const QString &cameraId, const QDateTime &when = {});
@@ -53,26 +57,42 @@ public:
     /// Ends playback and a download in progress as well as closing.
     void done(int result) override;
 
+protected:
+    void changeEvent(QEvent *event) override;
+
 private:
     QWidget *buildChoice();
     QWidget *buildPlayer(const QString &hwdec);
 
-    /// Another camera, another place, or another stream.
+    /// Another camera, or another place.
     void changeSource();
+    void changeStream();
     void changeDay(const QDate &day);
-    void findDays();
+    /// Moves the calendar along, without it counting as a choice.
+    void showDay(const QDate &day);
+    /// Has ask() put the questions that are open, once the choice has settled:
+    /// a card is not to be logged into for every row an arrow key goes over.
+    void askSoon();
+    void ask();
     void onDaysFound(const QList<QDate> &days);
     void onClipsFound(const QDate &day, const QList<FootageClip> &clips);
+    void onDayAfterFound(const QDate &day);
     void onFailed(const QString &reason);
+    void onOpenFailed(const QString &reason);
 
     /// Plays from `when`, or from the next footage after it, on whatever day.
-    void playFrom(QDateTime when);
-    void playClip(int index);
+    void playFrom(const QDateTime &when);
+    /// Plays one of the day's clips, from `when` or its beginning.
+    void playClip(int index, const QDateTime &when = {});
     void onOpened(const FootageClip &clip, const QString &address);
+    void onLoaded();
     void onPosition(double seconds);
+    void seek();
     void onEnd(const QString &reason);
-    /// To the footage after the one that plays. False if that was the last.
-    bool playNext();
+    /// To the footage after the one that plays, on whatever day. The day's list
+    /// may be older than that: \a refreshed, it has just been asked for again.
+    void playNext(bool refreshed = false);
+    void nothingMore();
     void playPrevious();
     void skip(int seconds);
     void togglePause();
@@ -88,18 +108,28 @@ private:
     void onDownload();
     /// Puts the file in its place, or drops it if there was an error, and says so.
     void finishDownload(QString error);
+    void dropDownloadSource();
     /// Ends a download in progress and removes its half-written file.
     void cancelDownload();
 
     QList<FootageCamera> m_cameras;
     QPointer<FootageSource> m_source;
+    QTimer m_settle;              ///< runs until ask()
+    bool m_askDays{false};
+    bool m_askClips{false};
     QDate m_day;
-    QList<QDate> m_days;          ///< with footage, in the month shown
     QList<FootageClip> m_clips;   ///< of m_day
+    QDateTime m_listed;           ///< when m_clips was found; not valid before that
     QDateTime m_playWhenFound;    ///< what playFrom() was asked for, on a day not yet known
     FootageClip m_current;        ///< what plays, or is about to
     QDateTime m_from;             ///< where in m_current it is to begin
-    bool m_loading{false};        ///< m_current was asked for and does not play yet
+    QDateTime m_begun;            ///< where the player was told to begin
+    QDateTime m_at;               ///< where one is; the timeline ends with the day, this does not
+    /// How far m_current has got. The player's events are late, and only mean
+    /// m_current once the player was given it.
+    enum class Stage { Idle, Asked, Opening, Playing, Ended };
+    Stage m_stage{Stage::Idle};
+    bool m_goingOn{false};        ///< playNext() waits for an answer
     bool m_paused{false};
 
     QComboBox *m_camera{nullptr};
@@ -117,7 +147,9 @@ private:
     QProgressBar *m_progress{nullptr};
     QLabel *m_status{nullptr};
 
-    QNetworkReply *m_download{nullptr};
+    QPointer<QNetworkReply> m_download;
+    /// What m_download comes through. Outlives another choice of camera.
+    QPointer<FootageSource> m_downloadSource;
     /// Set for as long as a download lasts. Written beside the chosen name and
     /// put in its place only once the whole recording is in, so an old file of
     /// that name survives a failure.
