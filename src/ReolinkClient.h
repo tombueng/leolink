@@ -12,6 +12,7 @@
 #include <QString>
 
 #include <memory>
+#include <optional>
 
 #include "Config.h"
 
@@ -347,6 +348,9 @@ private:
     std::unique_ptr<HttpApiLink> m_http;
     /// Made on first use: most cameras never need it.
     std::unique_ptr<BaichuanLink> m_baichuan;
+    /// The password, asked for once: that may run a command, or a keyring.
+    QString secret();
+    std::optional<QString> m_secret;
 
     CameraConfig m_camera;
     int m_lastErrorCode{0};

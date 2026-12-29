@@ -33,6 +33,14 @@ struct FootagePiece {
 QList<FootagePiece> piecesBetween(const QList<FootageClip> &clips, const QDateTime &from,
                                   const QDateTime &to);
 
+/// A recording fetched over Baichuan is an MPEG transport stream, which has no
+/// index: whoever starts part-way into it has no picture until the next key
+/// frame, or none at all. Repacks such a file as Matroska, under the same name.
+/// Null if there is nothing to do or no ffmpeg to do it with; otherwise as
+/// joinPieces(), and after an error the file is as it was.
+QProcess *makeSeekable(const QString &path, QObject *parent,
+                       const std::function<void(const QString &)> &done);
+
 /// Joins pieces into `target`, as an mp4 or as Matroska, without re-encoding, with an ffmpeg that is
 /// `parent`'s: it begins at the key frame before the first piece's beginning.
 /// `done` is called once, later, with nothing or with what went wrong; what

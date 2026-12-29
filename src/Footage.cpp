@@ -14,6 +14,7 @@
 #include <QTimer>
 #include <QUrl>
 
+#include "ClipSaver.h"
 #include "HttpApiLink.h"
 #include "SegmentBuffer.h"
 
@@ -282,6 +283,7 @@ void CardFootage::cancelOpen()
 {
     ++m_opening;
     m_settle.stop();
+    delete m_indexing;   // and its file
     if (m_reply) {
         m_reply->disconnect(this);
         m_reply->abort();
@@ -292,9 +294,11 @@ void CardFootage::cancelOpen()
 
 void CardFootage::open(const FootageClip &clip)
 {
+    // One that is being fetched holds a connection until it has noticed.
+    const bool busy = m_asking > 0 || m_reply || m_settle.isActive();
     cancelOpen();
     m_wanted = clip;
-    if (m_asking > 0)
+    if (busy)
         m_settle.start(250);
     else
         askToOpen();
@@ -356,10 +360,18 @@ void CardFootage::fetch(const FootageClip &clip)
                 emit openFailed(error);
                 return;
             }
-            // The one before is still open in the player, which keeps it.
-            delete std::exchange(m_fetched, file);
-            file->setParent(this);
-            emit opened(clip, file->fileName());
+            const auto show = [this, file, clip](const QString &) {
+                // The one before is still open in the player, which keeps it.
+                delete std::exchange(m_fetched, file);
+                file->setParent(this);
+                emit opened(clip, file->fileName());
+            };
+            file->close();
+            m_indexing = makeSeekable(file->fileName(), this, show);
+            if (m_indexing)
+                file->setParent(m_indexing);   // gone with it, if it is given up
+            else
+                show({});
         });
     });
 }

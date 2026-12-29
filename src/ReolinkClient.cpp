@@ -202,10 +202,17 @@ CommandLink *ReolinkClient::linkFor(const QString &command)
     }
 }
 
+QString ReolinkClient::secret()
+{
+    if (!m_secret)
+        m_secret = m_camera.secret();
+    return *m_secret;
+}
+
 BaichuanLink &ReolinkClient::baichuanLink()
 {
     if (!m_baichuan)
-        m_baichuan = std::make_unique<BaichuanLink>(m_camera, m_camera.secret());
+        m_baichuan = std::make_unique<BaichuanLink>(m_camera, secret());
     return *m_baichuan;
 }
 
@@ -271,6 +278,7 @@ void ReolinkClient::setCamera(const CameraConfig &camera)
     // "Test" button does on every press, silently abandoned a live session.
     m_http->releaseSession();
     m_camera = camera;
+    m_secret.reset();
     m_http->setCamera(camera);
     m_baichuan.reset();
 
@@ -1076,7 +1084,7 @@ void ReolinkClient::findPlaybackUrl(
 void ReolinkClient::download(const Recording &recording, const OpenedRecording &done)
 {
     if (route(Feature::CardRecordings, m_camera.caps) == Protocol::Baichuan) {
-        done(new BaichuanRecording(m_camera, m_camera.secret(), recording), 200, {});
+        done(new BaichuanRecording(m_camera, secret(), recording), 200, {});
         return;
     }
     openRecording(QStringLiteral("Download"), recording, done);

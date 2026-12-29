@@ -223,6 +223,8 @@ QByteArray TsMuxer::frame(const QByteArray &annexB, bool keyFrame, qint64 ptsUs)
 QByteArray TsMuxer::audio(const QByteArray &adts, qint64 ptsUs)
 {
     QByteArray out;
+    if (adts.size() > 0xffff - 8)
+        return out;   // more than its length can say
     appendPes(out, kPidAudio, 0xc0, adts, ptsUs, false);
     return out;
 }

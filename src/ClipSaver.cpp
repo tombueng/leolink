@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <utility>
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -115,6 +116,30 @@ QProcess *joinPieces(const QList<FootagePiece> &pieces, const QString &target, b
         args << QStringLiteral("-f") << QStringLiteral("matroska");
     args << QStringLiteral("-n") << target;
     process->start(ffmpegPath(), args);
+    return process;
+}
+
+QProcess *makeSeekable(const QString &path, QObject *parent,
+                       const std::function<void(const QString &)> &done)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        return nullptr;
+    const QByteArray start = file.read(189);
+    if (start.size() < 189 || start.at(0) != 0x47 || start.at(188) != 0x47)
+        return nullptr;
+    const QString whole = path + QStringLiteral(".mkv");
+    QProcess *process = joinPieces({{path, 0, -1}}, whole, false, parent,
+                                   [path, whole, done](const QString &error) {
+        if (error.isEmpty() && std::rename(QFile::encodeName(whole).constData(),
+                                           QFile::encodeName(path).constData()) != 0)
+            done(QCoreApplication::translate("leolink::ClipSaver", "Cannot write to %1.").arg(path));
+        else
+            done(error);
+    });
+    // What is left of it when it is given up, or failed.
+    if (process)
+        QObject::connect(process, &QObject::destroyed, [whole] { QFile::remove(whole); });
     return process;
 }
 
@@ -248,10 +273,22 @@ void ClipSaver::fetchNext()
                 finish(why);
                 return;
             }
-            if (!m_pieces.isEmpty())
+            m_done += m_clips.at(m_fetched).size;
+            const auto next = [this](const QString &error) {
+                if (error.isEmpty()) {
+                    ++m_fetched;
+                    fetchNext();
+                } else {
+                    finish(error);
+                }
+            };
+            m_process = nullptr;
+            if (!m_pieces.isEmpty()) {
                 m_pieces[m_fetched].path = file->fileName();
-            m_done += m_clips.at(m_fetched++).size;
-            fetchNext();
+                m_process = makeSeekable(file->fileName(), this, next);
+            }
+            if (!m_process)
+                next({});
         });
     });
 }

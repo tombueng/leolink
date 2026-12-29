@@ -122,11 +122,12 @@ QByteArray infoBlock(int width, int height, int fps)
 /// One picture. A key frame carries its parameter sets, as a camera's do,
 /// behind a 32-byte header; a predicted one is a single slice behind 24.
 /// The contents are filler that contains no start code and no block magic.
-QByteArray videoBlock(bool key, quint32 timeUs)
+QByteArray videoBlock(bool key, quint32 timeUs, const QByteArray &picture = {})
 {
     const QByteArray start("\x00\x00\x00\x01", 4);
     const QByteArray nal =
-        key ? start + '\x67' + QByteArray(20, '\xaa') + start + '\x68' +
+        !picture.isEmpty() ? picture
+        : key ? start + '\x67' + QByteArray(20, '\xaa') + start + '\x68' +
                   QByteArray(4, '\xaa') + start + '\x65' + QByteArray(400, '\xbb')
             : start + '\x41' + QByteArray(120, '\xcc');
     QByteArray b(key ? "00dcH264" : "01dcH264", 8);
@@ -256,7 +257,7 @@ bool FakeCamera::sendRecording(QTcpSocket &socket, quint16 handle)
                 socket.waitForReadyRead(100);
             return false;
         }
-        media += videoBlock(n % 25 == 0, quint32(n * 40000));
+        media += videoBlock(n % 25 == 0, quint32(n * 40000), n % 25 == 0 ? keyPicture : nextPicture);
         for (; recordingHasSound && soundUs <= n * 40000; soundUs += 64000)
             media += soundBlock();
         socket.write(header(kRecording, media.size(), handle, 200, 0x0000) + media);
@@ -466,6 +467,10 @@ void FakeCamera::serve(QTcpSocket &socket)
             continue;
         }
         if (h.msg == kFilesNext && request.body.contains(QLatin1String("<handle>7</handle>"))) {
+            if (filePages.value(m_nextPage) == QLatin1String("refused")) {
+                send(h.msg, h.handle, 400);
+                continue;
+            }
             send(h.msg, h.handle, 200, QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n"
                 "<FileInfoList version=\"1.1\">\n%1</FileInfoList>\n</body>\n").arg(filePages.value(m_nextPage++)));
             continue;

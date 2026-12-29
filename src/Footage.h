@@ -10,6 +10,7 @@
 #include <QList>
 #include <QObject>
 #include <QPointer>
+#include <QProcess>
 #include <QTimer>
 #include <QString>
 
@@ -160,6 +161,7 @@ private:
     QTimer m_settle;
     int m_asking{0};
     QPointer<QNetworkReply> m_reply;     ///< fetching the last of these
+    QPointer<QProcess> m_indexing;       ///< ... and making it one to move about in
     QTemporaryFile *m_fetched{nullptr};  ///< the last clip fetched
 };
 

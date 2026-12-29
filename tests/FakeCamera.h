@@ -97,6 +97,9 @@ public:
     bool recordingHasSound{true};
     /// Pictures in a recording, 25 a second.
     int recordingPictures{50};
+    /// Real pictures for one, a key frame and one that builds on it; filler
+    /// without them.
+    QByteArray keyPicture, nextPicture;
 
     /// Pictures a second, once video has been asked for.
     int videoFps{25};

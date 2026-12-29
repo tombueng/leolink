@@ -6,9 +6,11 @@
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QtEndian>
 
 #include "BaichuanRecording.h"
 #include "ClipSaver.h"
@@ -175,6 +177,25 @@ private slots:
                 end.contains(QStringLiteral("<second>59</second>")));
     }
 
+    /// The first page and then an error: not the whole day, so not a day.
+    void partOfADayIsAnError()
+    {
+        m_camera->filePages = {file(QStringLiteral("a"), at(8), at(8, 1)), QStringLiteral("refused")};
+        listenNow();
+        ReolinkClient client;
+        client.setCamera(m_config);
+        QString problem;
+        bool answered = false;
+        client.searchRecordings(at(0), at(23), QStringLiteral("main"),
+                                [&](const QList<Recording> &, const QString &error) {
+            problem = error;
+            answered = true;
+        });
+        QTRY_VERIFY_WITH_TIMEOUT(answered, 10000);
+        QVERIFY(!problem.isEmpty());
+        QCOMPARE(m_camera->openSearches(), 0);
+    }
+
     void findsTheDays()
     {
         // Counted from 0: the 1st and the 28th. And one there cannot be.
@@ -259,6 +280,11 @@ private slots:
         QString error;
         fetch(&error);
         QVERIFY(!error.isEmpty());
+        // It goes silent instead: not waited for without end.
+        m_camera->cutByHangingUp = false;
+        error.clear();
+        fetch(&error);
+        QVERIFY(!error.isEmpty());
     }
 
     void anEmptyOneIsAnError()
@@ -336,6 +362,113 @@ private slots:
         QFile file(target);
         QVERIFY(file.open(QIODevice::ReadOnly));
         QCOMPARE(contents(file.readAll()).pictures.size(), 50);
+    }
+
+    /// A transport stream has no index: a clip that began between two key
+    /// frames had sound and no picture, and was called saved.
+    void aMomentWithinOneHasItsPicture()
+    {
+        QTemporaryDir dir;
+        const auto ffmpeg = [](const QStringList &args) {
+            QProcess p;
+            p.start(QStringLiteral("ffmpeg"), QStringList{QStringLiteral("-loglevel"), QStringLiteral("error")} + args);
+            return p.waitForFinished(30000) && p.exitCode() == 0 ? std::optional(p.readAllStandardOutput())
+                                                                 : std::nullopt;
+        };
+        const auto film = ffmpeg({QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                                  QStringLiteral("color=s=64x64:r=25"), QStringLiteral("-frames:v"), QStringLiteral("2"),
+                                  QStringLiteral("-c:v"), QStringLiteral("libx264"), QStringLiteral("-x264-params"),
+                                  QStringLiteral("slices=1:threads=1:bframes=0"), QStringLiteral("-f"),
+                                  QStringLiteral("h264"), QStringLiteral("-")});
+        if (!film)
+            QSKIP("ffmpeg cannot make the test video");
+        const qsizetype second = film->lastIndexOf(QByteArray("\x00\x00\x01", 3)) - 1;
+        m_camera->keyPicture = film->first(second);
+        m_camera->nextPicture = film->sliced(second);
+        m_camera->filePages = {file(QStringLiteral("a"), at(8), at(8, 0, 2))};
+        listenNow();
+        CardFootage card(m_config);
+        QSignalSpy clips(&card, &FootageSource::clipsFound);
+        card.findClips(kDay);
+        QVERIFY(clips.wait(10000));
+        const auto found = clips.first().at(1).value<QList<FootageClip>>();
+        const auto pictures = [&](const QString &path) {
+            const auto list = ffmpeg({QStringLiteral("-i"), path, QStringLiteral("-map"), QStringLiteral("0:v"),
+                                      QStringLiteral("-c"), QStringLiteral("copy"), QStringLiteral("-f"),
+                                      QStringLiteral("framecrc"), QStringLiteral("-")});
+            return list ? list->count("\n0,") : -1;
+        };
+
+        const QString target = dir.filePath(QStringLiteral("a.mkv"));
+        ClipSaver saver;
+        QSignalSpy saved(&saver, &ClipSaver::finished);
+        saver.save(card.client(), found, at(8).addMSecs(300), at(8).addMSecs(700), target);
+        QVERIFY(saved.wait(20000));
+        QCOMPARE(saved.first().at(1).toString(), QString());
+        const auto n = pictures(target);
+        QVERIFY2(n >= 17 && n <= 19, qPrintable(QString::number(n)));   // from the key frame before
+
+        // And what the player gets is one to move about in, all of it.
+        QSignalSpy opened(&card, &FootageSource::opened);
+        card.open(found.first());
+        QVERIFY(opened.wait(10000));
+        QFile played(opened.first().at(1).toString());
+        QVERIFY(played.open(QIODevice::ReadOnly));
+        QCOMPARE(played.read(4), QByteArray::fromHex("1a45dfa3"));   // Matroska
+        QCOMPARE(pictures(played.fileName()), 50);
+        QVERIFY(!QFile::exists(played.fileName() + QStringLiteral(".mkv")));
+    }
+
+    /// A key held down: the camera is asked for what it comes to rest on, not
+    /// for each on the way. It has few connections to give.
+    void steppingThroughAsksOnce()
+    {
+        QStringList day;
+        for (int m = 0; m < 6; ++m)
+            day << file(QString::number(m), at(8, m), at(8, m, 2));
+        m_camera->filePages = {day.join(QString())};
+        listenNow();
+        CardFootage card(m_config);
+        QSignalSpy clips(&card, &FootageSource::clipsFound);
+        card.findClips(kDay);
+        QVERIFY(clips.wait(10000));
+        const auto found = clips.first().at(1).value<QList<FootageClip>>();
+        QCOMPARE(found.size(), 6);
+        QSignalSpy opened(&card, &FootageSource::opened);
+        for (const FootageClip &clip : found)
+            card.open(clip);
+        QVERIFY(opened.wait(10000));
+        QCOMPARE(opened.count(), 1);
+        QCOMPARE(opened.first().first().value<FootageClip>().start, at(8, 5));
+        const auto requests = m_camera->requests();
+        QVERIFY(std::count_if(requests.cbegin(), requests.cend(),
+                              [](const FakeCamera::Request &r) { return r.msg == 143; }) <= 2);
+    }
+
+    /// Pictures far apart, sound going on between them: its times only rise.
+    void soundNeverGoesBack()
+    {
+        BcMediaParser parser;
+        const auto u32 = [](quint32 v) {
+            QByteArray b(4, '\0');
+            qToLittleEndian(v, b.data());
+            return b;
+        };
+        const QByteArray aac = QByteArray::fromHex("fff16040017ffc01182007");
+        const QByteArray nal = QByteArray::fromHex("0000000165bbbbbbbbbbbbbbbbbbbbbb");
+        QByteArray media;
+        for (int second = 0; second < 6; ++second) {
+            media += QByteArray("00dcH264", 8) + u32(quint32(nal.size())) + u32(0) +
+                     u32(quint32(second) * 1000000) + u32(0) + QByteArray(8, '\0') + nal;
+            for (int i = 0; i < 15; ++i)
+                media += QByteArray("05wb") + QByteArray::fromHex("0b000b00") + aac + QByteArray(5, '\0');
+        }
+        RecordingMuxer muxer;
+        const QByteArray whole = muxer.feed(media);
+        const Contents c = contents(whole + muxer.finish());
+        QCOMPARE(c.pictures.size(), 6);
+        QCOMPARE(c.sounds.size(), 90);
+        QVERIFY(std::is_sorted(c.sounds.cbegin(), c.sounds.cend(), std::less_equal<>()));
     }
 };
 

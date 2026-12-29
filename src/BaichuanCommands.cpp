@@ -3,6 +3,7 @@
 #include <QDomDocument>
 #include <QHash>
 #include <QJsonArray>
+#include <QTimeZone>
 
 #include "Baichuan.h"
 #include "BaichuanMessages.h"
@@ -1674,10 +1675,17 @@ QJsonObject getHddInfo(Exchange &x)
     return x.ok({{QStringLiteral("HddInfo"), disks}});
 }
 
+/// The camera's clock as it reads, in a zone where every time exists: in this
+/// computer's own, one can fall into the hour that the clocks skip.
+QDateTime cameraClock(const QDate &date, const QTime &time)
+{
+    return QDateTime(date, time, QTimeZone::utc());
+}
+
 QDateTime fromHttpTime(const QJsonObject &o)
 {
     const auto n = [&o](const char *key) { return o.value(QLatin1String(key)).toInt(); };
-    return QDateTime(QDate(n("year"), n("mon"), n("day")), QTime(n("hour"), n("min"), n("sec")));
+    return cameraClock(QDate(n("year"), n("mon"), n("day")), QTime(n("hour"), n("min"), n("sec")));
 }
 
 QJsonObject toHttpTime(const QDomElement &e)
@@ -1707,9 +1715,9 @@ QJsonObject searchDays(Exchange &x, const QDateTime &from, const QDateTime &to)
     QJsonArray months;
     for (QDate month(from.date().year(), from.date().month(), 1); month <= to.date();
          month = month.addMonths(1)) {
-        const QDateTime first = qMax(from, QDateTime(month, QTime(0, 0)));
+        const QDateTime first = qMax(from, cameraClock(month, QTime(0, 0)));
         const QDateTime last =
-            qMin(to, QDateTime(month.addMonths(1).addDays(-1), QTime(23, 59, 59)));
+            qMin(to, cameraClock(month.addMonths(1).addDays(-1), QTime(23, 59, 59)));
         const Doc doc = x.ask(kRecordingDays, QStringLiteral(
             "<DayRecords version=\"1.1\">\n%1%2<DayRecordList>\n<DayRecord>\n<index>0</index>\n"
             "<channelId>%3</channelId>\n</DayRecord>\n</DayRecordList>\n</DayRecords>\n")
@@ -1748,7 +1756,7 @@ QJsonObject search(Exchange &x)
 
     // Over midnight an E1 finds nothing at all, by reolink_aio's account; the
     // HTTP API answers with the first day.
-    to = qMin(to, QDateTime(from.date(), QTime(23, 59, 59)));
+    to = qMin(to, cameraClock(from.date(), QTime(23, 59, 59)));
     const bool sub = asked.value(QStringLiteral("streamType")).toString() == QLatin1String("sub");
     const QString stream = sub ? QStringLiteral("subStream") : QStringLiteral("mainStream");
     const QString files = QStringLiteral("<FileInfoList version=\"1.1\">\n<FileInfo>\n%1"
@@ -1813,7 +1821,8 @@ QJsonObject search(Exchange &x)
     }
     if (!x.lost)
         x.ask(kFilesClose, next);
-    if (!page.ok() && (x.lost || found.isEmpty()))
+    // Part of a day is not the day.
+    if (!page.ok())
         return noCard(x, page);
     return x.ok({{QStringLiteral("SearchResult"), QJsonObject{{QStringLiteral("File"), found}}}});
 }

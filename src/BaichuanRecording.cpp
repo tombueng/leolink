@@ -60,6 +60,7 @@ void RecordingMuxer::sound(const QByteArray &adts)
     // How long it lasts: 1024 samples for each frame in it. Each says its own
     // length and rate; the camera gives sound no time of its own.
     qint64 lastsUs = 0;
+    qsizetype whole = 0;
     for (qsizetype at = 0; at + 7 <= adts.size();) {
         const auto byte = [&](qsizetype i) { return quint8(adts.at(at + i)); };
         const int rate = (byte(2) >> 2) & 0x0f;
@@ -69,6 +70,7 @@ void RecordingMuxer::sound(const QByteArray &adts)
             break;
         lastsUs += qint64(1024) * 1000000 / kRates[rate];
         at += length;
+        whole = at;
     }
     if (lastsUs == 0)
         return;   // not AAC
@@ -81,10 +83,11 @@ void RecordingMuxer::sound(const QByteArray &adts)
         return;   // the file has said that there is none
     }
     // Counted on, so that it runs without a seam; but a gap in the recording
-    // is one in the sound too.
-    if (qAbs(m_soundUs - m_pictureUs) > 500000)
+    // is one in the sound too. Never back: pictures may be far apart, with the
+    // sound going on between them.
+    if (m_pictureUs - m_soundUs > 500000)
         m_soundUs = m_pictureUs;
-    m_out += m_muxer.audio(adts, m_soundUs);
+    m_out += m_muxer.audio(adts.first(whole), m_soundUs);
     m_soundUs += lastsUs;
 }
 

@@ -4,6 +4,7 @@
 #include <QByteArray>
 #include <QList>
 #include <QNetworkReply>
+#include <QPointer>
 
 #include "Baichuan.h"
 #include "Config.h"
@@ -76,7 +77,7 @@ private:
     /// Tells the thread to stop, and does not listen to it any more.
     void letGo();
 
-    Worker *m_worker{nullptr};
+    QPointer<Worker> m_worker;
     QByteArray m_buffer;
 };
 
