@@ -280,20 +280,13 @@ void SegmentBuffer::holdFrom(const QDateTime &from)
 void SegmentBuffer::extract(const QDateTime &from, const QDateTime &to,
                             const QString &outPath)
 {
-    // A segment runs until the next one starts; the last runs until now.
-    QList<FootageClip> clips;
-    const QList<Segment> all = segments();
-    for (qsizetype i = 0; i < all.size(); ++i) {
-        FootageClip clip;
-        clip.path = all.at(i).path;
-        clip.start = all.at(i).start;
-        clip.end = i + 1 < all.size() ? all.at(i + 1).start : QDateTime::currentDateTime();
-        clips.append(clip);
-    }
+    QList<FootageClip> clips = archivedIn(m_settings.directory);
+    if (!clips.isEmpty())
+        clips.last().end = QDateTime::currentDateTime();   // it is being written
     const QList<FootagePiece> pieces = piecesBetween(clips, from, qMax(to, from.addSecs(1)));
     if (pieces.isEmpty()) {
         m_holds.removeOne(from);
-        emit failed(all.isEmpty() ? tr("Nothing had been buffered yet.")
+        emit failed(clips.isEmpty() ? tr("Nothing had been buffered yet.")
                                   : tr("That moment is no longer in the buffer."));
         return;
     }
@@ -315,7 +308,7 @@ void SegmentBuffer::extract(const QDateTime &from, const QDateTime &to,
                  QStringLiteral("Wrote %1 (%2 KiB) from the buffer").arg(outPath).arg(size / 1024));
         emit extracted(outPath);
     };
-    if (!joinPieces(pieces, outPath, this, done))
+    if (!joinPieces(pieces, outPath, false, this, done))
         done(tr("Cannot write to %1.").arg(QDir::tempPath()));
 }
 

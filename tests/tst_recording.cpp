@@ -191,10 +191,46 @@ private slots:
         // The cut fails on these empty files; the hold goes either way.
         QSignalSpy failed(&b.buffer, &SegmentBuffer::failed);
         b.buffer.extract(from, now, b.dir.filePath(QStringLiteral("out.mkv")));
-        QVERIFY(failed.wait(10000));
+        QVERIFY(failed.count() || failed.wait(10000));
         b.buffer.prune();
         QVERIFY(!QFile::exists(first));
         QVERIFY(QFile::exists(newest));
+    }
+
+    /// An event's beginning, cut from the buffer: over two segments, and with
+    /// the camera away in between nothing from before that.
+    void anEventIsCutFromTheBuffer()
+    {
+        Buffer b;
+        const QDateTime now = QDateTime::fromSecsSinceEpoch(QDateTime::currentSecsSinceEpoch());
+        const auto film = [&](int ago, int seconds) {
+            const QString path = segment(b.dir, now.addSecs(-ago));
+            QFile file(path);
+            return ffmpeg({QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                           QStringLiteral("testsrc=s=64x48:r=10:d=%1").arg(seconds), QStringLiteral("-c:v"),
+                           QStringLiteral("mpeg4"), QStringLiteral("-g"), QStringLiteral("10"), path}) &&
+                   file.open(QIODevice::ReadWrite) &&
+                   file.setFileTime(now.addSecs(seconds - ago), QFileDevice::FileModificationTime);
+        };
+        if (!film(300, 6))
+            QSKIP("ffmpeg cannot make the test video");
+        QVERIFY(film(12, 6) && film(6, 6));
+        const auto seconds = [&](int ago) {
+            const QString out = b.dir.filePath(QStringLiteral("out%1.mkv").arg(ago));
+            QSignalSpy cut(&b.buffer, &SegmentBuffer::extracted);
+            b.buffer.extract(now.addSecs(-ago), now, out);
+            if (cut.isEmpty() && !cut.wait(10000))
+                return -1.0;
+            QProcess probe;
+            probe.start(QStringLiteral("ffprobe"),
+                        {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"),
+                         QStringLiteral("format=duration"), QStringLiteral("-of"), QStringLiteral("csv=p=0"), out});
+            probe.waitForFinished(10000);
+            return probe.readAllStandardOutput().trimmed().toDouble();
+        };
+        const double two = seconds(9), gap = seconds(100);
+        QVERIFY2(qAbs(two - 9) < 1.2, qPrintable(QString::number(two)));
+        QVERIFY2(qAbs(gap - 12) < 1.2, qPrintable(QString::number(gap)));
     }
 
     void anEventThatNeverEndsIsBounded()

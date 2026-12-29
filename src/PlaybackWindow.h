@@ -1,6 +1,8 @@
 // Watching what was recorded, by leolink here or by the camera on its card.
 #pragma once
 
+#include <functional>
+
 #include <QDialog>
 #include <QList>
 #include <QPointer>
@@ -17,6 +19,7 @@ class QProgressBar;
 class QPushButton;
 class QTableWidget;
 class QToolButton;
+class TestPlayback;
 
 namespace leolink {
 
@@ -38,6 +41,7 @@ struct FootageCamera {
 /// footage comes from.
 class PlaybackWindow : public QDialog {
     Q_OBJECT
+    friend class ::TestPlayback;
 
 public:
     PlaybackWindow(const QList<FootageCamera> &cameras, EventLog *log, const QString &hwdec,
@@ -129,9 +133,15 @@ private:
     void setClipEnd(QDateTime &end);
     void showClip();
     bool canSaveClip() const;
-    /// Asks where to, and hands that on; `suggested` is a file's name.
-    void askTarget(const QString &title, const QString &suggested, const QString &filter,
-                   void (PlaybackWindow::*then)(const QString &target));
+    /// What is to be saved, settled now: playing goes on while the file dialog
+    /// is open, and with it the list and the day. Empty if there is nothing.
+    using Saving = std::function<void(const QString &target)>;
+    Saving downloading();
+    Saving savingClip();
+    /// Asks where to, and starts it; `suggested` is a file's name.
+    void askWhere(const Saving &saving, const QString &title, const QString &suggested,
+                  const QString &filter);
+    void save(const Saving &saving, const QString &target);
     void onDownload();
     void onSaveClip();
     void onSaved(const QString &target, const QString &error);

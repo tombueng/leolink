@@ -10,7 +10,9 @@
 #include <QProcess>
 #include <QRegularExpression>
 #include <QTemporaryDir>
+#include <QStandardPaths>
 #include <QTemporaryFile>
+#include <QUuid>
 
 #include "HttpApiLink.h"
 #include "Log.h"
@@ -25,12 +27,16 @@ QList<FootagePiece> piecesBetween(const QList<FootageClip> &clips, const QDateTi
     QList<FootagePiece> pieces;
     QDateTime begun;     // the last piece's recording
     QDateTime covered;   // and its end
-    for (const FootageClip &clip : clips) {
+    for (qsizetype i = 0; i < clips.size(); ++i) {
+        const FootageClip &clip = clips.at(i);
         if (clip.end <= from || clip.start >= to || (covered.isValid() && clip.end <= covered))
             continue;
-        if (covered.isValid() && clip.start < covered)
+        if (covered.isValid() && clip.start < covered) {
             pieces.last().to = begun.msecsTo(clip.start);
-        pieces.append({clip.path, qMax(qint64(0), clip.start.msecsTo(from)), -1});
+            if (pieces.last().to <= pieces.last().from)
+                pieces.removeLast();   // all that was wanted of it is in this one
+        }
+        pieces.append({clip.path, qMax(qint64(0), clip.start.msecsTo(from)), -1, i});
         begun = clip.start;
         covered = clip.end;
     }
@@ -40,7 +46,7 @@ QList<FootagePiece> piecesBetween(const QList<FootageClip> &clips, const QDateTi
     return pieces;
 }
 
-QProcess *joinPieces(const QList<FootagePiece> &pieces, const QString &target, QObject *parent,
+QProcess *joinPieces(const QList<FootagePiece> &pieces, const QString &target, bool mp4, QObject *parent,
                      const std::function<void(const QString &)> &done,
                      const std::function<void(qint64)> &progress)
 {
@@ -102,7 +108,7 @@ QProcess *joinPieces(const QList<FootagePiece> &pieces, const QString &target, Q
     args << QStringLiteral("-f") << QStringLiteral("concat") << QStringLiteral("-safe")
          << QStringLiteral("0") << QStringLiteral("-i") << list->fileName()
          << QStringLiteral("-c") << QStringLiteral("copy");
-    if (target.endsWith(QLatin1String(".mp4"), Qt::CaseInsensitive))
+    if (mp4)
         args << QStringLiteral("-movflags") << QStringLiteral("+faststart")
              << QStringLiteral("-f") << QStringLiteral("mp4");
     else
@@ -124,12 +130,16 @@ bool ClipSaver::begin(const Card &card, const QString &target)
     if (isBusy())
         return false;
     // Where a link leads, rather than in the link's place.
-    const QFileInfo info(target);
-    m_target = info.isSymLink() ? info.symLinkTarget() : info.absoluteFilePath();
-    m_dir = std::make_unique<QTemporaryDir>(QFileInfo(m_target).absolutePath() +
-                                            QStringLiteral("/.leolink-XXXXXX"));
-    if (!m_dir->isValid()) {
-        finish(tr("Cannot write to %1.").arg(QFileInfo(m_target).absolutePath()));
+    QFileInfo info(target);
+    for (int i = 0; i < 10 && info.isSymLink(); ++i)
+        info.setFile(info.symLinkTarget());
+    m_target = info.absoluteFilePath();
+    ++m_job;
+    m_part = info.absolutePath() + QStringLiteral("/.leolink-") +
+             QUuid::createUuid().toString(QUuid::Id128);
+    QFile part(m_part);
+    if (!part.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
+        finish(tr("Cannot write to %1.").arg(info.absolutePath()));
         return false;
     }
     m_card = card;
@@ -144,7 +154,6 @@ void ClipSaver::download(const Card &card, const FootageClip &clip, const QStrin
 {
     if (!begin(card, target))
         return;
-    m_whole = true;
     m_clips = {clip};
     m_size = clip.size;
     fetchNext();
@@ -155,41 +164,53 @@ void ClipSaver::save(const Card &card, const QList<FootageClip> &clips, const QD
 {
     if (!begin(card, target))
         return;
-    m_whole = false;
-    m_from = from;
-    m_to = to;
-    m_clips.clear();
-    for (const FootageClip &clip : clips) {
-        if (clip.end > from && clip.start < to) {
-            m_clips << clip;
-            m_size += clip.size;
-        }
+    if (ffmpegPath().isEmpty()) {
+        finish(tr("Saving a clip needs ffmpeg, which could not be started."));
+        return;
     }
-    if (m_clips.isEmpty())
+    QList<FootageClip> all = clips;
+    // The last may have grown since the list was made.
+    if (!card && !all.isEmpty())
+        all.last().end = qMax(all.last().end, QFileInfo(all.last().path).lastModified());
+    m_pieces = piecesBetween(all, from, to);
+    m_length = qMax(qint64(1), from.msecsTo(to));
+    for (const FootagePiece &piece : std::as_const(m_pieces)) {
+        m_clips << all.at(piece.clip);
+        m_size += m_clips.last().size;
+    }
+    if (m_pieces.isEmpty()) {
         finish(tr("Nothing was recorded in that time."));
-    else if (m_card)
-        fetchNext();
-    else
+    } else if (!card) {
         compareFormats();
+    } else {
+        const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+        QDir().mkpath(cache);
+        m_dir = std::make_unique<QTemporaryDir>(cache + QStringLiteral("/clip-XXXXXX"));
+        if (m_dir->isValid())
+            fetchNext();
+        else
+            finish(tr("Cannot write to %1.").arg(cache));
+    }
 }
 
 void ClipSaver::fetchNext()
 {
     if (m_fetched == m_clips.size()) {
-        if (m_whole)
+        if (m_pieces.isEmpty())
             finish({});
         else
             compareFormats();
         return;
     }
     emit progress(m_done > 0 && m_size > 0 ? int(qMin(qint64(100), m_done * 100 / m_size)) : -1);
+    const QString place = m_pieces.isEmpty()
+                              ? m_part
+                              : m_dir->filePath(QString::number(m_fetched) + QStringLiteral(".mp4"));
     // The client may outlive this job, and this saver: it is the window's too.
-    const QPointer<ClipSaver> self(this);
-    const QString place = m_dir->filePath(QString::number(m_fetched) + QStringLiteral(".mp4"));
     m_card->download(m_clips.at(m_fetched).recording,
-                     [self, place](QNetworkReply *reply, int, const QString &error) {
-        // Cancelled since: the folder is gone, and another job has another.
-        if (!self || !self->m_dir || !place.startsWith(self->m_dir->path())) {
+                     [self = QPointer(this), this, job = m_job, place](
+                         QNetworkReply *reply, int, const QString &error) {
+        if (!self || job != m_job || !isBusy()) {
             if (reply) {
                 reply->abort();
                 reply->deleteLater();
@@ -197,34 +218,33 @@ void ClipSaver::fetchNext()
             return;
         }
         if (!reply) {
-            self->finish(error);
+            finish(error);
             return;
         }
         auto *file = new QFile(place, reply);
         if (!file->open(QIODevice::WriteOnly)) {
             reply->abort();
             reply->deleteLater();
-            self->finish(self->tr("Cannot write to %1.").arg(QFileInfo(place).absolutePath()));
+            finish(tr("Cannot write to %1.").arg(QFileInfo(place).absolutePath()));
             return;
         }
-        self->m_reply = reply;
-        connect(reply, &QNetworkReply::downloadProgress, self,
-                [self = self.data()](qint64 received, qint64 total) {
-                    const qint64 all = self->m_clips.size() == 1 && total > 0 ? total : self->m_size;
-                    if (all > 0)
-                        emit self->progress(int(qMin(qint64(100), (self->m_done + received) * 100 / all)));
-                });
-        HttpApiLink::save(reply, file, self, [self = self.data(), file](const QString &why) {
-            self->m_reply = nullptr;
+        m_reply = reply;
+        connect(reply, &QNetworkReply::downloadProgress, this, [this](qint64 received, qint64 total) {
+            const qint64 all = m_clips.size() == 1 && total > 0 ? total : m_size;
+            if (all > 0)
+                emit progress(int(qMin(qint64(100), (m_done + received) * 100 / all)));
+        });
+        HttpApiLink::save(reply, file, this, [this, file](const QString &why) {
+            m_reply = nullptr;
             file->close();
             if (!why.isEmpty()) {
-                self->finish(why);
+                finish(why);
                 return;
             }
-            FootageClip &clip = self->m_clips[self->m_fetched++];
-            clip.path = file->fileName();
-            self->m_done += clip.size;
-            self->fetchNext();
+            if (!m_pieces.isEmpty())
+                m_pieces[m_fetched].path = file->fileName();
+            m_done += m_clips.at(m_fetched++).size;
+            fetchNext();
         });
     });
 }
@@ -236,13 +256,12 @@ void ClipSaver::compareFormats(int from)
     constexpr int kAtOnce = 100;
     if (from == 0)
         emit progress(-1);
-    const QList<FootagePiece> pieces = piecesBetween(m_clips, m_from, m_to);
-    if (from >= pieces.size() || pieces.size() == 1) {
+    if (from >= m_pieces.size() || m_pieces.size() == 1) {
         join();
         return;
     }
     QStringList args{QStringLiteral("-nostdin"), QStringLiteral("-hide_banner")};
-    for (const FootagePiece &piece : pieces.mid(from, kAtOnce))
+    for (const FootagePiece &piece : m_pieces.mid(from, kAtOnce))
         args << QStringLiteral("-i") << QStringLiteral("file:") + piece.path;
     auto *process = new QProcess(this);
     m_process = process;
@@ -275,34 +294,23 @@ void ClipSaver::compareFormats(int from)
 
 void ClipSaver::join()
 {
-    const bool mp4 = m_target.endsWith(QLatin1String(".mp4"), Qt::CaseInsensitive);
-    const QString place = m_dir->filePath(mp4 ? QStringLiteral("clip.mp4") : QStringLiteral("clip.mkv"));
-    const QList<FootagePiece> pieces = piecesBetween(m_clips, m_from, m_to);
-    const qint64 length = qMax(qint64(1), m_from.msecsTo(m_to));
+    QFile::remove(m_part);   // it is ffmpeg's to make
     m_process = joinPieces(
-        pieces, place, this,
-        [this, place](const QString &error) {
-            if (error.isEmpty()) {
-                m_clips = {FootageClip()};
-                m_clips.first().path = place;
-            }
-            finish(error);
-        },
-        [this, length](qint64 ms) { emit progress(int(qMin(qint64(100), ms * 100 / length))); });
+        m_pieces, m_part, m_target.endsWith(QLatin1String(".mp4"), Qt::CaseInsensitive), this,
+        [this](const QString &error) { finish(error); },
+        [this](qint64 ms) { emit progress(int(qMin(qint64(100), ms * 100 / m_length))); });
     if (!m_process)
-        finish(tr("Saving a clip needs ffmpeg, which could not be started."));
+        finish(tr("Cannot write to %1.").arg(QDir::tempPath()));
 }
 
 void ClipSaver::finish(const QString &error)
 {
     QString why = error;
     // In one step, over an older one.
-    if (why.isEmpty() && std::rename(QFile::encodeName(m_clips.first().path).constData(),
+    if (why.isEmpty() && std::rename(QFile::encodeName(m_part).constData(),
                                      QFile::encodeName(m_target).constData()) != 0)
         why = tr("Cannot write to %1.").arg(m_target);
-    m_dir.reset();
-    m_card.reset();
-    m_clips.clear();
+    cleanUp();
     if (!why.isEmpty())
         LEO_WARN(Record, QString(), QStringLiteral("Could not save %1: %2").arg(m_target, why));
     emit finished(m_target, why);
@@ -320,8 +328,17 @@ void ClipSaver::cancel()
         m_process->disconnect(this);
         delete m_process;   // killed, and waited for
     }
+    cleanUp();
+}
+
+void ClipSaver::cleanUp()
+{
+    if (!m_part.isEmpty())
+        QFile::remove(m_part);
+    m_part.clear();
     m_card.reset();
     m_clips.clear();
+    m_pieces.clear();
     m_dir.reset();
 }
 

@@ -39,6 +39,11 @@ struct FootageClip {
 /// or the next one after it, or -1 when there is nothing more.
 int clipAt(const QList<FootageClip> &clips, const QDateTime &when);
 
+/// The recordings of a round-the-clock archive, or of what is kept for the
+/// seconds before an event, in order. They do not overlap. `stop` ends the
+/// search early.
+QList<FootageClip> archivedIn(const QString &directory, const std::atomic_bool *stop = nullptr);
+
 /// Finds footage, day by day, and says where a player gets it from.
 ///
 /// All of it answers later, through the signals, since a camera has to be

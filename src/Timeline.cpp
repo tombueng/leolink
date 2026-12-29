@@ -202,7 +202,7 @@ void Timeline::paintEvent(QPaintEvent *)
     }
     for (int hour = 0; hour < 24; hour += step) {
         const QDateTime when(m_day, QTime(hour, 0));
-        if (!when.isValid())
+        if (!when.isValid() || when.time().hour() != hour)
             continue;   // skipped by the clocks
         const int x = xAt(secondsAt(when));
         painter.drawLine(x, bar.bottom(), x, bar.bottom() + 3);

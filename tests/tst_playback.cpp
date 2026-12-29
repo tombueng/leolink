@@ -355,6 +355,9 @@ private slots:
         QCOMPARE(cut(at(m_day, 8, 10), at(m_day, 8, 11)), QStringLiteral("b 0 60"));
         QCOMPARE(cut(at(m_day, 9, 9), at(m_day, 9, 30)), QStringLiteral("c 540 1800"));   // may still grow
         QCOMPARE(cut(at(m_day, 8, 30), at(m_day, 8, 40)), QString());
+        // From where two overlap on: the later one has all of it.
+        QCOMPARE(cut(at(m_day, 8, 19, 55), at(m_day, 8, 20, 20)), QStringLiteral("over b 5 30"));
+        QCOMPARE(piecesBetween(day, at(m_day, 8, 19, 55), at(m_day, 8, 20, 20)).first().clip, 3);
     }
 
     /// Real films: over a gap, into an .mp4, with one missing, with one of
@@ -458,6 +461,44 @@ private slots:
         QVERIFY(w.says(QStringLiteral("Cancelled.")) && !cancel->isVisible() && save->isEnabled());
         QTest::qWait(200);
         QVERIFY(kept());
+
+        // Cancelled with ffmpeg at work.
+        w.window.saveClipTo(target);
+        QTRY_VERIFY_WITH_TIMEOUT(w.window.findChild<ClipSaver *>()->findChild<QProcess *>(), 5000);
+        cancel->click();
+        QVERIFY(w.says(QStringLiteral("Cancelled.")) && !w.window.findChild<ClipSaver *>()->findChild<QProcess *>());
+        QVERIFY(kept());
+
+        // Playing goes on while the file dialog is open; what is saved is what
+        // was marked before.
+        const auto saving = w.window.savingClip();
+        mark(at(m_day, 9, 0, 1), at(m_day, 9, 0, 19));
+        const QString chosen = dir.filePath(QStringLiteral("chosen.mkv"));
+        saving(chosen);
+        QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(chosen), 20000);
+        QVERIFY(qAbs(lasts(chosen) - 3) < 1.2);
+        QVERIFY(QFile::remove(chosen));
+
+        // Through a link to a link, neither of which it takes the place of.
+        const QString first = dir.filePath(QStringLiteral("link")), second = dir.filePath(QStringLiteral("link2"));
+        QVERIFY(QFile::link(second, first) && QFile::link(target, second));
+        QVERIFY(saved(first));
+        QVERIFY(QFileInfo(first).isSymLink() && QFileInfo(second).isSymLink());
+        QVERIFY(lasts(target) > 10);
+        QVERIFY(QFile::remove(first) && QFile::remove(second) && alone());
+
+        // One that has grown since the list was made.
+        const QString last = m_dir->filePath(QStringLiteral("archive/") + segmentName(at(m_day, 10)));
+        QList<FootageClip> before;
+        for (const FootageClip &c : w.window.m_clips)
+            before << c;
+        before.last().end = at(m_day, 10, 0, 5);
+        ClipSaver saver;
+        QSignalSpy finished(&saver, &ClipSaver::finished);
+        saver.save({}, before, at(m_day, 10, 0, 10), at(m_day, 10, 0, 14), chosen);
+        QVERIFY(finished.count() || finished.wait(20000));
+        QCOMPARE(finished.first().at(1).toString(), QString());
+        QVERIFY(QFile::remove(chosen) && QFile::exists(last));
 
         // An end before the beginning is a new beginning to set.
         emit w.timeline->picked(at(m_day, 8, 0, 1));

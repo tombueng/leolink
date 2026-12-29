@@ -36,30 +36,46 @@ LocalFootage::LocalFootage(QString archiveDir, QString eventDir, QString eventPr
 {
 }
 
-QList<FootageClip> LocalFootage::scan(const QString &archiveDir, const QString &eventDir,
-                                      const QString &eventPrefix, const std::atomic_bool *stop)
+namespace {
+
+/// A recording here, from `start` on. Written to until its end, so that is
+/// when it was last written. Empty if there is nothing in it.
+FootageClip localClip(const QString &path, const QDateTime &start)
 {
-    const auto stopped = [stop] { return stop && *stop; };
-    QList<FootageClip> archive;
-    const auto add = [](QList<FootageClip> &to, const QString &path, const QDateTime &start) {
-        // Written to until its end, so that is when it was last written.
-        const QFileInfo info(path);
-        FootageClip clip;
+    const QFileInfo info(path);
+    FootageClip clip;
+    if (info.size() > 0 && info.lastModified() > start) {
         clip.start = start;
         clip.end = info.lastModified();
         clip.path = path;
         clip.size = info.size();
-        if (clip.size > 0 && clip.end > clip.start)
-            to.append(clip);
-    };
+    }
+    return clip;
+}
 
-    const auto segments = SegmentBuffer::segmentsIn(archiveDir);
-    for (auto segment = segments.cbegin(); segment != segments.cend() && !stopped(); ++segment)
-        add(archive, segment->path, segment->start.toLocalTime());   // named in UTC
+} // namespace
+
+QList<FootageClip> archivedIn(const QString &directory, const std::atomic_bool *stop)
+{
+    QList<FootageClip> archive;
+    const auto segments = SegmentBuffer::segmentsIn(directory);
+    for (const auto &segment : segments) {
+        if (stop && *stop)
+            break;
+        const FootageClip clip = localClip(segment.path, segment.start.toLocalTime());   // named in UTC
+        if (clip.isValid())
+            archive.append(clip);
+    }
     // One that was copied or touched since would reach over those after it.
-    for (int i = 0; i + 1 < archive.size(); ++i)
+    for (qsizetype i = 0; i + 1 < archive.size(); ++i)
         archive[i].end = qMin(archive.at(i).end, archive.at(i + 1).start);
+    return archive;
+}
 
+QList<FootageClip> LocalFootage::scan(const QString &archiveDir, const QString &eventDir,
+                                      const QString &eventPrefix, const std::atomic_bool *stop)
+{
+    const QList<FootageClip> archive = archivedIn(archiveDir, stop);
     QList<FootageClip> all = archive;
     static const QRegularExpression stamp(QStringLiteral("^(\\d{8}-\\d{6})(-\\d+)?$"));
     const QStringList files = QDir(eventDir).entryList({eventPrefix + QStringLiteral("*.mkv")},
@@ -67,14 +83,15 @@ QList<FootageClip> LocalFootage::scan(const QString &archiveDir, const QString &
     for (const QString &file : files) {
         const auto match = stamp.match(file.chopped(4).mid(eventPrefix.size()));
         const QDateTime start = QDateTime::fromString(match.captured(1), kRecordingStamp);
-        if (!start.isValid() || stopped())
+        if (!start.isValid() || (stop && *stop))
             continue;
         // The archive's do not overlap, so their ends are in order too.
         const auto in = std::upper_bound(
             archive.cbegin(), archive.cend(), start,
             [](const QDateTime &when, const FootageClip &clip) { return when < clip.end; });
         if (in == archive.cend() || in->start > start)
-            add(all, QDir(eventDir).filePath(file), start);
+            if (const FootageClip clip = localClip(QDir(eventDir).filePath(file), start); clip.isValid())
+                all.append(clip);
     }
     std::stable_sort(all.begin(), all.end(), [](const FootageClip &a, const FootageClip &b) {
         return a.start < b.start;

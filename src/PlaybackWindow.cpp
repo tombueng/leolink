@@ -59,6 +59,7 @@ PlaybackWindow::PlaybackWindow(const QList<FootageCamera> &cameras, EventLog *lo
     layout->addWidget(split, 1);
     m_progress = new QProgressBar(this);
     m_progress->setFixedWidth(220);
+    m_progress->setAccessibleName(tr("Saving"));
     m_progress->hide();
     m_cancelButton = new QPushButton(tr("Cancel"), this);
     m_cancelButton->setAutoDefault(false);
@@ -541,6 +542,8 @@ void PlaybackWindow::playFrom(const QDateTime &when, bool refreshed)
         m_playWhenFound = when;
         m_source->findClips(m_day);
     } else {
+        if (m_at.isValid())
+            m_timeline->setTime(m_at);   // nobody went there
         say(tr("Nothing was recorded after that."));
     }
 }
@@ -678,8 +681,12 @@ void PlaybackWindow::playPrevious()
 void PlaybackWindow::skip(int seconds)
 {
     int index = m_current.isValid() ? currentIndex() : clipAt(m_clips, m_at);
-    if (index < 0)
+    if (index < 0 && seconds < 0)
+        index = int(m_clips.size()) - 1;   // from after the last one, back into it
+    if (index < 0) {
+        playFrom(m_at.addSecs(seconds));
         return;
+    }
     const QDateTime to = m_at.addSecs(seconds);
     if (seconds < 0) {
         // Over a gap: into the end of what is before it.
@@ -939,9 +946,30 @@ bool PlaybackWindow::canSaveClip() const
     return m_clipFrom.isValid() && m_clipTo.isValid() && m_source && !m_saver->isBusy();
 }
 
-void PlaybackWindow::askTarget(const QString &title, const QString &suggested,
-                               const QString &filter,
-                               void (PlaybackWindow::*then)(const QString &target))
+PlaybackWindow::Saving PlaybackWindow::downloading()
+{
+    auto *card = qobject_cast<CardFootage *>(m_source);
+    const int row = m_table->currentRow();
+    if (!card || row < 0 || row >= m_clips.size())
+        return {};
+    return [this, client = card->client(), clip = m_clips.at(row)](const QString &target) {
+        m_saver->download(client, clip, target);
+    };
+}
+
+PlaybackWindow::Saving PlaybackWindow::savingClip()
+{
+    if (!canSaveClip())
+        return {};
+    auto *card = qobject_cast<CardFootage *>(m_source);
+    return [this, client = card ? card->client() : nullptr, clips = m_clips, from = m_clipFrom,
+            to = m_clipTo](const QString &target) {
+        m_saver->save(client, clips, from, to, target);
+    };
+}
+
+void PlaybackWindow::askWhere(const Saving &saving, const QString &title, const QString &suggested,
+                              const QString &filter)
 {
     const QString target = QFileDialog::getSaveFileName(
         this, title,
@@ -949,50 +977,48 @@ void PlaybackWindow::askTarget(const QString &title, const QString &suggested,
             suggested,
         filter);
     if (!target.isEmpty())
-        (this->*then)(target);
+        save(saving, target);
+}
+
+void PlaybackWindow::save(const Saving &saving, const QString &target)
+{
+    if (!saving)
+        return;
+    say(tr("Saving…"));
+    saving(target);
+    updateButtons();
+}
+
+void PlaybackWindow::downloadTo(const QString &target)
+{
+    save(downloading(), target);
+}
+
+void PlaybackWindow::saveClipTo(const QString &target)
+{
+    save(savingClip(), target);
 }
 
 void PlaybackWindow::onDownload()
 {
-    const int row = m_table->currentRow();
-    if (row >= 0 && row < m_clips.size())
-        askTarget(tr("Save recording"), QFileInfo(m_clips.at(row).recording.name).fileName(), {},
-                  &PlaybackWindow::downloadTo);
+    if (const Saving saving = downloading())
+        askWhere(saving, tr("Save recording"),
+                 QFileInfo(m_clips.at(m_table->currentRow()).recording.name).fileName(), {});
 }
 
 void PlaybackWindow::onSaveClip()
 {
-    if (!canSaveClip())
+    const Saving saving = savingClip();
+    if (!saving)
         return;
     // Named for the camera and the moment, as recordings are.
     QString camera = m_camera->currentText();
     camera.replace(QRegularExpression(QStringLiteral("[^\\w-]+"),
                                       QRegularExpression::UseUnicodePropertiesOption),
                    QStringLiteral("_"));
-    askTarget(tr("Save clip"),
-              QStringLiteral("%1-%2.mkv").arg(camera, m_clipFrom.toString(kRecordingStamp)),
-              tr("Videos (*.mkv *.mp4)"), &PlaybackWindow::saveClipTo);
-}
-
-void PlaybackWindow::downloadTo(const QString &target)
-{
-    auto *card = qobject_cast<CardFootage *>(m_source);
-    const int row = m_table->currentRow();
-    if (!card || row < 0 || row >= m_clips.size())
-        return;
-    say(tr("Saving…"));
-    m_saver->download(card->client(), m_clips.at(row), target);
-    updateButtons();
-}
-
-void PlaybackWindow::saveClipTo(const QString &target)
-{
-    if (!canSaveClip())
-        return;
-    auto *card = qobject_cast<CardFootage *>(m_source);
-    say(tr("Saving…"));
-    m_saver->save(card ? card->client() : nullptr, m_clips, m_clipFrom, m_clipTo, target);
-    updateButtons();
+    askWhere(saving, tr("Save clip"),
+             QStringLiteral("%1-%2.mkv").arg(camera, m_clipFrom.toString(kRecordingStamp)),
+             tr("Videos (*.mkv *.mp4)"));
 }
 
 void PlaybackWindow::onSaved(const QString &target, const QString &error)
