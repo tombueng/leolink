@@ -108,7 +108,8 @@ constexpr char kMagicAdpcm[] = "01wb";
 /// and only of it: an E1 Pro puts 152 bytes in front of a key frame and either
 /// 120 or 144 in front of a predicted one — varying between frames of the same
 /// stream, because the header carries a metadata section whose length changes.
-/// So these are the fallback, not the rule; see the search in feed().
+/// So these are the fallback, not the rule: the header states its length, and
+/// see the search in feed() for where it does not.
 constexpr int kIFrameHeaderLen = 32;
 constexpr int kPFrameHeaderLen = 24;
 
@@ -142,6 +143,7 @@ constexpr int kVideoSizeOffset = 8;     ///< payload length, u32
 /// high half on an E1 Pro — 118 on a camera up for 141 hours — but what that
 /// word means is firmware's business, so only this one is read and the wrap is
 /// undone by watching it.
+constexpr int kVideoExtraOffset = 12;   ///< how much header follows the first 24 bytes, u32
 constexpr int kVideoTimeOffset = 16;
 /// A step larger than this is not a gap between two pictures. It is a clock
 /// that jumped, or a field that means something else on this firmware.
@@ -331,7 +333,20 @@ void BcMediaParser::feed(const QByteArray &data)
                 m_buffer.mid(kVideoCodecOffset, 4) == QByteArrayLiteral("H265");
             const QByteArray startCode("\x00\x00\x00\x01", 4);
 
-            for (int at = head.indexOf(startCode, kVideoSizeOffset + 4); at >= 0;
+            // The header says how long it is, and where a start code is right
+            // there, that settles it. Searched for alone, one was found inside
+            // the header in one picture of a few hundred: that picture then
+            // had a piece of header in front and its end missing.
+            const quint32 extra = readU32(m_buffer, kVideoExtraOffset);
+            const bool plausible = extra <= quint32(kMaxVideoHeaderLen - kPFrameHeaderLen - 4);
+            const int stated = plausible ? kPFrameHeaderLen + int(extra) : 0;
+            if (plausible && short_of(stated + 4))
+                return;
+            const bool settled = plausible && head.mid(stated, 4) == startCode;
+            if (settled)
+                headerLen = stated;
+
+            for (int at = settled ? -1 : head.indexOf(startCode, kVideoSizeOffset + 4); at >= 0;
                  at = head.indexOf(startCode, at + 1)) {
                 if (at + 4 >= head.size())
                     break;
@@ -426,7 +441,7 @@ void BcMediaParser::feed(const QByteArray &data)
             }
 
             headerLen = measured >= 0 ? measured : assumed;
-            if (measured >= 0 && measured != assumed) {
+            if (!settled && measured >= 0 && measured != assumed) {
                 // Judged with everything in hand, or not at all: an answer
                 // weighed against half a buffer is worse than no answer.
                 const int enough =

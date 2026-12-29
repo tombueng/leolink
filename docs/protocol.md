@@ -486,7 +486,7 @@ plain Annex-B behind it as usual.
 Taking 32 and 24 for constants therefore does not merely mis-parse an unfamiliar
 camera; it hands the decoder every frame with a hundred-odd bytes of header on
 the front and the same number missing off the end, which H.264 survives well
-enough that nothing looks wrong. Measure the header instead — see below.
+enough that nothing looks wrong. The header says how long it is, at +12.
 
 The names are AVI's, which is presumably where they came from: `00dc` is
 compressed video on stream 0, `wb` is audio.
@@ -497,7 +497,7 @@ Video block layout:
 +0   magic          "00dc" / "01dc"
 +4   codec          "H264" / "H265"
 +8   payload size   u32
-+12  unknown        u32
++12  more header    u32   (its length is 24 plus this)
 +16  microseconds   u32   (low word of a 64-bit count — see below)
 +20  microseconds   u32   (high word; 118 on a camera up for 141 hours)
 +24  unix time      u32   (key frames only)
@@ -517,17 +517,18 @@ Info block:
 The payload is plain Annex-B, so **the check that the layout is right is that
 the first bytes of every payload are `00 00 00 01`**. That is what turned this
 from guesswork into something verifiable — and rather than an assertion, it is
-better used as the measurement itself: search the block for the first start
-code and take that as the end of the header. It costs a scan of a few dozen
-bytes per frame and it is right on every firmware, instead of on the one the
-constants were taken from.
+better used as the measurement itself. An E1 and an E1 Pro give the header's
+length at +12, right in every one of thousands of pictures; where a start code
+is found there, that settles it. For a camera that does not, search the block
+for the first start code and take that as the end of the header.
 
-One trap comes with that. A start code is four bytes and three of them are
+One trap comes with that search. A start code is four bytes and three of them are
 zero, so a field of zeroes followed by a timestamp whose lowest byte is `01`
 reads as one — about one frame in a hundred on the E1 Pro capture. The byte
 after a real start code is a NAL header, whose top bit is a reserved zero and
 whose type is one of the handful a camera opens a frame with (1, 5, 6, 7, 8,
-9), and that is enough to tell them apart.
+9). That tells most of them apart, not all: an E1 Pro's header holds a whole
+false `00 00 00 01 67` once in a few hundred pictures.
 
 **The two words at +16 and +20 are one 64-bit microsecond counter, low word
 first.** Measured across 495 frames of the E1 Pro capture: steps of exactly
