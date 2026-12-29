@@ -13,15 +13,14 @@
 class QCalendarWidget;
 class QComboBox;
 class QLabel;
-class QNetworkReply;
 class QProgressBar;
 class QPushButton;
-class QSaveFile;
 class QTableWidget;
 class QToolButton;
 
 namespace leolink {
 
+class ClipSaver;
 class MpvWidget;
 class Timeline;
 
@@ -52,12 +51,13 @@ public:
     /// With no `when`, today, and nothing plays until asked.
     void showCamera(const QString &cameraId, const QDateTime &when = {});
 
-    /// Fetches `recording` into `target`. The Download… button reaches this
-    /// once a place has been picked; public so a test can drive it without the
-    /// file dialog.
-    void downloadTo(const Recording &recording, const QString &target);
+    /// Fetches the recording chosen in the list, from a card, or saves the
+    /// clip between the two marks. The buttons reach these once a place has
+    /// been picked; public so a test can do without the file dialog.
+    void downloadTo(const QString &target);
+    void saveClipTo(const QString &target);
 
-    /// Ends playback and a download in progress as well as closing.
+    /// Ends playback and a saving in progress as well as closing.
     void done(int result) override;
 
 protected:
@@ -121,12 +121,16 @@ private:
     enum class Tone { Neutral, Good, Bad };
     void say(const QString &text, Tone tone = Tone::Neutral);
 
+    /// Marks one end of the clip to be saved, where one is.
+    void setClipEnd(QDateTime &end);
+    void showClip();
+    bool canSaveClip() const;
+    /// Asks where to, and hands that on; `suggested` is a file's name.
+    void askTarget(const QString &title, const QString &suggested, const QString &filter,
+                   void (PlaybackWindow::*then)(const QString &target));
     void onDownload();
-    /// Puts the file in its place, or drops it if there was an error, and says so.
-    void finishDownload(QString error);
-    void dropDownloadSource();
-    /// Ends a download in progress and removes its half-written file.
-    void cancelDownload();
+    void onSaveClip();
+    void onSaved(const QString &target, const QString &error);
 
     QList<FootageCamera> m_cameras;
     QPointer<FootageSource> m_source;
@@ -171,13 +175,13 @@ private:
     QProgressBar *m_progress{nullptr};
     QLabel *m_status{nullptr};
 
-    QPointer<QNetworkReply> m_download;
-    /// What m_download comes through. Outlives another choice of camera.
-    QPointer<FootageSource> m_downloadSource;
-    /// Set for as long as a download lasts. Written beside the chosen name and
-    /// put in its place only once the whole recording is in, so an old file of
-    /// that name survives a failure.
-    QSaveFile *m_target{nullptr};
+    QDateTime m_clipFrom;
+    QDateTime m_clipTo;
+    ClipSaver *m_saver{nullptr};
+    QLabel *m_clip{nullptr};
+    QList<QPushButton *> m_clipButtons;
+    QPushButton *m_saveButton{nullptr};
+    QPushButton *m_cancelButton{nullptr};
 };
 
 } // namespace leolink

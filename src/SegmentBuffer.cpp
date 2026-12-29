@@ -8,25 +8,17 @@
 #include <QProcess>
 #include <QTimeZone>
 #include <QProcessEnvironment>
-#include <QStandardPaths>
-#include <QTemporaryFile>
 #include <QTimer>
 
 #include "Config.h"
 #include "BaichuanStream.h"
+#include "ClipSaver.h"
 #include "Log.h"
 #include "ProcessUtil.h"
 
 namespace leolink {
 
 namespace {
-
-QString ffmpegPath()
-{
-    static const QString path =
-        QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
-    return path;
-}
 
 /// Bounds the disk an event that never ends can use.
 constexpr qint64 kMaxHoldSeconds = 3600;
@@ -288,102 +280,43 @@ void SegmentBuffer::holdFrom(const QDateTime &from)
 void SegmentBuffer::extract(const QDateTime &from, const QDateTime &to,
                             const QString &outPath)
 {
+    // A segment runs until the next one starts; the last runs until now.
+    QList<FootageClip> clips;
     const QList<Segment> all = segments();
-    if (all.isEmpty()) {
+    for (qsizetype i = 0; i < all.size(); ++i) {
+        FootageClip clip;
+        clip.path = all.at(i).path;
+        clip.start = all.at(i).start;
+        clip.end = i + 1 < all.size() ? all.at(i + 1).start : QDateTime::currentDateTime();
+        clips.append(clip);
+    }
+    const QList<FootagePiece> pieces = piecesBetween(clips, from, qMax(to, from.addSecs(1)));
+    if (pieces.isEmpty()) {
         m_holds.removeOne(from);
-        emit failed(tr("Nothing had been buffered yet."));
+        emit failed(all.isEmpty() ? tr("Nothing had been buffered yet.")
+                                  : tr("That moment is no longer in the buffer."));
         return;
     }
 
-    // Every segment that overlaps the wanted span. A segment runs until the
-    // next one starts; the last runs until now.
-    QList<Segment> wanted;
-    for (int i = 0; i < all.size(); ++i) {
-        const QDateTime end = (i + 1 < all.size())
-                                  ? all.at(i + 1).start
-                                  : QDateTime::currentDateTime();
-        if (end > from && all.at(i).start < to)
-            wanted.append(all.at(i));
-    }
-    if (wanted.isEmpty()) {
+    const auto done = [this, from, outPath](const QString &error) {
         m_holds.removeOne(from);
-        emit failed(tr("That moment is no longer in the buffer."));
-        return;
-    }
-
-    // The concat demuxer wants a list file, and it outlives this call: the
-    // process reads it after we return.
-    auto *list = new QTemporaryFile(
-        QDir::tempPath() + QStringLiteral("/leolink-concat-XXXXXX.txt"), this);
-    if (!list->open()) {
-        m_holds.removeOne(from);
-        emit failed(tr("Cannot write to %1.").arg(QDir::tempPath()));
-        delete list;
-        return;
-    }
-    for (const Segment &segment : wanted) {
-        QString quoted = segment.path;
-        quoted.replace(QLatin1Char('\''), QLatin1String("'\\''"));
-        list->write(QStringLiteral("file '%1'\n").arg(quoted).toUtf8());
-    }
-    list->flush();
-
-    // How far into the first segment the wanted span begins, and how long it
-    // runs. Both are seconds with millisecond resolution; -c copy then cuts
-    // at the nearest key frame, which is why the buffer only cuts on those.
-    const double offset =
-        qMax(0.0, wanted.first().start.msecsTo(from) / 1000.0);
-    const double duration = qMax(1.0, from.msecsTo(to) / 1000.0);
-
-    const QStringList args{
-        QStringLiteral("-nostdin"),
-        QStringLiteral("-loglevel"), QStringLiteral("error"),
-        QStringLiteral("-ss"), QString::number(offset, 'f', 3),
-        QStringLiteral("-f"), QStringLiteral("concat"),
-        QStringLiteral("-safe"), QStringLiteral("0"),
-        QStringLiteral("-i"), list->fileName(),
-        QStringLiteral("-t"), QString::number(duration, 'f', 3),
-        QStringLiteral("-c"), QStringLiteral("copy"),
-        QStringLiteral("-f"), QStringLiteral("matroska"),
-        QStringLiteral("-n"), outPath,
+        // Of an event, part is better than nothing.
+        const qint64 size = QFileInfo(outPath).size();
+        if (size == 0) {
+            LEO_ERROR(Record, m_label,
+                      QStringLiteral("Could not cut %1 out of the buffer: %2").arg(outPath, error));
+            emit failed(tr("The recording could not be cut out of the buffer."));
+            return;
+        }
+        if (!error.isEmpty())
+            LEO_WARN(Record, m_label,
+                     QStringLiteral("%1 is not complete: %2").arg(outPath, error));
+        LEO_INFO(Record, m_label,
+                 QStringLiteral("Wrote %1 (%2 KiB) from the buffer").arg(outPath).arg(size / 1024));
+        emit extracted(outPath);
     };
-
-    auto *cut = new QProcess(this);
-    dieWithParent(cut);
-    connect(cut, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
-            this, [this, cut, list, from, outPath](int code, QProcess::ExitStatus) {
-                m_holds.removeOne(from);
-                const QString errors =
-                    QString::fromUtf8(cut->readAllStandardError()).trimmed();
-                cut->deleteLater();
-                list->deleteLater();
-
-                const QFileInfo info(outPath);
-                if (code != 0 || !info.exists() || info.size() == 0) {
-                    LEO_ERROR(Record, m_label,
-                              QStringLiteral("Could not cut %1 out of the "
-                                             "buffer (exit %2): %3")
-                                  .arg(outPath).arg(code).arg(errors));
-                    emit failed(tr("The recording could not be cut out of the "
-                                   "buffer."));
-                    return;
-                }
-                LEO_INFO(Record, m_label,
-                         QStringLiteral("Wrote %1 (%2 KiB) from the buffer")
-                             .arg(outPath).arg(info.size() / 1024));
-                emit extracted(outPath);
-            });
-    connect(cut, &QProcess::errorOccurred, this,
-            [this, cut, list, from](QProcess::ProcessError error) {
-                if (error != QProcess::FailedToStart)
-                    return;
-                m_holds.removeOne(from);
-                cut->deleteLater();
-                list->deleteLater();
-                emit failed(tr("The recording could not be cut out of the "
-                               "buffer."));
-            });
-    cut->start(ffmpegPath(), args);
+    if (!joinPieces(pieces, outPath, this, done))
+        done(tr("Cannot write to %1.").arg(QDir::tempPath()));
 }
 
 } // namespace leolink

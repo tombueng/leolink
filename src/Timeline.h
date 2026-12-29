@@ -34,6 +34,8 @@ public:
     QDate day() const { return m_day; }
     void setClips(const QList<FootageClip> &clips);
     void setMarks(const QList<TimelineMark> &marks);
+    /// The part of the day to be saved, either end of which may be missing.
+    void setSpan(const QDateTime &from, const QDateTime &to);
 
     /// Where the player is. Does not emit picked().
     void setTime(const QDateTime &when);
@@ -73,6 +75,8 @@ private:
     QDateTime m_start;
     QList<FootageClip> m_clips;
     QList<TimelineMark> m_marks;
+    QDateTime m_from;
+    QDateTime m_to;
     QStringList m_rows;        ///< the sorts there are, from the top
     int m_names{0};            ///< room for their names, left of the bar
     bool m_following{false};   ///< moved by the program, which is no choice

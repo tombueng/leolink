@@ -15,10 +15,9 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QLocale>
-#include <QNetworkReply>
 #include <QProgressBar>
 #include <QPushButton>
-#include <QSaveFile>
+#include <QRegularExpression>
 #include <QSignalBlocker>
 #include <QSlider>
 #include <QSplitter>
@@ -29,9 +28,11 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include "ClipSaver.h"
 #include "DetectionKind.h"
-#include "HttpApiLink.h"
 #include "MpvWidget.h"
+#include "ReolinkClient.h"
+#include "SegmentBuffer.h"
 #include "Timeline.h"
 
 namespace leolink {
@@ -55,7 +56,29 @@ PlaybackWindow::PlaybackWindow(const QList<FootageCamera> &cameras, EventLog *lo
 
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(split, 1);
-    layout->addWidget(m_status);
+    m_progress = new QProgressBar(this);
+    m_progress->setFixedWidth(220);
+    m_progress->hide();
+    m_cancelButton = new QPushButton(tr("Cancel"), this);
+    m_cancelButton->setAutoDefault(false);
+    m_cancelButton->hide();
+    auto *bottom = new QHBoxLayout;
+    bottom->addWidget(m_status, 1);
+    bottom->addWidget(m_progress);
+    bottom->addWidget(m_cancelButton);
+    layout->addLayout(bottom);
+
+    m_saver = new ClipSaver(this);
+    connect(m_saver, &ClipSaver::progress, this, [this](int percent) {
+        m_progress->setMaximum(percent < 0 ? 0 : 100);
+        m_progress->setValue(qMax(0, percent));
+    });
+    connect(m_saver, &ClipSaver::finished, this, &PlaybackWindow::onSaved);
+    connect(m_cancelButton, &QPushButton::clicked, this, [this] {
+        m_saver->cancel();
+        updateButtons();
+        say(tr("Cancelled."));
+    });
     m_settle.setSingleShot(true);
     connect(m_log, &EventLog::appended, this, &PlaybackWindow::onEvent);
     connect(m_log, &EventLog::updated, this, &PlaybackWindow::onEvent);
@@ -64,10 +87,7 @@ PlaybackWindow::PlaybackWindow(const QList<FootageCamera> &cameras, EventLog *lo
     updateButtons();
 }
 
-PlaybackWindow::~PlaybackWindow()
-{
-    cancelDownload();
-}
+PlaybackWindow::~PlaybackWindow() = default;
 
 QWidget *PlaybackWindow::buildChoice()
 {
@@ -133,10 +153,7 @@ QWidget *PlaybackWindow::buildChoice()
     m_downloadButton = new QPushButton(tr("Download…"), box);
     m_downloadButton->setAutoDefault(false);   // Enter in the list plays, and nothing else
     connect(m_downloadButton, &QPushButton::clicked, this, &PlaybackWindow::onDownload);
-    m_progress = new QProgressBar(box);
-    m_progress->hide();
     layout->addWidget(m_downloadButton);
-    layout->addWidget(m_progress);
     return box;
 }
 
@@ -225,6 +242,26 @@ QWidget *PlaybackWindow::buildPlayer(const QString &hwdec)
         m_player->setOption(QStringLiteral("volume"), QString::number(value));
     });
     row->addWidget(volume);
+
+    auto *clip = new QHBoxLayout;
+    layout->addLayout(clip);
+    const auto textButton = [&](const QString &text, const QKeySequence &keys, auto slot) {
+        auto *b = new QPushButton(text, box);
+        b->setAutoDefault(false);
+        b->setShortcut(keys);
+        b->setToolTip(keys.isEmpty() ? QString() : keys.toString(QKeySequence::NativeText));
+        connect(b, &QPushButton::clicked, this, slot);
+        clip->addWidget(b);
+        return b;
+    };
+    m_clipButtons << textButton(tr("Clip begins here"), QKeySequence(Qt::CTRL | Qt::Key_B),
+                                [this] { setClipEnd(m_clipFrom); })
+                  << textButton(tr("Clip ends here"), QKeySequence(Qt::CTRL | Qt::Key_E),
+                                [this] { setClipEnd(m_clipTo); });
+    m_saveButton = textButton(tr("Save clip…"), QKeySequence(QKeySequence::Save),
+                              [this] { onSaveClip(); });
+    m_clip = new QLabel(box);
+    clip->addWidget(m_clip, 1);
     return box;
 }
 
@@ -270,8 +307,7 @@ void PlaybackWindow::changeSource()
     // have nowhere to arrive.
     if (m_source) {
         m_source->disconnect(this);
-        if (m_source != m_downloadSource)
-            m_source->deleteLater();
+        m_source->deleteLater();
         m_source = nullptr;
     }
     const int index = m_camera->currentIndex();
@@ -362,6 +398,8 @@ void PlaybackWindow::changeDay(const QDate &day)
     m_clips.clear();
     m_listed = {};
     m_at = {};
+    m_clipFrom = m_clipTo = {};
+    showClip();
     m_table->setRowCount(0);
     m_timeline->setDay(day);
     showEvents();
@@ -794,7 +832,12 @@ void PlaybackWindow::updateButtons()
     for (QToolButton *button : std::as_const(m_moving))
         button->setEnabled(m_current.isValid());
     const int row = m_table->currentRow();
-    m_downloadButton->setEnabled(row >= 0 && row < m_clips.size() && !m_target);
+    m_downloadButton->setEnabled(row >= 0 && row < m_clips.size() && !m_saver->isBusy());
+    for (QPushButton *button : std::as_const(m_clipButtons))
+        button->setEnabled(m_at.isValid());
+    m_saveButton->setEnabled(canSaveClip());
+    m_progress->setVisible(m_saver->isBusy());
+    m_cancelButton->setVisible(m_saver->isBusy());
 }
 
 void PlaybackWindow::say(const QString &text, Tone tone)
@@ -807,115 +850,102 @@ void PlaybackWindow::say(const QString &text, Tone tone)
 
 void PlaybackWindow::done(int result)
 {
-    // Closing ends a download too: leaving the half-written file behind, under
-    // a name that looks like the recording, is worse than making the person
-    // ask again.
-    cancelDownload();
+    m_saver->cancel();
     stop();
     QDialog::done(result);
 }
 
-// ── fetching one from the card ──────────────────────────────────────────────
+// ── saving ──────────────────────────────────────────────────────────────────
+
+void PlaybackWindow::setClipEnd(QDateTime &end)
+{
+    end = m_at;
+    // The other end no longer fits: it is to be set anew.
+    if (m_clipFrom.isValid() && m_clipTo.isValid() && m_clipTo <= m_clipFrom)
+        (&end == &m_clipFrom ? m_clipTo : m_clipFrom) = {};
+    showClip();
+    updateButtons();
+}
+
+void PlaybackWindow::showClip()
+{
+    m_timeline->setSpan(m_clipFrom, m_clipTo);
+    const auto clock = [](const QDateTime &when) {
+        return when.isValid() ? when.toString(QStringLiteral("HH:mm:ss")) : QStringLiteral("…");
+    };
+    m_clip->setText(m_clipFrom.isValid() || m_clipTo.isValid()
+                        ? QStringLiteral("%1 – %2").arg(clock(m_clipFrom), clock(m_clipTo))
+                        : QString());
+}
+
+bool PlaybackWindow::canSaveClip() const
+{
+    return m_clipFrom.isValid() && m_clipTo.isValid() && m_source && !m_saver->isBusy();
+}
+
+void PlaybackWindow::askTarget(const QString &title, const QString &suggested,
+                               const QString &filter,
+                               void (PlaybackWindow::*then)(const QString &target))
+{
+    const QString target = QFileDialog::getSaveFileName(
+        this, title,
+        QStandardPaths::writableLocation(QStandardPaths::MoviesLocation) + QLatin1Char('/') +
+            suggested,
+        filter);
+    if (!target.isEmpty())
+        (this->*then)(target);
+}
 
 void PlaybackWindow::onDownload()
 {
     const int row = m_table->currentRow();
-    if (row < 0 || row >= m_clips.size() || m_target)
-        return;
-    const Recording recording = m_clips.at(row).recording;
-    const QString target = QFileDialog::getSaveFileName(
-        this, tr("Save recording"),
-        QStandardPaths::writableLocation(QStandardPaths::MoviesLocation) + QLatin1Char('/') +
-            QFileInfo(recording.name).fileName());
-    if (!target.isEmpty())
-        downloadTo(recording, target);
+    if (row >= 0 && row < m_clips.size())
+        askTarget(tr("Save recording"), QFileInfo(m_clips.at(row).recording.name).fileName(), {},
+                  &PlaybackWindow::downloadTo);
 }
 
-void PlaybackWindow::downloadTo(const Recording &recording, const QString &target)
+void PlaybackWindow::onSaveClip()
+{
+    if (!canSaveClip())
+        return;
+    // Named for the camera and the moment, as recordings are.
+    QString camera = m_camera->currentText();
+    camera.replace(QRegularExpression(QStringLiteral("[^\\w-]+"),
+                                      QRegularExpression::UseUnicodePropertiesOption),
+                   QStringLiteral("_"));
+    askTarget(tr("Save clip"),
+              QStringLiteral("%1-%2.mkv").arg(camera, m_clipFrom.toString(kRecordingStamp)),
+              tr("Videos (*.mkv *.mp4)"), &PlaybackWindow::saveClipTo);
+}
+
+void PlaybackWindow::downloadTo(const QString &target)
 {
     auto *card = qobject_cast<CardFootage *>(m_source);
-    if (m_target || !card)
+    const int row = m_table->currentRow();
+    if (!card || row < 0 || row >= m_clips.size())
         return;
-
-    m_target = new QSaveFile(target, this);
-    if (!m_target->open(QIODevice::WriteOnly)) {
-        delete std::exchange(m_target, nullptr);
-        say(tr("Cannot write to %1.").arg(target), Tone::Bad);
-        return;
-    }
+    say(tr("Saving…"));
+    m_saver->download(card->client(), m_clips.at(row), target);
     updateButtons();
-    m_progress->setMaximum(0);   // until the camera has said how long it is
-    m_progress->show();
-    m_downloadSource = card;
-
-    // Gone, or another, once this download was cancelled.
-    const QPointer<QSaveFile> file = m_target;
-    card->client()->download(recording, [this, file](QNetworkReply *reply, int,
-                                                     const QString &error) {
-        if (!file) {
-            if (reply) {
-                reply->abort();
-                reply->deleteLater();
-            }
-            return;
-        }
-        if (!reply) {
-            finishDownload(error);
-            return;
-        }
-        m_download = reply;
-        connect(reply, &QNetworkReply::downloadProgress, this,
-                [this](qint64 received, qint64 total) {
-                    if (total > 0) {
-                        m_progress->setMaximum(100);
-                        m_progress->setValue(int(received * 100 / total));
-                    }
-                });
-        HttpApiLink::save(reply, m_target, this, [this](const QString &why) {
-            m_download = nullptr;
-            finishDownload(why);
-        });
-    });
 }
 
-void PlaybackWindow::finishDownload(QString error)
+void PlaybackWindow::saveClipTo(const QString &target)
 {
-    const QString target = m_target->fileName();
-    if (!error.isEmpty())
-        m_target->cancelWriting();
-    else if (!m_target->commit())
-        error = tr("Cannot save to %1: %2").arg(target, m_target->errorString());
-    delete std::exchange(m_target, nullptr);
+    if (!canSaveClip())
+        return;
+    auto *card = qobject_cast<CardFootage *>(m_source);
+    say(tr("Saving…"));
+    m_saver->save(card ? card->client() : nullptr, m_clips, m_clipFrom, m_clipTo, target);
+    updateButtons();
+}
 
-    dropDownloadSource();
-    m_progress->hide();
+void PlaybackWindow::onSaved(const QString &target, const QString &error)
+{
     updateButtons();
     if (error.isEmpty())
         say(tr("Saved to %1").arg(target), Tone::Good);
     else
-        say(tr("Download failed: %1").arg(error), Tone::Bad);
-}
-
-void PlaybackWindow::dropDownloadSource()
-{
-    if (m_downloadSource && m_downloadSource != m_source)
-        m_downloadSource->deleteLater();
-    m_downloadSource = nullptr;
-}
-
-void PlaybackWindow::cancelDownload()
-{
-    if (QNetworkReply *reply = m_download) {
-        m_download = nullptr;
-        QObject::disconnect(reply, nullptr, this, nullptr);
-        reply->abort();
-        reply->deleteLater();
-    }
-    if (m_target) {
-        m_target->cancelWriting();   // its temporary file goes with it
-        delete std::exchange(m_target, nullptr);
-    }
-    dropDownloadSource();
+        say(tr("Not saved: %1").arg(error), Tone::Bad);
 }
 
 } // namespace leolink

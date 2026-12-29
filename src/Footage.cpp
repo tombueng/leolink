@@ -158,18 +158,24 @@ void LocalFootage::open(const FootageClip &clip)
 // ── on the camera's card ────────────────────────────────────────────────────
 
 CardFootage::CardFootage(const CameraConfig &camera, QObject *parent)
-    : FootageSource(parent), m_client(new ReolinkClient(this))
+    : FootageSource(parent),
+      m_client(new ReolinkClient, [](ReolinkClient *client) { client->deleteLater(); })
 {
     m_client->setCamera(camera);
+}
+
+CardFootage::~CardFootage()
+{
+    cancelOpen();
 }
 
 void CardFootage::findDays(const QDate &from, const QDate &to)
 {
     m_month = from;
     m_client->findRecordingDays(from, to, m_stream,
-                                [this, from, stream = m_stream](const QList<QDate> &days,
-                                                                const QString &error) {
-        if (from != m_month || stream != m_stream)
+                                [self = QPointer(this), this, from, stream = m_stream](
+                                    const QList<QDate> &days, const QString &error) {
+        if (!self || from != m_month || stream != m_stream)
             return;
         if (error.isEmpty())
             emit daysFound(days);
@@ -182,9 +188,9 @@ void CardFootage::findDayAfter(const QDate &day)
 {
     m_after = day;
     m_client->findRecordingDays(day.addDays(1), QDate::currentDate(), m_stream,
-                                [this, day, stream = m_stream](const QList<QDate> &days,
-                                                               const QString &error) {
-        if (day != m_after || stream != m_stream)
+                                [self = QPointer(this), this, day, stream = m_stream](
+                                    const QList<QDate> &days, const QString &error) {
+        if (!self || day != m_after || stream != m_stream)
             return;
         if (!error.isEmpty())
             emit failed(error);
@@ -205,8 +211,10 @@ void CardFootage::search()
     m_searching = true;
     m_client->searchRecordings(
         QDateTime(m_day, QTime(0, 0, 0)), QDateTime(m_day, QTime(23, 59, 59)), m_stream,
-        [this, day = m_day, stream = m_stream](const QList<Recording> &recordings,
-                                               const QString &error) {
+        [self = QPointer(this), this, day = m_day, stream = m_stream](
+            const QList<Recording> &recordings, const QString &error) {
+        if (!self)
+            return;
         m_searching = false;
         if (day != m_day || stream != m_stream) {
             search();   // another day was asked about since
@@ -251,9 +259,9 @@ void CardFootage::cancelOpen()
 void CardFootage::open(const FootageClip &clip)
 {
     cancelOpen();
-    m_client->findPlaybackUrl(clip.recording, [this, clip, mine = m_opening](const QUrl &url,
-                                                                            const QString &error) {
-        if (mine != m_opening)
+    m_client->findPlaybackUrl(clip.recording, [self = QPointer(this), this, clip, mine = m_opening](
+                                                const QUrl &url, const QString &error) {
+        if (!self || mine != m_opening)
             return;   // another one was asked for since
         if (!error.isEmpty())
             emit openFailed(error);
@@ -269,9 +277,9 @@ void CardFootage::fetch(const FootageClip &clip)
     // Such a camera sends a recording from its start to its end and no other
     // way, so there would be no going to a moment in it. They are minutes long.
     m_client->download(clip.recording,
-                       [this, clip, mine = m_opening](QNetworkReply *reply, int,
-                                                      const QString &error) {
-        if (mine != m_opening) {
+                       [self = QPointer(this), this, clip, mine = m_opening](
+                           QNetworkReply *reply, int, const QString &error) {
+        if (!self || mine != m_opening) {
             if (reply) {
                 reply->abort();
                 reply->deleteLater();

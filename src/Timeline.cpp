@@ -43,6 +43,7 @@ void Timeline::setDay(const QDate &day)
     m_start = day.startOfDay();
     m_clips.clear();
     m_marks.clear();
+    m_from = m_to = {};
     m_following = true;
     setRange(0, int(m_start.secsTo(day.addDays(1).startOfDay())) - 1);
     setValue(0);
@@ -70,6 +71,13 @@ void Timeline::setMarks(const QList<TimelineMark> &marks)
         m_names = qMax(m_names, fontMetrics().horizontalAdvance(detectionName(sort)) + 8);
     }
     updateGeometry();
+    update();
+}
+
+void Timeline::setSpan(const QDateTime &from, const QDateTime &to)
+{
+    m_from = from;
+    m_to = to;
     update();
 }
 
@@ -197,6 +205,25 @@ void Timeline::paintEvent(QPaintEvent *)
         painter.drawText(QRect(x, bar.bottom() + 3, label, fontMetrics().height()),
                          Qt::AlignLeft | Qt::AlignTop,
                          QTime(hour, 0).toString(QStringLiteral("HH:mm")));
+    }
+
+    // The part to be saved, in brackets.
+    if (m_from.isValid() && m_to.isValid()) {
+        QColor shade = palette().color(QPalette::WindowText);
+        shade.setAlpha(50);
+        const int from = xAt(secondsAt(m_from));
+        painter.fillRect(QRect(from, bar.top(), xAt(secondsAt(m_to)) - from, bar.height()), shade);
+    }
+    for (const bool begins : {true, false}) {
+        const QDateTime &end = begins ? m_from : m_to;
+        if (!end.isValid())
+            continue;
+        const int at = xAt(secondsAt(end));
+        const int arm = begins ? at : at - 5;
+        const QColor ink = palette().color(QPalette::WindowText);
+        painter.fillRect(QRect(at - 1, bar.top(), 2, bar.height()), ink);
+        painter.fillRect(QRect(arm, bar.top(), 6, 2), ink);
+        painter.fillRect(QRect(arm, bar.bottom() - 1, 6, 2), ink);
     }
 
     const int x = xAt(sliderPosition());

@@ -7,7 +7,6 @@
 
 #include <QProcess>
 #include <QTimer>
-#include <QStandardPaths>
 
 #include "ProcessUtil.h"
 
@@ -31,13 +30,6 @@ constexpr int kLoudWindowsToStart = 2;
 constexpr int kQuietWindowsToReport = 4;
 
 constexpr int kRestartMs = 10000;
-
-QString ffmpegPath()
-{
-    static const QString path =
-        QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
-    return path;
-}
 
 } // namespace
 

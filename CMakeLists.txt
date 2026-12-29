@@ -72,6 +72,7 @@ set(LEOLINK_SOURCES
     src/ZoneEditor.cpp        src/ZoneEditor.h
     src/PlaybackWindow.cpp    src/PlaybackWindow.h
     src/Footage.cpp           src/Footage.h
+    src/ClipSaver.cpp         src/ClipSaver.h
     src/Timeline.cpp          src/Timeline.h
     src/Aes128.cpp            src/Aes128.h
     src/Baichuan.cpp          src/Baichuan.h

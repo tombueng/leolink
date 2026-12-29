@@ -2,6 +2,7 @@
 #pragma once
 
 #include <functional>
+#include <memory>
 
 #include <QDate>
 #include <QDateTime>
@@ -114,6 +115,7 @@ class CardFootage : public FootageSource {
 
 public:
     explicit CardFootage(const CameraConfig &camera, QObject *parent = nullptr);
+    ~CardFootage() override;
 
     void findDays(const QDate &from, const QDate &to) override;
     void findClips(const QDate &day) override;
@@ -123,14 +125,16 @@ public:
 
     /// "main" or "sub". For the questions after this one.
     void setStream(const QString &stream) { m_stream = stream; }
-    ReolinkClient *client() const { return m_client; }
+    /// Shared with whoever still fetches something through it when this goes;
+    /// so nothing it calls back may count on this being there.
+    std::shared_ptr<ReolinkClient> client() const { return m_client; }
 
 private:
     void search();
     /// Fetches a clip whole, from a camera that does not serve parts.
     void fetch(const FootageClip &clip);
 
-    ReolinkClient *m_client;
+    std::shared_ptr<ReolinkClient> m_client;
     QString m_stream{QStringLiteral("main")};
     QDate m_day;                         ///< wanted
     bool m_searching{false};             ///< one search at a time, however fast the days go by

@@ -348,6 +348,15 @@ Doorbell can only send a recording whole, so there leolink fetches it first and
 then plays it. It keeps one such copy at a time, and none once the window is
 closed. A download goes on while you look at another day or camera.
 
+To save only a part, go to where it is to start and press **Clip begins here**
+(`Ctrl+B`), then to where it is to end and press **Clip ends here** (`Ctrl+E`).
+**Save clip…** (`Ctrl+S`) writes one file, sound included, from this computer's
+recordings or from the card. Nothing is re-encoded, so it is quick and as sharp
+as the recording; it starts at the key frame before the chosen moment, a second
+or two early. Time nothing was recorded in is left out. The file gets its name
+once it is complete: a failure or **Cancel** leaves nothing behind, and an older
+file of that name as it was. This needs `ffmpeg`.
+
 If a card's every day says the subsystem is unavailable, the camera has no card
 in it — that is what its error -17 means.
 

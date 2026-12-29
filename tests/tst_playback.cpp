@@ -11,6 +11,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QLabel>
+#include <QProcess>
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -21,6 +22,7 @@
 #include <QTimeZone>
 #include <QToolButton>
 
+#include "ClipSaver.h"
 #include "EventLog.h"
 #include "FakeWebServer.h"
 #include "Footage.h"
@@ -165,6 +167,13 @@ struct Driven {
         for (T *w : window.findChildren<T *>())
             if (w->accessibleName() == name)
                 return w;
+        return nullptr;
+    }
+    QPushButton *push(const QString &text)
+    {
+        for (QPushButton *b : window.findChildren<QPushButton *>())
+            if (b->text() == text)
+                return b;
         return nullptr;
     }
     bool says(const QString &what)
@@ -312,6 +321,160 @@ private slots:
         QCOMPARE(after(d.addDays(-1)), d);
         QCOMPARE(after(d), d.addDays(2));
         QCOMPARE(after(d.addDays(2)), QDate());
+    }
+
+    // ── a clip of it ────────────────────────────────────────────────────────
+
+    /// Which parts of which recordings, each moment once.
+    void clipPieces()
+    {
+        const auto clip = [&](const char *name, int h, int m, int s, int seconds) {
+            FootageClip c;
+            c.path = QString::fromLatin1(name);
+            c.start = at(m_day, h, m, s);
+            c.end = c.start.addSecs(seconds);
+            return c;
+        };
+        const auto told = [](const QList<FootagePiece> &pieces) {
+            QStringList out;
+            for (const FootagePiece &p : pieces)
+                out << QStringLiteral("%1 %2 %3").arg(p.path).arg(p.from / 1000).arg(p.to < 0 ? -1 : p.to / 1000);
+            return out.join(QStringLiteral(", "));
+        };
+        const QList<FootageClip> day{clip("a", 8, 0, 0, 600), clip("b", 8, 10, 0, 600),
+                                     clip("within b", 8, 12, 0, 60), clip("over b", 8, 19, 50, 60),
+                                     clip("c", 9, 0, 0, 600)};
+        const auto cut = [&](const QDateTime &from, const QDateTime &to) {
+            return told(piecesBetween(day, from, to));
+        };
+        QCOMPARE(cut(at(m_day, 8, 1), at(m_day, 8, 2)), QStringLiteral("a 60 120"));
+        QCOMPARE(cut(at(m_day, 8, 5), at(m_day, 9, 1)),
+                 QStringLiteral("a 300 -1, b 0 590, over b 0 -1, c 0 60"));
+        QCOMPARE(cut(at(m_day, 7), at(m_day, 8, 0, 5)), QStringLiteral("a 0 5"));
+        QCOMPARE(cut(at(m_day, 8, 10), at(m_day, 8, 11)), QStringLiteral("b 0 60"));
+        QCOMPARE(cut(at(m_day, 9, 9), at(m_day, 9, 30)), QStringLiteral("c 540 1800"));   // may still grow
+        QCOMPARE(cut(at(m_day, 8, 30), at(m_day, 8, 40)), QString());
+    }
+
+    /// Real films: over a gap, into an .mp4, with one missing, with one of
+    /// another format, cancelled; and what was there before stays until then.
+    void savesAClip()
+    {
+        if (QStandardPaths::findExecutable(QStringLiteral("ffmpeg")).isEmpty() ||
+            QStandardPaths::findExecutable(QStringLiteral("ffprobe")).isEmpty())
+            QSKIP("no ffmpeg");
+        const auto film = [&](const QDateTime &start, const QString &size, const QString &codec) {
+            const QString path = m_dir->filePath(QStringLiteral("archive/") + segmentName(start));
+            QProcess ffmpeg;
+            ffmpeg.start(QStringLiteral("ffmpeg"),
+                         {QStringLiteral("-y"), QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-f"),
+                          QStringLiteral("lavfi"), QStringLiteral("-i"),
+                          QStringLiteral("testsrc=s=%1:r=10:d=20").arg(size), QStringLiteral("-f"), QStringLiteral("lavfi"),
+                          QStringLiteral("-i"), QStringLiteral("sine=r=16000:d=20"), QStringLiteral("-c:v"), codec,
+                          QStringLiteral("-g"), QStringLiteral("10"), QStringLiteral("-c:a"), QStringLiteral("aac"), path});
+            QFile file(path);
+            return ffmpeg.waitForFinished(30000) && ffmpeg.exitCode() == 0 && file.open(QIODevice::ReadWrite) &&
+                   file.setFileTime(start.addSecs(20), QFileDevice::FileModificationTime);
+        };
+        const auto probe = [](const QString &path, const QString &what) {
+            QProcess ffprobe;
+            ffprobe.start(QStringLiteral("ffprobe"), {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"),
+                                                      what, QStringLiteral("-of"), QStringLiteral("csv=p=0"), path});
+            ffprobe.waitForFinished(10000);
+            return QString::fromLatin1(ffprobe.readAllStandardOutput()).trimmed();
+        };
+        const auto lasts = [&](const QString &path) {
+            return probe(path, QStringLiteral("format=duration")).toDouble();
+        };
+        const QString small = QStringLiteral("64x48"), mpeg4 = QStringLiteral("mpeg4");
+        QVERIFY(film(at(m_day, 8), small, mpeg4));
+        QVERIFY(film(at(m_day, 8, 0, 20), small, mpeg4));
+        QVERIFY(film(at(m_day, 9), small, mpeg4));
+        QVERIFY(film(at(m_day, 10), QStringLiteral("96x64"), mpeg4));
+
+        Driven w(local(), at(m_day, 8, 0, 15));
+        QTRY_COMPARE_WITH_TIMEOUT(w.table->rowCount(), 4, 5000);
+        auto *begins = w.push(QStringLiteral("Clip begins here"));
+        auto *ends = w.push(QStringLiteral("Clip ends here"));
+        auto *save = w.push(QStringLiteral("Save clip…"));
+        auto *cancel = w.push(QStringLiteral("Cancel"));
+        QVERIFY(begins && ends && save && cancel);
+        const auto mark = [&](const QDateTime &from, const QDateTime &to) {
+            emit w.timeline->picked(from);
+            begins->click();
+            emit w.timeline->picked(to);
+            ends->click();
+        };
+        QTemporaryDir dir;
+        const QString target = dir.filePath(QStringLiteral("it's a clip.mkv"));
+        const auto alone = [&] {
+            return QDir(dir.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).size() == 1;
+        };
+        const auto saved = [&](const QString &to) {
+            w.window.saveClipTo(to);
+            if (!cancel->isVisible())
+                return false;
+            return QTest::qWaitFor([&] { return !cancel->isVisible(); }, 20000) && w.says(QStringLiteral("Saved to"));
+        };
+        QVERIFY(touch(target, at(m_day, 1), "older"));
+
+        QVERIFY(!save->isEnabled());
+        mark(at(m_day, 8, 0, 15), at(m_day, 9, 0, 10));
+        QVERIFY(save->isEnabled());
+        QVERIFY(w.says(QStringLiteral("08:00:15 – 09:00:10")));
+        QVERIFY(saved(target));
+        QVERIFY(alone());
+        QVERIFY2(qAbs(lasts(target) - 35) < 1.5, qPrintable(QString::number(lasts(target))));   // 5 + 20 + 10
+        QCOMPARE(probe(target, QStringLiteral("stream=codec_name")).simplified(), QStringLiteral("mpeg4 aac"));
+
+        const QString mp4 = dir.filePath(QStringLiteral("clip.MP4"));
+        mark(at(m_day, 8, 0, 5), at(m_day, 8, 0, 8));
+        QVERIFY(saved(mp4));
+        QVERIFY(probe(mp4, QStringLiteral("format=format_name")).contains(QLatin1String("mp4")));
+        QVERIFY(qAbs(lasts(mp4) - 3) < 1.2);
+        QVERIFY(QFile::remove(mp4));
+
+        // Failures leave the older one, and say why.
+        QVERIFY(touch(target, at(m_day, 1), "older"));
+        const auto kept = [&] {
+            QFile f(target);
+            return f.open(QIODevice::ReadOnly) && f.readAll() == "older" && alone();
+        };
+        mark(at(m_day, 9, 0, 10), at(m_day, 10, 0, 10));
+        QVERIFY(!saved(target));
+        QVERIFY(w.says(QStringLiteral("differ in format (mpeg4 64x48, mpeg4 96x64)")));
+        QVERIFY(kept());
+        mark(at(m_day, 8, 0, 5), at(m_day, 9, 0, 10));
+        QVERIFY(QFile::remove(m_dir->filePath(QStringLiteral("archive/") + segmentName(at(m_day, 8, 0, 20)))));
+        QVERIFY(!saved(target));
+        QVERIFY(w.says(QStringLiteral("Not saved: ")));
+        QVERIFY(kept());
+        mark(at(m_day, 8, 0, 5), at(m_day, 8, 0, 8));
+        w.window.saveClipTo(QStringLiteral("/proc/none/clip.mkv"));
+        QVERIFY(w.says(QStringLiteral("Cannot write to")));
+        w.window.saveClipTo(target);
+        cancel->click();
+        QVERIFY(w.says(QStringLiteral("Cancelled.")) && !cancel->isVisible() && save->isEnabled());
+        QTest::qWait(200);
+        QVERIFY(kept());
+
+        // An end before the beginning is a new beginning to set.
+        emit w.timeline->picked(at(m_day, 8, 0, 1));
+        ends->click();
+        QVERIFY(!save->isEnabled());
+
+        // From a card: fetched, and cut then.
+        QFile source(m_dir->filePath(QStringLiteral("archive/") + segmentName(at(m_day, 8))));
+        QVERIFY(source.open(QIODevice::ReadOnly));
+        m_card.body = source.readAll();
+        m_card.days = {{14, {QStringLiteral("a.mp4"), QStringLiteral("b.mp4")}}};   // 8:00 and 9:00
+        w.window.findChildren<QComboBox *>().at(2)->setCurrentIndex(1);
+        QTRY_COMPARE_WITH_TIMEOUT(w.table->rowCount(), 2, 5000);
+        QVERIFY(!save->isEnabled());
+        mark(at(m_day, 8, 0, 12), at(m_day, 9, 0, 4));
+        QVERIFY(saved(target));
+        QVERIFY2(qAbs(lasts(target) - 12) < 1.5, qPrintable(QString::number(lasts(target))));   // 8 + 4
+        QVERIFY(alone());
     }
 
     // ── the timeline ────────────────────────────────────────────────────────
@@ -774,7 +937,7 @@ private slots:
         Driven w(local(), at(m_day, 23));
         w.window.findChildren<QComboBox *>().at(2)->setCurrentIndex(1);
         QTRY_COMPARE_WITH_TIMEOUT(w.table->rowCount(), 2, 5000);
-        auto *download = w.window.findChild<QPushButton *>();
+        auto *download = w.push(QStringLiteral("Download…"));
         QVERIFY(download->isEnabled());
         disconnect(download, &QPushButton::clicked, nullptr, nullptr);   // no dialog, if it should fail
         QSignalSpy pressed(download, &QPushButton::clicked);
@@ -885,7 +1048,7 @@ private slots:
         FootageCamera from = local();
         Driven w(from, at(m_day, 0));
         auto *place = w.window.findChildren<QComboBox *>().at(2);
-        QPushButton *download = w.window.findChild<QPushButton *>();
+        QPushButton *download = w.push(QStringLiteral("Download…"));
         QVERIFY(!download->isVisible());
         place->setCurrentIndex(1);
         QTRY_COMPARE_WITH_TIMEOUT(w.table->rowCount(), 2, 5000);
@@ -904,15 +1067,12 @@ private slots:
         QVERIFY(touch(target + QStringLiteral(".part"), at(m_day, 1), "theirs"));
         const auto untouched = [&] {
             return read(target) == "older" && read(target + QStringLiteral(".part")) == "theirs" &&
-                   QDir(dir.path()).entryList(QDir::Files).size() == 2;
+                   QDir(dir.path()).entryList(QDir::AllEntries | QDir::Hidden | QDir::NoDotAndDotDot).size() == 2;
         };
-        Recording recording;
-        recording.name = QStringLiteral("a.mp4");
-
         m_card.status = 503;
-        w.window.downloadTo(recording, target);
+        w.window.downloadTo(target);
         QVERIFY(!download->isEnabled());
-        QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Download failed: HTTP 503")), 10000);
+        QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Not saved: HTTP 503")), 10000);
         QVERIFY(download->isEnabled());
         QVERIFY(untouched());
 
@@ -920,9 +1080,9 @@ private slots:
         m_card.status = 200;
         m_card.type = "application/json";
         m_card.body = R"([{"cmd":"Download","code":1,"error":{"rspCode":-17}}])";
-        w.window.downloadTo(recording, target);
+        w.window.downloadTo(target);
         QTRY_VERIFY_WITH_TIMEOUT(
-            w.says(QStringLiteral("Download failed: ") + ReolinkClient::describeError(-17)), 10000);
+            w.says(QStringLiteral("Not saved: ") + ReolinkClient::describeError(-17)), 10000);
         QVERIFY(untouched());
 
         // Goes quiet: part-way, and before it began.
@@ -930,12 +1090,12 @@ private slots:
         m_card.body = QByteArray(200000, 'v');
         HttpApiLink::setRequestTimeout(300);
         m_card.stallAfter = 50000;
-        w.window.downloadTo(recording, target);
-        QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Download failed: ")) && download->isEnabled(), 10000);
+        w.window.downloadTo(target);
+        QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Not saved: ")) && download->isEnabled(), 10000);
         QVERIFY(untouched());
         m_card.stallAfter = -1;
         m_card.delayMs = 5000;
-        w.window.downloadTo(recording, target);
+        w.window.downloadTo(target);
         QVERIFY(!download->isEnabled());
         QTRY_VERIFY_WITH_TIMEOUT(download->isEnabled(), 10000);
         QVERIFY(untouched());
@@ -944,7 +1104,7 @@ private slots:
 
         // A session that has run out costs a login, not the download.
         m_card.expired = 1;
-        w.window.downloadTo(recording, target);
+        w.window.downloadTo(target);
         QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Saved to")), 10000);
         QCOMPARE(read(target), m_card.body);
         QCOMPARE(QDir(dir.path()).entryList(QDir::Files).size(), 2);
@@ -953,12 +1113,13 @@ private slots:
         // too: the download is not theirs to end.
         m_card.delayMs = 500;
         QVERIFY(QFile::remove(target));
-        w.window.downloadTo(recording, target);
+        w.window.downloadTo(target);
         place->setCurrentIndex(0);
         w.window.showCamera(from.camera.id);
         place->setCurrentIndex(1);
         w.window.showCamera(from.camera.id);
         QVERIFY(!QFile::exists(target));
+        QTest::qWait(50);
         QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(target), 10000);
         QCOMPARE(read(target), m_card.body);
         QVERIFY(w.says(QStringLiteral("Saved to")));
@@ -967,7 +1128,7 @@ private slots:
         // Closed part-way.
         QVERIFY(touch(target, at(m_day, 1), "older"));
         m_card.stallAfter = 50000;
-        w.window.downloadTo(recording, target);
+        w.window.downloadTo(target);
         QTest::qWait(200);
         w.window.reject();
         QVERIFY(untouched());
