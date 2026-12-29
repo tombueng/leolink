@@ -1,6 +1,7 @@
 #include "ReolinkClient.h"
 #include "TestTime.h"
 
+#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -10,6 +11,7 @@
 #include <QCoreApplication>
 #include <QHash>
 #include <QPointer>
+#include <QSet>
 #include <QThread>
 #include <QTimer>
 #include <QUrlQuery>
@@ -862,56 +864,122 @@ QDateTime fromCameraTime(const QJsonObject &o)
 
 } // namespace
 
+/// A search still going on, one request per day.
+struct ReolinkClient::CardSearch {
+    QDateTime from;
+    QDateTime to;
+    QString streamType;
+    int channel{0};
+    QList<QDate> days;         ///< still to be asked
+    QList<Recording> found;
+    QSet<QString> names;       ///< a clip over midnight is in both days' answers
+};
+
+namespace {
+
+/// What `Search` wants to be asked. `onlyDays` asks which days have anything
+/// rather than for the files.
+QJsonObject searchParam(int channel, const QString &streamType, const QDateTime &from,
+                        const QDateTime &to, bool onlyDays)
+{
+    return {{QStringLiteral("Search"),
+             QJsonObject{{QStringLiteral("channel"), channel},
+                         {QStringLiteral("streamType"), streamType},
+                         {QStringLiteral("onlyStatus"), onlyDays ? 1 : 0},
+                         {QStringLiteral("StartTime"), toCameraTime(from)},
+                         {QStringLiteral("EndTime"), toCameraTime(to)}}}};
+}
+
+/// The marked days from `from` to `to`. A camera sends one line per month, a
+/// character for each day of it, "1" where something was recorded.
+QList<QDate> markedDays(const QJsonObject &result, const QDate &from, const QDate &to)
+{
+    QList<QDate> days;
+    for (const QJsonValue &v : result.value(QStringLiteral("Status")).toArray()) {
+        const QJsonObject month = v.toObject();
+        const QString table = month.value(QStringLiteral("table")).toString();
+        for (int i = 0; i < qMin(table.size(), 31); ++i) {
+            const QDate day(month.value(QStringLiteral("year")).toInt(),
+                            month.value(QStringLiteral("mon")).toInt(), i + 1);
+            if (table.at(i) == QLatin1Char('1') && day.isValid() && day >= from && day <= to
+                && !days.contains(day))
+                days.append(day);
+        }
+    }
+    std::sort(days.begin(), days.end());
+    return days;
+}
+
+} // namespace
+
 void ReolinkClient::searchRecordings(const QDateTime &from, const QDateTime &to,
                                      const QString &streamType, int channel)
 {
-    login([this, from, to, streamType, channel] {
-        QJsonObject search;
-        search[QStringLiteral("channel")] =
-            channel < 0 ? m_camera.channel : channel;
-        search[QStringLiteral("streamType")] = streamType;
-        // onlyStatus 0 asks for the file list itself; 1 would return only
-        // which days have anything, which is a useful optimisation for a
-        // calendar view but not for this.
-        search[QStringLiteral("onlyStatus")] = 0;
-        search[QStringLiteral("StartTime")] = toCameraTime(from);
-        search[QStringLiteral("EndTime")] = toCameraTime(to);
+    auto search = std::make_shared<CardSearch>();
+    search->from = from;
+    search->to = to;
+    search->streamType = streamType;
+    search->channel = channel < 0 ? m_camera.channel : channel;
 
-        QJsonObject param;
-        param[QStringLiteral("Search")] = search;
-
-        post(QStringLiteral("Search"), param,
-             [this](const QJsonObject &value) {
-                 const QJsonObject result =
-                     value.value(QStringLiteral("SearchResult")).toObject();
-                 QList<Recording> recordings;
-                 const QJsonArray files =
-                     result.value(QStringLiteral("File")).toArray();
-                 for (const QJsonValue &v : files) {
-                     const QJsonObject o = v.toObject();
-                     Recording recording;
-                     recording.name = o.value(QStringLiteral("name")).toString();
-                     recording.size =
-                         qint64(o.value(QStringLiteral("size")).toDouble());
-                     recording.start = fromCameraTime(
-                         o.value(QStringLiteral("StartTime")).toObject());
-                     recording.end = fromCameraTime(
-                         o.value(QStringLiteral("EndTime")).toObject());
-                     recording.streamType =
-                         o.value(QStringLiteral("type")).toString();
-                     if (!recording.name.isEmpty())
-                         recordings.append(recording);
-                 }
-                 emit recordingsReady(recordings);
+    login([this, search] {
+        if (search->from.date() == search->to.date()) {
+            search->days = {search->from.date()};
+            searchNextDay(search);
+            return;
+        }
+        // A camera answers a search over several days with the first of them
+        // and says nothing of the rest. So it is asked which days have
+        // anything, and then for each of those.
+        post(QStringLiteral("Search"),
+             searchParam(search->channel, search->streamType, search->from, search->to, true),
+             [this, search](const QJsonObject &value) {
+                 search->days = markedDays(value.value(QStringLiteral("SearchResult")).toObject(),
+                                           search->from.date(), search->to.date());
+                 searchNextDay(search);
              },
              [this](const QString &e) { emit failed(e); });
     },
     [this](const QString &e) { emit failed(e); });
 }
 
-QUrl ReolinkClient::playbackUrl(const Recording &recording) const
+void ReolinkClient::searchNextDay(const std::shared_ptr<CardSearch> &search)
 {
-    QUrl url = m_http->apiUrl(QStringLiteral("Playback"));
+    if (search->days.isEmpty()) {
+        emit recordingsReady(search->found);
+        return;
+    }
+    const QDate day = search->days.takeFirst();
+    post(QStringLiteral("Search"),
+         searchParam(search->channel, search->streamType,
+                     qMax(search->from, QDateTime(day, QTime(0, 0, 0))),
+                     qMin(search->to, QDateTime(day, QTime(23, 59, 59))), false),
+         [this, search](const QJsonObject &value) {
+             const QJsonArray files = value.value(QStringLiteral("SearchResult")).toObject()
+                                          .value(QStringLiteral("File")).toArray();
+             for (const QJsonValue &v : files) {
+                 const QJsonObject o = v.toObject();
+                 Recording recording;
+                 recording.name = o.value(QStringLiteral("name")).toString();
+                 // Sent as text by every camera seen so far; documented as a number.
+                 recording.size = o.value(QStringLiteral("size")).toVariant().toLongLong();
+                 recording.start = fromCameraTime(o.value(QStringLiteral("StartTime")).toObject());
+                 recording.end = fromCameraTime(o.value(QStringLiteral("EndTime")).toObject());
+                 recording.streamType = o.value(QStringLiteral("type")).toString();
+                 if (recording.name.isEmpty() || search->names.contains(recording.name))
+                     continue;
+                 search->names.insert(recording.name);
+                 search->found.append(recording);
+             }
+             searchNextDay(search);
+         },
+         [this](const QString &e) { emit failed(e); });
+}
+
+QUrl ReolinkClient::recordingUrl(const QString &command, const Recording &recording) const
+{
+    // The slashes in the name stay as they are: the Video Doorbell hangs up
+    // on a name with %2F in it.
+    QUrl url = m_http->apiUrl(command);
     QUrlQuery q(url.query());
     q.addQueryItem(QStringLiteral("source"), recording.name);
     q.addQueryItem(QStringLiteral("output"), recording.name);
@@ -919,19 +987,32 @@ QUrl ReolinkClient::playbackUrl(const Recording &recording) const
     return url;
 }
 
-QUrl ReolinkClient::downloadUrl(const Recording &recording) const
+void ReolinkClient::findPlaybackUrl(const Recording &recording)
 {
-    QUrl url = m_http->apiUrl(QStringLiteral("Download"));
-    QUrlQuery q(url.query());
-    q.addQueryItem(QStringLiteral("source"), recording.name);
-    q.addQueryItem(QStringLiteral("output"), recording.name);
-    url.setQuery(q);
-    return url;
+    login([this, recording] {
+        const QUrl url = recordingUrl(QStringLiteral("Playback"), recording);
+        QNetworkReply *reply = m_http->get(url);
+        // Only whether it answers matters. The recording itself, which starts
+        // to arrive at once, is for the player.
+        connect(reply, &QNetworkReply::metaDataChanged, reply, &QNetworkReply::abort);
+        connect(reply, &QNetworkReply::finished, this, [this, reply, recording, url] {
+            reply->deleteLater();
+            const int status =
+                reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+            if (status == 404)
+                emit playbackUrlReady(recordingUrl(QStringLiteral("Download"), recording));
+            else if (status >= 200 && status < 300)
+                emit playbackUrlReady(url);
+            else
+                emit failed(HttpApiLink::errorText(reply));
+        });
+    },
+    [this](const QString &e) { emit failed(e); });
 }
 
 QNetworkRequest ReolinkClient::downloadRequest(const Recording &recording) const
 {
-    QNetworkRequest request(downloadUrl(recording));
+    QNetworkRequest request(recordingUrl(QStringLiteral("Download"), recording));
     m_http->secure(request);
     // A camera that stops sending mid-file would otherwise leave the download,
     // and the file being written, hanging until the window closes. This is an

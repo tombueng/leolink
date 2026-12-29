@@ -631,13 +631,6 @@ add — particularly for hardware nobody here owns, such as an LTE model.
 
 ## Known limits
 
-**Playback from an SD card** is implemented but never tested against a card.
-The development camera has none fitted, so every search answers -17 and there
-was nothing to check the file listing or the download against. The commands
-come from the documented API — see the [protocol notes](protocol.md) — and the
-dialog reports what the camera actually said, so a first run with a card in
-should show plainly where reality differs.
-
 **P2P access by UID** does not exist yet: leolink cannot reach a camera by its
 UID. Only the first lookup step does, written from the protocol description, as
 `leolink --baichuan-p2p <UID>`, and it has never run against a P2P-capable

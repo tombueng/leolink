@@ -55,6 +55,10 @@ public:
     /// A plain GET on the camera, for what is not a JSON command: a snapshot.
     QNetworkReply *get(const QUrl &url);
 
+    /// What went wrong, in words fit for the screen. Qt's own words for a
+    /// refusal by the server hold the whole address, token included.
+    static QString errorText(const QNetworkReply *reply);
+
     /// Hands the session back. Cameras allow only a handful at once, and one
     /// that is merely dropped stays occupied until its lease runs out.
     void releaseSession();

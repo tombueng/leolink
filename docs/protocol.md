@@ -235,11 +235,32 @@ be about a particular one carries `channel`.
 Older firmware answers `-9` to it — including the RLC-410W above, which has one
 channel anyway. `channelNum` alone is then enough to offer a numbered list.
 
-### Playback — not verified
+### Recordings on the card
 
-`Search`, `Playback` and `Download` exist. The development camera has no SD card
-(`GetHddInfo` returns `[]`, `Search` answers `-17`), so their data formats are
-undocumented here.
+Seen on an E1 Zoom (HTTPS) and a Video Doorbell (HTTP). Without a card,
+`GetHddInfo` returns `[]` and `Search` answers `-17`.
+
+`Search` takes `channel`, `streamType` (`main` or `sub`), `onlyStatus`,
+`StartTime` and `EndTime`, the times as `year`, `mon`, `day`, `hour`, `min`, `sec`
+in the camera's own time.
+
+- `onlyStatus` 1 answers with `Status`: for each month `year`, `mon` and `table`,
+  one character per day, `1` where something was recorded. It covers several
+  months at once.
+- `onlyStatus` 0 answers with `File`: `name`, `StartTime`, `EndTime`, `type` and
+  `size`, which is text (`"35094503"`). **It covers only the day `StartTime` is
+  in**, however late `EndTime` is, and says nothing of the rest. A recording
+  under way at `StartTime` is included. With nothing found, `File` is missing.
+
+The file is fetched with a `GET`, `source` and `output` both being its `name`:
+
+| | E1 Zoom | Video Doorbell |
+|---|---|---|
+| `name` | `Mp4Record/<date>/….mp4` | `/mnt/sda/Mp4Record/<date>/….mp4` |
+| `/` in `source` as `%2F` | accepted | hangs up |
+| `Playback` | yes, in parts (`Range`) | 404 |
+| `Download` | yes, but `503` to a player asking for a second part | yes, chunked, whole only |
+| bytes sent | as listed | fewer than listed, and still complete |
 
 ---
 

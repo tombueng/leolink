@@ -106,6 +106,7 @@ PlaybackBrowser::PlaybackBrowser(const CameraConfig &camera, QWidget *parent)
 
     connect(m_client, &ReolinkClient::recordingsReady,
             this, &PlaybackBrowser::onRecordingsReady);
+    connect(m_client, &ReolinkClient::playbackUrlReady, this, &PlaybackBrowser::play);
     connect(m_client, &ReolinkClient::failed, this, &PlaybackBrowser::onFailed);
     m_client->setCamera(camera);
 }
@@ -196,6 +197,7 @@ void PlaybackBrowser::onRecordingsReady(const QList<Recording> &recordings)
 void PlaybackBrowser::onFailed(const QString &reason)
 {
     m_searchButton->setEnabled(true);
+    onSelectionChanged();
     m_status->setStyleSheet(QStringLiteral("color:#c0392b;"));
     m_status->setText(reason);
 }
@@ -214,11 +216,13 @@ void PlaybackBrowser::onPlay()
     if (row < 0 || row >= m_recordings.size())
         return;
 
-    const QUrl url = m_client->playbackUrl(m_recordings.at(row));
-    if (!m_client->hasSession()) {
-        m_status->setText(tr("No session with the camera — search first."));
-        return;
-    }
+    m_playButton->setEnabled(false);   // until the camera has said where it is
+    m_client->findPlaybackUrl(m_recordings.at(row));
+}
+
+void PlaybackBrowser::play(const QUrl &url)
+{
+    onSelectionChanged();
 
     // Handed to an external player rather than shown in a tile: a recording is
     // a file with a timeline, and a viewer built for live pictures has no
@@ -311,7 +315,7 @@ void PlaybackBrowser::downloadTo(const Recording &recording, const QString &targ
         QNetworkReply *reply = m_download;
         m_download = nullptr;
         bool ok = reply->error() == QNetworkReply::NoError;
-        QString error = reply->errorString();
+        QString error = HttpApiLink::errorText(reply);
 
         if (m_target) {
             if (reply->isReadable())
