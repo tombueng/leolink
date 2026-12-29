@@ -483,8 +483,11 @@ void MpvWidget::play(const QString &url)
     const char *args[] = {"loadfile", address.constData(), nullptr};
     mpv_node result;
     m_wantedEntry = 0;
-    if (mpv_command_ret(m_mpv, args, &result) < 0)
+    if (const int error = mpv_command_ret(m_mpv, args, &result); error < 0) {
+        const QString reason = QStringLiteral("error: ") + QString::fromUtf8(mpv_error_string(error));
+        QMetaObject::invokeMethod(this, [this, reason] { emit endOfFile(reason); }, Qt::QueuedConnection);
         return;
+    }
     if (result.format == MPV_FORMAT_NODE_MAP) {
         for (int i = 0; i < result.u.list->num; ++i)
             if (qstrcmp(result.u.list->keys[i], "playlist_entry_id") == 0)

@@ -21,6 +21,7 @@
 #include <QTextCharFormat>
 #include <QTimeZone>
 #include <QToolButton>
+#include <QWheelEvent>
 
 #include "ClipSaver.h"
 #include "EventLog.h"
@@ -580,6 +581,11 @@ private slots:
         QCOMPARE(click(people.at(5), 2 + row / 2), at(m_day, 12, 10));
         QCOMPARE(click(cars.at(20), 2 + row + row / 2), at(m_day, 12));
         QCOMPARE(click(people.at(1), 2 + row / 2), at(m_day, 0));   // begun the day before
+        // A hand is not that steady: a pixel to the side is minutes.
+        QTest::mousePress(&line, Qt::LeftButton, {}, {people.at(5), 2 + row / 2});
+        QTest::mouseMove(&line, {people.at(5) + 2, 2 + row / 2});
+        QTest::mouseRelease(&line, Qt::LeftButton, {}, {people.at(5) + 2, 2 + row / 2});
+        QCOMPARE(picked.last().first().toDateTime(), at(m_day, 12, 10));
         QVERIFY(click(cars.at(20), 2 * row + 15) > at(m_day, 12, 20));
 
         line.setMarks({});
@@ -725,6 +731,9 @@ private slots:
         w.loaded(1);
         w.named<QToolButton>(QStringLiteral("Next recording"))->click();
         QCOMPARE(w.timeline->time(), at(m_day, 15, 0, 30));
+        w.loaded(2);
+        w.named<QToolButton>(QStringLiteral("Back 10 seconds"))->click();
+        QCOMPARE(w.timeline->time(), at(m_day, 15, 0, 22));   // back, not to the end of the one before
     }
 
     /// The day after is found whichever month the calendar shows, and past the
@@ -745,6 +754,69 @@ private slots:
             QCOMPARE(w.calendar->monthShown(), 12);
             QTRY_VERIFY(w.calendar->dateTextFormat({2026, 12, 2}).fontUnderline());
         }
+    }
+
+    /// A day that has only the end of what played already is no end.
+    void goesOnPastADayWithNothingNew()
+    {
+        const QDate d = m_day;
+        QVERIFY(!archive(at(d, 23, 55), at(d.addDays(1), 0, 5)).isEmpty());
+        QVERIFY(!archive(at(d.addDays(3), 7), at(d.addDays(3), 7, 10)).isEmpty());
+        Driven w(local(), at(d, 23, 55));
+        QTRY_VERIFY_WITH_TIMEOUT(w.playing(), 5000);
+        w.loaded(599);
+        emit w.player->endOfFile(QStringLiteral("eof"));
+        QTRY_COMPARE_WITH_TIMEOUT(w.timeline->time(), at(d.addDays(3), 7), 5000);
+        QTRY_VERIFY(w.playing());
+
+        // One that ends with the day does not mark the next.
+        QVERIFY(!archive(at(d.addDays(5), 23, 50), at(d.addDays(6), 0)).isEmpty());
+        const FootageCamera here = local();
+        LocalFootage footage(here.archiveDir, here.eventDir, here.eventPrefix);
+        QSignalSpy days(&footage, &FootageSource::daysFound);
+        footage.findDays(d.addDays(4), d.addDays(9));
+        QVERIFY(days.wait(5000));
+        QCOMPARE(days.first().first().value<QList<QDate>>(), QList<QDate>{d.addDays(5)});
+    }
+
+    /// What has been recorded since today's list was made can be gone to, by
+    /// the timeline, by Play on a day that had nothing, and by its events.
+    void todayIsLookedAtAgain()
+    {
+        const QDateTime now = QDateTime::fromSecsSinceEpoch(QDateTime::currentSecsSinceEpoch());
+        const QDateTime start = now.addSecs(-120);
+        if (start.date() != now.addSecs(60).date())
+            QSKIP("too close to midnight");
+        Driven w(local());
+        QTRY_VERIFY_WITH_TIMEOUT(w.says(QStringLiteral("Nothing was recorded on this day.")), 5000);
+        auto *play = w.named<QToolButton>(QStringLiteral("Play"));
+        QVERIFY(play->isEnabled());
+        QVERIFY(!archive(start, now.addSecs(-90)).isEmpty());
+        play->click();
+        QTRY_COMPARE_WITH_TIMEOUT(w.table->rowCount(), 1, 5000);
+        QTRY_VERIFY(w.playing());
+        w.loaded(1);
+
+        QVERIFY(!archive(now.addSecs(-80), now.addSecs(-50)).isEmpty());
+        emit w.timeline->picked(now.addSecs(-70));
+        QTRY_COMPARE_WITH_TIMEOUT(w.table->rowCount(), 2, 5000);
+        QCOMPARE(w.timeline->time(), now.addSecs(-70));
+        w.loaded(10);
+
+        QVERIFY(!archive(now.addSecs(-40), now.addSecs(-10)).isEmpty());
+        EventEntry seen;
+        seen.time = now.addSecs(-30);
+        seen.cameraId = QStringLiteral("cam00001");
+        seen.type = QStringLiteral("motion");
+        w.log.begin(seen);
+        auto *next = w.named<QToolButton>(QStringLiteral("Next event"));
+        QVERIFY(next->isEnabled());
+        next->click();
+        QTRY_COMPARE_WITH_TIMEOUT(w.timeline->time(), now.addSecs(-33), 5000);
+        w.loaded(7);
+        w.named<QToolButton>(QStringLiteral("Forward 10 seconds"))->click();   // no further than there is
+        QCOMPARE(w.timeline->time(), now.addSecs(-23));
+        w.log.clear();
     }
 
     /// Today goes on being recorded while one watches.
@@ -889,6 +961,11 @@ private slots:
         QTest::keyClick(w.timeline, Qt::Key_Left);
         QCOMPARE(w.table->currentRow(), 0);
         QCOMPARE(w.timeline->time(), at(m_day, 8, 9, 50));
+        emit w.table->cellActivated(1, 0);
+        const QPointF middle = w.timeline->rect().center();
+        QWheelEvent back(middle, w.timeline->mapToGlobal(middle), {}, {0, -120}, Qt::NoButton, {}, Qt::NoScrollPhase, false);
+        QApplication::sendEvent(w.timeline, &back);
+        QCOMPARE(w.table->currentRow(), 0);
         QVERIFY(w.timeline->accessibleDescription().contains(QLatin1String(":")));
     }
 
@@ -927,6 +1004,11 @@ private slots:
         cameras.removeLast();
         window.setCameras(cameras);
         QCOMPARE(choices.at(1)->currentText(), QStringLiteral("Camera 1"));
+        QCOMPARE(table->rowCount(), 0);
+        // The same camera, at another address: looked for there.
+        QTRY_COMPARE_WITH_TIMEOUT(table->rowCount(), 1, 5000);
+        cameras.first().camera.host = QStringLiteral("192.0.2.99");
+        window.setCameras(cameras);
         QCOMPARE(table->rowCount(), 0);
     }
 
@@ -1011,6 +1093,16 @@ private slots:
         QTest::qWait(300);
         QCOMPARE(opened.size(), 1);
         QVERIFY(opened.first().at(1).toString().contains(QLatin1String("source=b.mp4")));
+
+        // A key held down: the camera is asked about the first and the last.
+        opened.clear();
+        m_card.fetched.clear();
+        m_card.delayMs = 100;
+        for (int i = 0; i < 20; ++i)
+            footage.open(found.at(i % 2));
+        QVERIFY(opened.wait(5000));
+        QCOMPARE(m_card.fetched, (QStringList{QStringLiteral("a.mp4"), QStringLiteral("b.mp4")}));
+        m_card.delayMs = 0;
 
         m_card.parts = false;
         opened.clear();

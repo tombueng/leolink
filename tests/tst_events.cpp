@@ -16,6 +16,7 @@
 #include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTimeZone>
 
 #include "DetectionKind.h"
 #include "EventActions.h"
@@ -137,6 +138,40 @@ class TestEvents : public QObject {
 
 private slots:
     void initTestCase() { QStandardPaths::setTestModeEnabled(true); }
+
+    /// The hour that comes twice in autumn is two hours, and lines written
+    /// before that was told apart still read as local time.
+    void theLogTellsTheRepeatedHourApart()
+    {
+        const QByteArray zone = qgetenv("TZ");
+        qputenv("TZ", "Europe/Berlin");
+        tzset();
+        EventLog log;
+        log.clear();
+        EventEntry e;
+        e.type = QStringLiteral("motion");
+        e.cameraId = QStringLiteral("c1");
+        const QDateTime first = QDateTime(QDate(2026, 10, 25), QTime(0, 30), QTimeZone::utc()).toLocalTime();
+        for (const QDateTime &when : {first, first.addSecs(3600)}) {
+            e.time = when;
+            e.end = when.addSecs(5);
+            log.append(e);
+        }
+        QFile file(EventLog::path());
+        QVERIFY(file.open(QIODevice::Append));
+        file.write("{\"time\":\"2026-12-01T08:00:00\",\"cameraId\":\"c1\",\"type\":\"motion\"}\n"
+                   "{\"time\":\"2026-12-01T09:00:00\",\"cameraId\":\"c2\",\"type\":\"motion\"}\n");
+        file.close();
+        const QList<EventEntry> read = log.read(QStringLiteral("c1"));
+        QCOMPARE(read.size(), 3);
+        QCOMPARE(read.at(2).time, first);
+        QCOMPARE(read.at(1).time, first.addSecs(3600));
+        QCOMPARE(read.at(1).end, first.addSecs(3605));
+        QCOMPARE(read.at(0).time, QDateTime(QDate(2026, 12, 1), QTime(8, 0)));
+        log.clear();
+        zone.isEmpty() ? qunsetenv("TZ") : qputenv("TZ", zone);
+        tzset();
+    }
     /// A test that shortens the webhook timeout must not leave it short for
     /// the ones after it, whether it passed or failed.
     void cleanup() { EventDispatcher::setWebhookTimeout(10000); }

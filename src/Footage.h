@@ -1,6 +1,7 @@
 // Recorded footage of one camera, wherever it is kept.
 #pragma once
 
+#include <atomic>
 #include <functional>
 #include <memory>
 
@@ -9,6 +10,7 @@
 #include <QList>
 #include <QObject>
 #include <QPointer>
+#include <QTimer>
 #include <QString>
 
 #include "ReolinkClient.h"
@@ -81,6 +83,7 @@ public:
     /// the time.
     LocalFootage(QString archiveDir, QString eventDir, QString eventPrefix,
                  QObject *parent = nullptr);
+    ~LocalFootage() override;
 
     void findDays(const QDate &from, const QDate &to) override;
     void findClips(const QDate &day) override;
@@ -90,7 +93,8 @@ public:
 
     /// Everything there is, in order.
     static QList<FootageClip> scan(const QString &archiveDir, const QString &eventDir,
-                                   const QString &eventPrefix);
+                                   const QString &eventPrefix,
+                                   const std::atomic_bool *stop = nullptr);
 
 private:
     using Scanned = std::function<void(const QList<FootageClip> &)>;
@@ -100,6 +104,8 @@ private:
     void scanned(const Scanned &then);
 
     QList<Scanned> m_waiting;
+    /// Tells the thread that nobody waits for it any more.
+    std::shared_ptr<std::atomic_bool> m_stop{std::make_shared<std::atomic_bool>(false)};
     int m_opening{0};
     QDate m_day;     ///< the latest of each question
     QDate m_month;
@@ -140,7 +146,14 @@ private:
     bool m_searching{false};             ///< one search at a time, however fast the days go by
     QDate m_month;                       ///< the latest findDays() and findDayAfter()
     QDate m_after;
+    void askToOpen();
+
     int m_opening{0};                    ///< counts what open() was asked for
+    FootageClip m_wanted;                ///< the last of these
+    /// A request cannot be taken back, so while one is under way the next
+    /// waits until the choice has settled: a key may be held down.
+    QTimer m_settle;
+    int m_asking{0};
     QPointer<QNetworkReply> m_reply;     ///< fetching the last of these
     QTemporaryFile *m_fetched{nullptr};  ///< the last clip fetched
 };

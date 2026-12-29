@@ -81,6 +81,8 @@ private:
     int m_names{0};            ///< room for their names, left of the bar
     bool m_following{false};   ///< moved by the program, which is no choice
     bool m_stepping{false};
+    QPoint m_pressed;          ///< where the mouse went down
+    bool m_dragging{false};
 };
 
 } // namespace leolink

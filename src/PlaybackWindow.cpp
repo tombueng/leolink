@@ -26,6 +26,7 @@
 #include <QTableWidget>
 #include <QTextCharFormat>
 #include <QToolButton>
+#include <QVariantList>
 #include <QVBoxLayout>
 
 #include "ClipSaver.h"
@@ -270,6 +271,14 @@ QWidget *PlaybackWindow::buildPlayer(const QString &hwdec)
 void PlaybackWindow::setCameras(const QList<FootageCamera> &cameras)
 {
     const QString chosen = m_camera->currentData().toString();
+    // What decides where the footage is looked for.
+    const auto place = [this] {
+        const FootageCamera c = m_cameras.value(m_camera->currentIndex());
+        return QVariantList{c.camera.id, c.camera.host, c.camera.user, c.camera.password,
+                            c.camera.passwordCommand, c.camera.passwordSource, c.camera.passwordEpoch,
+                            c.camera.https, c.camera.channel, c.archiveDir, c.eventDir, c.eventPrefix};
+    };
+    const QVariantList before = place();
     m_cameras = cameras;
     {
         const QSignalBlocker quiet(m_camera);
@@ -278,7 +287,7 @@ void PlaybackWindow::setCameras(const QList<FootageCamera> &cameras)
             m_camera->addItem(c.camera.label(), c.camera.id);
         m_camera->setCurrentIndex(qMax(0, m_camera->findData(chosen)));
     }
-    if (m_source && m_camera->currentData().toString() != chosen)
+    if (m_source && place() != before)
         changeSource();
 }
 
@@ -327,7 +336,6 @@ void PlaybackWindow::changeSource()
         connect(m_source, &FootageSource::openFailed, this, &PlaybackWindow::onOpenFailed);
         connect(m_source, &FootageSource::failed, this, &PlaybackWindow::onFailed);
     }
-    readEvents();
     onDaysFound({});
     m_askDays = true;
     changeDay(m_day);
@@ -363,13 +371,14 @@ void PlaybackWindow::changeEvent(QEvent *event)
 
 void PlaybackWindow::askSoon()
 {
-    m_settle.start(m_place->currentIndex() == 1 ? 300 : 0);
+    m_settle.start(m_place->currentIndex() == 1 ? 300 : 80);
 }
 
 void PlaybackWindow::ask()
 {
     if (!m_source)
         return;
+    readEvents();
     if (std::exchange(m_askClips, false))
         m_source->findClips(m_day);
     if (std::exchange(m_askDays, false)) {
@@ -422,6 +431,8 @@ void PlaybackWindow::onClipsFound(const QDate &day, const QList<FootageClip> &cl
     const FootageClip selected = row >= 0 && row < m_clips.size() ? m_clips.at(row) : FootageClip();
     m_listed = QDateTime::currentDateTime();
     m_clips = clips;
+    if (const int playing = currentIndex(); playing >= 0)
+        m_current = clips.at(playing);   // it may have grown
     m_timeline->setClips(clips);
     m_timeline->setEnabled(!clips.isEmpty());
 
@@ -451,12 +462,21 @@ void PlaybackWindow::onClipsFound(const QDate &day, const QList<FootageClip> &cl
     const QDateTime when = std::exchange(m_playWhenFound, {});
     if (m_goingOn) {
         playNext(true);
+    } else if (std::exchange(m_nextEvent, false)) {
+        playNextEvent(true);
+    } else if (m_onward.isValid() && clipAt(clips, when) < 0) {
+        // Only the end of what has played already.
+        m_goingOn = true;
+        if (day < QDate::currentDate())
+            m_source->findDayAfter(day);
+        else
+            nothingMore();
     } else if (clips.isEmpty()) {
         say(tr("Nothing was recorded on this day."));
     } else {
         say(tr("%n recording(s) found.", nullptr, int(clips.size())));
         if (when.isValid())
-            playFrom(when);
+            playFrom(when, true);
     }
     updateButtons();
 }
@@ -465,17 +485,23 @@ void PlaybackWindow::onDayAfterFound(const QDate &day)
 {
     if (!m_goingOn)
         return;
-    if (day.isValid())
-        playFrom(qMax(day.startOfDay(), m_current.end));
-    else
+    if (!day.isValid()) {
         nothingMore();
+        return;
+    }
+    const QDateTime after = m_onward;
+    playFrom(qMax(day.startOfDay(), after));
+    m_onward = after;
 }
 
 void PlaybackWindow::onFailed(const QString &reason)
 {
     if (std::exchange(m_goingOn, false) && m_stage == Stage::Ended)
         stop();
+    m_onward = {};
+    m_nextEvent = false;
     say(reason, Tone::Bad);
+    updateButtons();   // Play asks again
 }
 
 void PlaybackWindow::onOpenFailed(const QString &reason)
@@ -494,7 +520,12 @@ int PlaybackWindow::currentIndex() const
     return -1;
 }
 
-void PlaybackWindow::playFrom(const QDateTime &when)
+bool PlaybackWindow::isStale() const
+{
+    return !m_listed.isValid() || m_listed < m_day.addDays(1).startOfDay();
+}
+
+void PlaybackWindow::playFrom(const QDateTime &when, bool refreshed)
 {
     if (when < m_day.startOfDay() || when >= m_day.addDays(1).startOfDay()) {
         const QDateTime then = when;   // may be one that changeDay() clears
@@ -504,10 +535,14 @@ void PlaybackWindow::playFrom(const QDateTime &when)
         return;
     }
     const int index = clipAt(m_clips, when);
-    if (index < 0)
-        say(tr("Nothing was recorded after that."));
-    else
+    if (index >= 0) {
         playClip(index, when);
+    } else if (!refreshed && isStale() && m_source) {
+        m_playWhenFound = when;
+        m_source->findClips(m_day);
+    } else {
+        say(tr("Nothing was recorded after that."));
+    }
 }
 
 void PlaybackWindow::playClip(int index, const QDateTime &when)
@@ -518,6 +553,8 @@ void PlaybackWindow::playClip(int index, const QDateTime &when)
     if (m_stage != Stage::Ended || m_table->currentRow() == currentIndex())
         m_table->selectRow(index);
     m_goingOn = false;
+    m_onward = {};
+    m_nextEvent = false;
     m_playWhenFound = {};
     // One over midnight begins, on the day after, with the day.
     m_from = qMax(clip.start, m_day.startOfDay());
@@ -610,7 +647,8 @@ void PlaybackWindow::playNext(bool refreshed)
         return;
     }
     m_goingOn = true;
-    if (!refreshed && m_listed < m_day.addDays(1).startOfDay())
+    m_onward = m_current.end;
+    if (!refreshed && isStale())
         m_source->findClips(m_day);   // it was not over yet
     else if (m_day < QDate::currentDate())
         m_source->findDayAfter(m_day);
@@ -621,6 +659,7 @@ void PlaybackWindow::playNext(bool refreshed)
 void PlaybackWindow::nothingMore()
 {
     m_goingOn = false;
+    m_onward = {};
     if (m_stage == Stage::Ended)
         stop();
     say(tr("Nothing was recorded after that."));
@@ -646,7 +685,7 @@ void PlaybackWindow::skip(int seconds)
         // Over a gap: into the end of what is before it.
         if (to < m_clips.at(index).start && index > 0) {
             --index;
-            playClip(index, m_clips.at(index).end.addSecs(seconds));
+            playClip(index, qMin(to, m_clips.at(index).end.addSecs(seconds)));
         } else {
             playClip(index, to);
         }
@@ -659,10 +698,10 @@ void PlaybackWindow::skip(int seconds)
         return;
     }
     m_timeline->setTime(m_at);
-    if (m_current.isValid())
+    if (m_current.isValid() && !isStale())
         playNext();
     else
-        nothingMore();
+        playFrom(qMin(to, m_day.addDays(1).startOfDay().addSecs(-1)));
 }
 
 void PlaybackWindow::togglePause()
@@ -671,7 +710,7 @@ void PlaybackWindow::togglePause()
         stop();   // there was more to come, which is not wanted
     } else if (m_current.isValid()) {
         setPaused(!m_paused);
-    } else if (m_source && m_day == QDate::currentDate()) {
+    } else if (m_source && isStale()) {
         // Today's list grows while one looks at it.
         m_playWhenFound = m_timeline->time();
         m_source->findClips(m_day);
@@ -701,17 +740,19 @@ bool shownInPlayback(const EventEntry &event)
 
 void PlaybackWindow::readEvents()
 {
-    m_events.clear();
     const QString id = m_camera->currentData().toString();
-    if (id.isEmpty())
+    if (id.isEmpty() || id == m_eventsOf)
         return;
+    m_eventsOf = id;
+    m_events.clear();
     const QList<EventEntry> all = m_log->read(id, 0);
     std::copy_if(all.crbegin(), all.crend(), std::back_inserter(m_events), shownInPlayback);
+    showEvents();
 }
 
 void PlaybackWindow::onEvent(const EventEntry &entry)
 {
-    if (entry.cameraId != m_camera->currentData().toString() || !shownInPlayback(entry))
+    if (entry.cameraId != m_eventsOf || !shownInPlayback(entry))
         return;
     const auto known = std::find_if(m_events.begin(), m_events.end(), [&](const EventEntry &e) {
         return !e.id.isEmpty() && e.id == entry.id;
@@ -720,7 +761,8 @@ void PlaybackWindow::onEvent(const EventEntry &entry)
         *known = entry;
     else
         m_events.append(entry);
-    showEvents();
+    if (entry.time < m_day.addDays(1).startOfDay() && endOf(entry) >= m_day.startOfDay())
+        showEvents();
 }
 
 void PlaybackWindow::showEvents()
@@ -731,11 +773,16 @@ void PlaybackWindow::showEvents()
     m_shown.clear();
     m_moments.clear();
     QList<TimelineMark> marks;
-    for (const EventEntry &event : std::as_const(m_events)) {
+    // Another camera's, until ask() has read this one's.
+    const bool here = m_eventsOf == m_camera->currentData().toString();
+    for (const EventEntry &event : here ? std::as_const(m_events) : QList<EventEntry>()) {
         const QDateTime end = endOf(event);
         if (!event.is(sort) || event.time >= to || end < from)
             continue;
-        m_shown << event;
+        QStringList names;
+        for (const QString &one : event.sorts())
+            names << detectionName(one);
+        m_shown.append({event.time.toMSecsSinceEpoch(), end.toMSecsSinceEpoch(), names});
         const QStringList sorts =
             sort.isEmpty() || sort == event.type ? event.sorts() : QStringList{sort};
         for (const QString &one : sorts)
@@ -751,39 +798,46 @@ void PlaybackWindow::showEvents()
     m_timeline->setMarks(marks);
 
     for (int row = 0; row < m_clips.size() && row < m_table->rowCount(); ++row) {
-        const QString text = seen(m_clips.at(row).start, m_clips.at(row).end);
+        const QString text = seen(m_clips.at(row).start.toMSecsSinceEpoch(),
+                                  m_clips.at(row).end.toMSecsSinceEpoch());
         auto *item = new QTableWidgetItem(text);
         item->setToolTip(text);
         m_table->setItem(row, 3, item);
     }
     for (QToolButton *button : std::as_const(m_eventButtons))
-        button->setEnabled(!m_moments.isEmpty());
+        button->setEnabled(!m_moments.isEmpty() || (!m_shown.isEmpty() && isStale()));
     nameEvents();
 }
 
-QString PlaybackWindow::seen(const QDateTime &from, const QDateTime &to) const
+QString PlaybackWindow::seen(qint64 from, qint64 to) const
 {
     QStringList names;
-    for (const EventEntry &event : m_shown)
-        if (event.time <= to && endOf(event) >= from)
-            for (const QString &sort : event.sorts())
-                if (const QString name = detectionName(sort); !names.contains(name))
+    for (const Seen &event : m_shown)
+        if (event.from <= to && event.to >= from)
+            for (const QString &name : event.names)
+                if (!names.contains(name))
                     names << name;
     return names.join(QStringLiteral(", "));
 }
 
 void PlaybackWindow::nameEvents()
 {
-    m_seen->setText(m_current.isValid() ? seen(m_at, m_at) : QString());
+    const qint64 now = m_at.toMSecsSinceEpoch();
+    m_seen->setText(m_current.isValid() ? seen(now, now) : QString());
 }
 
-void PlaybackWindow::playNextEvent()
+void PlaybackWindow::playNextEvent(bool refreshed)
 {
     for (const QDateTime &moment : std::as_const(m_moments)) {
         if (!m_current.isValid() ? moment >= m_at : moment > m_at.addSecs(1)) {
             playFrom(moment);
             return;
         }
+    }
+    if (!refreshed && isStale() && m_source) {
+        m_nextEvent = true;
+        m_source->findClips(m_day);
+        return;
     }
     say(tr("No later event on this day."));
 }
@@ -814,6 +868,8 @@ void PlaybackWindow::stop()
     m_stage = Stage::Idle;
     m_seen->clear();
     m_goingOn = false;
+    m_onward = {};
+    m_nextEvent = false;
     if (m_source)
         m_source->cancelOpen();
     m_player->stop();
@@ -828,7 +884,7 @@ void PlaybackWindow::updateButtons()
         style()->standardIcon(playing ? QStyle::SP_MediaPause : QStyle::SP_MediaPlay));
     m_playButton->setToolTip(name);
     m_playButton->setAccessibleName(name);
-    m_playButton->setEnabled(!m_clips.isEmpty());
+    m_playButton->setEnabled(m_source && (!m_clips.isEmpty() || isStale()));
     for (QToolButton *button : std::as_const(m_moving))
         button->setEnabled(m_current.isValid());
     const int row = m_table->currentRow();

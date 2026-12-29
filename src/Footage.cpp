@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QNetworkReply>
 #include <QRegularExpression>
+#include <QCoreApplication>
 #include <QTemporaryFile>
 #include <QThread>
 #include <QTimer>
@@ -36,8 +37,9 @@ LocalFootage::LocalFootage(QString archiveDir, QString eventDir, QString eventPr
 }
 
 QList<FootageClip> LocalFootage::scan(const QString &archiveDir, const QString &eventDir,
-                                      const QString &eventPrefix)
+                                      const QString &eventPrefix, const std::atomic_bool *stop)
 {
+    const auto stopped = [stop] { return stop && *stop; };
     QList<FootageClip> archive;
     const auto add = [](QList<FootageClip> &to, const QString &path, const QDateTime &start) {
         // Written to until its end, so that is when it was last written.
@@ -52,8 +54,8 @@ QList<FootageClip> LocalFootage::scan(const QString &archiveDir, const QString &
     };
 
     const auto segments = SegmentBuffer::segmentsIn(archiveDir);
-    for (const auto &segment : segments)
-        add(archive, segment.path, segment.start.toLocalTime());   // named in UTC
+    for (auto segment = segments.cbegin(); segment != segments.cend() && !stopped(); ++segment)
+        add(archive, segment->path, segment->start.toLocalTime());   // named in UTC
     // One that was copied or touched since would reach over those after it.
     for (int i = 0; i + 1 < archive.size(); ++i)
         archive[i].end = qMin(archive.at(i).end, archive.at(i + 1).start);
@@ -65,7 +67,7 @@ QList<FootageClip> LocalFootage::scan(const QString &archiveDir, const QString &
     for (const QString &file : files) {
         const auto match = stamp.match(file.chopped(4).mid(eventPrefix.size()));
         const QDateTime start = QDateTime::fromString(match.captured(1), kRecordingStamp);
-        if (!start.isValid())
+        if (!start.isValid() || stopped())
             continue;
         // The archive's do not overlap, so their ends are in order too.
         const auto in = std::upper_bound(
@@ -80,6 +82,11 @@ QList<FootageClip> LocalFootage::scan(const QString &archiveDir, const QString &
     return all;
 }
 
+LocalFootage::~LocalFootage()
+{
+    *m_stop = true;
+}
+
 void LocalFootage::scanned(const Scanned &then)
 {
     m_waiting.append(then);
@@ -87,9 +94,14 @@ void LocalFootage::scanned(const Scanned &then)
         return;
     const auto found = std::make_shared<QList<FootageClip>>();
     QThread *thread = QThread::create(
-        [found, archive = m_archiveDir, events = m_eventDir, prefix = m_eventPrefix] {
-            *found = scan(archive, events, prefix);
+        [found, stop = m_stop, archive = m_archiveDir, events = m_eventDir, prefix = m_eventPrefix] {
+            *found = scan(archive, events, prefix, stop.get());
         });
+    // It must not outlast the application's own data.
+    connect(qApp, &QCoreApplication::aboutToQuit, thread, [thread, stop = m_stop] {
+        *stop = true;
+        thread->wait();
+    });
     connect(thread, &QThread::finished, this, [this, found] {
         const QList<Scanned> waiting = std::exchange(m_waiting, {});
         for (const Scanned &answer : waiting)
@@ -107,7 +119,7 @@ void LocalFootage::findDays(const QDate &from, const QDate &to)
             return;
         QList<QDate> days;
         for (const FootageClip &clip : clips)
-            for (QDate day = qMax(from, clip.start.date()); day <= qMin(to, clip.end.date());
+            for (QDate day = qMax(from, clip.start.date()); day <= qMin(to, clip.end.addMSecs(-1).date());
                  day = day.addDays(1))
                 if (days.isEmpty() || days.last() < day)
                     days.append(day);
@@ -162,6 +174,8 @@ CardFootage::CardFootage(const CameraConfig &camera, QObject *parent)
       m_client(new ReolinkClient, [](ReolinkClient *client) { client->deleteLater(); })
 {
     m_client->setCamera(camera);
+    m_settle.setSingleShot(true);
+    connect(&m_settle, &QTimer::timeout, this, &CardFootage::askToOpen);
 }
 
 CardFootage::~CardFootage()
@@ -229,6 +243,8 @@ void CardFootage::search()
             FootageClip clip;
             clip.start = recording.start;
             clip.end = recording.end;
+            if (!clip.start.isValid() || !clip.end.isValid())
+                continue;   // a time that is none
             // The camera says what its clock showed. One recorded while that
             // was set back an hour seems to end before it began.
             if (clip.end <= clip.start)
@@ -248,6 +264,7 @@ void CardFootage::search()
 void CardFootage::cancelOpen()
 {
     ++m_opening;
+    m_settle.stop();
     if (m_reply) {
         m_reply->disconnect(this);
         m_reply->abort();
@@ -259,9 +276,23 @@ void CardFootage::cancelOpen()
 void CardFootage::open(const FootageClip &clip)
 {
     cancelOpen();
+    m_wanted = clip;
+    if (m_asking > 0)
+        m_settle.start(250);
+    else
+        askToOpen();
+}
+
+void CardFootage::askToOpen()
+{
+    ++m_asking;
+    const FootageClip clip = m_wanted;
     m_client->findPlaybackUrl(clip.recording, [self = QPointer(this), this, clip, mine = m_opening](
                                                 const QUrl &url, const QString &error) {
-        if (!self || mine != m_opening)
+        if (!self)
+            return;
+        --m_asking;
+        if (mine != m_opening)
             return;   // another one was asked for since
         if (!error.isEmpty())
             emit openFailed(error);
@@ -276,9 +307,12 @@ void CardFootage::fetch(const FootageClip &clip)
 {
     // Such a camera sends a recording from its start to its end and no other
     // way, so there would be no going to a moment in it. They are minutes long.
+    ++m_asking;
     m_client->download(clip.recording,
                        [self = QPointer(this), this, clip, mine = m_opening](
                            QNetworkReply *reply, int, const QString &error) {
+        if (self)
+            --m_asking;
         if (!self || mine != m_opening) {
             if (reply) {
                 reply->abort();

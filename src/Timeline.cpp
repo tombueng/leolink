@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <utility>
 
+#include <QApplication>
 #include <QHash>
 #include <QHelpEvent>
 #include <QLocale>
@@ -26,7 +27,7 @@ Timeline::Timeline(QWidget *parent) : QAbstractSlider(parent)
     setDay(QDate::currentDate());
     // The keys, the wheel and a screen reader all end up here.
     connect(this, &QAbstractSlider::actionTriggered, this, [this](int action) {
-        m_stepping = action >= SliderSingleStepAdd && action <= SliderPageStepSub;
+        m_stepping = action != SliderToMinimum && action != SliderToMaximum;   // the wheel is SliderMove
     });
     connect(this, &QAbstractSlider::valueChanged, this, [this] {
         update();
@@ -200,7 +201,10 @@ void Timeline::paintEvent(QPaintEvent *)
             break;
     }
     for (int hour = 0; hour < 24; hour += step) {
-        const int x = xAt(secondsAt(QDateTime(m_day, QTime(hour, 0))));
+        const QDateTime when(m_day, QTime(hour, 0));
+        if (!when.isValid())
+            continue;   // skipped by the clocks
+        const int x = xAt(secondsAt(when));
         painter.drawLine(x, bar.bottom(), x, bar.bottom() + 3);
         painter.drawText(QRect(x, bar.bottom() + 3, label, fontMetrics().height()),
                          Qt::AlignLeft | Qt::AlignTop,
@@ -246,6 +250,8 @@ void Timeline::mousePressEvent(QMouseEvent *event)
         return;
     setSliderDown(true);
     const QPoint pos = event->position().toPoint();
+    m_pressed = pos;
+    m_dragging = false;
     const TimelineMark *mark = markAt(pos);
     setValue(mark ? secondsAt(mark->start) : secondsAtX(pos.x()));
 }
@@ -253,6 +259,11 @@ void Timeline::mousePressEvent(QMouseEvent *event)
 void Timeline::mouseMoveEvent(QMouseEvent *event)
 {
     if (!isSliderDown())
+        return;
+    // A pixel is minutes: a hand that trembles has not chosen others.
+    m_dragging = m_dragging || (event->position().toPoint() - m_pressed).manhattanLength() >=
+                                   QApplication::startDragDistance();
+    if (!m_dragging)
         return;
     setValue(secondsAtX(event->position().toPoint().x()));
     QToolTip::showText(event->globalPosition().toPoint(),

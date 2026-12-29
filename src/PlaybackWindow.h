@@ -84,7 +84,11 @@ private:
     void onOpenFailed(const QString &reason);
 
     /// Plays from `when`, or from the next footage after it, on whatever day.
-    void playFrom(const QDateTime &when);
+    /// Where today's list ends, or before anything was found, the list is
+    /// asked for once more first, unless \a refreshed says it just was.
+    void playFrom(const QDateTime &when, bool refreshed = false);
+    /// Whether the day may have more by now than its list says.
+    bool isStale() const;
     /// Plays one of the day's clips, from `when` or its beginning.
     void playClip(int index, const QDateTime &when = {});
     void onOpened(const FootageClip &clip, const QString &address);
@@ -106,11 +110,11 @@ private:
     /// Shows those of the day that the filter lets through.
     void showEvents();
     /// The names of what was seen between two moments, each once.
-    QString seen(const QDateTime &from, const QDateTime &to) const;
+    QString seen(qint64 from, qint64 to) const;
     /// Names what was seen at the moment one is at.
     void nameEvents();
     /// To an event that there is footage of, from a little before it.
-    void playNextEvent();
+    void playNextEvent(bool refreshed = false);
     void playPreviousEvent();
     void setPaused(bool paused);
     void stop();
@@ -150,11 +154,22 @@ private:
     enum class Stage { Idle, Asked, Opening, Playing, Ended };
     Stage m_stage{Stage::Idle};
     bool m_goingOn{false};        ///< playNext() waits for an answer
+    /// Set while playNext() is on its way to another day: what comes after this.
+    QDateTime m_onward;
+    bool m_nextEvent{false};      ///< playNextEvent() waits for the day's list
     bool m_paused{false};
 
     EventLog *m_log{nullptr};
     QList<EventEntry> m_events;   ///< the camera's, oldest first
-    QList<EventEntry> m_shown;    ///< of m_day, as filtered
+    QString m_eventsOf;           ///< the camera m_events are of
+    /// One of m_day that the filter lets through, in milliseconds: every
+    /// recording is compared with every one of them.
+    struct Seen {
+        qint64 from;
+        qint64 to;
+        QStringList names;
+    };
+    QList<Seen> m_shown;
     QList<QDateTime> m_moments;   ///< where to play from for those with footage, in order
 
     QComboBox *m_camera{nullptr};

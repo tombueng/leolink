@@ -18,12 +18,24 @@ namespace leolink {
 
 namespace {
 
+/// With the offset from UTC: in autumn there is an hour that comes twice.
+QString written(const QDateTime &when)
+{
+    return when.toOffsetFromUtc(when.offsetFromUtc()).toString(Qt::ISODate);
+}
+
+/// Lines from before that have no offset, and are in local time.
+QDateTime readTime(const QJsonValue &value)
+{
+    return QDateTime::fromString(value.toString(), Qt::ISODate).toLocalTime();
+}
+
 QJsonObject toJson(const EventEntry &e)
 {
     QJsonObject o;
-    o[QStringLiteral("time")] = e.time.toString(Qt::ISODate);
+    o[QStringLiteral("time")] = written(e.time);
     if (e.end.isValid())
-        o[QStringLiteral("end")] = e.end.toString(Qt::ISODate);
+        o[QStringLiteral("end")] = written(e.end);
     o[QStringLiteral("cameraId")] = e.cameraId;
     o[QStringLiteral("cameraName")] = e.cameraName;
     o[QStringLiteral("type")] = e.type;
@@ -40,10 +52,8 @@ QJsonObject toJson(const EventEntry &e)
 EventEntry fromJson(const QJsonObject &o)
 {
     EventEntry e;
-    e.time = QDateTime::fromString(o.value(QStringLiteral("time")).toString(),
-                                   Qt::ISODate);
-    e.end = QDateTime::fromString(o.value(QStringLiteral("end")).toString(),
-                                  Qt::ISODate);
+    e.time = readTime(o.value(QStringLiteral("time")));
+    e.end = readTime(o.value(QStringLiteral("end")));
     e.cameraId = o.value(QStringLiteral("cameraId")).toString();
     e.cameraName = o.value(QStringLiteral("cameraName")).toString();
     e.type = o.value(QStringLiteral("type")).toString();
@@ -183,7 +193,8 @@ QList<EventEntry> EventLog::read(const QString &cameraId, int limit) const
     QTextStream stream(&in);
     while (!stream.atEnd()) {
         const QString line = stream.readLine().trimmed();
-        if (line.isEmpty())
+        // Another camera's: seen without taking it apart, there are many.
+        if (line.isEmpty() || !line.contains(cameraId))
             continue;
         const QJsonDocument doc = QJsonDocument::fromJson(line.toUtf8());
         if (!doc.isObject())
