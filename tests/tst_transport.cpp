@@ -182,6 +182,7 @@ private slots:
             {QStringLiteral("Motion and sound detected here"), Feature::Video},
             {QStringLiteral("Recording to disk"), Feature::Video},
             {QStringLiteral("Turning and zooming"), Feature::Ptz},
+            {QStringLiteral("Saved positions"), Feature::Ptz},
             {QStringLiteral("Recordings on the SD card"), Feature::CardRecordings},
             {QStringLiteral("Wi-Fi strength"), Feature::WifiSignal},
             {QStringLiteral("Firmware update, downloaded"), Feature::FirmwareDownload},

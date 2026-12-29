@@ -350,6 +350,7 @@ otherwise.
 | Motion and sound detected here | | ✓ | ✓ | | motion ² |
 | Recording to disk, pre-roll, round the clock | | ✓ | ✓ | | ✓ ² |
 | Turning and zooming the camera | ✓ | | | | when there is no web server |
+| Saved positions and the home position | ✓ | | | | when there is no web server ⁵ |
 | Recordings on the SD card: search, play, download | ✓ | | | | when there is no web server |
 | Wi-Fi strength on the tile | ✓ | | | | — |
 | Firmware update, downloaded by the camera | ✓ | | | | — |
@@ -404,6 +405,9 @@ build.
 ⁴ Only the first step of the lookup exists, as `leolink --baichuan-p2p <UID>`,
 and it has never met a P2P-capable camera. leolink cannot yet reach a camera by
 its UID; the UID field is kept for when it can.
+
+⁵ Everything but changing a position's name alone, which needs the web server.
+Without one, save the position again under the new name.
 
 Inside, each protocol is spoken in one place, and the features above it do
 not know which one they are using. The HTTP API's commands — settings, PTZ,
