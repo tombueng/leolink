@@ -7,6 +7,7 @@
 #include <QTimer>
 
 #include "Config.h"
+#include "EventLog.h"
 #include "Footage.h"
 
 class QCalendarWidget;
@@ -33,12 +34,14 @@ struct FootageCamera {
 };
 
 /// A calendar with the days that have footage, the chosen day as a timeline
-/// and as a list, and a player that goes from one recording to the next.
+/// and as a list, and a player that goes from one recording to the next. What
+/// the event log says of that day is marked on the timeline, wherever the
+/// footage comes from.
 class PlaybackWindow : public QDialog {
     Q_OBJECT
 
 public:
-    PlaybackWindow(const QList<FootageCamera> &cameras, const QString &hwdec,
+    PlaybackWindow(const QList<FootageCamera> &cameras, EventLog *log, const QString &hwdec,
                    QWidget *parent = nullptr);
     ~PlaybackWindow() override;
 
@@ -96,6 +99,19 @@ private:
     void playPrevious();
     void skip(int seconds);
     void togglePause();
+
+    /// Reads the camera's events; later ones come through the log's signals.
+    void readEvents();
+    void onEvent(const EventEntry &entry);
+    /// Shows those of the day that the filter lets through.
+    void showEvents();
+    /// The names of what was seen between two moments, each once.
+    QString seen(const QDateTime &from, const QDateTime &to) const;
+    /// Names what was seen at the moment one is at.
+    void nameEvents();
+    /// To an event that there is footage of, from a little before it.
+    void playNextEvent();
+    void playPreviousEvent();
     void setPaused(bool paused);
     void stop();
 
@@ -132,17 +148,25 @@ private:
     bool m_goingOn{false};        ///< playNext() waits for an answer
     bool m_paused{false};
 
+    EventLog *m_log{nullptr};
+    QList<EventEntry> m_events;   ///< the camera's, oldest first
+    QList<EventEntry> m_shown;    ///< of m_day, as filtered
+    QList<QDateTime> m_moments;   ///< where to play from for those with footage, in order
+
     QComboBox *m_camera{nullptr};
     QComboBox *m_place{nullptr};
     QComboBox *m_stream{nullptr};
     QWidget *m_streamLabel{nullptr};
+    QComboBox *m_filter{nullptr};
     QCalendarWidget *m_calendar{nullptr};
     QTableWidget *m_table{nullptr};
     MpvWidget *m_player{nullptr};
     Timeline *m_timeline{nullptr};
     QLabel *m_clock{nullptr};
+    QLabel *m_seen{nullptr};
     QToolButton *m_playButton{nullptr};
     QList<QToolButton *> m_moving;   ///< buttons that need something playing
+    QList<QToolButton *> m_eventButtons;
     QPushButton *m_downloadButton{nullptr};
     QProgressBar *m_progress{nullptr};
     QLabel *m_status{nullptr};

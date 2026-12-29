@@ -9,7 +9,16 @@
 
 namespace leolink {
 
+/// Something that was seen, shown in a row of its sort.
+struct TimelineMark {
+    QDateTime start;
+    QDateTime end;
+    QString sort;   ///< one of eventSorts()
+};
+
 /// One day from midnight to midnight, footage filled in, gaps left empty.
+///
+/// Above it a row, by name, for each sort of event the day has.
 ///
 /// A slider whose value is the seconds since the day began, so it has the
 /// keyboard and the screen reader's interface of one. Seconds that passed, not
@@ -24,6 +33,7 @@ public:
     void setDay(const QDate &day);
     QDate day() const { return m_day; }
     void setClips(const QList<FootageClip> &clips);
+    void setMarks(const QList<TimelineMark> &marks);
 
     /// Where the player is. Does not emit picked().
     void setTime(const QDateTime &when);
@@ -31,6 +41,9 @@ public:
 
     int secondsAt(const QDateTime &when) const;
     QDateTime timeAt(int seconds) const;
+
+    QSize sizeHint() const override;
+    QSize minimumSizeHint() const override;
 
 signals:
     /// Someone chose this moment: by pointing at it, or \a stepped, a step
@@ -44,19 +57,24 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event) override;
     bool event(QEvent *event) override;
     void focusInEvent(QFocusEvent *event) override;
-    QSize sizeHint() const override;
-    QSize minimumSizeHint() const override;
 
 private:
     /// The value is a number of seconds; this is what it means.
     void describe();
     QRect barRect() const;
+    QRect rowRect(int row) const;
+    QRect markRect(const TimelineMark &mark) const;
+    /// The mark at a place, or null.
+    const TimelineMark *markAt(const QPoint &pos) const;
     int xAt(int seconds) const;
     int secondsAtX(int x) const;
 
     QDate m_day;
     QDateTime m_start;
     QList<FootageClip> m_clips;
+    QList<TimelineMark> m_marks;
+    QStringList m_rows;        ///< the sorts there are, from the top
+    int m_names{0};            ///< room for their names, left of the bar
     bool m_following{false};   ///< moved by the program, which is no choice
     bool m_stepping{false};
 };

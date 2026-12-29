@@ -16,7 +16,10 @@ const QStringList &detectionKinds();
 /// empty for plain motion and for anything not known here.
 QString detectionKind(const QString &reported);
 
-/// The kind for a person to read: "Person".
+/// What events are told apart by: "motion", "sound", then detectionKinds().
+const QStringList &eventSorts();
+
+/// One of eventSorts() for a person to read: "Person".
 QString detectionName(const QString &kind);
 
 /// What to say about an event: "Motion detected", or with `kinds` known,

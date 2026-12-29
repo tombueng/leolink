@@ -36,9 +36,8 @@ EventLogDialog::EventLogDialog(const Config &config, EventLog *log,
 
     m_typeFilter = new QComboBox(this);
     m_typeFilter->addItem(tr("All events"), QString());
-    m_typeFilter->addItem(tr("Motion"), QStringLiteral("motion"));
-    for (const QString &kind : detectionKinds())
-        m_typeFilter->addItem(detectionName(kind), QStringLiteral("__kind:") + kind);
+    for (const QString &sort : eventSorts())
+        m_typeFilter->addItem(detectionName(sort), sort);
     m_typeFilter->addItem(tr("With recording"), QStringLiteral("__video"));
     connect(m_typeFilter, &QComboBox::currentIndexChanged,
             this, &EventLogDialog::reload);
@@ -123,12 +122,7 @@ void EventLogDialog::reload()
     if (!type.isEmpty()) {
         QList<EventEntry> filtered;
         for (const EventEntry &e : std::as_const(m_entries)) {
-            bool keep = e.type == type;
-            if (type == QLatin1String("__video"))
-                keep = !e.videoPath.isEmpty();
-            else if (type.startsWith(QLatin1String("__kind:")))
-                keep = e.kinds.contains(type.mid(7));
-            if (keep)
+            if (type == QLatin1String("__video") ? !e.videoPath.isEmpty() : e.is(type))
                 filtered.append(e);
         }
         m_entries = filtered;

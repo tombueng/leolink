@@ -1698,7 +1698,7 @@ void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when)
     if (open) {
         m_playback->setCameras(cameras);
     } else {
-        m_playback = new PlaybackWindow(cameras, m_config.mpvHwdecValue(), this);
+        m_playback = new PlaybackWindow(cameras, m_eventLog, m_config.mpvHwdecValue(), this);
         m_playback->setAttribute(Qt::WA_DeleteOnClose);
     }
     // Before it plays: the picture needs a window to be drawn in.

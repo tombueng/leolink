@@ -337,6 +337,12 @@ on a recording in the list, and it plays from there: on to the next recording by
 itself, over gaps, and on to the next day. The buttons skip ten seconds or a
 whole recording, and the speed goes from a quarter to sixteen times.
 
+What the event log says of that day is there too, wherever the footage comes
+from: a row above the timeline for each sort of event, by name, and in the list
+what was seen during each recording. The two arrows go to the next and the
+previous event that there is footage of, from three seconds before it.
+**Events** narrows all of this down to one sort: only people, for instance.
+
 **Download…** saves a recording from the card as the camera wrote it. A Video
 Doorbell can only send a recording whole, so there leolink fetches it first and
 then plays it. It keeps one such copy at a time, and none once the window is

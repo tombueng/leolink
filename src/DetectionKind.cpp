@@ -14,6 +14,13 @@ const QStringList &detectionKinds()
     return kinds;
 }
 
+const QStringList &eventSorts()
+{
+    static const QStringList sorts =
+        QStringList{QStringLiteral("motion"), QStringLiteral("sound")} + detectionKinds();
+    return sorts;
+}
+
 QString detectionKind(const QString &reported)
 {
     // Baichuan's whole word, or the rule's name inside an ONVIF topic, which
@@ -59,6 +66,10 @@ QString detectionName(const QString &kind)
         return tr(QT_TRANSLATE_NOOP("Detection", "Package"));
     if (kind == QLatin1String("visitor"))
         return tr(QT_TRANSLATE_NOOP("Detection", "Visitor"));
+    if (kind == QLatin1String("motion"))
+        return tr(QT_TRANSLATE_NOOP("Detection", "Motion"));
+    if (kind == QLatin1String("sound"))
+        return tr(QT_TRANSLATE_NOOP("Detection", "Sound"));
     return kind;   // from a newer leolink's log
 }
 

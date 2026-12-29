@@ -128,7 +128,7 @@ private slots:
         EventLogDialog events(config, &log);
         SettingsDialog settings(config);
         CameraSettingsDialog camera(c);
-        PlaybackWindow playback({{c, {}, {}, {}}}, {});
+        PlaybackWindow playback({{c, {}, {}, {}}}, &log, {});
         int tables = 0;
         for (QWidget *w : {static_cast<QWidget *>(&events), static_cast<QWidget *>(&settings),
                            static_cast<QWidget *>(&camera), static_cast<QWidget *>(&playback)}) {

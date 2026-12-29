@@ -13,6 +13,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QStandardPaths>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <QTest>
@@ -20,6 +21,7 @@
 #include <QTimeZone>
 #include <QToolButton>
 
+#include "EventLog.h"
 #include "FakeWebServer.h"
 #include "Footage.h"
 #include "HttpApiLink.h"
@@ -151,7 +153,7 @@ struct Card {
 /// The window with what is needed to drive it.
 struct Driven {
     explicit Driven(const FootageCamera &camera, const QDateTime &when = {})
-        : window({camera}, {})
+        : window({camera}, &log, {})
     {
         window.show();
         window.showCamera(camera.camera.id, when);
@@ -180,6 +182,7 @@ struct Driven {
         emit player->positionChanged(position);
     }
 
+    EventLog log;
     PlaybackWindow window;
     MpvWidget *player{window.findChild<MpvWidget *>()};
     Timeline *timeline{window.findChild<Timeline *>()};
@@ -221,6 +224,7 @@ private slots:
     void initTestCase()
     {
         leaveWindowsUnpainted();
+        QStandardPaths::setTestModeEnabled(true);
         // Where the clocks change, and not where the machine happens to be.
         qputenv("TZ", "Europe/Berlin");
         tzset();
@@ -230,6 +234,7 @@ private slots:
     void init()
     {
         m_card = {};
+        EventLog().clear();
         m_server = std::make_unique<FakeWebServer>(
             [this](const FakeWebServer::Request &r) { return m_card.answer(r); });
         ReolinkClient::setNetworkFactory([this](QObject *owner) {
@@ -371,6 +376,51 @@ private slots:
         const auto choices = picked.size();
         line.setDay(m_day.addDays(1));
         QCOMPARE(picked.size(), choices);
+    }
+
+    /// A row for each sort the day has; pointing at a mark is choosing the
+    /// moment it began, and elsewhere the moment pointed at.
+    void timelineMarks()
+    {
+        Timeline line;
+        line.setDay(m_day);
+        const int bare = line.sizeHint().height();
+        const auto mark = [&](const char *sort, const QDateTime &from, int seconds) {
+            return TimelineMark{from, from.addSecs(seconds), QString::fromLatin1(sort)};
+        };
+        line.setMarks({mark("vehicle", at(m_day, 12), 3600), mark("person", at(m_day, 12, 10), 2),
+                       mark("person", at(m_day.addDays(-1), 23, 59), 120), mark("from later", at(m_day, 3), 60)});
+        const int row = line.fontMetrics().height();
+        QCOMPARE(line.sizeHint().height(), bare + 2 * row);
+        line.resize(900, line.sizeHint().height());
+        line.show();
+        const QImage picture = line.grab().toImage();
+        const auto columns = [&](int y, const QColor &colour) {
+            QList<int> out;
+            for (int x = 0; x < picture.width(); ++x)
+                if (picture.pixelColor(x, y) == colour)
+                    out << x;
+            return out;
+        };
+        // Always in the same order, person above vehicle, whichever came first.
+        const QList<int> people = columns(2 + row / 2, QColor(0xd5, 0x5e, 0x00));
+        const QList<int> cars = columns(2 + row + row / 2, QColor(0x00, 0x72, 0xb2));
+        QCOMPARE(people.size(), 8);   // two of the least width, the first cut at midnight
+        QVERIFY(cars.size() > 25 && cars.size() < 45);
+        QVERIFY(people.at(0) < 100 && people.at(4) > cars.first() && people.at(7) < cars.last());
+
+        QSignalSpy picked(&line, &Timeline::picked);
+        const auto click = [&](int x, int y) {
+            QTest::mouseClick(&line, Qt::LeftButton, {}, {x, y});
+            return picked.last().first().toDateTime();
+        };
+        QCOMPARE(click(people.at(5), 2 + row / 2), at(m_day, 12, 10));
+        QCOMPARE(click(cars.at(20), 2 + row + row / 2), at(m_day, 12));
+        QCOMPARE(click(people.at(1), 2 + row / 2), at(m_day, 0));   // begun the day before
+        QVERIFY(click(cars.at(20), 2 * row + 15) > at(m_day, 12, 20));
+
+        line.setMarks({});
+        QCOMPARE(line.sizeHint().height(), bare);
     }
 
     // ── the window ──────────────────────────────────────────────────────────
@@ -562,6 +612,99 @@ private slots:
         QVERIFY(!w.playing());
     }
 
+    /// What the log says of the day: in the list, by name while it plays, and
+    /// from one to the next, as far as there is footage and the filter lets it.
+    void eventsOfTheDay()
+    {
+        const QDate d = m_day;
+        QVERIFY(!archive(at(d.addDays(-1), 23, 50), at(d, 0, 5)).isEmpty());
+        QVERIFY(!archive(at(d, 8), at(d, 8, 30)).isEmpty());
+        QVERIFY(!archive(at(d, 9), at(d, 9, 30)).isEmpty());
+        EventLog log;
+        const auto add = [&](const QDateTime &from, int seconds, const QStringList &kinds,
+                             const QString &type = QStringLiteral("motion"),
+                             const QString &id = QStringLiteral("cam00001")) {
+            EventEntry e;
+            e.time = from;
+            e.end = seconds > 0 ? from.addSecs(seconds) : QDateTime();
+            e.cameraId = id;
+            e.type = type;
+            e.kinds = kinds;
+            log.append(e);
+        };
+        const QString person = QStringLiteral("person"), vehicle = QStringLiteral("vehicle");
+        add(at(d.addDays(-1), 23, 59, 50), 30, {person});          // over midnight
+        add(at(d, 8, 10), 20, {});
+        add(at(d, 8, 20), 0, {person, vehicle});                   // cut off: no end
+        add(at(d, 8, 45), 10, {person});                           // no footage of it
+        add(at(d, 8, 59, 55), 60, {vehicle});                      // footage from its middle on
+        add(at(d, 9, 20), 10, {}, QStringLiteral("sound"));
+        add(at(d, 9, 25), 0, {}, QStringLiteral("recording"));     // leolink's own doing
+        add(at(d, 9, 26), 10, {person}, QStringLiteral("motion"), QStringLiteral("other"));
+        add(at(d.addDays(1), 0), 10, {person});
+
+        Driven w(local(), at(d, 0));
+        QTRY_COMPARE_WITH_TIMEOUT(w.table->rowCount(), 3, 5000);
+        const auto listed = [&] {
+            QStringList out;
+            for (int row = 0; row < w.table->rowCount(); ++row)
+                out << w.table->item(row, 3)->text();
+            return out;
+        };
+        QCOMPARE(listed(), (QStringList{QStringLiteral("Person"), QStringLiteral("Motion, Person, Vehicle"),
+                                        QStringLiteral("Vehicle, Sound")}));
+        auto *next = w.named<QToolButton>(QStringLiteral("Next event"));
+        auto *previous = w.named<QToolButton>(QStringLiteral("Previous event"));
+        const auto goTo = [&](QToolButton *button) {
+            button->click();
+            return w.timeline->time();
+        };
+        w.loaded(605);                                             // 00:00:05
+        QVERIFY(w.says(QStringLiteral("Person")));
+        QCOMPARE(goTo(next), at(d, 8, 9, 57));
+        w.loaded(601);
+        QVERIFY(w.says(QStringLiteral("Motion")) && !w.says(QStringLiteral("Person")));
+        QCOMPARE(goTo(next), at(d, 8, 19, 57));
+        w.loaded(1202);
+        QVERIFY(w.says(QStringLiteral("Person, Vehicle")));
+        QCOMPARE(goTo(next), at(d, 9));                            // not the one without footage
+        w.loaded();
+        QVERIFY(w.says(QStringLiteral("Vehicle")));
+        QCOMPARE(goTo(next), at(d, 9, 19, 57));
+        w.loaded(1197);
+        QCOMPARE(goTo(next), at(d, 9, 19, 57));
+        QVERIFY(w.says(QStringLiteral("No later event on this day.")));
+        QCOMPARE(goTo(previous), at(d, 9));
+        w.loaded(2);
+        QCOMPARE(goTo(previous), at(d, 8, 19, 57));
+        w.loaded(1197);
+        QCOMPARE(goTo(previous), at(d, 8, 9, 57));
+        w.loaded(597);
+        QCOMPARE(goTo(previous), at(d, 0));
+        w.loaded(600);
+        QCOMPARE(goTo(previous), at(d, 0));
+        QVERIFY(w.says(QStringLiteral("No earlier event on this day.")));
+
+        auto *filter = w.window.findChildren<QComboBox *>().at(4);
+        filter->setCurrentIndex(filter->findText(QStringLiteral("Vehicle")));
+        QCOMPARE(listed(), (QStringList{{}, QStringLiteral("Person, Vehicle"), QStringLiteral("Vehicle")}));
+        QCOMPARE(goTo(next), at(d, 8, 19, 57));
+        filter->setCurrentIndex(filter->findText(QStringLiteral("Package")));
+        QVERIFY(!next->isEnabled() && !previous->isEnabled());
+        filter->setCurrentIndex(0);
+
+        // One that comes, and is then recognised, while one looks.
+        EventEntry late;
+        late.time = at(d, 9, 28);
+        late.cameraId = QStringLiteral("cam00001");
+        late.type = QStringLiteral("motion");
+        w.log.begin(late);
+        QCOMPARE(listed().last(), QStringLiteral("Vehicle, Sound, Motion"));
+        w.log.recognise(late.cameraId, {QStringLiteral("animal")});
+        QCOMPARE(listed().last(), QStringLiteral("Vehicle, Sound, Animal"));
+        w.log.clear();
+    }
+
     /// The timeline ends with the day, one that runs over midnight does not;
     /// and a step back with the keys goes over a gap.
     void skipsPastMidnightAndOverGaps()
@@ -597,7 +740,8 @@ private slots:
             cameras.last().camera.id = QString::number(i);
             cameras.last().camera.name = QStringLiteral("Camera %1").arg(i);
         }
-        PlaybackWindow window(cameras, {});
+        EventLog log;
+        PlaybackWindow window(cameras, &log, {});
         window.show();
         window.showCamera(QStringLiteral("0"), at(m_day, 23));
         const auto choices = window.findChildren<QComboBox *>();

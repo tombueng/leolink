@@ -1,7 +1,11 @@
 #include "Timeline.h"
 
+#include "DetectionKind.h"
+
+#include <algorithm>
 #include <utility>
 
+#include <QHash>
 #include <QHelpEvent>
 #include <QLocale>
 #include <QMouseEvent>
@@ -38,6 +42,7 @@ void Timeline::setDay(const QDate &day)
     m_day = day;
     m_start = day.startOfDay();
     m_clips.clear();
+    m_marks.clear();
     m_following = true;
     setRange(0, int(m_start.secsTo(day.addDays(1).startOfDay())) - 1);
     setValue(0);
@@ -48,6 +53,23 @@ void Timeline::setDay(const QDate &day)
 void Timeline::setClips(const QList<FootageClip> &clips)
 {
     m_clips = clips;
+    update();
+}
+
+void Timeline::setMarks(const QList<TimelineMark> &marks)
+{
+    m_marks = marks;
+    m_rows.clear();
+    m_names = 0;
+    for (const QString &sort : eventSorts()) {
+        const bool any = std::any_of(marks.cbegin(), marks.cend(),
+                                     [&](const TimelineMark &mark) { return mark.sort == sort; });
+        if (!any)
+            continue;
+        m_rows << sort;
+        m_names = qMax(m_names, fontMetrics().horizontalAdvance(detectionName(sort)) + 8);
+    }
+    updateGeometry();
     update();
 }
 
@@ -83,7 +105,30 @@ void Timeline::focusInEvent(QFocusEvent *event)
 
 QRect Timeline::barRect() const
 {
-    return rect().adjusted(6, 4, -6, -(fontMetrics().height() + 6));
+    return rect().adjusted(6 + m_names, 4 + int(m_rows.size()) * fontMetrics().height(), -6,
+                           -(fontMetrics().height() + 6));
+}
+
+QRect Timeline::rowRect(int row) const
+{
+    const int height = fontMetrics().height();
+    return {6, 2 + row * height, width() - 12, height};
+}
+
+QRect Timeline::markRect(const TimelineMark &mark) const
+{
+    const QRect row = rowRect(int(m_rows.indexOf(mark.sort)));
+    const int from = xAt(secondsAt(mark.start));
+    return {from, row.top() + 2, qMax(4, xAt(secondsAt(mark.end)) - from), row.height() - 4};
+}
+
+const TimelineMark *Timeline::markAt(const QPoint &pos) const
+{
+    // The latest, where they are too close to tell apart: it is drawn on top.
+    for (auto mark = m_marks.crbegin(); mark != m_marks.crend(); ++mark)
+        if (m_rows.contains(mark->sort) && markRect(*mark).adjusted(-2, -2, 2, 2).contains(pos))
+            return &*mark;
+    return nullptr;
 }
 
 int Timeline::xAt(int seconds) const
@@ -112,8 +157,30 @@ void Timeline::paintEvent(QPaintEvent *)
                          palette().color(isEnabled() ? QPalette::Active : QPalette::Disabled,
                                          QPalette::Highlight));
     }
-    painter.setPen(palette().color(QPalette::Mid));
+    // Themes differ in what they call Mid; a faint text colour always shows.
+    QColor faint = palette().color(QPalette::WindowText);
+    faint.setAlpha(80);
+    painter.setPen(faint);
     painter.drawRect(bar.adjusted(0, 0, -1, -1));
+
+    for (int row = 0; row < m_rows.size(); ++row) {
+        painter.setPen(palette().color(QPalette::WindowText));
+        painter.drawText(rowRect(row), Qt::AlignLeft | Qt::AlignVCenter, detectionName(m_rows.at(row)));
+        painter.setPen(faint);
+        painter.drawLine(bar.left(), rowRect(row).center().y(), bar.right(), rowRect(row).center().y());
+    }
+    for (const TimelineMark &mark : m_marks) {
+        // Told apart by its row and that row's name; the colour only helps.
+        static const QHash<QString, QColor> colours{
+            {QStringLiteral("person"), QColor(0xd5, 0x5e, 0x00)},
+            {QStringLiteral("vehicle"), QColor(0x00, 0x72, 0xb2)},
+            {QStringLiteral("animal"), QColor(0x00, 0x9e, 0x73)},
+            {QStringLiteral("face"), QColor(0xcc, 0x79, 0xa7)},
+            {QStringLiteral("package"), QColor(0xb8, 0x86, 0x0b)},
+            {QStringLiteral("visitor"), QColor(0x7b, 0x5c, 0xc8)}};
+        if (m_rows.contains(mark.sort))
+            painter.fillRect(markRect(mark), colours.value(mark.sort, QColor(0x80, 0x80, 0x80)));
+    }
 
     // As many hours as there is room for.
     painter.setPen(palette().color(QPalette::WindowText));
@@ -151,7 +218,9 @@ void Timeline::mousePressEvent(QMouseEvent *event)
     if (event->button() != Qt::LeftButton)
         return;
     setSliderDown(true);
-    setValue(secondsAtX(event->position().toPoint().x()));
+    const QPoint pos = event->position().toPoint();
+    const TimelineMark *mark = markAt(pos);
+    setValue(mark ? secondsAt(mark->start) : secondsAtX(pos.x()));
 }
 
 void Timeline::mouseMoveEvent(QMouseEvent *event)
@@ -176,9 +245,14 @@ bool Timeline::event(QEvent *event)
 {
     if (event->type() == QEvent::ToolTip) {
         auto *help = static_cast<QHelpEvent *>(event);
-        QToolTip::showText(help->globalPos(),
-                           timeAt(secondsAtX(help->pos().x())).toString(QStringLiteral("HH:mm:ss")),
-                           this);
+        const auto clock = [](const QDateTime &when) {
+            return when.toString(QStringLiteral("HH:mm:ss"));
+        };
+        QString text = clock(timeAt(secondsAtX(help->pos().x())));
+        if (const TimelineMark *mark = markAt(help->pos()))
+            text = QStringLiteral("%1, %2 – %3")
+                       .arg(detectionName(mark->sort), clock(mark->start), clock(mark->end));
+        QToolTip::showText(help->globalPos(), text, this);
         return true;
     }
     return QAbstractSlider::event(event);
@@ -186,7 +260,7 @@ bool Timeline::event(QEvent *event)
 
 QSize Timeline::sizeHint() const
 {
-    return {600, 34 + fontMetrics().height()};
+    return {600, 34 + (1 + int(m_rows.size())) * fontMetrics().height()};
 }
 
 QSize Timeline::minimumSizeHint() const

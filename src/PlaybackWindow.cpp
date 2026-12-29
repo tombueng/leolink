@@ -1,5 +1,7 @@
 #include "PlaybackWindow.h"
 
+#include <algorithm>
+#include <iterator>
 #include <utility>
 
 #include <QAction>
@@ -27,15 +29,16 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include "DetectionKind.h"
 #include "HttpApiLink.h"
 #include "MpvWidget.h"
 #include "Timeline.h"
 
 namespace leolink {
 
-PlaybackWindow::PlaybackWindow(const QList<FootageCamera> &cameras, const QString &hwdec,
+PlaybackWindow::PlaybackWindow(const QList<FootageCamera> &cameras, EventLog *log, const QString &hwdec,
                                QWidget *parent)
-    : QDialog(parent), m_day(QDate::currentDate())
+    : QDialog(parent), m_day(QDate::currentDate()), m_log(log)
 {
     setWindowTitle(tr("Recordings"));
     setWindowFlag(Qt::WindowMinMaxButtonsHint);
@@ -54,6 +57,8 @@ PlaybackWindow::PlaybackWindow(const QList<FootageCamera> &cameras, const QStrin
     layout->addWidget(split, 1);
     layout->addWidget(m_status);
     m_settle.setSingleShot(true);
+    connect(m_log, &EventLog::appended, this, &PlaybackWindow::onEvent);
+    connect(m_log, &EventLog::updated, this, &PlaybackWindow::onEvent);
     connect(&m_settle, &QTimer::timeout, this, &PlaybackWindow::ask);
     setCameras(cameras);
     updateButtons();
@@ -84,6 +89,12 @@ QWidget *PlaybackWindow::buildChoice()
     choices->addRow(tr("Stored on"), m_place);
     choices->addRow(tr("Stream"), m_stream);
     m_streamLabel = choices->labelForField(m_stream);
+    m_filter = new QComboBox(box);
+    m_filter->addItem(tr("All events"), QString());
+    for (const QString &sort : eventSorts())
+        m_filter->addItem(detectionName(sort), sort);
+    choices->addRow(tr("Events"), m_filter);
+    connect(m_filter, &QComboBox::currentIndexChanged, this, &PlaybackWindow::showEvents);
     layout->addLayout(choices);
     for (QComboBox *choice : {m_camera, m_place})
         connect(choice, &QComboBox::currentIndexChanged, this, &PlaybackWindow::changeSource);
@@ -102,13 +113,15 @@ QWidget *PlaybackWindow::buildChoice()
 
     m_table = new QTableWidget(box);
     m_table->setTabKeyNavigation(false);   // Tab goes on to the next widget, not the next cell
-    m_table->setColumnCount(3);
-    m_table->setHorizontalHeaderLabels({tr("Start"), tr("Length"), tr("Size")});
+    m_table->setColumnCount(4);
+    m_table->setHorizontalHeaderLabels({tr("Start"), tr("Length"), tr("Size"), tr("Events")});
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->verticalHeader()->setVisible(false);
-    m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    m_table->horizontalHeader()->setStretchLastSection(true);
+    box->setMinimumWidth(m_table->fontMetrics().horizontalAdvance(QLatin1Char('0')) * 40);
     layout->addWidget(m_table, 1);
     connect(m_table, &QTableWidget::itemSelectionChanged, this, &PlaybackWindow::updateButtons);
     // Double click, or Enter.
@@ -176,9 +189,17 @@ QWidget *PlaybackWindow::buildPlayer(const QString &hwdec)
     m_moving << button(QStyle::SP_MediaSeekForward, tr("Forward 10 seconds"), [this] { skip(10); })
              << button(QStyle::SP_MediaSkipForward, tr("Next recording"), [this] { playNext(); });
 
+    row->addSpacing(8);
+    m_eventButtons << button(QStyle::SP_ArrowBack, tr("Previous event"),
+                             [this] { playPreviousEvent(); })
+                   << button(QStyle::SP_ArrowForward, tr("Next event"),
+                             [this] { playNextEvent(); });
+
     m_clock = new QLabel(box);
+    m_seen = new QLabel(box);
     row->addSpacing(8);
     row->addWidget(m_clock);
+    row->addWidget(m_seen);
     row->addStretch(1);
 
     auto *speed = new QComboBox(box);
@@ -270,6 +291,7 @@ void PlaybackWindow::changeSource()
         connect(m_source, &FootageSource::openFailed, this, &PlaybackWindow::onOpenFailed);
         connect(m_source, &FootageSource::failed, this, &PlaybackWindow::onFailed);
     }
+    readEvents();
     onDaysFound({});
     m_askDays = true;
     changeDay(m_day);
@@ -342,6 +364,7 @@ void PlaybackWindow::changeDay(const QDate &day)
     m_at = {};
     m_table->setRowCount(0);
     m_timeline->setDay(day);
+    showEvents();
     m_timeline->setEnabled(false);
     m_clock->clear();
     updateButtons();
@@ -386,6 +409,7 @@ void PlaybackWindow::onClipsFound(const QDate &day, const QList<FootageClip> &cl
         m_timeline->setTime(m_at);
     }
 
+    showEvents();   // which of them there is footage of
     const QDateTime when = std::exchange(m_playWhenFound, {});
     if (m_goingOn) {
         playNext(true);
@@ -463,6 +487,7 @@ void PlaybackWindow::playClip(int index, const QDateTime &when)
         m_from = qMax(m_from, when);
     m_at = m_from;
     m_timeline->setTime(m_at);
+    nameEvents();
     setPaused(false);
 
     const bool same = m_current.isValid() && clip.sameAs(m_current);
@@ -517,6 +542,7 @@ void PlaybackWindow::onPosition(double seconds)
         return;
     m_clock->setText(clock);
     m_timeline->setTime(m_at);
+    nameEvents();
 }
 
 void PlaybackWindow::onEnd(const QString &reason)
@@ -616,6 +642,126 @@ void PlaybackWindow::togglePause()
     }
 }
 
+// ── what was seen ───────────────────────────────────────────────────────────
+
+namespace {
+
+/// Until when an event lasted. One whose end is not known, being under way or
+/// cut off, is given a moment.
+QDateTime endOf(const EventEntry &event)
+{
+    return event.end.isValid() ? event.end : event.time.addSecs(10);
+}
+
+bool shownInPlayback(const EventEntry &event)
+{
+    // Not what leolink did or failed to do.
+    return event.type == QLatin1String("motion") || event.type == QLatin1String("sound");
+}
+
+} // namespace
+
+void PlaybackWindow::readEvents()
+{
+    m_events.clear();
+    const QString id = m_camera->currentData().toString();
+    if (id.isEmpty())
+        return;
+    const QList<EventEntry> all = m_log->read(id, 0);
+    std::copy_if(all.crbegin(), all.crend(), std::back_inserter(m_events), shownInPlayback);
+}
+
+void PlaybackWindow::onEvent(const EventEntry &entry)
+{
+    if (entry.cameraId != m_camera->currentData().toString() || !shownInPlayback(entry))
+        return;
+    const auto known = std::find_if(m_events.begin(), m_events.end(), [&](const EventEntry &e) {
+        return !e.id.isEmpty() && e.id == entry.id;
+    });
+    if (known != m_events.end())
+        *known = entry;
+    else
+        m_events.append(entry);
+    showEvents();
+}
+
+void PlaybackWindow::showEvents()
+{
+    const QString sort = m_filter->currentData().toString();
+    const QDateTime from = m_day.startOfDay();
+    const QDateTime to = m_day.addDays(1).startOfDay();
+    m_shown.clear();
+    m_moments.clear();
+    QList<TimelineMark> marks;
+    for (const EventEntry &event : std::as_const(m_events)) {
+        const QDateTime end = endOf(event);
+        if (!event.is(sort) || event.time >= to || end < from)
+            continue;
+        m_shown << event;
+        const QStringList sorts =
+            sort.isEmpty() || sort == event.type ? event.sorts() : QStringList{sort};
+        for (const QString &one : sorts)
+            marks.append({event.time, end, one});
+
+        // Whoever set it off was there before the camera said so.
+        const QDateTime early = qMax(from, event.time.addSecs(-3));
+        const int clip = clipAt(m_clips, early);
+        if (clip >= 0 && m_clips.at(clip).start < qMax(end, event.time.addSecs(1)))
+            m_moments << qMax(early, m_clips.at(clip).start);
+    }
+    std::sort(m_moments.begin(), m_moments.end());
+    m_timeline->setMarks(marks);
+
+    for (int row = 0; row < m_clips.size() && row < m_table->rowCount(); ++row) {
+        const QString text = seen(m_clips.at(row).start, m_clips.at(row).end);
+        auto *item = new QTableWidgetItem(text);
+        item->setToolTip(text);
+        m_table->setItem(row, 3, item);
+    }
+    for (QToolButton *button : std::as_const(m_eventButtons))
+        button->setEnabled(!m_moments.isEmpty());
+    nameEvents();
+}
+
+QString PlaybackWindow::seen(const QDateTime &from, const QDateTime &to) const
+{
+    QStringList names;
+    for (const EventEntry &event : m_shown)
+        if (event.time <= to && endOf(event) >= from)
+            for (const QString &sort : event.sorts())
+                if (const QString name = detectionName(sort); !names.contains(name))
+                    names << name;
+    return names.join(QStringLiteral(", "));
+}
+
+void PlaybackWindow::nameEvents()
+{
+    m_seen->setText(m_current.isValid() ? seen(m_at, m_at) : QString());
+}
+
+void PlaybackWindow::playNextEvent()
+{
+    for (const QDateTime &moment : std::as_const(m_moments)) {
+        if (!m_current.isValid() ? moment >= m_at : moment > m_at.addSecs(1)) {
+            playFrom(moment);
+            return;
+        }
+    }
+    say(tr("No later event on this day."));
+}
+
+void PlaybackWindow::playPreviousEvent()
+{
+    for (auto moment = m_moments.crbegin(); moment != m_moments.crend(); ++moment) {
+        // From a little into one, to the one before, as with recordings.
+        if (*moment < m_at.addSecs(-3)) {
+            playFrom(*moment);
+            return;
+        }
+    }
+    say(tr("No earlier event on this day."));
+}
+
 void PlaybackWindow::setPaused(bool paused)
 {
     m_paused = paused;
@@ -628,6 +774,7 @@ void PlaybackWindow::stop()
 {
     m_current = {};
     m_stage = Stage::Idle;
+    m_seen->clear();
     m_goingOn = false;
     if (m_source)
         m_source->cancelOpen();

@@ -25,6 +25,14 @@ struct EventEntry {
     /// Empty in entries from before 28Dec2026.
     QString id;
     QStringList kinds;     ///< what the camera recognised, see detectionKinds()
+
+    /// Whether it is one of a sort, see eventSorts(). Everything is of no sort.
+    bool is(const QString &sort) const
+    {
+        return sort.isEmpty() || type == sort || kinds.contains(sort);
+    }
+    /// What to call it: what was recognised, or else its type.
+    QStringList sorts() const { return kinds.isEmpty() ? QStringList{type} : kinds; }
 };
 
 /// The one place leolink's events go through: whoever sees something says so
