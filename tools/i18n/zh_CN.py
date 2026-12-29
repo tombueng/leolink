@@ -5,6 +5,83 @@ from __future__ import annotations
 # Source string -> Simplified Chinese. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── recordings, clips, events, saved positions ──
+    "Cannot be reached": "无法连接",
+    "Cancelled.": "已取消。",
+    "The camera sent nothing of this recording.": "摄像机没有发送这段录像的任何内容。",
+    "Saving a clip needs ffmpeg, which could not be started.": "保存片段需要 ffmpeg，但它无法启动。",
+    "Nothing was recorded in that time.": "这段时间没有录像。",
+    "The recordings in it differ in format (%1) and cannot be joined.": "其中的录像格式不同（%1），无法合并。",
+    "Camera not reachable": "无法连接摄像机",
+    "Show in Recordings": "在录像中显示",
+    "What was recorded at that moment, by leolink or on the camera's card": "那一刻由 leolink 或摄像机存储卡录下的内容",
+    "This recording is no longer there.": "这段录像已不存在。",
+    "The camera cannot be reached": "无法连接摄像机",
+    "Can be reached again": "已恢复连接",
+    "Can be reached again: %1": "已恢复连接：%1",
+    "Recor&dings…": "录像(&D)…",
+    "Watch what leolink recorded, or what is on a camera's own SD card.": "观看 leolink 录下的内容，或摄像机自带 SD 卡上的内容。",
+    "Open": "打开",
+    "Saving": "正在保存",
+    "Cancel": "取消",
+    "This computer": "这台电脑",
+    "The camera's SD card": "摄像机的 SD 卡",
+    "Stored on": "存储位置",
+    "Previous recording": "上一段录像",
+    "Back 10 seconds": "后退 10 秒",
+    "Forward 10 seconds": "前进 10 秒",
+    "Next recording": "下一段录像",
+    "Previous event": "上一个事件",
+    "Next event": "下一个事件",
+    "Speed": "速度",
+    "Clip begins here": "片段从这里开始",
+    "Clip ends here": "片段到这里结束",
+    "Save clip…": "保存片段…",
+    "This computer has no recording of that moment, and the camera's card cannot be read: %1":
+        "这台电脑没有那一刻的录像，摄像机的存储卡也无法读取：%1",
+    "There is no recording of that moment.": "没有那一刻的录像。",
+    "Has recordings": "有录像",
+    "Looking for recordings…": "正在查找录像…",
+    "Nothing was recorded on this day.": "这一天没有录像。",
+    "Nothing was recorded after that.": "此后没有录像。",
+    "Loading…": "正在加载…",
+    "This recording cannot be played: %1": "无法播放这段录像：%1",
+    "No later event on this day.": "这一天没有更晚的事件。",
+    "No earlier event on this day.": "这一天没有更早的事件。",
+    "Pause": "暂停",
+    "Saving…": "正在保存…",
+    "Save clip": "保存片段",
+    "Videos (*.mkv *.mp4)": "视频 (*.mkv *.mp4)",
+    "Not saved: %1": "未保存：%1",
+    "While the window is hidden or minimised": "窗口隐藏或最小化时",
+    "Whenever leolink is not in front": "只要 leolink 不在最前面",
+    "At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.":
+        "每台摄像机每分钟最多一条，除非识别到新的内容。点击可查看那一刻的录像。",
+    "Notify when a camera cannot be reached, and when it is back": "摄像机无法连接以及恢复时通知",
+    "Notification": "通知",
+    "Its settings have changed meanwhile.": "其设置在此期间已更改。",
+    "The camera was turned before it could be done.": "在完成之前摄像机已被转动。",
+    "It has no room for another position.": "没有空间再保存一个位置。",
+    "No saved positions": "没有已保存的位置",
+    "Save this position…": "保存此位置…",
+    "Rename": "重命名",
+    "Go to the home position": "转到初始位置",
+    "Make this the home position": "将此处设为初始位置",
+    "%1: this is the home position now.": "%1：此处现在是初始位置。",
+    "Go home by itself": "自动返回初始位置",
+    "After %1 min": "%1 分钟后",
+    "After %1 s": "%1 秒后",
+    "%1: saved.": "%1：已保存。",
+    "%1: not done. %2": "%1：未完成。%2",
+    "Name:": "名称：",
+    "Save this position": "保存此位置",
+    "%1: position “%2” saved.": "%1：位置“%2”已保存。",
+    "Rename position": "重命名位置",
+    "Delete position": "删除位置",
+    "Delete the position “%1”?": "删除位置“%1”？",
+    "%1: position “%2” deleted.": "%1：位置“%2”已删除。",
+    "Saved positions": "已保存的位置",
+    "Time of day": "一天中的时间",
     # ── closing to the tray (A9) ──
     "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
         "关闭窗口后 leolink 会在通知区域继续运行：摄像机继续录制，事件仍会通知你。",
@@ -490,7 +567,6 @@ STRINGS: dict[str, str] = {
     "Camera:": "摄像机：",
     "Show:": "显示：",
     "All events": "所有事件",
-    "Motion": "移动",
     "With recording": "有录像",
     "Refresh": "刷新",
     "When": "时间",
@@ -575,6 +651,10 @@ STRINGS: dict[str, str] = {
         "已保存。更换编码器会重启码流，因此画面可能会短暂中断。",
     "&Record all cameras": "录制所有摄像机(&R)",
     "Record this camera": "录制这台摄像机",
+    "Watch this camera's recordings": "观看此摄像机的录像",
+    "Recordings…": "录像…",
+    "Nothing was recorded this month or last, on this computer or on the camera's card.": "本月和上月都没有录像，这台电脑上没有，摄像机的存储卡上也没有。",
+    "This computer has no recording of this camera, and the camera's card cannot be read: %1": "这台电脑上没有此摄像机的录像，且无法读取摄像机的存储卡：%1",
     "Stop recording": "停止录制",
     "Recording all cameras": "正在录制所有摄像机",
     "Recording stopped": "录制已停止",
@@ -647,35 +727,15 @@ STRINGS: dict[str, str] = {
     "Invert": "反转",
     "Fetching a picture from %1…": "正在从 %1 获取画面…",
     "No picture: %1 — the zones can still be set.": "无画面：%1 — 区域仍然可以设置。",
-    "Recordings on the &camera…": "摄像机上的录像(&C)…",
-    "Browse what is stored on the camera's own SD card.": "浏览摄像机自己存储卡上的内容。",
-    "Which camera": "哪台摄像机",
-    "Show recordings from": "显示以下摄像机的录像",
-    "%1 — recordings on the camera": "%1 — 摄像机上的录像",
-    "Search": "搜索",
     "From": "从",
-    "to": "到",
     "Start": "开始",
     "Length": "时长",
     "Size": "大小",
-    "File": "文件",
     "Play": "播放",
     "Download…": "下载…",
-    "Pick a period and press Search. Recordings only exist if the camera has "
-    "an SD card fitted.":
-        "选择一个时段并按「搜索」。只有摄像机装了存储卡才会有录像。",
-    "Asking %1…": "正在询问 %1…",
-    "Nothing found in that period. Either nothing was recorded, or the camera "
-    "has no SD card.":
-        "那个时段里什么都没找到。要么没有录下任何东西，要么摄像机没有存储卡。",
-    "No session with the camera — search first.": "尚未与摄像机建立会话 — 请先搜索。",
-    "No player": "没有播放器",
-    "mpv was not found. The recording is at:\n\n%1":
-        "找不到 mpv。录像位于：\n\n%1",
     "Save recording": "保存录像",
     "Cannot write to %1.": "无法写入 %1。",
     "Saved to %1": "已保存到 %1",
-    "Download failed: %1": "下载失败：%1",
     "Maintenance": "维护",
     "Restart": "重启",
     "Restart the camera": "重启摄像机",
@@ -1354,8 +1414,6 @@ STRINGS: dict[str, str] = {
         "时段保持不变",
     "MQTT broker is not keeping up; an older message for %1 was dropped.":
         "MQTT 代理处理不过来；已丢弃 %1 的一条较早消息。",
-    "Cannot save to %1: %2":
-        "无法保存到 %1：%2",
     "Report an event again when detection restarts":
         "侦测重启时重新报告事件",
     "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
@@ -1366,6 +1424,27 @@ STRINGS: dict[str, str] = {
         "密钥环不肯交出密码",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "“%1”应把密码保存在配置文件中，但密钥环不肯交出：%2\n\n请重新输入密码。",
+    # ── what the camera recognised ──
+    "Person":
+        "人员",
+    "Vehicle":
+        "车辆",
+    "Animal":
+        "动物",
+    "Face":
+        "人脸",
+    "Package":
+        "包裹",
+    "Visitor":
+        "访客",
+    "Detected: %1":
+        "检测到：%1",
+    "%o what was recognised":
+        "%o 识别到的内容",
+    "Act again when the camera recognises something more":
+        "摄像头识别到更多内容时再次执行",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "摄像头通常先报告移动，片刻之后才报告人员、车辆或动物。启用后，每当识别到更多内容，上面的操作都会再次执行，并填入 %o。",
 }
 
 

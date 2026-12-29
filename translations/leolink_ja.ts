@@ -2,6 +2,19 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ja" sourcelanguage="en">
 <context>
+    <name>Detection</name>
+    <message>
+        <location filename="../src/DetectionKind.cpp" line="79"/>
+        <source>Motion detected</source>
+        <translation>動きを検知しました</translation>
+    </message>
+    <message>
+        <location filename="../src/DetectionKind.cpp" line="83"/>
+        <source>Detected: %1</source>
+        <translation>検出: %1</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../src/Keyring.cpp" line="77"/>
@@ -16,31 +29,39 @@
         <translation>このビルドはキーリングに対応していません。</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="146"/>
+        <location filename="../src/BaichuanApi.cpp" line="147"/>
         <source>Stopped.</source>
         <translation>停止しました。</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="162"/>
+        <location filename="../src/BaichuanApi.cpp" line="163"/>
         <source>Cannot reach %1 over Baichuan: %2</source>
         <translation>Baichuan で %1 に接続できません: %2</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="313"/>
+        <location filename="../src/BaichuanApi.cpp" line="314"/>
         <source>Lost the connection to %1.</source>
         <translation>%1 との接続が切れました。</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="494"/>
+        <location filename="../src/BaichuanApi.cpp" line="495"/>
         <source>The camera did not take the firmware: %1</source>
         <translation>カメラがファームウェアを受け付けませんでした: %1</translation>
+    </message>
+</context>
+<context>
+    <name>TestNotifier</name>
+    <message>
+        <location filename="../tests/tst_notifier.cpp" line="390"/>
+        <source>Cannot be reached</source>
+        <translation>接続できません</translation>
     </message>
 </context>
 <context>
     <name>TestZoom</name>
     <message>
         <location filename="../tests/tst_zoom.cpp" line="342"/>
-        <location filename="../tests/tst_zoom.cpp" line="352"/>
+        <location filename="../tests/tst_zoom.cpp" line="353"/>
         <source>connecting over Baichuan…</source>
         <translation>Baichuan で接続中…</translation>
     </message>
@@ -53,121 +74,136 @@
         <translation>%n カメラ名 · %h アドレス · %t 時刻 · %e イベント · %s オン/オフ · %f 録画 · %p 画像</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="35"/>
+        <location filename="../src/ActionEditor.cpp" line="24"/>
+        <source>%o what was recognised</source>
+        <translation>%o 認識されたもの</translation>
+    </message>
+    <message>
+        <location filename="../src/ActionEditor.cpp" line="36"/>
         <source>Run a command</source>
         <translation>コマンドを実行する</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="41"/>
-        <location filename="../src/ActionEditor.cpp" line="44"/>
+        <location filename="../src/ActionEditor.cpp" line="42"/>
+        <location filename="../src/ActionEditor.cpp" line="45"/>
         <source>Command</source>
         <translation>コマンド</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="50"/>
+        <location filename="../src/ActionEditor.cpp" line="51"/>
         <source>Call a webhook</source>
         <translation>Webhook を呼び出す</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="60"/>
+        <location filename="../src/ActionEditor.cpp" line="61"/>
         <source>Left empty, leolink sends a small JSON document describing the event.</source>
         <translation>空のままなら、leolink がイベントを説明する小さな JSON 文書を送ります。</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="67"/>
+        <location filename="../src/ActionEditor.cpp" line="68"/>
         <source>Address</source>
         <translation>アドレス</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="68"/>
+        <location filename="../src/ActionEditor.cpp" line="69"/>
         <source>Method</source>
         <translation>メソッド</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="69"/>
+        <location filename="../src/ActionEditor.cpp" line="70"/>
         <source>Body</source>
         <translation>本文</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="72"/>
+        <location filename="../src/ActionEditor.cpp" line="73"/>
         <source>Webhook</source>
         <translation>Webhook</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="83"/>
+        <location filename="../src/ActionEditor.cpp" line="84"/>
         <source>Publish an MQTT message</source>
         <translation>MQTT メッセージを配信する</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="100"/>
+        <location filename="../src/ActionEditor.cpp" line="101"/>
         <source>Left empty: the same JSON document as the webhook.</source>
         <translation>空のまま: Webhook と同じ JSON 文書。</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="102"/>
+        <location filename="../src/ActionEditor.cpp" line="103"/>
         <source>Keep the last message on the broker</source>
         <translation>最後のメッセージをブローカーに残す</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="104"/>
+        <location filename="../src/ActionEditor.cpp" line="105"/>
         <source>A client connecting later is told the current state straight away, instead of waiting for the next event. This is what home automation usually wants.</source>
         <translation>あとから接続したクライアントが、次のイベントを待たずに現在の状態をすぐ知れます。ホームオートメーションでたいてい必要になるのはこちらです。</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="110"/>
+        <location filename="../src/ActionEditor.cpp" line="111"/>
         <source>Broker</source>
         <translation>ブローカー</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="111"/>
+        <location filename="../src/ActionEditor.cpp" line="112"/>
         <source>Port</source>
         <translation>ポート</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="112"/>
+        <location filename="../src/ActionEditor.cpp" line="113"/>
         <source>Topic</source>
         <translation>トピック</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="113"/>
+        <location filename="../src/ActionEditor.cpp" line="114"/>
         <source>User</source>
         <translation>ユーザー</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="114"/>
+        <location filename="../src/ActionEditor.cpp" line="115"/>
         <source>Password</source>
         <translation>パスワード</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="115"/>
+        <location filename="../src/ActionEditor.cpp" line="116"/>
         <source>Payload</source>
         <translation>ペイロード</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="119"/>
+        <location filename="../src/ActionEditor.cpp" line="120"/>
         <source>MQTT</source>
         <translation>MQTT</translation>
+    </message>
+    <message>
+        <location filename="../src/ActionEditor.cpp" line="134"/>
+        <source>Act again when the camera recognises something more</source>
+        <translation>カメラがさらに何かを認識したら再度実行する</translation>
+    </message>
+    <message>
+        <location filename="../src/ActionEditor.cpp" line="136"/>
+        <source>A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.</source>
+        <translation>カメラは多くの場合、まず動きを報告し、少し後に人物・車両・動物を報告します。オンにすると、さらに何かが認識されるたびに、上のアクションが %o を埋めて再度実行されます。</translation>
     </message>
 </context>
 <context>
     <name>leolink::AudioDetector</name>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="81"/>
+        <location filename="../src/AudioDetector.cpp" line="74"/>
         <source>ffmpeg is not installed, so sound detection is unavailable.</source>
         <translation>ffmpeg が入っていないため、音の検知は使えません。</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="104"/>
+        <location filename="../src/AudioDetector.cpp" line="97"/>
         <source>No stream address for %1.</source>
         <translation>%1 のストリームアドレスがありません。</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="138"/>
+        <location filename="../src/AudioDetector.cpp" line="130"/>
         <source>Sound detection stopped: %1</source>
         <translation>音の検知を停止しました: %1</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="143"/>
+        <location filename="../src/AudioDetector.cpp" line="135"/>
         <source>Could not start ffmpeg for sound detection.</source>
         <translation>音の検知用の ffmpeg を起動できませんでした。</translation>
     </message>
@@ -175,9 +211,30 @@
 <context>
     <name>leolink::BaichuanEvents</name>
     <message>
-        <location filename="../src/BaichuanEvents.cpp" line="32"/>
+        <location filename="../src/BaichuanEvents.cpp" line="30"/>
         <source>Lost the camera&apos;s alarms: %1</source>
         <translation>カメラのアラームが途切れました: %1</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::BaichuanRecording</name>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="202"/>
+        <source>Cancelled.</source>
+        <translation>キャンセルしました。</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::BaichuanRecording::Worker</name>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="139"/>
+        <source>The camera stopped sending.</source>
+        <translation>カメラが送信を止めました。</translation>
+    </message>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="149"/>
+        <source>The camera sent nothing of this recording.</source>
+        <translation>カメラからこの録画のデータが何も送られてきませんでした。</translation>
     </message>
 </context>
 <context>
@@ -188,22 +245,22 @@
         <translation>ローカルポートを開けません: %1</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="386"/>
+        <location filename="../src/BaichuanStream.cpp" line="391"/>
         <source>Baichuan login failed: %1</source>
         <translation>Baichuan のログインに失敗しました: %1</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="396"/>
+        <location filename="../src/BaichuanStream.cpp" line="401"/>
         <source>The camera refused to send video: %1</source>
         <translation>カメラが映像の送信を拒否しました: %1</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="700"/>
+        <location filename="../src/BaichuanStream.cpp" line="705"/>
         <source>The player did not connect.</source>
         <translation>プレーヤーが接続しませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="715"/>
+        <location filename="../src/BaichuanStream.cpp" line="720"/>
         <source>The camera stopped sending.</source>
         <translation>カメラが送信を止めました。</translation>
     </message>
@@ -211,12 +268,12 @@
 <context>
     <name>leolink::CameraConfig</name>
     <message>
-        <location filename="../src/Config.cpp" line="96"/>
+        <location filename="../src/Config.cpp" line="98"/>
         <source>%1 channel %2</source>
         <translation>%1 チャンネル %2</translation>
     </message>
     <message>
-        <location filename="../src/Config.cpp" line="103"/>
+        <location filename="../src/Config.cpp" line="105"/>
         <source>Camera</source>
         <translation>カメラ</translation>
     </message>
@@ -272,13 +329,13 @@
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="331"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1037"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1038"/>
         <source>Administrator</source>
         <translation>管理者</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="332"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1037"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1038"/>
         <source>Viewer</source>
         <translation>閲覧者</translation>
     </message>
@@ -568,7 +625,7 @@
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="910"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2720"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2753"/>
         <source>Brightness</source>
         <translation>明るさ</translation>
     </message>
@@ -715,95 +772,95 @@
         <translation>つねにオフ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="980"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2383"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2662"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2674"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2690"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2727"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="981"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2416"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2695"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2707"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2723"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2760"/>
         <source>User</source>
         <translation>ユーザー</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="980"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1039"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="981"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1040"/>
         <source>Rights</source>
         <translation>権限</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="987"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="988"/>
         <source>Add…</source>
         <translation>追加…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="988"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="989"/>
         <source>Change password…</source>
         <translation>パスワードを変更…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="989"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="990"/>
         <source>Delete</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1003"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1004"/>
         <source>These are accounts on the camera, not in leolink. A viewer account can watch but not change anything — worth using for anything that only needs to see the picture, so a stored password cannot be turned against the camera&apos;s settings.</source>
         <translation>これは leolink ではなくカメラ上のアカウントです。閲覧者アカウントは見ることはできても何も変更できません — 映像を見るだけで足りる用途にはこちらを使うと、保存したパスワードがカメラの設定に向けられることを防げます。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1020"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1021"/>
         <source>Users</source>
         <translation>ユーザー</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1027"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1032"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1039"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1028"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1033"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1040"/>
         <source>New user</source>
         <translation>新しいユーザー</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1027"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1028"/>
         <source>User name</source>
         <translation>ユーザー名</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1032"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1033"/>
         <source>Password for %1</source>
         <translation>%1 のパスワード</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1044"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1045"/>
         <source>Creating %1…</source>
         <translation>%1 を作成しています…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1059"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1060"/>
         <source>Change password</source>
         <translation>パスワードを変更</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1059"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1060"/>
         <source>New password for %1</source>
         <translation>%1 の新しいパスワード</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1073"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1074"/>
         <source>This is the account leolink uses</source>
         <translation>これは leolink が使っているアカウントです</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1090"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1091"/>
         <source>Changing the password for %1…</source>
         <translation>%1 のパスワードを変更しています…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1107"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1125"/>
         <source>The keyring would not take it</source>
         <translation>キーリングが受け取りませんでした</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1108"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1126"/>
         <source>The new password could not be saved in the system keyring: %1
 
 It has been kept in the configuration file instead.</source>
@@ -812,108 +869,108 @@ It has been kept in the configuration file instead.</source>
 代わりに設定ファイルに残しています。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1151"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
         <source>The new password is not saved yet</source>
         <translation>新しいパスワードはまだ保存されていません</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1153"/>
         <source>This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.</source>
         <translation>この項目は %1 用に保存されていますが、新しいパスワードは %2 のものです。カメラ一覧を保存すると保持されます。キャンセルすると、次回 %2 で新しいパスワードが必要になります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1164"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1186"/>
         <source>Cannot delete this account</source>
         <translation>このアカウントは削除できません</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1165"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1187"/>
         <source>leolink is signed in as “%1”. Deleting it would cut the connection to this camera immediately.</source>
         <translation>leolink は「%1」としてログインしています。削除すると、このカメラとの接続がただちに切れます。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1170"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1192"/>
         <source>Delete user</source>
         <translation>ユーザーを削除</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1171"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1193"/>
         <source>Delete “%1” from the camera?</source>
         <translation>「%1」をカメラから削除しますか。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1175"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1197"/>
         <source>Deleting %1…</source>
         <translation>%1 を削除しています…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1182"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1783"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1204"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1815"/>
         <source>Format the SD card</source>
         <translation>SD カードを初期化</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1184"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1206"/>
         <source>&lt;b&gt;Erase everything on the card in %1?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1 のカードの中身をすべて消しますか。&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1187"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1209"/>
         <source>Every recording on the card is deleted. This cannot be undone, and nothing that has not already been downloaded can be recovered.</source>
         <translation>カード上のすべての録画が削除されます。取り消せず、まだダウンロードしていないものは取り戻せません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1190"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1212"/>
         <source>Erase</source>
         <translation>消去</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1197"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1219"/>
         <source>Formatting…</source>
         <translation>初期化しています…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1211"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1233"/>
         <source>The firmware is still being sent to the camera.</source>
         <translation>ファームウェアをまだカメラへ送信中です。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1213"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1235"/>
         <source>This window can be closed once it says the camera is installing. Closing it now cuts the package short.</source>
         <translation>カメラがインストール中と表示されたら、このウィンドウを閉じられます。今閉じるとパッケージが途中で切れます。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1215"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1237"/>
         <source>Keep open</source>
         <translation>開いたままにする</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1216"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1238"/>
         <source>Close anyway</source>
         <translation>それでも閉じる</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1228"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1250"/>
         <source>Firmware for %1</source>
         <translation>%1 のファームウェア</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1230"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1252"/>
         <source>Reolink firmware (*.pak)</source>
         <translation>Reolink ファームウェア (*.pak)</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1236"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1258"/>
         <source>%1 cannot be read.</source>
         <translation>%1 を読み込めません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1253"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1275"/>
         <source>&lt;b&gt;Install build %1 on %2?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%2 にビルド %1 をインストールしますか?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1256"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1278"/>
         <source>%1
 
 The package is for board %2, which is what the camera reports, and replaces %3. leolink sends it from this computer, which takes a minute or two; keep this window open until it says so. The camera then installs it and restarts, unreachable for several minutes.
@@ -926,151 +983,151 @@ Do not cut its power during the update — a camera interrupted mid-flash usuall
 更新中は電源を切らないでください。書き込み中に中断されたカメラは、たいてい修理に出す必要があります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1277"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1299"/>
         <source>Sending the firmware…</source>
         <translation>ファームウェアを送信中…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1288"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1310"/>
         <source>Wi-Fi signal</source>
         <translation>Wi-Fi 信号</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1292"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1710"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1314"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1742"/>
         <source>Reading…</source>
         <translation>読み込み中…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1296"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1318"/>
         <source>Connection</source>
         <translation>接続</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1309"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1331"/>
         <source>Scan</source>
         <translation>探索</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1313"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1335"/>
         <source>Join network</source>
         <translation>ネットワークに接続</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1327"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1361"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1610"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2393"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1349"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1383"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1642"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2426"/>
         <source>Network</source>
         <translation>ネットワーク</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1329"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2384"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2663"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2675"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2691"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2728"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1351"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2417"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2696"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2708"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2724"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2761"/>
         <source>Password</source>
         <translation>パスワード</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1332"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1354"/>
         <source>Wi-Fi</source>
         <translation>Wi-Fi</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1338"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1360"/>
         <source>The camera scans, not this computer — what it can reach is what counts. The password is tried before it is saved, so a typo is refused rather than leaving the camera on no network at all.</source>
         <translation>探索するのはこのコンピューターではなくカメラです — 大事なのはカメラが届く範囲です。パスワードは保存前に試されるので、打ち間違いは拒否され、カメラがどのネットワークにも繋がらない状態にはなりません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1346"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1368"/>
         <source>Addresses and ports are read here but changed in the camera&apos;s own web interface. Getting one wrong takes the camera off the network entirely, and the only way back is the reset pin — a warning dialog is no substitute for the manufacturer&apos;s own screen there.</source>
         <translation>アドレスとポートはここで読めますが、変更はカメラ自身の Web インターフェースで行います。ひとつ誤るとカメラは完全にネットワークから外れ、戻す方法はリセットピンだけです — そこでは警告ダイアログはメーカー自身の画面の代わりにはなりません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1391"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1413"/>
         <source>strong</source>
         <translation>強い</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1392"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1414"/>
         <source>good</source>
         <translation>良好</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1393"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1415"/>
         <source>fair</source>
         <translation>普通</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1394"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1416"/>
         <source>weak</source>
         <translation>弱い</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1395"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1417"/>
         <source>unknown</source>
         <translation>不明</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1450"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1472"/>
         <source>%1 — %2 (%3/4)</source>
         <translation>%1 — %2 (%3/4)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1455"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1477"/>
         <source>, %n access point(s)</source>
         <translation><numerusform>、アクセスポイント %n 台</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1460"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1482"/>
         <source>Signal as the camera hears it: %1 of 4</source>
         <translation>カメラが受け取っている信号: 4 段階中 %1</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1462"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1484"/>
         <source>Encryption: %1</source>
         <translation>暗号化: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1464"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1486"/>
         <source>Heard from %n access point(s) — one network, several nodes. The strongest is what is shown.</source>
         <translation><numerusform>アクセスポイント %n 台から受信 — 1 つのネットワークに複数のノード。表示しているのは最も強いものです。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1478"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1500"/>
         <source>Some names were heard from several access points — that is a mesh. The camera joins the name, not a particular node; the mesh decides which one it talks to and hands it over as needed. To find the best spot, move the camera and watch “Wi-Fi signal” above: that is the link it actually has.</source>
         <translation>いくつかの名前が複数のアクセスポイントから聞こえました — メッシュです。カメラは特定のノードではなく名前に接続し、どのノードと話すかはメッシュ側が決めて必要に応じて引き継ぎます。最適な場所を探すには、カメラを動かしながら上の「Wi-Fi 信号」を見てください。それが実際の接続です。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1488"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1510"/>
         <source>%n network(s) found, strongest first.</source>
         <translation><numerusform>ネットワークを %n 件検出、強い順。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1496"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1518"/>
         <source>scanning…</source>
         <translation>探索中…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1499"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1521"/>
         <source>The camera is scanning for networks…</source>
         <translation>カメラがネットワークを探しています…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1510"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1542"/>
         <source>Change the camera&apos;s network</source>
         <translation>カメラのネットワークを変更</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1512"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1544"/>
         <source>&lt;b&gt;Move %1 to “%2”?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1 を「%2」に移しますか。&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1514"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1546"/>
         <source>The camera tests the password first and refuses if it is wrong, so this is safer than it sounds.
 
 It will still disappear for a minute while it reconnects, and if the new network hands out a different address you will have to update it here afterwards.</source>
@@ -1079,169 +1136,169 @@ It will still disappear for a minute while it reconnects, and if the new network
 それでも再接続のあいだ 1 分ほど姿を消し、新しいネットワークが別のアドレスを割り当てた場合は、あとでここを更新する必要があります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1520"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1552"/>
         <source>Join</source>
         <translation>接続</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1528"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1560"/>
         <source>Testing the password on the camera…</source>
         <translation>カメラでパスワードを試しています…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1545"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1577"/>
         <source>Wi-Fi, %1</source>
         <translation>Wi-Fi、%1</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1553"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1585"/>
         <source>Link</source>
         <translation>リンク</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1554"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1625"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1586"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1657"/>
         <source>Address</source>
         <translation>アドレス</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1555"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1587"/>
         <source>Netmask</source>
         <translation>サブネットマスク</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1556"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1588"/>
         <source>Gateway</source>
         <translation>ゲートウェイ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1557"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1589"/>
         <source>MAC</source>
         <translation>MAC</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1558"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1590"/>
         <source>DNS</source>
         <translation>DNS</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1559"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1591"/>
         <source>Network name</source>
         <translation>ネットワーク名</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1580"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1612"/>
         <source>Ports</source>
         <translation>ポート</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1582"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1614"/>
         <source>The camera reported nothing.</source>
         <translation>カメラは何も報告しませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1599"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1631"/>
         <source>Name</source>
         <translation>名前</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1600"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1632"/>
         <source>Model</source>
         <translation>モデル</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1601"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1633"/>
         <source>Item number</source>
         <translation>品番</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1602"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1634"/>
         <source>Hardware</source>
         <translation>ハードウェア</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1604"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1636"/>
         <source>Build</source>
         <translation>ビルド</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1605"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1637"/>
         <source>Board</source>
         <translation>ボード</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1606"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1638"/>
         <source>Serial number</source>
         <translation>シリアル番号</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1607"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1639"/>
         <source>UID</source>
         <translation>UID</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1608"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1640"/>
         <source>MAC address</source>
         <translation>MAC アドレス</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1609"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1641"/>
         <source>IP address</source>
         <translation>IP アドレス</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1612"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1644"/>
         <source>What it is</source>
         <translation>本体情報</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1626"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1658"/>
         <source>Found</source>
         <translation>検出結果</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1628"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1660"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1629"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1661"/>
         <source>Over Baichuan, port 9000 — this camera has no web server. Most settings are available; some, such as user accounts and e-mail server details, are only reachable through Reolink&apos;s own app.</source>
         <translation>Baichuan、ポート 9000 経由 — このカメラには Web サーバーがありません。ほとんどの設定を利用できますが、ユーザーアカウントやメールサーバーの詳細など一部は Reolink 純正アプリからしか設定できません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1633"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1665"/>
         <source>Over the camera&apos;s web interface (HTTP API).</source>
         <translation>カメラの Web インターフェース（HTTP API）経由。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1635"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1667"/>
         <source>How leolink reaches it</source>
         <translation>leolink の接続方法</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1638"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1670"/>
         <source>Copy</source>
         <translation>コピー</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1639"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1671"/>
         <source>Puts all of this on the clipboard, for a bug report or a support request.</source>
         <translation>これらすべてをクリップボードにコピーします。不具合報告やサポートへの問い合わせに。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1663"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1695"/>
         <source>About</source>
         <translation>情報</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1676"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1916"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1708"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1948"/>
         <source>Restart the camera</source>
         <translation>カメラを再起動</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1682"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1714"/>
         <source>The camera goes off the network for a minute or so and comes back on its own. Recordings on its SD card are not affected, and settings are kept.
 
 Worth trying when a camera has stopped answering, is refusing new connections, or has drifted out of step after a firmware update.</source>
@@ -1250,73 +1307,73 @@ Worth trying when a camera has stopped answering, is refusing new connections, o
 応答しなくなった、新しい接続を拒む、ファームウェア更新後に調子が狂った — そんなときに試す価値があります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1690"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1923"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1722"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1955"/>
         <source>Restart</source>
         <translation>再起動</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1701"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1733"/>
         <source>Factory reset is not offered here. It clears the network settings too, and a camera that has forgotten its Wi-Fi has to be taken down and reached by cable — use the camera&apos;s own web interface if you really want that.</source>
         <translation>工場出荷状態への初期化はここでは提供していません。ネットワーク設定も消えるため、Wi-Fi を忘れたカメラは取り外してケーブルでつなぐしかありません — どうしても必要なら、カメラ自身の Web インターフェースを使ってください。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1712"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1744"/>
         <source>Condition</source>
         <translation>状態</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1717"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1803"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1749"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1835"/>
         <source>Not checked.</source>
         <translation>未確認。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1720"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1752"/>
         <source>Check for updates</source>
         <translation>更新を確認</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1722"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1754"/>
         <source>The camera asks Reolink, not this computer — so it needs a way out to the internet of its own.</source>
         <translation>Reolink に問い合わせるのはこのコンピューターではなくカメラです — つまり、カメラ自身にインターネットへの出口が要ります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1726"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1758"/>
         <source>Asking Reolink…</source>
         <translation>Reolink に問い合わせています…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1731"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1763"/>
         <source>Install update</source>
         <translation>更新をインストール</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2642"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2675"/>
         <source>These govern what the camera writes to its own SD card. Recording to this computer is set under In leolink → Recording and needs no card.</source>
         <translation>これらはカメラが自分の SD カードに書くものを決めます。このコンピューターへの録画は leolink 側 → 録画 で設定し、カードは要りません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2762"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2795"/>
         <source>Sent by the camera itself, so they keep working when this computer is switched off. leolink&apos;s own reactions — commands, webhooks, MQTT — are under In leolink → Reactions.</source>
         <translation>カメラ自身が送るので、このコンピューターの電源が切れていても働き続けます。leolink 側の反応 — コマンド、Webhook、MQTT — は leolink 側 → 反応 にあります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1209"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1235"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1245"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1251"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1735"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1231"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1257"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1267"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1273"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1767"/>
         <source>Install firmware</source>
         <translation>ファームウェアをインストール</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1737"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1769"/>
         <source>&lt;b&gt;Update the firmware on %1?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1 のファームウェアを更新しますか。&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1739"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1771"/>
         <source>The camera downloads the update itself and restarts. It will be unreachable for several minutes.
 
 Do not cut its power during the update — a camera interrupted mid-flash usually needs sending back.</source>
@@ -1325,64 +1382,64 @@ Do not cut its power during the update — a camera interrupted mid-flash usuall
 更新中に電源を切らないでください — 書き込みの途中で止まったカメラは、たいてい修理に出すことになります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1265"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1744"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1287"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1776"/>
         <source>Install</source>
         <translation>インストール</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1603"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1777"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1635"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1809"/>
         <source>Firmware</source>
         <translation>ファームウェア</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1787"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1819"/>
         <source>Storage</source>
         <translation>ストレージ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1790"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1822"/>
         <source>Formatting erases every recording on the card. There is no undo and no confirmation from the camera afterwards.</source>
         <translation>初期化するとカード上の録画はすべて消えます。取り消しはできず、そのあとカメラからの確認もありません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1807"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1839"/>
         <source>Ask the camera</source>
         <translation>カメラに尋ねる</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1811"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1843"/>
         <source>Copy the list</source>
         <translation>一覧をコピー</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1814"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1846"/>
         <source>Copied.</source>
         <translation>コピーしました。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1822"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1854"/>
         <source>What this camera supports</source>
         <translation>このカメラが対応している機能</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1825"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1857"/>
         <source>Reolink firmware differs enormously between models, and the only reliable way to know what a camera can do is to ask it. If something is missing from leolink that your camera clearly has, this list in a bug report is what makes it possible to add.</source>
         <translation>Reolink のファームウェアは機種によって大きく異なり、カメラに何ができるかを確かめる確実な方法は本人に尋ねることだけです。お使いのカメラに明らかにある機能が leolink に欠けているなら、不具合報告に添えたこの一覧こそが追加を可能にします。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1842"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1874"/>
         <source>Maintenance</source>
         <translation>メンテナンス</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1875"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1907"/>
         <source>Asking about %n command(s)…</source>
         <translation><numerusform>%n 件のコマンドを問い合わせています…</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1892"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1924"/>
         <source>Supported (%1):
 %2
 
@@ -1395,84 +1452,84 @@ Not supported (%3):
 %4</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1918"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1950"/>
         <source>&lt;b&gt;Restart %1?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1 を再起動しますか。&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1920"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1952"/>
         <source>The picture will be gone for about a minute. Anything being recorded right now will stop.</source>
         <translation>映像が 1 分ほど途切れます。今録画中のものは停止します。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1932"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1964"/>
         <source>Asking %1 to restart…</source>
         <translation>%1 に再起動を要求しています…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2010"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2042"/>
         <source>On-screen text</source>
         <translation>画面上の文字</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2012"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2044"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2013"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2045"/>
         <source>Draws a box behind the text so it stays readable over a bright scene.</source>
         <translation>明るい場面でも読めるよう、文字の後ろに枠を描きます。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2015"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2047"/>
         <source>Watermark</source>
         <translation>透かし</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2016"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2048"/>
         <source>Embeds a mark in the recording itself.</source>
         <translation>録画そのものに印を埋め込みます。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2020"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2052"/>
         <source>Privacy areas…</source>
         <translation>プライバシー領域…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2023"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2055"/>
         <source>Parts of the view the camera blanks before anything leaves it.</source>
         <translation>何かがカメラから出ていく前に、カメラが塗りつぶす部分です。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2034"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2066"/>
         <source>Privacy</source>
         <translation>プライバシー</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2038"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2070"/>
         <source>Blanked in the camera itself, so the covered part is missing from every viewer and every recording — a neighbour&apos;s window, or a desk that should not be on film.</source>
         <translation>カメラ自身の中で塗りつぶされるので、覆われた部分はどのビューアーにも、どの録画にも残りません — 隣家の窓や、映すべきでない机など。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2045"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2077"/>
         <source>The camera burns this into the picture, so it appears in every recording and every client — not only here.</source>
         <translation>カメラが映像に焼き付けるので、ここだけでなく、あらゆる録画とあらゆるソフトに現れます。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2053"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2085"/>
         <source>Overlay</source>
         <translation>重ね表示</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2062"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2094"/>
         <source>Motion detection in the camera</source>
         <translation>カメラ内の動体検知</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="562"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2064"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2104"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2096"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
         <source>Sensitivity</source>
         <translation>感度</translation>
     </message>
@@ -1561,261 +1618,261 @@ Where the files go is the same for every camera and is set under Settings ▸ Re
         <translation>このストリームに設定された %2 kbit/s なら約 %1 GB です。録画フォルダーにそれだけ空きがあるか確かめてください。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1075"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1076"/>
         <source>leolink signs in to %1 as “%2”. Change its password?</source>
         <translation>leolink は %1 に「%2」としてサインインしています。このアカウントのパスワードを変更しますか？</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1079"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1080"/>
         <source>This camera&apos;s password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.</source>
         <translation>このカメラのパスワードはコマンドから取得していますが、leolink はそれを変更できません。コマンドが読む内容も更新してください。そうしないと leolink はサインインできなくなります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1082"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1083"/>
         <source>leolink will sign in with the new password from now on.</source>
         <translation>これからは leolink は新しいパスワードでサインインします。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1763"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1795"/>
         <source>Install from file…</source>
         <translation>ファイルからインストール…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1766"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1798"/>
         <source>A .pak from Reolink&apos;s download centre, sent from this computer over port 9000. Unzip the download first.</source>
         <translation>Reolink のダウンロードセンターの .pak を、このコンピューターからポート 9000 経由で送信します。先にダウンロードした zip を展開してください。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2065"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2097"/>
         <source>Higher notices more, including shadows and headlights.</source>
         <translation>高いほど多くを拾い、影やヘッドライトも拾います。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2067"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2405"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2613"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2667"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2677"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2683"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2099"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2438"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2646"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2700"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2710"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2716"/>
         <source>Switched on</source>
         <translation>オン</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2073"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2105"/>
         <source>Choose the area…</source>
         <translation>領域を選ぶ…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2075"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2107"/>
         <source>Which parts of the picture the camera watches. Everything outside the area is ignored — a road at the edge of view, a tree in the wind, a neighbour&apos;s door.</source>
         <translation>カメラが映像のどの部分を見張るか。領域の外はすべて無視されます — 画面の端の道路、風に揺れる木、隣家のドアなど。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2081"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2113"/>
         <source>Where it looks</source>
         <translation>どこを見るか</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2085"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2117"/>
         <source>Choose the hours…</source>
         <translation>時間帯を選ぶ…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2090"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2122"/>
         <source>A week of hours: in the ones you tick, the camera reports motion; in the rest it stays quiet. Nothing to do with how sensitive it is — that is set below.</source>
         <translation>1 週間ぶんの時間帯です。チェックした時間帯ではカメラが動きを知らせ、それ以外では黙ります。感度とは関係ありません — それは下で設定します。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2097"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2129"/>
         <source>When it reports at all</source>
         <translation>そもそもいつ知らせるか</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2104"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
         <source>From</source>
         <translation>開始</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2104"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
         <source>To</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2116"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2149"/>
         <source>Within a day the camera can be more or less easily triggered. This is how you stop headlights at night setting everything off without making it deaf by day. The camera fixes how many periods there are; their times and sensitivities are yours.</source>
         <translation>1 日のうちでも、カメラは反応しやすくも、しにくくもできます。夜のヘッドライトで何もかも反応させず、昼間に見えなくならないための設定です。区分がいくつあるかはカメラが決め、その時刻と感度はあなたが決めます。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2124"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2157"/>
         <source>How readily it triggers</source>
         <translation>どれくらい起きやすいか</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2132"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2165"/>
         <source>What it recognises</source>
         <translation>何を見分けるか</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2134"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2280"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2167"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2313"/>
         <source>People</source>
         <translation>人</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2135"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2281"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2168"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2314"/>
         <source>Vehicles</source>
         <translation>車両</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2136"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2282"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2169"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2315"/>
         <source>Animals</source>
         <translation>動物</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2283"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2170"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2316"/>
         <source>Faces</source>
         <translation>顔</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2140"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2173"/>
         <source>Camera-side detection</source>
         <translation>カメラ側の検知</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2149"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2182"/>
         <source>This is the camera&apos;s own detection, the one it reports over ONVIF or Baichuan. leolink&apos;s own analysis of the picture is set separately, under In leolink → Detection by leolink.</source>
         <translation>これはカメラ自身の検知、つまり ONVIF / Baichuan で知らせてくるものです。leolink による映像の解析は別に、leolink 側 → leolink による検知 で設定します。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2159"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2192"/>
         <source>Detection</source>
         <translation>検知</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2248"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2281"/>
         <source>%1 — the camera&apos;s detection area</source>
         <translation>%1 — カメラの検知領域</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2249"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2282"/>
         <source>Drag over the picture to choose what the camera watches. Darkened areas are ignored. This is the camera&apos;s own grid, %1 by %2, so it is finer than leolink&apos;s own.</source>
         <translation>映像の上をドラッグして、カメラが見張る範囲を選びます。暗くなった領域は無視されます。これはカメラ自身のマス目 (%1 × %2) なので、leolink のものより細かくなっています。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2266"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2299"/>
         <source>%1 — when to watch</source>
         <translation>%1 — 見張る時間帯</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2267"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2300"/>
         <source>Hours in which the camera raises motion events. Outside them it still sees, but says nothing.</source>
         <translation>カメラが動体イベントを上げる時間帯。それ以外の時間も見てはいますが、何も言いません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2278"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2311"/>
         <source>Any movement</source>
         <translation>あらゆる動き</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2279"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2312"/>
         <source>Continuous</source>
         <translation>常時</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2295"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2328"/>
         <source>Schedule left as it is</source>
         <translation>スケジュールはそのままにしました</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="2296"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2329"/>
         <source>This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink&apos;s own app.</source>
         <translation><numerusform>このカメラは leolink の知らない形式でスケジュールを持っています（1 週間分の時間ではなく %n 件）。そのままにしておきます。Reolink 純正アプリで変更してください。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2327"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2360"/>
         <source>This camera keeps a separate week for each kind of event. Which one?</source>
         <translation>このカメラはイベントの種類ごとに別々の週を持っています。どれにしますか。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2375"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2408"/>
         <source>SIM card</source>
         <translation>SIM カード</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2377"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2410"/>
         <source>PIN</source>
         <translation>PIN</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2378"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2411"/>
         <source>Only needed if the card asks for one. Three wrong tries lock the card and it then needs a PUK, which only your operator has.</source>
         <translation>カードが求める場合にだけ必要です。3 回間違えるとカードはロックされ、契約先しか知らない PUK が必要になります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2382"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2415"/>
         <source>Access point (APN)</source>
         <translation>アクセスポイント (APN)</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2385"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2418"/>
         <source>Authentication</source>
         <translation>認証</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2386"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2419"/>
         <source>Use mobile data</source>
         <translation>モバイルデータを使う</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2390"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2423"/>
         <source>Modem</source>
         <translation>モデム</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2392"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2425"/>
         <source>Card</source>
         <translation>カード</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2394"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2427"/>
         <source>Type</source>
         <translation>種類</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2395"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2428"/>
         <source>Signal</source>
         <translation>信号</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2396"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2429"/>
         <source>IMEI</source>
         <translation>IMEI</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2397"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2430"/>
         <source>Card number</source>
         <translation>カード番号</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2401"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2434"/>
         <source>Mobile connection</source>
         <translation>モバイル接続</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2403"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2436"/>
         <source>Data used</source>
         <translation>使用したデータ量</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2404"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2437"/>
         <source>Monthly limit</source>
         <translation>月間の上限</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2412"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2445"/>
         <source>&lt;b&gt;Not tested on real hardware.&lt;/b&gt; Nobody involved in leolink owns a camera with a modem, so this was written from the protocol alone. It cannot damage anything — a command the camera does not know is simply refused — but it may equally show nothing at all.
 
 If your camera has a SIM, “What this camera supports” under Maintenance lists the commands its firmware actually has. That list, in a bug report, is what would let this be finished properly.</source>
@@ -1824,89 +1881,89 @@ If your camera has a SIM, “What this camera supports” under Maintenance list
 お使いのカメラに SIM があるなら、メンテナンスの「このカメラが対応している機能」に、そのファームウェアが実際に持つコマンドが並びます。その一覧を不具合報告に添えていただければ、ここをきちんと仕上げられます。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2425"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2458"/>
         <source>Mobile data</source>
         <translation>モバイルデータ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2442"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2475"/>
         <source>nothing blanked</source>
         <translation>塗りつぶしなし</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="2444"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2477"/>
         <source>%n area(s) blanked</source>
         <translation><numerusform>%n 個の領域を塗りつぶし</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="2446"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2479"/>
         <source>%n area(s), switched off</source>
         <translation><numerusform>%n 個の領域、オフ</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2528"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2561"/>
         <source>%1 — when to record</source>
         <translation>%1 — 録画する時間帯</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2607"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2617"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2640"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2650"/>
         <source>Recording to the camera&apos;s card</source>
         <translation>カメラのカードへの録画</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2609"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2619"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2642"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2652"/>
         <source>Overwrite when full</source>
         <translation>いっぱいになったら上書き</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2610"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2622"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2643"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2655"/>
         <source>Record before the event</source>
         <translation>イベント前も録画</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="662"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2611"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2625"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2644"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2658"/>
         <source>Keep recording after</source>
         <translation>動き終了後も録画を続ける</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2529"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2562"/>
         <source>Hours in which the camera records to its own card. This needs a card fitted; recording to this computer is set under In leolink → Recording and works without one.</source>
         <translation>カメラが自分のカードに録画する時間帯。カードが入っている必要があります。このコンピューターへの録画は leolink 側 → 録画 で設定し、カードは要りません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2612"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2626"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2645"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2659"/>
         <source>File length</source>
         <translation>1 ファイルの長さ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2620"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2653"/>
         <source>Off means recording simply stops once the card fills up.</source>
         <translation>オフにすると、カードがいっぱいになった時点で録画は単に止まります。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2623"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2656"/>
         <source>Keeps the seconds leading up to a trigger, which is usually the interesting part.</source>
         <translation>きっかけの直前の数秒を残します。たいていそこが肝心な部分です。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2629"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2662"/>
         <source>When to record…</source>
         <translation>録画する時間帯…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2632"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2665"/>
         <source>Hours of the week the camera records to its card by itself.</source>
         <translation>カメラが自分でカードに録画する曜日と時刻。</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="726"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2650"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2683"/>
         <source>Recording</source>
         <translation>録画</translation>
     </message>
@@ -1916,217 +1973,254 @@ If your camera has a SIM, “What this camera supports” under Maintenance list
         <translation>カメラ自身 (ONVIF / Baichuan)</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2658"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2686"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2691"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2719"/>
         <source>E-mail</source>
         <translation>メール</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2660"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2672"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2688"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2725"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2782"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2693"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2705"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2721"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2758"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2815"/>
         <source>Server</source>
         <translation>サーバー</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2661"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2673"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2689"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2726"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2783"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2694"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2706"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2722"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2759"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2816"/>
         <source>Port</source>
         <translation>ポート</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2664"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2693"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2697"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2726"/>
         <source>Encrypted</source>
         <translation>暗号化</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2665"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2694"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2698"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2727"/>
         <source>Not more often than</source>
         <translation>この間隔より頻繁にしない</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2666"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2695"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2699"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2728"/>
         <source>Attach</source>
         <translation>添付</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2670"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2723"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2703"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2756"/>
         <source>FTP upload</source>
         <translation>FTP アップロード</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2676"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2709"/>
         <source>Folder</source>
         <translation>フォルダー</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2681"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2714"/>
         <source>Push notifications</source>
         <translation>プッシュ通知</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2692"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2725"/>
         <source>Send to</source>
         <translation>宛先</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2704"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2711"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2737"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2744"/>
         <source>Siren</source>
         <translation>サイレン</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2706"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2713"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2739"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2746"/>
         <source>Sound on an alarm</source>
         <translation>警報時に鳴らす</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2707"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2740"/>
         <source>Times</source>
         <translation>時間帯</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2708"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2719"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2730"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2741"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2752"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2763"/>
         <source>Mode</source>
         <translation>モード</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2716"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2749"/>
         <source>Spotlight</source>
         <translation>スポットライト</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2718"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2751"/>
         <source>On</source>
         <translation>オン</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2729"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2762"/>
         <source>Directory</source>
         <translation>ディレクトリ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2734"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2767"/>
         <source>Push notification</source>
         <translation>プッシュ通知</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2736"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2769"/>
         <source>Schedule</source>
         <translation>スケジュール</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2742"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2775"/>
         <source>Send a test e-mail</source>
         <translation>テストメールを送る</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2745"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2778"/>
         <source>Asking the camera to send a test e-mail…</source>
         <translation>カメラにテストメールの送信を頼んでいます…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2748"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2781"/>
         <source>Test the FTP upload</source>
         <translation>FTP アップロードを試す</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2751"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2784"/>
         <source>Asking the camera to try the FTP server…</source>
         <translation>カメラに FTP サーバーを試すよう頼んでいます…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2771"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2804"/>
         <source>Alerts</source>
         <translation>通知</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2779"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2812"/>
         <source>Time server</source>
         <translation>時刻サーバー</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2781"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2814"/>
         <source>Synchronise the clock</source>
         <translation>時計を同期する</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2784"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2817"/>
         <source>Every</source>
         <translation>間隔</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2788"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2821"/>
         <source>Scheduled restart</source>
         <translation>定期再起動</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2790"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2823"/>
         <source>Restart regularly</source>
         <translation>定期的に再起動する</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2791"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2824"/>
         <source>Some cameras become unreliable after weeks of uptime; a weekly restart is a cheap cure.</source>
         <translation>何週間も動かしっぱなしにすると不安定になるカメラがあります。週 1 回の再起動は安上がりな対策です。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2794"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2827"/>
         <source>Day</source>
         <translation>曜日</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2795"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2828"/>
         <source>Hour</source>
         <translation>時</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2796"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2829"/>
         <source>Minute</source>
         <translation>分</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2800"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2833"/>
         <source>A camera with the wrong clock stamps its recordings wrongly, which is worth more than it sounds when you need to find one.</source>
         <translation>時計の狂ったカメラは録画に誤った時刻を刻みます。1 本を探し出す必要が生じたとき、これは見た目以上に効いてきます。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2808"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2841"/>
         <source>Time</source>
         <translation>時刻</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2975"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3008"/>
         <source>Ready.</source>
         <translation>準備完了。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3088"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3121"/>
         <source>Writing to the camera…</source>
         <translation>カメラに書き込んでいます…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3161"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3243"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3194"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3280"/>
         <source>Nothing to write.</source>
         <translation>書き込むものがありません。</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3241"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3278"/>
         <source>Saved. Changing the encoder restarts the stream, so the picture may drop out for a moment.</source>
         <translation>保存しました。エンコーダーを変えるとストリームが再起動するので、映像が一瞬途切れることがあります。</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::CardFootage</name>
+    <message>
+        <location filename="../src/Footage.cpp" line="356"/>
+        <source>Cannot write to %1.</source>
+        <translation>%1 に書き込めません。</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::ClipSaver</name>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="136"/>
+        <location filename="../src/ClipSaver.cpp" line="167"/>
+        <location filename="../src/ClipSaver.cpp" line="224"/>
+        <location filename="../src/ClipSaver.cpp" line="260"/>
+        <location filename="../src/ClipSaver.cpp" line="347"/>
+        <location filename="../src/ClipSaver.cpp" line="356"/>
+        <source>Cannot write to %1.</source>
+        <translation>%1 に書き込めません。</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="193"/>
+        <location filename="../src/ClipSaver.cpp" line="334"/>
+        <source>Saving a clip needs ffmpeg, which could not be started.</source>
+        <translation>クリップの保存には ffmpeg が必要ですが、起動できませんでした。</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="207"/>
+        <source>Nothing was recorded in that time.</source>
+        <translation>その時間には何も録画されていません。</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="325"/>
+        <source>The recordings in it differ in format (%1) and cannot be joined.</source>
+        <translation>含まれる録画の形式が異なるため (%1)、つなげられません。</translation>
     </message>
 </context>
 <context>
@@ -2254,29 +2348,29 @@ If your camera has a SIM, “What this camera supports” under Maintenance list
 <context>
     <name>leolink::EventDispatcher</name>
     <message>
-        <location filename="../src/EventActions.cpp" line="188"/>
         <location filename="../src/EventActions.cpp" line="194"/>
+        <location filename="../src/EventActions.cpp" line="200"/>
         <source>Command</source>
         <translation>コマンド</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="188"/>
+        <location filename="../src/EventActions.cpp" line="194"/>
         <source>could not be started</source>
         <translation>起動できませんでした</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="210"/>
-        <location filename="../src/EventActions.cpp" line="249"/>
+        <location filename="../src/EventActions.cpp" line="216"/>
+        <location filename="../src/EventActions.cpp" line="255"/>
         <source>Webhook</source>
         <translation>Webhook</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="210"/>
+        <location filename="../src/EventActions.cpp" line="216"/>
         <source>invalid URL</source>
         <translation>アドレスが不正です</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="255"/>
+        <location filename="../src/EventActions.cpp" line="261"/>
         <source>Webhook → %1</source>
         <translation>Webhook → %1</translation>
     </message>
@@ -2284,149 +2378,159 @@ If your camera has a SIM, “What this camera supports” under Maintenance list
 <context>
     <name>leolink::EventLogDialog</name>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="23"/>
+        <location filename="../src/EventLogDialog.cpp" line="26"/>
         <source>Event log</source>
         <translation>イベントログ</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="28"/>
+        <location filename="../src/EventLogDialog.cpp" line="31"/>
         <source>All cameras</source>
         <translation>すべてのカメラ</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="35"/>
+        <location filename="../src/EventLogDialog.cpp" line="40"/>
         <source>All events</source>
         <translation>すべてのイベント</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="36"/>
-        <source>Motion</source>
-        <translation>動体</translation>
+        <location filename="../src/EventLogDialog.cpp" line="43"/>
+        <source>Camera not reachable</source>
+        <translation>カメラに接続できません</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="37"/>
+        <location filename="../src/EventLogDialog.cpp" line="44"/>
         <source>With recording</source>
         <translation>録画あり</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="42"/>
+        <location filename="../src/EventLogDialog.cpp" line="49"/>
         <source>Camera:</source>
         <translation>カメラ:</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="45"/>
+        <location filename="../src/EventLogDialog.cpp" line="52"/>
         <source>Show:</source>
         <translation>表示:</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="49"/>
+        <location filename="../src/EventLogDialog.cpp" line="56"/>
         <source>Refresh</source>
         <translation>更新</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>When</source>
         <translation>日時</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Camera</source>
         <translation>カメラ</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Event</source>
         <translation>イベント</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Media</source>
         <translation>メディア</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="77"/>
-        <location filename="../src/EventLogDialog.cpp" line="169"/>
+        <location filename="../src/EventLogDialog.cpp" line="92"/>
+        <location filename="../src/EventLogDialog.cpp" line="197"/>
         <source>no preview</source>
         <translation>プレビューなし</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="83"/>
-        <location filename="../src/EventLogDialog.cpp" line="190"/>
+        <location filename="../src/EventLogDialog.cpp" line="98"/>
+        <location filename="../src/EventLogDialog.cpp" line="223"/>
         <source>Open recording</source>
         <translation>録画を開く</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="99"/>
+        <location filename="../src/EventLogDialog.cpp" line="103"/>
+        <source>Show in Recordings</source>
+        <translation>録画で表示</translation>
+    </message>
+    <message>
+        <location filename="../src/EventLogDialog.cpp" line="104"/>
+        <source>What was recorded at that moment, by leolink or on the camera&apos;s card</source>
+        <translation>そのときに leolink またはカメラのカードに録画された映像</translation>
+    </message>
+    <message>
+        <location filename="../src/EventLogDialog.cpp" line="120"/>
         <source>Clear log…</source>
         <translation>ログを消去…</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="140"/>
+        <location filename="../src/EventLogDialog.cpp" line="158"/>
         <source>video</source>
         <translation>動画</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="142"/>
+        <location filename="../src/EventLogDialog.cpp" line="160"/>
         <source>image</source>
         <translation>画像</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="142"/>
+        <location filename="../src/EventLogDialog.cpp" line="160"/>
         <source> + image</source>
         <translation> + 画像</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="147"/>
+        <location filename="../src/EventLogDialog.cpp" line="165"/>
         <source>no events recorded yet</source>
         <translation>まだイベントは記録されていません</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="170"/>
+        <location filename="../src/EventLogDialog.cpp" line="198"/>
         <source>recording only</source>
         <translation>録画のみ</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="174"/>
+        <location filename="../src/EventLogDialog.cpp" line="202"/>
         <source>&lt;b&gt;%1&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="178"/>
+        <location filename="../src/EventLogDialog.cpp" line="211"/>
         <source>Recording: %1%2</source>
         <translation>録画: %1%2</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="180"/>
+        <location filename="../src/EventLogDialog.cpp" line="213"/>
         <source> (file missing)</source>
         <translation> (ファイルがありません)</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="183"/>
+        <location filename="../src/EventLogDialog.cpp" line="216"/>
         <source>Image: %1</source>
         <translation>画像: %1</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="189"/>
+        <location filename="../src/EventLogDialog.cpp" line="222"/>
         <source>Open image</source>
         <translation>画像を開く</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="204"/>
+        <location filename="../src/EventLogDialog.cpp" line="247"/>
         <source>Nothing to open</source>
         <translation>開くものがありません</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="205"/>
+        <location filename="../src/EventLogDialog.cpp" line="248"/>
         <source>The file for this event is no longer there.</source>
         <translation>このイベントのファイルはもうありません。</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="214"/>
+        <location filename="../src/EventLogDialog.cpp" line="257"/>
         <source>Clear event log</source>
         <translation>イベントログを消去</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="215"/>
+        <location filename="../src/EventLogDialog.cpp" line="258"/>
         <source>Delete the whole event history?
 
 Recorded videos and images stay on disk — only the log is cleared.</source>
@@ -2474,60 +2578,68 @@ Recorded videos and images stay on disk — only the log is cleared.</source>
     </message>
 </context>
 <context>
+    <name>leolink::LocalFootage</name>
+    <message>
+        <location filename="../src/Footage.cpp" line="184"/>
+        <source>This recording is no longer there.</source>
+        <translation>この録画はもうありません。</translation>
+    </message>
+</context>
+<context>
     <name>leolink::Log</name>
     <message>
-        <location filename="../src/Log.cpp" line="301"/>
-        <location filename="../src/Log.cpp" line="313"/>
+        <location filename="../src/Log.cpp" line="332"/>
+        <location filename="../src/Log.cpp" line="344"/>
         <source>Application</source>
         <translation>アプリケーション</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="302"/>
+        <location filename="../src/Log.cpp" line="333"/>
         <source>Camera API</source>
         <translation>カメラ API</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="303"/>
+        <location filename="../src/Log.cpp" line="334"/>
         <source>Video</source>
         <translation>映像</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="304"/>
+        <location filename="../src/Log.cpp" line="335"/>
         <source>ONVIF events</source>
         <translation>ONVIF イベント</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="305"/>
+        <location filename="../src/Log.cpp" line="336"/>
         <source>Detection</source>
         <translation>検知</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="306"/>
+        <location filename="../src/Log.cpp" line="337"/>
         <source>Recording</source>
         <translation>録画</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="307"/>
+        <location filename="../src/Log.cpp" line="338"/>
         <source>Event actions</source>
         <translation>イベント時の動作</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="308"/>
+        <location filename="../src/Log.cpp" line="339"/>
         <source>Network</source>
         <translation>ネットワーク</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="309"/>
+        <location filename="../src/Log.cpp" line="340"/>
         <source>Baichuan</source>
         <translation>Baichuan</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="310"/>
+        <location filename="../src/Log.cpp" line="341"/>
         <source>User interface</source>
         <translation>ユーザーインターフェース</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="311"/>
+        <location filename="../src/Log.cpp" line="342"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
@@ -2540,7 +2652,7 @@ Recorded videos and images stay on disk — only the log is cleared.</source>
         <translation>%1 に失敗しました: %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="162"/>
+        <location filename="../src/MainWindow.cpp" line="170"/>
         <source>No cameras configured yet.
 
 Use “Cameras…” to add one.</source>
@@ -2549,159 +2661,139 @@ Use “Cameras…” to add one.</source>
 「カメラ…」から追加してください。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="174"/>
+        <location filename="../src/MainWindow.cpp" line="182"/>
         <source>Asking the cameras what they offer…</source>
         <translation>カメラに対応機能を問い合わせています…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="185"/>
+        <location filename="../src/MainWindow.cpp" line="193"/>
         <source>Configuration not readable</source>
         <translation>設定を読み込めません</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="186"/>
+        <location filename="../src/MainWindow.cpp" line="194"/>
         <source>%1 could not be read. It was kept as %2, and leolink started without it.</source>
         <translation>%1 を読み込めませんでした。%2 として保管し、leolink はこのファイルなしで起動しました。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="352"/>
+        <location filename="../src/MainWindow.cpp" line="361"/>
         <source>&amp;File</source>
         <translation>ファイル(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="354"/>
+        <location filename="../src/MainWindow.cpp" line="363"/>
         <source>&amp;Cameras…</source>
         <translation>カメラ(&amp;C)…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="359"/>
+        <location filename="../src/MainWindow.cpp" line="368"/>
         <source>&amp;Settings…</source>
         <translation>設定(&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="365"/>
+        <location filename="../src/MainWindow.cpp" line="374"/>
         <source>&amp;Save snapshots…</source>
         <translation>静止画を保存(&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="370"/>
+        <location filename="../src/MainWindow.cpp" line="379"/>
         <source>&amp;Record all cameras</source>
         <translation>すべてのカメラを録画(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="377"/>
+        <location filename="../src/MainWindow.cpp" line="386"/>
         <source>&amp;Event log…</source>
         <translation>イベントログ(&amp;E)…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="385"/>
-        <source>Recordings on the &amp;camera…</source>
-        <translation>カメラ内の録画(&amp;C)…</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="387"/>
-        <source>Browse what is stored on the camera&apos;s own SD card.</source>
-        <translation>カメラ自身の SD カードに入っているものを一覧します。</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="391"/>
-        <location filename="../src/MainWindow.cpp" line="851"/>
-        <location filename="../src/MainWindow.cpp" line="2476"/>
+        <location filename="../src/MainWindow.cpp" line="866"/>
+        <location filename="../src/MainWindow.cpp" line="1743"/>
+        <location filename="../src/MainWindow.cpp" line="2856"/>
         <source>No cameras configured</source>
         <translation>カメラが設定されていません</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="402"/>
-        <source>Which camera</source>
-        <translation>どのカメラ</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="402"/>
-        <source>Show recordings from</source>
-        <translation>録画を表示するカメラ</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="414"/>
+        <location filename="../src/MainWindow.cpp" line="397"/>
         <source>Open &amp;recordings folder</source>
         <translation>録画フォルダーを開く(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="422"/>
+        <location filename="../src/MainWindow.cpp" line="405"/>
         <source>&amp;Quit</source>
         <translation>終了(&amp;Q)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="427"/>
+        <location filename="../src/MainWindow.cpp" line="410"/>
         <source>&amp;View</source>
         <translation>表示(&amp;V)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="429"/>
+        <location filename="../src/MainWindow.cpp" line="412"/>
         <source>&amp;Full screen</source>
         <translation>全画面表示(&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="468"/>
+        <location filename="../src/MainWindow.cpp" line="451"/>
         <source>Show &amp;menu bar</source>
         <translation>メニューバーを表示(&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="482"/>
+        <location filename="../src/MainWindow.cpp" line="465"/>
         <source>Show &amp;toolbar</source>
         <translation>ツールバーを表示(&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="491"/>
+        <location filename="../src/MainWindow.cpp" line="474"/>
         <source>Show status &amp;bar</source>
         <translation>ステータスバーを表示(&amp;B)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="500"/>
+        <location filename="../src/MainWindow.cpp" line="483"/>
         <source>Hide window &amp;decoration</source>
         <translation>ウィンドウ枠を隠す(&amp;D)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="512"/>
+        <location filename="../src/MainWindow.cpp" line="495"/>
         <source>Drag the strip under a camera to move the window. Ctrl+Shift+D brings the frame back, Ctrl+M the menu.</source>
         <translation>ウィンドウを動かすには、カメラの下の帯をドラッグしてください。Ctrl+Shift+D で枠が、Ctrl+M でメニューが戻ります。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="519"/>
+        <location filename="../src/MainWindow.cpp" line="502"/>
         <source>&amp;Help</source>
         <translation>ヘルプ(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="530"/>
+        <location filename="../src/MainWindow.cpp" line="513"/>
         <source>&amp;Protocol notes</source>
         <translation>プロトコルの覚え書き(&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="534"/>
+        <location filename="../src/MainWindow.cpp" line="517"/>
         <source>&amp;Diagnostics…</source>
         <translation>診断(&amp;D)…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="537"/>
+        <location filename="../src/MainWindow.cpp" line="520"/>
         <source>What leolink and the cameras have been doing — and a report to attach to a bug report.</source>
         <translation>leolink とカメラのこれまでの動作 — そして不具合報告に添付できるレポート。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="541"/>
+        <location filename="../src/MainWindow.cpp" line="524"/>
         <source>&amp;Report a problem</source>
         <translation>問題を報告(&amp;R)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="546"/>
+        <location filename="../src/MainWindow.cpp" line="529"/>
         <source>Report a problem</source>
         <translation>問題を報告</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="548"/>
+        <location filename="../src/MainWindow.cpp" line="531"/>
         <source>&lt;b&gt;Attach a diagnostics report&lt;/b&gt;</source>
         <translation>&lt;b&gt;診断レポートを添付してください&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="550"/>
+        <location filename="../src/MainWindow.cpp" line="533"/>
         <source>It records what your machine is, what the cameras answered and where things went wrong — with passwords and addresses already removed. Without it, most reports cannot be followed up.
 
 If the problem is one you can trigger, switch on detailed logging in the diagnostics window first, make it happen again, then copy the report.</source>
@@ -2710,269 +2802,300 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
 自分で起こせる問題なら、まず診断ウィンドウで詳細ログをオンにし、もう一度起こしてから、レポートをコピーしてください。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="557"/>
+        <location filename="../src/MainWindow.cpp" line="540"/>
         <source>Open diagnostics</source>
         <translation>診断を開く</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="559"/>
+        <location filename="../src/MainWindow.cpp" line="542"/>
         <source>Go to the issue tracker</source>
         <translation>課題トラッカーへ</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="570"/>
+        <location filename="../src/MainWindow.cpp" line="553"/>
         <source>&amp;About leolink</source>
         <translation>leolink について(&amp;A)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="573"/>
+        <location filename="../src/MainWindow.cpp" line="556"/>
         <source>About leolink</source>
         <translation>leolink について</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="586"/>
+        <location filename="../src/MainWindow.cpp" line="569"/>
         <source>Main</source>
         <translation>メイン</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="598"/>
+        <location filename="../src/MainWindow.cpp" line="582"/>
         <source>Ready</source>
         <translation>準備完了</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="614"/>
+        <location filename="../src/MainWindow.cpp" line="598"/>
         <source>Leave full screen</source>
         <translation>全画面表示をやめる</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="621"/>
-        <location filename="../src/MainWindow.cpp" line="677"/>
+        <location filename="../src/MainWindow.cpp" line="605"/>
+        <location filename="../src/MainWindow.cpp" line="661"/>
         <source>Cameras…</source>
         <translation>カメラ…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="623"/>
+        <location filename="../src/MainWindow.cpp" line="607"/>
+        <source>Recordings…</source>
+        <translation>録画…</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="609"/>
         <source>Event log…</source>
         <translation>イベントログ…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="629"/>
-        <location filename="../src/MainWindow.cpp" line="680"/>
+        <location filename="../src/MainWindow.cpp" line="612"/>
+        <location filename="../src/MainWindow.cpp" line="664"/>
         <source>Quit</source>
         <translation>終了</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="675"/>
+        <location filename="../src/MainWindow.cpp" line="659"/>
         <source>Show window</source>
         <translation>ウィンドウを表示</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/MainWindow.cpp" line="868"/>
+        <location filename="../src/MainWindow.cpp" line="884"/>
         <source>%n camera(s) live</source>
         <translation><numerusform>%n 台のカメラがライブ</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1200"/>
+        <location filename="../src/MainWindow.cpp" line="1217"/>
         <source>Esc leaves full screen</source>
         <translation>Esc で全画面表示を抜けます</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1207"/>
-        <location filename="../src/MainWindow.cpp" line="1246"/>
+        <location filename="../src/MainWindow.cpp" line="1224"/>
+        <location filename="../src/MainWindow.cpp" line="1263"/>
         <source>Double-click for the grid · Esc leaves full screen</source>
         <translation>ダブルクリックでグリッドへ · Esc で全画面表示を抜けます</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1244"/>
+        <location filename="../src/MainWindow.cpp" line="1261"/>
         <source>Esc leaves full screen · double-click a camera to fill the screen</source>
         <translation>Esc で全画面表示を抜けます · カメラをダブルクリックすると画面いっぱいに表示します</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1269"/>
+        <location filename="../src/MainWindow.cpp" line="1286"/>
         <source>Grid view</source>
         <translation>グリッド表示</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1467"/>
-        <location filename="../src/MainWindow.cpp" line="1486"/>
-        <location filename="../src/MainWindow.cpp" line="1807"/>
+        <location filename="../src/MainWindow.cpp" line="1490"/>
+        <location filename="../src/MainWindow.cpp" line="1508"/>
+        <location filename="../src/MainWindow.cpp" line="1863"/>
         <source>Cannot create %1</source>
         <translation>%1 を作成できません</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1613"/>
+        <location filename="../src/MainWindow.cpp" line="1636"/>
         <source>Recording %1</source>
         <translation>%1 を録画中</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <location filename="../src/MainWindow.cpp" line="2051"/>
+        <source>The camera cannot be reached</source>
+        <translation>カメラに接続できません</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2099"/>
+        <source>Can be reached again</source>
+        <translation>再び接続できます</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2101"/>
+        <source>Cannot be reached</source>
+        <translation>接続できません</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2104"/>
+        <source>Can be reached again: %1</source>
+        <translation>再び接続できます: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2801"/>
         <source>Microphone on: speaking through %1</source>
         <translation>マイクはオンです：%1 を通して話しています</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2759"/>
+        <location filename="../src/MainWindow.cpp" line="3146"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>ウィンドウを閉じても leolink は通知領域で動き続けます。カメラの録画は続き、イベントも引き続き届きます。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2761"/>
+        <location filename="../src/MainWindow.cpp" line="3148"/>
         <source>Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.</source>
         <translation>トップバーまたは通知領域のアイコンでウィンドウが戻ります。そこにある「終了」で leolink を終了します。ウィンドウを閉じるたびに終了させるには、設定で「ウィンドウを閉じても終了せず隠す」をオフにしてください。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2765"/>
+        <location filename="../src/MainWindow.cpp" line="3152"/>
         <source>Keep running</source>
         <translation>動かし続ける</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2766"/>
+        <location filename="../src/MainWindow.cpp" line="3153"/>
         <source>Quit leolink</source>
         <translation>leolink を終了</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2769"/>
+        <location filename="../src/MainWindow.cpp" line="3156"/>
         <source>Don&apos;t show this again</source>
         <translation>今後表示しない</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1535"/>
-        <location filename="../src/MainWindow.cpp" line="1622"/>
+        <location filename="../src/MainWindow.cpp" line="1557"/>
+        <location filename="../src/MainWindow.cpp" line="1645"/>
         <source>Saved %1</source>
         <translation>%1 を保存しました</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="524"/>
+        <location filename="../src/MainWindow.cpp" line="391"/>
+        <source>Recor&amp;dings…</source>
+        <translation>録画(&amp;D)…</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="392"/>
+        <source>Watch what leolink recorded, or what is on a camera&apos;s own SD card.</source>
+        <translation>leolink が録画した映像や、カメラの SD カードにある映像を見ます。</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="507"/>
         <source>&amp;Handbook</source>
         <translation>手引き(&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="574"/>
+        <location filename="../src/MainWindow.cpp" line="557"/>
         <source>&lt;h3&gt;leolink %1&lt;/h3&gt;&lt;p&gt;A native Linux client for Reolink cameras.&lt;/p&gt;&lt;p&gt;Speaks the camera&apos;s own protocols directly, on the local network: the HTTP API, RTSP, ONVIF, and Reolink&apos;s own Baichuan for cameras without a web server.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;%2&quot;&gt;Handbook&lt;/a&gt; · &lt;a href=&quot;https://github.com/tombueng/leolink&quot;&gt;Source&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Not affiliated with or endorsed by Reolink.&lt;/p&gt;</source>
         <translation>&lt;h3&gt;leolink %1&lt;/h3&gt;&lt;p&gt;Reolink カメラのための Linux ネイティブクライアント。&lt;/p&gt;&lt;p&gt;ローカルネットワーク上で、カメラ自身のプロトコルを直接話します。HTTP API・RTSP・ONVIF、そして Web サーバーのないカメラには Reolink 独自の Baichuan。&lt;/p&gt;&lt;p&gt;&lt;a href="%2"&gt;手引き&lt;/a&gt; · &lt;a href="https://github.com/tombueng/leolink"&gt;ソースコード&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Reolink とは無関係で、同社の承認も受けていません。&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1628"/>
-        <location filename="../src/MainWindow.cpp" line="1842"/>
+        <location filename="../src/MainWindow.cpp" line="1647"/>
+        <location filename="../src/MainWindow.cpp" line="1892"/>
         <source>Recording stopped</source>
         <translation>録画を停止しました</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1636"/>
+        <location filename="../src/MainWindow.cpp" line="1653"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1823"/>
+        <location filename="../src/MainWindow.cpp" line="1875"/>
         <source>Recording started</source>
         <translation>録画を開始しました</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1841"/>
+        <location filename="../src/MainWindow.cpp" line="1891"/>
         <source>Recording all cameras</source>
         <translation>すべてのカメラを録画中</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1924"/>
+        <location filename="../src/MainWindow.cpp" line="1977"/>
+        <location filename="../src/MainWindow.cpp" line="2226"/>
         <source>%1 at %2</source>
         <translation>%2 で %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2021"/>
-        <source>Motion detected</source>
-        <translation>動きを検知しました</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="2023"/>
+        <location filename="../src/MainWindow.cpp" line="2206"/>
         <source>Sound detected</source>
         <translation>音を検知しました</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2077"/>
+        <location filename="../src/MainWindow.cpp" line="2295"/>
         <source>Menu bar hidden</source>
         <translation>メニューバーが隠れています</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2078"/>
+        <location filename="../src/MainWindow.cpp" line="2296"/>
         <source>With both the menu bar and the toolbar hidden, press Ctrl+M to bring the menu back.</source>
         <translation>メニューバーもツールバーも隠れているときは、Ctrl+M でメニューを呼び戻せます。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2125"/>
+        <location filename="../src/MainWindow.cpp" line="2346"/>
         <source>Cannot save</source>
         <translation>保存できません</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2126"/>
+        <location filename="../src/MainWindow.cpp" line="2347"/>
         <source>Settings could not be written to %1.</source>
         <translation>設定を %1 に書き込めませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2280"/>
+        <location filename="../src/MainWindow.cpp" line="2543"/>
         <source>The camera would not move: %1</source>
         <translation>カメラが動きませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2405"/>
+        <location filename="../src/MainWindow.cpp" line="2774"/>
         <source>Play through %1</source>
         <translation>%1 を通して再生</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2406"/>
+        <location filename="../src/MainWindow.cpp" line="2775"/>
         <source>Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)</source>
         <translation>音声ファイル (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;すべてのファイル (*)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2418"/>
+        <location filename="../src/MainWindow.cpp" line="2803"/>
         <source>Speaking through the camera…</source>
         <translation>カメラを通して話しています…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2425"/>
+        <location filename="../src/MainWindow.cpp" line="2807"/>
         <source>Finished.</source>
         <translation>終了しました。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2597"/>
+        <location filename="../src/MainWindow.cpp" line="2980"/>
         <source>Nothing to capture</source>
         <translation>取り込むものがありません</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2602"/>
+        <location filename="../src/MainWindow.cpp" line="2985"/>
         <source>Save snapshots to</source>
         <translation>静止画の保存先</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/MainWindow.cpp" line="2617"/>
+        <location filename="../src/MainWindow.cpp" line="3000"/>
         <source>Saved %n snapshot(s)</source>
         <translation><numerusform>静止画を %n 枚保存しました</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2635"/>
+        <location filename="../src/MainWindow.cpp" line="3018"/>
         <source>Welcome to leolink</source>
         <translation>leolink へようこそ</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2637"/>
+        <location filename="../src/MainWindow.cpp" line="3020"/>
         <source>&lt;b&gt;No cameras are configured yet.&lt;/b&gt;</source>
         <translation>&lt;b&gt;カメラがまだ 1 台も設定されていません。&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2639"/>
+        <location filename="../src/MainWindow.cpp" line="3022"/>
         <source>Add a camera with its address, user name and password. leolink talks to the camera directly on your network — no cloud account is involved.&lt;p&gt;The handbook covers what each option does.</source>
         <translation>アドレス・ユーザー名・パスワードを入れてカメラを追加してください。leolink はお使いのネットワーク内でカメラと直接やり取りします — クラウドアカウントは一切関係ありません。&lt;p&gt;各項目の意味は手引きに書かれています。</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2643"/>
+        <location filename="../src/MainWindow.cpp" line="3026"/>
         <source>Add camera…</source>
         <translation>カメラを追加…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2644"/>
+        <location filename="../src/MainWindow.cpp" line="3027"/>
         <source>Open handbook</source>
         <translation>手引きを開く</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2758"/>
+        <location filename="../src/MainWindow.cpp" line="3145"/>
         <source>leolink is still running</source>
         <translation>leolink は動き続けています</translation>
     </message>
@@ -3026,22 +3149,22 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
 <context>
     <name>leolink::MotionDetector</name>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="77"/>
+        <location filename="../src/MotionDetector.cpp" line="70"/>
         <source>ffmpeg is not installed, so motion detection is unavailable.</source>
         <translation>ffmpeg が入っていないため、動体検知は使えません。</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="123"/>
+        <location filename="../src/MotionDetector.cpp" line="116"/>
         <source>No stream address for %1.</source>
         <translation>%1 のストリームアドレスがありません。</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="167"/>
+        <location filename="../src/MotionDetector.cpp" line="165"/>
         <source>Motion detection stopped: %1</source>
         <translation>動体検知を停止しました: %1</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="192"/>
+        <location filename="../src/MotionDetector.cpp" line="190"/>
         <source>Could not start ffmpeg for motion detection.</source>
         <translation>動体検知用の ffmpeg を起動できませんでした。</translation>
     </message>
@@ -3049,171 +3172,304 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
 <context>
     <name>leolink::MqttPublisher</name>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="57"/>
+        <location filename="../src/MqttPublisher.cpp" line="59"/>
         <source>MQTT broker or topic not set.</source>
         <translation>MQTT のブローカーかトピックが未設定です。</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="86"/>
+        <location filename="../src/MqttPublisher.cpp" line="88"/>
         <source>MQTT broker is not keeping up; an older message for %1 was dropped.</source>
         <translation>MQTT ブローカーが追いついていません。%1 の古いメッセージを破棄しました。</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="148"/>
+        <location filename="../src/MqttPublisher.cpp" line="150"/>
         <source>MQTT broker did not respond.</source>
         <translation>MQTT ブローカーが応答しませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="156"/>
+        <location filename="../src/MqttPublisher.cpp" line="158"/>
         <source>MQTT: %1</source>
         <translation>MQTT: %1</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="199"/>
+        <location filename="../src/MqttPublisher.cpp" line="201"/>
         <source>MQTT: unexpected reply from the broker.</source>
         <translation>MQTT: ブローカーから予期しない応答がありました。</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="215"/>
+        <location filename="../src/MqttPublisher.cpp" line="217"/>
         <source>MQTT refused the connection: %1</source>
         <translation>MQTT が接続を拒否しました: %1</translation>
     </message>
 </context>
 <context>
+    <name>leolink::Notifier</name>
+    <message>
+        <location filename="../src/Notifier.cpp" line="59"/>
+        <source>Open</source>
+        <translation>開く</translation>
+    </message>
+</context>
+<context>
     <name>leolink::OnvifEvents</name>
     <message>
-        <location filename="../src/OnvifEvents.cpp" line="212"/>
-        <location filename="../src/OnvifEvents.cpp" line="243"/>
-        <location filename="../src/OnvifEvents.cpp" line="297"/>
+        <location filename="../src/OnvifEvents.cpp" line="213"/>
+        <location filename="../src/OnvifEvents.cpp" line="244"/>
+        <location filename="../src/OnvifEvents.cpp" line="299"/>
         <source>ONVIF subscription failed.</source>
         <translation>ONVIF の購読に失敗しました。</translation>
     </message>
 </context>
 <context>
-    <name>leolink::PlaybackBrowser</name>
+    <name>leolink::PlaybackWindow</name>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="31"/>
-        <source>%1 — recordings on the camera</source>
-        <translation>%1 — カメラ内の録画</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="45"/>
+        <source>Recordings</source>
+        <translation>録画</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="41"/>
+        <location filename="../src/PlaybackWindow.cpp" line="62"/>
+        <source>Saving</source>
+        <translation>保存中</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="64"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="82"/>
+        <source>Cancelled.</source>
+        <translation>キャンセルしました。</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="102"/>
+        <source>This computer</source>
+        <translation>このコンピューター</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="103"/>
+        <source>The camera&apos;s SD card</source>
+        <translation>カメラの SD カード</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="105"/>
         <source>Main stream</source>
         <translation>メインストリーム</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="42"/>
+        <location filename="../src/PlaybackWindow.cpp" line="106"/>
         <source>Sub stream</source>
         <translation>サブストリーム</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="44"/>
-        <source>Search</source>
-        <translation>検索</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="110"/>
+        <source>Camera</source>
+        <translation>カメラ</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="48"/>
-        <source>From</source>
-        <translation>開始</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="111"/>
+        <source>Stored on</source>
+        <translation>保存場所</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="50"/>
-        <source>to</source>
-        <translation>終了</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="112"/>
+        <source>Stream</source>
+        <translation>ストリーム</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
+        <location filename="../src/PlaybackWindow.cpp" line="115"/>
+        <source>All events</source>
+        <translation>すべてのイベント</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="118"/>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
+        <source>Events</source>
+        <translation>イベント</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
         <source>Start</source>
         <translation>開始時刻</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
         <source>Length</source>
         <translation>長さ</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
         <source>Size</source>
         <translation>サイズ</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
-        <source>File</source>
-        <translation>ファイル</translation>
-    </message>
-    <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="72"/>
-        <source>Play</source>
-        <translation>再生</translation>
-    </message>
-    <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="73"/>
+        <location filename="../src/PlaybackWindow.cpp" line="158"/>
         <source>Download…</source>
         <translation>ダウンロード…</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="84"/>
-        <source>Pick a period and press Search. Recordings only exist if the camera has an SD card fitted.</source>
-        <translation>期間を選んで「検索」を押してください。録画があるのは、カメラに SD カードが入っている場合だけです。</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="207"/>
+        <source>Previous recording</source>
+        <translation>前の録画</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="147"/>
-        <source>Asking %1…</source>
-        <translation>%1 に問い合わせています…</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="209"/>
+        <source>Back 10 seconds</source>
+        <translation>10 秒戻る</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="186"/>
-        <source>Nothing found in that period. Either nothing was recorded, or the camera has no SD card.</source>
-        <translation>その期間には何も見つかりませんでした。何も録画されなかったか、カメラに SD カードが無いかのどちらかです。</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="210"/>
+        <location filename="../src/PlaybackWindow.cpp" line="1010"/>
+        <source>Play</source>
+        <translation>再生</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="211"/>
+        <source>Forward 10 seconds</source>
+        <translation>10 秒進む</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="212"/>
+        <source>Next recording</source>
+        <translation>次の録画</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="215"/>
+        <source>Previous event</source>
+        <translation>前のイベント</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="217"/>
+        <source>Next event</source>
+        <translation>次のイベント</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="235"/>
+        <source>Speed</source>
+        <translation>速度</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="244"/>
+        <location filename="../src/PlaybackWindow.cpp" line="245"/>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="262"/>
+        <source>Clip begins here</source>
+        <translation>クリップの始まりをここにする</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="264"/>
+        <source>Clip ends here</source>
+        <translation>クリップの終わりをここにする</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="266"/>
+        <source>Save clip…</source>
+        <translation>クリップを保存…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="369"/>
+        <source>This computer has no recording of that moment, and the camera&apos;s card cannot be read: %1</source>
+        <translation>このコンピューターにはそのときの録画がなく、カメラのカードも読み取れません: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="372"/>
+        <source>There is no recording of that moment.</source>
+        <translation>そのときの録画はありません。</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="442"/>
+        <source>Nothing was recorded this month or last, on this computer or on the camera&apos;s card.</source>
+        <translation>今月も先月も、このコンピューターにもカメラのカードにも録画はありません。</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="507"/>
+        <source>Has recordings</source>
+        <translation>録画あり</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="532"/>
+        <source>Looking for recordings…</source>
+        <translation>録画を探しています…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="444"/>
+        <source>Nothing was recorded on this day.</source>
+        <translation>この日は何も録画されていません。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/PlaybackBrowser.cpp" line="189"/>
+        <location filename="../src/PlaybackWindow.cpp" line="594"/>
         <source>%n recording(s) found.</source>
         <translation><numerusform>録画が %n 件見つかりました。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="217"/>
-        <source>No session with the camera — search first.</source>
-        <translation>カメラとのセッションがありません — 先に検索してください。</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="623"/>
+        <source>This computer has no recording of this camera, and the camera&apos;s card cannot be read: %1</source>
+        <translation>このコンピューターにこのカメラの録画はなく、カメラのカードも読み取れません: %1</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="227"/>
-        <source>No player</source>
-        <translation>プレーヤーがありません</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="669"/>
+        <location filename="../src/PlaybackWindow.cpp" line="790"/>
+        <source>Nothing was recorded after that.</source>
+        <translation>それより後には何も録画されていません。</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="228"/>
-        <source>mpv was not found. The recording is at:
-
-%1</source>
-        <translation>mpv が見つかりませんでした。録画はこちらにあります:
-
-%1</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="699"/>
+        <source>Loading…</source>
+        <translation>読み込み中…</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="247"/>
+        <location filename="../src/PlaybackWindow.cpp" line="754"/>
+        <source>This recording cannot be played: %1</source>
+        <translation>この録画は再生できません: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="970"/>
+        <source>No later event on this day.</source>
+        <translation>この日にはこれより後のイベントはありません。</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="982"/>
+        <source>No earlier event on this day.</source>
+        <translation>この日にはこれより前のイベントはありません。</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1010"/>
+        <source>Pause</source>
+        <translation>一時停止</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1108"/>
+        <source>Saving…</source>
+        <translation>保存中…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1126"/>
         <source>Save recording</source>
         <translation>録画を保存</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="264"/>
-        <source>Cannot write to %1.</source>
-        <translation>%1 に書き込めません。</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1140"/>
+        <source>Save clip</source>
+        <translation>クリップを保存</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="305"/>
-        <source>Cannot save to %1: %2</source>
-        <translation>%1 に保存できません: %2</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1142"/>
+        <source>Videos (*.mkv *.mp4)</source>
+        <translation>動画 (*.mkv *.mp4)</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="319"/>
+        <location filename="../src/PlaybackWindow.cpp" line="1149"/>
         <source>Saved to %1</source>
         <translation>%1 に保存しました</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="322"/>
-        <source>Download failed: %1</source>
-        <translation>ダウンロードに失敗しました: %1</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1151"/>
+        <source>Not saved: %1</source>
+        <translation>保存できませんでした: %1</translation>
     </message>
 </context>
 <context>
@@ -3245,7 +3501,7 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="59"/>
-        <location filename="../src/PreferencesDialog.cpp" line="325"/>
+        <location filename="../src/PreferencesDialog.cpp" line="339"/>
         <source>Video</source>
         <translation>映像</translation>
     </message>
@@ -3336,7 +3592,7 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="161"/>
-        <location filename="../src/PreferencesDialog.cpp" line="262"/>
+        <location filename="../src/PreferencesDialog.cpp" line="276"/>
         <source>Browse…</source>
         <translation>参照…</translation>
     </message>
@@ -3362,67 +3618,97 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="189"/>
+        <source>Never</source>
+        <translation>しない</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="190"/>
+        <source>While the window is hidden or minimised</source>
+        <translation>ウィンドウが隠れているか最小化されている間</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="191"/>
+        <source>Whenever leolink is not in front</source>
+        <translation>leolink が前面にないときは常に</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="194"/>
+        <source>At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.</source>
+        <translation>新しいものを認識した場合を除き、カメラごとに 1 分に 1 回までです。クリックするとそのときの録画が表示されます。</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="197"/>
+        <source>Notify when a camera cannot be reached, and when it is back</source>
+        <translation>カメラに接続できなくなったときと、復旧したときに通知する</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="199"/>
+        <source>Notification</source>
+        <translation>通知</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="203"/>
         <source>Report an event again when detection restarts</source>
         <translation>検知が再起動したらイベントを改めて通知する</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="191"/>
+        <location filename="../src/PreferencesDialog.cpp" line="205"/>
         <source>Changing a camera&apos;s detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.</source>
         <translation>カメラの検知設定や映像のデコード方法を変えると、その検知は再起動します。オンにすると、続いている動きはそこで終わったものとして扱われ、新しいイベントが始まります（静止画・音・アクションも含む）。オフなら、そのまま続きます。</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="198"/>
+        <location filename="../src/PreferencesDialog.cpp" line="212"/>
         <source>On the screen</source>
         <translation>画面上</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="202"/>
+        <location filename="../src/PreferencesDialog.cpp" line="216"/>
         <source>Bring the window up when motion is detected</source>
         <translation>動きを検知したらウィンドウを前面に出す</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="206"/>
+        <location filename="../src/PreferencesDialog.cpp" line="220"/>
         <source>Previous size</source>
         <translation>元の大きさ</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="207"/>
+        <location filename="../src/PreferencesDialog.cpp" line="221"/>
         <source>Full screen</source>
         <translation>全画面表示</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="216"/>
+        <location filename="../src/PreferencesDialog.cpp" line="230"/>
         <source>Come back as</source>
         <translation>戻るときの状態</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="218"/>
+        <location filename="../src/PreferencesDialog.cpp" line="232"/>
         <source>The window</source>
         <translation>ウィンドウ</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="225"/>
+        <location filename="../src/PreferencesDialog.cpp" line="239"/>
         <source>Which cameras raise an event at all, and how, is set for each camera under Cameras ▸ Settings ▸ Detection by leolink.</source>
         <translation>どのカメラがそもそもイベントを起こすか、またその方法は、カメラごとに カメラ ▸ 設定 ▸ leolink による検知 で決めます。</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="242"/>
+        <location filename="../src/PreferencesDialog.cpp" line="256"/>
         <source>What leolink does when a camera reports something. A camera follows these unless its own dialog says otherwise — all of them or none, never half: settings that are partly inherited are the hardest kind to reason about when something does not fire.</source>
         <translation>カメラが何かを知らせたときに leolink がすることです。カメラ自身のダイアログが別のことを言わないかぎり、カメラはこれに従います — すべてか、まったくなしか。半分だけということはありません。部分的に受け継いだ設定は、何かが起きなかったときにいちばん解きほぐしにくいからです。</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="265"/>
-        <location filename="../src/PreferencesDialog.cpp" line="275"/>
+        <location filename="../src/PreferencesDialog.cpp" line="279"/>
+        <location filename="../src/PreferencesDialog.cpp" line="289"/>
         <source>Recordings folder</source>
         <translation>録画フォルダー</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="277"/>
+        <location filename="../src/PreferencesDialog.cpp" line="291"/>
         <source>Recordings and stills</source>
         <translation>録画と静止画</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="283"/>
+        <location filename="../src/PreferencesDialog.cpp" line="297"/>
         <source>Recordings are written as Matroska without re-encoding: the picture keeps the camera&apos;s original quality and the processor stays nearly idle.
 
 Whether a camera records at all is its own setting, under Cameras ▸ Settings ▸ Reactions.</source>
@@ -3431,27 +3717,27 @@ Whether a camera records at all is its own setting, under Cameras ▸ Settings �
 そのカメラがそもそも録画するかどうかは、カメラ ▸ 設定 ▸ 反応 にある、そのカメラ自身の設定です。</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="299"/>
+        <location filename="../src/PreferencesDialog.cpp" line="313"/>
         <source>Hardware (recommended)</source>
         <translation>ハードウェア (推奨)</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="300"/>
+        <location filename="../src/PreferencesDialog.cpp" line="314"/>
         <source>Hardware, driver&apos;s choice</source>
         <translation>ハードウェア、ドライバーに任せる</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="301"/>
+        <location filename="../src/PreferencesDialog.cpp" line="315"/>
         <source>Hardware, with frame copy</source>
         <translation>ハードウェア、フレームをコピー</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="302"/>
+        <location filename="../src/PreferencesDialog.cpp" line="316"/>
         <source>Software only</source>
         <translation>ソフトウェアのみ</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="304"/>
+        <location filename="../src/PreferencesDialog.cpp" line="318"/>
         <source>“Recommended” names the decoder explicitly so that decoding and drawing stay on the same graphics API. Left to itself, mpv may decode through one API and draw through another, which on some cards turns the picture solid green.
 
 If the picture is broken, try the others in turn. “Software only” always works but costs a whole processor core at full resolution.</source>
@@ -3460,60 +3746,170 @@ If the picture is broken, try the others in turn. “Software only” always wor
 映像が壊れるなら、ほかを順に試してください。「ソフトウェアのみ」はつねに動きますが、フル解像度ではプロセッサーのコアを 1 つまるごと使います。</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="315"/>
+        <location filename="../src/PreferencesDialog.cpp" line="329"/>
         <source>Favour low latency over smoothness</source>
         <translation>なめらかさより低遅延を優先する</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="318"/>
+        <location filename="../src/PreferencesDialog.cpp" line="332"/>
         <source>Keeps buffering to a minimum. Turn this off if a high-bitrate stream stutters over a busy network.</source>
         <translation>バッファリングを最小限にします。ビットレートの高いストリームが混雑したネットワークで途切れる場合はオフにしてください。</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="322"/>
+        <location filename="../src/PreferencesDialog.cpp" line="336"/>
         <source>Decoding</source>
         <translation>デコード</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="341"/>
+        <location filename="../src/PreferencesDialog.cpp" line="355"/>
         <source>System language</source>
         <translation>システムの言語</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="368"/>
-        <location filename="../src/PreferencesDialog.cpp" line="372"/>
+        <location filename="../src/PreferencesDialog.cpp" line="382"/>
+        <location filename="../src/PreferencesDialog.cpp" line="386"/>
         <source>Language</source>
         <translation>言語</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="370"/>
+        <location filename="../src/PreferencesDialog.cpp" line="384"/>
         <source>Takes effect after restarting leolink.</source>
         <translation>leolink を再起動すると反映されます。</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="375"/>
+        <location filename="../src/PreferencesDialog.cpp" line="389"/>
         <source>Detailed logging</source>
         <translation>詳細ログ</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="378"/>
+        <location filename="../src/PreferencesDialog.cpp" line="392"/>
         <source>Records every request to the camera, every decoder decision and every reconnect, in ~/.local/share/leolink/leolink.log.</source>
         <translation>カメラへの要求、デコーダーの判断、再接続をすべて ~/.local/share/leolink/leolink.log に記録します。</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="381"/>
+        <location filename="../src/PreferencesDialog.cpp" line="395"/>
         <source>Open diagnostics…</source>
         <translation>診断を開く…</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="400"/>
+        <location filename="../src/PreferencesDialog.cpp" line="414"/>
         <source>Errors and warnings are always recorded. Detailed logging adds the conversation with the camera — switch it on when something is wrong, reproduce it, then send the report from Help ▸ Diagnostics. Passwords and tokens are removed before anything is written.</source>
         <translation>エラーと警告はつねに記録されます。詳細ログはカメラとのやり取りを追加します — 不具合があるときにオンにし、再現させてから、ヘルプ ▸ 診断 でレポートを送ってください。パスワードとトークンは書き出す前に取り除かれます。</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="407"/>
+        <location filename="../src/PreferencesDialog.cpp" line="421"/>
         <source>Diagnostics</source>
         <translation>診断</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::PtzMenu</name>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="41"/>
+        <source>No saved positions</source>
+        <translation>保存された位置はありません</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="44"/>
+        <source>Save this position…</source>
+        <translation>この位置を保存…</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="48"/>
+        <source>Rename</source>
+        <translation>名前を変更</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="49"/>
+        <source>Delete</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="62"/>
+        <source>Go to the home position</source>
+        <translation>ホーム位置へ移動</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="68"/>
+        <source>Make this the home position</source>
+        <translation>この位置をホーム位置にする</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="69"/>
+        <source>%1: this is the home position now.</source>
+        <translation>%1: ここがホーム位置になりました。</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="72"/>
+        <source>Go home by itself</source>
+        <translation>自動でホーム位置に戻る</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="80"/>
+        <source>Never</source>
+        <translation>しない</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="81"/>
+        <source>After %1 min</source>
+        <translation>%1 分後</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="82"/>
+        <source>After %1 s</source>
+        <translation>%1 秒後</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="87"/>
+        <source>%1: saved.</source>
+        <translation>%1: 保存しました。</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="105"/>
+        <source>%1: not done. %2</source>
+        <translation>%1: 実行できませんでした。%2</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="107"/>
+        <location filename="../src/PtzMenu.cpp" line="117"/>
+        <source>Its settings have changed meanwhile.</source>
+        <translation>その間に設定が変更されました。</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="124"/>
+        <source>Name:</source>
+        <translation>名前:</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="135"/>
+        <source>Save this position</source>
+        <translation>この位置を保存</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="138"/>
+        <location filename="../src/PtzMenu.cpp" line="147"/>
+        <source>%1: position “%2” saved.</source>
+        <translation>%1: 位置「%2」を保存しました。</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="144"/>
+        <source>Rename position</source>
+        <translation>位置の名前を変更</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="155"/>
+        <source>Delete position</source>
+        <translation>位置を削除</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="156"/>
+        <source>Delete the position “%1”?</source>
+        <translation>位置「%1」を削除しますか?</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="158"/>
+        <source>%1: position “%2” deleted.</source>
+        <translation>%1: 位置「%2」を削除しました。</translation>
     </message>
 </context>
 <context>
@@ -3559,12 +3955,17 @@ If the picture is broken, try the others in turn. “Software only” always wor
         <translation>右下</translation>
     </message>
     <message>
-        <location filename="../src/PtzPad.cpp" line="30"/>
+        <location filename="../src/PtzPad.cpp" line="33"/>
+        <source>Saved positions</source>
+        <translation>保存された位置</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzPad.cpp" line="42"/>
         <source>Zoom in</source>
         <translation>ズームイン</translation>
     </message>
     <message>
-        <location filename="../src/PtzPad.cpp" line="31"/>
+        <location filename="../src/PtzPad.cpp" line="43"/>
         <source>Zoom out</source>
         <translation>ズームアウト</translation>
     </message>
@@ -3572,32 +3973,32 @@ If the picture is broken, try the others in turn. “Software only” always wor
 <context>
     <name>leolink::Recorder</name>
     <message>
-        <location filename="../src/Recorder.cpp" line="58"/>
+        <location filename="../src/Recorder.cpp" line="46"/>
         <source>A file called %1 is already there.</source>
         <translation>%1 という名前のファイルがすでにあります。</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="66"/>
+        <location filename="../src/Recorder.cpp" line="54"/>
         <source>ffmpeg is not installed, so recording is unavailable.</source>
         <translation>ffmpeg が入っていないため、録画できません。</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="74"/>
+        <location filename="../src/Recorder.cpp" line="62"/>
         <source>No stream address for %1.</source>
         <translation>%1 のストリームアドレスがありません。</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="116"/>
+        <location filename="../src/Recorder.cpp" line="103"/>
         <source>Recording failed: %1</source>
         <translation>録画に失敗しました: %1</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="148"/>
+        <location filename="../src/Recorder.cpp" line="135"/>
         <source>Recording produced no data (ffmpeg exit %1).</source>
         <translation>録画にデータがありませんでした (ffmpeg の終了コード %1)。</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="164"/>
+        <location filename="../src/Recorder.cpp" line="151"/>
         <source>Could not start ffmpeg.</source>
         <translation>ffmpeg を起動できませんでした。</translation>
     </message>
@@ -3605,207 +4006,217 @@ If the picture is broken, try the others in turn. “Software only” always wor
 <context>
     <name>leolink::ReolinkClient</name>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="293"/>
+        <location filename="../src/ReolinkClient.cpp" line="309"/>
         <source>File format not recognised.</source>
         <translation>ファイル形式を認識できません。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="294"/>
+        <location filename="../src/ReolinkClient.cpp" line="310"/>
         <source>Invalid input.</source>
         <translation>入力が不正です。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="295"/>
+        <location filename="../src/ReolinkClient.cpp" line="311"/>
         <source>The camera has no free sessions. It allows only a handful at once, shared with the phone app and its web page. Close those, or wait a minute for the old ones to lapse.</source>
         <translation>カメラに空きセッションがありません。同時に数本しか許さず、しかもスマートフォンアプリや Web ページと共有です。それらを閉じるか、古いものが切れるまで 1 分ほど待ってください。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="299"/>
+        <location filename="../src/ReolinkClient.cpp" line="315"/>
         <source>Session expired.</source>
         <translation>セッションの有効期限が切れました。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="300"/>
+        <location filename="../src/ReolinkClient.cpp" line="316"/>
         <source>Wrong user name or password.</source>
         <translation>ユーザー名またはパスワードが違います。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="301"/>
+        <location filename="../src/ReolinkClient.cpp" line="317"/>
         <source>Timed out.</source>
         <translation>時間切れです。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="302"/>
+        <location filename="../src/ReolinkClient.cpp" line="318"/>
         <source>This firmware does not support that command.</source>
         <translation>このファームウェアはそのコマンドに対応していません。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="303"/>
+        <location filename="../src/ReolinkClient.cpp" line="319"/>
         <source>Could not read the configuration.</source>
         <translation>設定を読み取れませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="304"/>
+        <location filename="../src/ReolinkClient.cpp" line="320"/>
         <source>Could not verify the configuration.</source>
         <translation>設定を検証できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="305"/>
+        <location filename="../src/ReolinkClient.cpp" line="321"/>
         <source>Part of the camera did not answer. Depending on what was asked, that means no SD card is fitted, or the camera has no way out to the internet.</source>
         <translation>カメラの一部が応答しませんでした。何を尋ねたかによりますが、SD カードが入っていないか、カメラにインターネットへの出口がないということです。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="308"/>
+        <location filename="../src/ReolinkClient.cpp" line="324"/>
         <source>Not permitted — this model lacks the hardware.</source>
         <translation>許可されていません — この機種にはその装置がありません。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="309"/>
+        <location filename="../src/ReolinkClient.cpp" line="325"/>
         <source>Account invalid, log in again.</source>
         <translation>アカウントが無効です。ログインし直してください。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="310"/>
+        <location filename="../src/ReolinkClient.cpp" line="326"/>
         <source>User name already taken.</source>
         <translation>そのユーザー名はすでに使われています。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="311"/>
+        <location filename="../src/ReolinkClient.cpp" line="327"/>
         <source>Maximum number of users reached.</source>
         <translation>ユーザー数が上限に達しました。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="312"/>
+        <location filename="../src/ReolinkClient.cpp" line="328"/>
         <source>Camera busy, try again shortly.</source>
         <translation>カメラが混み合っています。少し待ってお試しください。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="313"/>
+        <location filename="../src/ReolinkClient.cpp" line="329"/>
         <source>IP address conflict.</source>
         <translation>IP アドレスが競合しています。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="314"/>
+        <location filename="../src/ReolinkClient.cpp" line="330"/>
         <source>Configuration test failed.</source>
         <translation>設定のテストに失敗しました。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="315"/>
+        <location filename="../src/ReolinkClient.cpp" line="331"/>
         <source>FTP login failed.</source>
         <translation>FTP のログインに失敗しました。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="316"/>
+        <location filename="../src/ReolinkClient.cpp" line="332"/>
         <source>FTP could not create the directory.</source>
         <translation>FTP でディレクトリを作成できませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="317"/>
+        <location filename="../src/ReolinkClient.cpp" line="333"/>
         <source>FTP upload failed.</source>
         <translation>FTP アップロードに失敗しました。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="318"/>
+        <location filename="../src/ReolinkClient.cpp" line="334"/>
         <source>FTP could not reach the server.</source>
         <translation>FTP でサーバーに届きませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="319"/>
+        <location filename="../src/ReolinkClient.cpp" line="335"/>
         <source>Camera reported error %1.</source>
         <translation>カメラがエラー %1 を報告しました。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="553"/>
+        <location filename="../src/ReolinkClient.cpp" line="569"/>
         <source>The camera is not answering requests just now. It does this when it has had too many at once; it recovers on its own after a moment.</source>
         <translation>カメラは今、要求に応じていません。一度に多くの要求を受けたときにこうなります。しばらくすれば自分で戻ります。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="616"/>
+        <location filename="../src/ReolinkClient.cpp" line="632"/>
         <source>Cannot reach %1: %2</source>
         <translation>%1 に届きません: %2</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="605"/>
+        <location filename="../src/ReolinkClient.cpp" line="621"/>
         <source>Unexpected reply from %1.</source>
         <translation>%1 から予期しない応答がありました。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="599"/>
+        <location filename="../src/ReolinkClient.cpp" line="615"/>
         <source>Not available without the camera&apos;s web server.</source>
         <translation>カメラの Web サーバーがないと利用できません。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="700"/>
+        <location filename="../src/ReolinkClient.cpp" line="716"/>
         <source>Login returned no token.</source>
         <translation>ログインでトークンが返りませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="739"/>
+        <location filename="../src/ReolinkClient.cpp" line="755"/>
         <source>%1 — firmware %2, %3 channel(s)</source>
         <translation>%1 — ファームウェア %2、%3 チャンネル</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1133"/>
+        <location filename="../src/ReolinkClient.cpp" line="1292"/>
+        <source>The camera was turned before it could be done.</source>
+        <translation>実行する前にカメラの向きが変えられました。</translation>
+    </message>
+    <message>
+        <location filename="../src/ReolinkClient.cpp" line="1332"/>
+        <source>It has no room for another position.</source>
+        <translation>これ以上の位置を保存できません。</translation>
+    </message>
+    <message>
+        <location filename="../src/ReolinkClient.cpp" line="1453"/>
         <source>The camera could not join that network: %1</source>
         <translation>カメラはそのネットワークに接続できませんでした: %1</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1143"/>
+        <location filename="../src/ReolinkClient.cpp" line="1463"/>
         <source>E-mail</source>
         <translation>メール</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1153"/>
+        <location filename="../src/ReolinkClient.cpp" line="1473"/>
         <source>FTP</source>
         <translation>FTP</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1193"/>
+        <location filename="../src/ReolinkClient.cpp" line="1513"/>
         <source>Update available: %1</source>
         <translation>更新があります: %1</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1194"/>
+        <location filename="../src/ReolinkClient.cpp" line="1514"/>
         <source>The firmware is up to date.</source>
         <translation>ファームウェアは最新です。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1211"/>
+        <location filename="../src/ReolinkClient.cpp" line="1531"/>
         <source>Upgrading. The camera will restart on its own and be unreachable for several minutes. Do not cut its power.</source>
         <translation>更新しています。カメラは自分で再起動し、数分間つながらなくなります。電源を切らないでください。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1225"/>
+        <location filename="../src/ReolinkClient.cpp" line="1545"/>
         <source>Installing from a file needs the camera&apos;s port 9000, which it does not offer.</source>
         <translation>ファイルからのインストールにはカメラのポート 9000 が必要ですが、このカメラは提供していません。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1242"/>
+        <location filename="../src/ReolinkClient.cpp" line="1562"/>
         <source>Sent. The camera is installing it and will restart on its own, unreachable for several minutes. Do not cut its power.</source>
         <translation>送信しました。カメラがインストール中で、自動的に再起動します。数分間は接続できません。電源を切らないでください。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1318"/>
+        <location filename="../src/ReolinkClient.cpp" line="1638"/>
         <source>The camera restarted on %1, the build it had before, so the update was not installed.</source>
         <translation>カメラは以前と同じビルド %1 で再起動したため、更新はインストールされませんでした。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ReolinkClient.cpp" line="1324"/>
+        <location filename="../src/ReolinkClient.cpp" line="1644"/>
         <source>The camera has not answered for %n minute(s). It may still be installing; leave its power on and look again later.</source>
         <translation><numerusform>カメラが %n 分間応答していません。まだインストール中かもしれません。電源を入れたまま、後でもう一度確認してください。</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ReolinkClient.cpp" line="1327"/>
+        <location filename="../src/ReolinkClient.cpp" line="1647"/>
         <source>The camera still reports %1 after %n minute(s).</source>
         <translation><numerusform>%n 分経ってもカメラは %1 と報告しています。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1442"/>
+        <location filename="../src/ReolinkClient.cpp" line="1762"/>
         <source>Snapshots from %1 need its web server, which it does not have.</source>
         <translation>%1 のスナップショットには Web サーバーが必要ですが、このカメラにはありません。</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1462"/>
+        <location filename="../src/ReolinkClient.cpp" line="1782"/>
         <source>Snapshot failed.</source>
         <translation>静止画の取得に失敗しました。</translation>
     </message>
@@ -3880,34 +4291,33 @@ If the picture is broken, try the others in turn. “Software only” always wor
 <context>
     <name>leolink::SegmentBuffer</name>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="93"/>
+        <location filename="../src/SegmentBuffer.cpp" line="76"/>
         <source>ffmpeg is not installed, so continuous recording is unavailable.</source>
         <translation>ffmpeg が入っていないため、連続録画は使えません。</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="98"/>
+        <location filename="../src/SegmentBuffer.cpp" line="81"/>
         <source>No stream address for %1.</source>
         <translation>%1 のストリームアドレスがありません。</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="102"/>
-        <location filename="../src/SegmentBuffer.cpp" line="326"/>
+        <location filename="../src/SegmentBuffer.cpp" line="85"/>
+        <location filename="../src/SegmentBuffer.cpp" line="317"/>
         <source>Cannot write to %1.</source>
         <translation>%1 に書き込めません。</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="300"/>
+        <location filename="../src/SegmentBuffer.cpp" line="294"/>
         <source>Nothing had been buffered yet.</source>
         <translation>まだ何もバッファされていませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="316"/>
+        <location filename="../src/SegmentBuffer.cpp" line="295"/>
         <source>That moment is no longer in the buffer.</source>
         <translation>その時点はもうバッファにありません。</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="373"/>
-        <location filename="../src/SegmentBuffer.cpp" line="389"/>
+        <location filename="../src/SegmentBuffer.cpp" line="306"/>
         <source>The recording could not be cut out of the buffer.</source>
         <translation>バッファから録画を切り出せませんでした。</translation>
     </message>
@@ -4183,124 +4593,124 @@ Baichuan は Reolink 純正アプリが話すものです。RTSP を切ったま
         <translation>選んだカメラの位置</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="333"/>
+        <location filename="../src/SettingsDialog.cpp" line="334"/>
         <source>Leave row and column on “automatic” to let cameras fill the grid in order. Spans let one camera cover several cells.</source>
         <translation>行と列を「自動」のままにすると、カメラは順にグリッドを埋めます。連結すれば 1 台で複数のマスを占められます。</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="492"/>
-        <location filename="../src/SettingsDialog.cpp" line="760"/>
+        <location filename="../src/SettingsDialog.cpp" line="493"/>
+        <location filename="../src/SettingsDialog.cpp" line="761"/>
         <source>New camera</source>
         <translation>新しいカメラ</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="510"/>
+        <location filename="../src/SettingsDialog.cpp" line="511"/>
         <source>Remove camera</source>
         <translation>カメラを削除</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="511"/>
+        <location filename="../src/SettingsDialog.cpp" line="512"/>
         <source>Remove “%1” from the list?</source>
         <translation>「%1」を一覧から削除しますか。</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="537"/>
+        <location filename="../src/SettingsDialog.cpp" line="538"/>
         <source>type it once; it moves to the keyring when you save</source>
         <translation>一度入力すれば、保存時にキーリングへ移ります</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="538"/>
+        <location filename="../src/SettingsDialog.cpp" line="539"/>
         <source>no keyring is answering — it will stay in the file</source>
         <translation>応答するキーリングがありません — ファイルに残ります</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="552"/>
+        <location filename="../src/SettingsDialog.cpp" line="553"/>
         <source>Enter a host first.</source>
         <translation>先にアドレスを入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="559"/>
+        <location filename="../src/SettingsDialog.cpp" line="560"/>
         <source>Contacting %1…</source>
         <translation>%1 に接続しています…</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="608"/>
+        <location filename="../src/SettingsDialog.cpp" line="609"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="684"/>
+        <location filename="../src/SettingsDialog.cpp" line="685"/>
         <source>Cameras on this recorder</source>
         <translation>このレコーダーのカメラ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/SettingsDialog.cpp" line="687"/>
+        <location filename="../src/SettingsDialog.cpp" line="688"/>
         <source>%1 answers for %n channel(s). Which of them should be added?</source>
         <translation><numerusform>%1 は %n 個のチャンネルに応答します。どれを追加しますか？</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="706"/>
-        <location filename="../src/SettingsDialog.cpp" line="784"/>
+        <location filename="../src/SettingsDialog.cpp" line="707"/>
+        <location filename="../src/SettingsDialog.cpp" line="785"/>
         <source>Channel %1</source>
         <translation>チャンネル %1</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="708"/>
+        <location filename="../src/SettingsDialog.cpp" line="709"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="710"/>
+        <location filename="../src/SettingsDialog.cpp" line="711"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="712"/>
+        <location filename="../src/SettingsDialog.cpp" line="713"/>
         <source>%1 — already in the list</source>
         <translation>%1 — すでに一覧にあります</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="714"/>
+        <location filename="../src/SettingsDialog.cpp" line="715"/>
         <source>%1 — nothing connected</source>
         <translation>%1 — 何も接続されていません</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="726"/>
+        <location filename="../src/SettingsDialog.cpp" line="727"/>
         <source>All</source>
         <translation>すべて</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="727"/>
+        <location filename="../src/SettingsDialog.cpp" line="728"/>
         <source>None</source>
         <translation>なし</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/SettingsDialog.cpp" line="814"/>
+        <location filename="../src/SettingsDialog.cpp" line="815"/>
         <source>Added %n camera(s) from this recorder.</source>
         <translation><numerusform>このレコーダーから %n 台のカメラを追加しました。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="823"/>
+        <location filename="../src/SettingsDialog.cpp" line="824"/>
         <source>Looking for cameras…</source>
         <translation>カメラを探しています…</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="823"/>
+        <location filename="../src/SettingsDialog.cpp" line="824"/>
         <source>Stop</source>
         <translation>中止</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/SettingsDialog.cpp" line="852"/>
+        <location filename="../src/SettingsDialog.cpp" line="853"/>
         <source>Found %n device(s)…</source>
         <translation><numerusform>%n 台の機器を検出…</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="864"/>
+        <location filename="../src/SettingsDialog.cpp" line="865"/>
         <source>No cameras found</source>
         <translation>カメラが見つかりません</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="865"/>
+        <location filename="../src/SettingsDialog.cpp" line="866"/>
         <source>No ONVIF device answered.
 
 Cameras only reply if ONVIF is switched on, and the probe does not cross routers or most VPNs. You can still add a camera by typing its address.</source>
@@ -4309,47 +4719,47 @@ Cameras only reply if ONVIF is switched on, and the probe does not cross routers
 カメラは ONVIF がオンのときにしか答えず、問い合わせはルーターや多くの VPN を越えません。アドレスを直接入力してカメラを追加することもできます。</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="890"/>
+        <location filename="../src/SettingsDialog.cpp" line="891"/>
         <source>unnamed device</source>
         <translation>名前のない機器</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="891"/>
+        <location filename="../src/SettingsDialog.cpp" line="892"/>
         <source> (Reolink)</source>
         <translation> (Reolink)</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="892"/>
+        <location filename="../src/SettingsDialog.cpp" line="893"/>
         <source>  · already added</source>
         <translation>  · 追加済み</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="898"/>
+        <location filename="../src/SettingsDialog.cpp" line="899"/>
         <source>Cameras found</source>
         <translation>カメラが見つかりました</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="899"/>
+        <location filename="../src/SettingsDialog.cpp" line="900"/>
         <source>Add which one?</source>
         <translation>どれを追加しますか。</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="944"/>
+        <location filename="../src/SettingsDialog.cpp" line="945"/>
         <source>Incomplete camera</source>
         <translation>カメラの設定が不完全です</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="945"/>
+        <location filename="../src/SettingsDialog.cpp" line="946"/>
         <source>“%1” has no host address.</source>
         <translation>「%1」にアドレスがありません。</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="965"/>
+        <location filename="../src/SettingsDialog.cpp" line="966"/>
         <source>The keyring would not give it up</source>
         <translation>キーリングが渡してくれませんでした</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="966"/>
+        <location filename="../src/SettingsDialog.cpp" line="967"/>
         <source>“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2
 
 Type the password in again.</source>
@@ -4358,12 +4768,12 @@ Type the password in again.</source>
 パスワードをもう一度入力してください。</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="987"/>
+        <location filename="../src/SettingsDialog.cpp" line="988"/>
         <source>The keyring would not take it</source>
         <translation>キーリングが受け取りませんでした</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="988"/>
+        <location filename="../src/SettingsDialog.cpp" line="989"/>
         <source>“%1” could not be saved in the system keyring: %2
 
 Its password has been left in the configuration file.</source>
@@ -4408,17 +4818,18 @@ Its password has been left in the configuration file.</source>
 <context>
     <name>leolink::TalkSession</name>
     <message>
-        <location filename="../src/TalkSession.cpp" line="88"/>
+        <location filename="../src/TalkSession.cpp" line="158"/>
         <source>Cannot reach the camera: %1</source>
         <translation>カメラに届きません: %1</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="105"/>
+        <location filename="../src/TalkSession.cpp" line="175"/>
         <source>The camera did not answer on the RTSP port.</source>
         <translation>カメラが RTSP ポートで応答しませんでした。</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="165"/>
+        <location filename="../src/TalkSession.cpp" line="97"/>
+        <location filename="../src/TalkSession.cpp" line="239"/>
         <source>ffmpeg is needed to send sound and could not be started.</source>
         <translation>音声の送信には ffmpeg が必要ですが、起動できませんでした。</translation>
     </message>
@@ -4428,40 +4839,48 @@ Its password has been left in the configuration file.</source>
         <translation>マイクから音が届きません。マイクが接続され、システムのサウンド設定で選ばれていますか？</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="278"/>
+        <location filename="../src/TalkSession.cpp" line="352"/>
         <source>The camera rejected the user name or password.</source>
         <translation>カメラがユーザー名かパスワードを拒否しました。</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="287"/>
+        <location filename="../src/TalkSession.cpp" line="361"/>
         <source>The camera refused: %1</source>
         <translation>カメラが拒否しました: %1</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="322"/>
+        <location filename="../src/TalkSession.cpp" line="396"/>
         <source>This camera does not offer a speaker.</source>
         <translation>このカメラにはスピーカーがありません。</translation>
     </message>
 </context>
 <context>
+    <name>leolink::Timeline</name>
+    <message>
+        <location filename="../src/Timeline.cpp" line="26"/>
+        <source>Time of day</source>
+        <translation>時刻</translation>
+    </message>
+</context>
+<context>
     <name>leolink::VideoTile</name>
     <message>
-        <location filename="../src/VideoTile.cpp" line="196"/>
+        <location filename="../src/VideoTile.cpp" line="214"/>
         <source>stream ended (%1) — reconnecting</source>
         <translation>ストリームが終了しました (%1) — 再接続中</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="272"/>
+        <location filename="../src/VideoTile.cpp" line="290"/>
         <source>WEAK SIGNAL</source>
         <translation>信号が弱い</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="272"/>
+        <location filename="../src/VideoTile.cpp" line="290"/>
         <source>BAD STREAM</source>
         <translation>ストリーム不良</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/VideoTile.cpp" line="279"/>
+        <location filename="../src/VideoTile.cpp" line="297"/>
         <source>%n damaged frame(s) in the last ten seconds.
 
 Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolink repairs what it can — this is what it could not.</source>
@@ -4470,151 +4889,156 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
 たいていは Wi-Fi 信号が弱いか、解像度に対してビットレートが低すぎるかです。leolink は直せるものは直します — これは直せなかったぶんです。</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="291"/>
-        <location filename="../src/VideoTile.cpp" line="322"/>
-        <location filename="../src/VideoTile.cpp" line="368"/>
-        <location filename="../src/VideoTile.cpp" line="1083"/>
-        <location filename="../src/VideoTile.cpp" line="1592"/>
-        <location filename="../src/VideoTile.cpp" line="1593"/>
+        <location filename="../src/VideoTile.cpp" line="309"/>
+        <location filename="../src/VideoTile.cpp" line="340"/>
+        <location filename="../src/VideoTile.cpp" line="386"/>
+        <location filename="../src/VideoTile.cpp" line="1098"/>
+        <location filename="../src/VideoTile.cpp" line="1680"/>
+        <location filename="../src/VideoTile.cpp" line="1681"/>
         <source>connecting…</source>
         <translation>接続中…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="297"/>
+        <location filename="../src/VideoTile.cpp" line="315"/>
         <source>Show the whole picture</source>
         <translation>映像全体を表示</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="383"/>
-        <location filename="../src/VideoTile.cpp" line="899"/>
+        <location filename="../src/VideoTile.cpp" line="401"/>
+        <location filename="../src/VideoTile.cpp" line="913"/>
         <source>Mute this camera</source>
         <translation>このカメラを消音</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="394"/>
+        <location filename="../src/VideoTile.cpp" line="412"/>
         <source>Volume</source>
         <translation>音量</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="399"/>
-        <location filename="../src/VideoTile.cpp" line="1297"/>
+        <location filename="../src/VideoTile.cpp" line="417"/>
+        <location filename="../src/VideoTile.cpp" line="1326"/>
         <source>Record this camera</source>
         <translation>このカメラを録画</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="410"/>
-        <location filename="../src/VideoTile.cpp" line="1275"/>
+        <location filename="../src/VideoTile.cpp" line="435"/>
+        <location filename="../src/VideoTile.cpp" line="1290"/>
         <source>Speak through the camera</source>
         <translation>カメラを通して話す</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="421"/>
+        <location filename="../src/VideoTile.cpp" line="455"/>
         <source>Turn the camera</source>
         <translation>カメラの向きを変える</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="443"/>
+        <location filename="../src/VideoTile.cpp" line="479"/>
         <source>Camera settings</source>
         <translation>カメラの設定</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="571"/>
+        <location filename="../src/VideoTile.cpp" line="564"/>
         <source>no host configured</source>
         <translation>アドレスが未設定</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="176"/>
-        <location filename="../src/VideoTile.cpp" line="664"/>
-        <location filename="../src/VideoTile.cpp" line="1129"/>
+        <location filename="../src/VideoTile.cpp" line="189"/>
+        <location filename="../src/VideoTile.cpp" line="662"/>
+        <location filename="../src/VideoTile.cpp" line="1145"/>
         <source>connecting over Baichuan…</source>
         <translation>Baichuan で接続中…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="438"/>
+        <location filename="../src/VideoTile.cpp" line="425"/>
+        <source>Watch this camera&apos;s recordings</source>
+        <translation>このカメラの録画を見る</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="446"/>
         <source>MIC ON</source>
         <translation>マイク オン</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="689"/>
-        <location filename="../src/VideoTile.cpp" line="1217"/>
+        <location filename="../src/VideoTile.cpp" line="687"/>
+        <location filename="../src/VideoTile.cpp" line="1212"/>
         <source>custom stream</source>
         <translation>任意のストリーム</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="691"/>
-        <location filename="../src/VideoTile.cpp" line="1219"/>
+        <location filename="../src/VideoTile.cpp" line="689"/>
+        <location filename="../src/VideoTile.cpp" line="1214"/>
         <source>main stream</source>
         <translation>メインストリーム</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="692"/>
-        <location filename="../src/VideoTile.cpp" line="1220"/>
+        <location filename="../src/VideoTile.cpp" line="690"/>
+        <location filename="../src/VideoTile.cpp" line="1215"/>
         <source>sub stream</source>
         <translation>サブストリーム</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="898"/>
+        <location filename="../src/VideoTile.cpp" line="912"/>
         <source>Unmute this camera</source>
         <translation>このカメラの消音を解除</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="916"/>
+        <location filename="../src/VideoTile.cpp" line="931"/>
         <source>MOTION</source>
         <translation>動体</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1040"/>
-        <location filename="../src/VideoTile.cpp" line="1063"/>
+        <location filename="../src/VideoTile.cpp" line="1055"/>
+        <location filename="../src/VideoTile.cpp" line="1078"/>
         <source>camera is reconfiguring… %1 s</source>
         <translation>カメラを再設定しています… %1 秒</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1065"/>
+        <location filename="../src/VideoTile.cpp" line="1080"/>
         <source>camera is reconfiguring…</source>
         <translation>カメラを再設定しています…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1186"/>
+        <location filename="../src/VideoTile.cpp" line="1181"/>
         <source>stream lost — reconnecting (%1)</source>
         <translation>ストリームが切れました — 再接続中 (%1)</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1223"/>
+        <location filename="../src/VideoTile.cpp" line="1218"/>
         <source>%1 fps</source>
         <translation>%1 fps</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1226"/>
+        <location filename="../src/VideoTile.cpp" line="1221"/>
         <source>%1 Mbit/s</source>
         <translation>%1 Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1227"/>
+        <location filename="../src/VideoTile.cpp" line="1222"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <location filename="../src/VideoTile.cpp" line="1273"/>
         <source>Microphone</source>
         <translation>マイク</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <location filename="../src/VideoTile.cpp" line="1273"/>
         <source>Sound file…</source>
         <translation>音声ファイル…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1274"/>
+        <location filename="../src/VideoTile.cpp" line="1289"/>
         <source>Stop speaking</source>
         <translation>話すのをやめる</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1296"/>
+        <location filename="../src/VideoTile.cpp" line="1325"/>
         <source>Stop recording</source>
         <translation>録画を停止</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1528"/>
+        <location filename="../src/VideoTile.cpp" line="1614"/>
         <source>unreachable since %1 · next try %2</source>
         <translation>%1 から接続できません · 次の試行 %2</translation>
     </message>

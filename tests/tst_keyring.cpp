@@ -6,13 +6,9 @@
 #include <QElapsedTimer>
 #include <QtTest>
 
-#include <csignal>
-#include <cstdio>
-#include <cstdlib>
-#include <unistd.h>
-
 #include "Keyring.h"
 #include "MainWindow.h"
+#include "PrivateBus.h"
 #include "SettingsDialog.h"
 
 using namespace leolink;
@@ -144,36 +140,10 @@ int main(int argc, char **argv)
     // A bus of our own, before anything opens the session bus: the keyring
     // here must be the silent one, never the desktop's.
     qputenv("XDG_CURRENT_DESKTOP", "GNOME");   // qtkeychain's Secret Service path
-    // --fork leaves the daemon behind if this test crashes, which is just what
-    // it is here to catch; the daemon is told to end with us instead.
-    long daemon = 0;
-    if (FILE *f = popen("dbus-daemon --session --fork --print-address=1 --print-pid=1 2>/dev/null", "r")) {
-        char address[512] = {0};
-        if (fscanf(f, "%511s %ld", address, &daemon) == 2) {
-            qputenv("DBUS_SESSION_BUS_ADDRESS", address);
-            qputenv("LEOLINK_TEST_BUS", address);
-        }
-        pclose(f);
-    }
-    if (daemon > 0) {
-        static long toKill = daemon;
-        for (int sig : {SIGSEGV, SIGABRT, SIGBUS, SIGFPE, SIGILL}) {
-            std::signal(sig, [](int s) {
-                kill(static_cast<pid_t>(toKill), SIGTERM);
-                std::signal(s, SIG_DFL);
-                raise(s);
-            });
-        }
-    }
-    int result;
-    {
-        QApplication app(argc, argv);
-        TestKeyring test;
-        result = QTest::qExec(&test, argc, argv);
-    }
-    if (daemon > 0)
-        kill(static_cast<pid_t>(daemon), SIGTERM);
-    return result;
+    const PrivateBus bus;
+    QApplication app(argc, argv);
+    TestKeyring test;
+    return QTest::qExec(&test, argc, argv);
 }
 
 #include "tst_keyring.moc"

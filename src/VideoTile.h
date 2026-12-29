@@ -5,6 +5,8 @@
 #include <QImage>
 #include <QPointer>
 #include <QSet>
+#include <optional>
+
 #include <QWidget>
 
 #include "Config.h"
@@ -50,6 +52,8 @@ public:
     void expectDisruption(int seconds = 20);
 
     const CameraConfig &config() const { return m_config; }
+    /// What stands for recordings: a clock, in the themes that have one.
+    static QString recordingsIcon();
     void applyConfig(const CameraConfig &config);
 
     int volume() const { return m_config.volume; }
@@ -80,6 +84,8 @@ public:
     /// Shows or hides the talk button. Only cameras that offer a speaker get
     /// one, which is decided by asking rather than by model name.
     void setTalkAvailable(bool available);
+    /// Offers the way to this camera's recordings. Hidden until there may be any.
+    void setRecordingsAvailable(bool available);
     /// Offers the buttons that turn the camera, and zoom it if it can. Hidden
     /// until the camera has said it has a motor.
     void setPtzAvailable(bool canMove, bool canZoom);
@@ -117,14 +123,19 @@ signals:
     void moveWindowRequested();
     /// The user pressed record on this tile.
     void recordToggled(const QString &cameraId, bool recording);
+    void recordingsRequested(const QString &cameraId);
     /// The user pressed the talk button, and chose what to send if it starts.
     void talkToggled(const QString &cameraId, bool talking, bool microphone);
     /// A PTZ button pressed or let go; see PtzPad::moveRequested.
     void ptzRequested(const QString &cameraId, const QString &op);
+    void ptzPositionsRequested(const QString &cameraId, const QPoint &global);
     /// A camera on the automatic transport has not shown one picture over
     /// `transport` in several attempts. Whoever owns the camera's capabilities
     /// marks it failed and hands the tile a configuration that picks the next.
     void transportFailed(const QString &cameraId, const QString &transport);
+    /// Pictures have begun to arrive, or several attempts in a row have
+    /// brought none. Said once each, not at every further attempt.
+    void reachableChanged(const QString &cameraId, bool reachable);
 
 protected:
     /// What to hand the player: the camera's own address, or the loopback port
@@ -261,6 +272,8 @@ private:
     QTimer *m_probeTimer{nullptr};
     QTcpSocket *m_probe{nullptr};
     bool m_offline{false};
+    void setReachable(bool reachable);
+    std::optional<bool> m_reachable;   ///< as said by reachableChanged(), if ever
     int m_offlineStep{0};
     QDateTime m_offlineSince;
     QDateTime m_nextTry;
@@ -308,6 +321,7 @@ private:
     QToolButton *m_muteButton{nullptr};
     QToolButton *m_recordButton{nullptr};
     QToolButton *m_talkButton{nullptr};
+    QToolButton *m_recordingsButton{nullptr};
     QLabel *m_micOn{nullptr};   ///< beside it, while the microphone is live
     void offerTalk();
     bool silenced() const { return m_config.muted || m_hushed; }

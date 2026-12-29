@@ -2,6 +2,19 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="hi" sourcelanguage="en">
 <context>
+    <name>Detection</name>
+    <message>
+        <location filename="../src/DetectionKind.cpp" line="79"/>
+        <source>Motion detected</source>
+        <translation>गति पहचानी गई</translation>
+    </message>
+    <message>
+        <location filename="../src/DetectionKind.cpp" line="83"/>
+        <source>Detected: %1</source>
+        <translation>पहचाना गया: %1</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../src/Keyring.cpp" line="77"/>
@@ -16,31 +29,39 @@
         <translation>इस बिल्ड में कीरिंग समर्थन नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="146"/>
+        <location filename="../src/BaichuanApi.cpp" line="147"/>
         <source>Stopped.</source>
         <translation>रोका गया।</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="162"/>
+        <location filename="../src/BaichuanApi.cpp" line="163"/>
         <source>Cannot reach %1 over Baichuan: %2</source>
         <translation>Baichuan से %1 तक नहीं पहुँचा जा सका: %2</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="313"/>
+        <location filename="../src/BaichuanApi.cpp" line="314"/>
         <source>Lost the connection to %1.</source>
         <translation>%1 से कनेक्शन टूट गया।</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanApi.cpp" line="494"/>
+        <location filename="../src/BaichuanApi.cpp" line="495"/>
         <source>The camera did not take the firmware: %1</source>
         <translation>कैमरे ने फ़र्मवेयर स्वीकार नहीं किया: %1</translation>
+    </message>
+</context>
+<context>
+    <name>TestNotifier</name>
+    <message>
+        <location filename="../tests/tst_notifier.cpp" line="390"/>
+        <source>Cannot be reached</source>
+        <translation>संपर्क नहीं हो पा रहा</translation>
     </message>
 </context>
 <context>
     <name>TestZoom</name>
     <message>
         <location filename="../tests/tst_zoom.cpp" line="342"/>
-        <location filename="../tests/tst_zoom.cpp" line="352"/>
+        <location filename="../tests/tst_zoom.cpp" line="353"/>
         <source>connecting over Baichuan…</source>
         <translation>Baichuan से जुड़ रहे हैं…</translation>
     </message>
@@ -53,121 +74,136 @@
         <translation>%n कैमरे का नाम · %h पता · %t समय · %e घटना · %s चालू/बंद · %f रिकॉर्डिंग · %p चित्र</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="35"/>
+        <location filename="../src/ActionEditor.cpp" line="24"/>
+        <source>%o what was recognised</source>
+        <translation>%o क्या पहचाना गया</translation>
+    </message>
+    <message>
+        <location filename="../src/ActionEditor.cpp" line="36"/>
         <source>Run a command</source>
         <translation>एक आदेश चलाएँ</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="41"/>
-        <location filename="../src/ActionEditor.cpp" line="44"/>
+        <location filename="../src/ActionEditor.cpp" line="42"/>
+        <location filename="../src/ActionEditor.cpp" line="45"/>
         <source>Command</source>
         <translation>आदेश</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="50"/>
+        <location filename="../src/ActionEditor.cpp" line="51"/>
         <source>Call a webhook</source>
         <translation>एक वेबहुक बुलाएँ</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="60"/>
+        <location filename="../src/ActionEditor.cpp" line="61"/>
         <source>Left empty, leolink sends a small JSON document describing the event.</source>
         <translation>खाली छोड़ने पर leolink घटना का वर्णन करता एक छोटा JSON दस्तावेज़ भेजता है।</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="67"/>
+        <location filename="../src/ActionEditor.cpp" line="68"/>
         <source>Address</source>
         <translation>पता</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="68"/>
+        <location filename="../src/ActionEditor.cpp" line="69"/>
         <source>Method</source>
         <translation>विधि</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="69"/>
+        <location filename="../src/ActionEditor.cpp" line="70"/>
         <source>Body</source>
         <translation>मुख्य भाग</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="72"/>
+        <location filename="../src/ActionEditor.cpp" line="73"/>
         <source>Webhook</source>
         <translation>Webhook</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="83"/>
+        <location filename="../src/ActionEditor.cpp" line="84"/>
         <source>Publish an MQTT message</source>
         <translation>एक MQTT संदेश प्रकाशित करें</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="100"/>
+        <location filename="../src/ActionEditor.cpp" line="101"/>
         <source>Left empty: the same JSON document as the webhook.</source>
         <translation>खाली छोड़ने पर: वही JSON दस्तावेज़ जो वेबहुक भेजता है।</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="102"/>
+        <location filename="../src/ActionEditor.cpp" line="103"/>
         <source>Keep the last message on the broker</source>
         <translation>अंतिम संदेश ब्रोकर पर बनाए रखें</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="104"/>
+        <location filename="../src/ActionEditor.cpp" line="105"/>
         <source>A client connecting later is told the current state straight away, instead of waiting for the next event. This is what home automation usually wants.</source>
         <translation>बाद में जुड़ने वाले क्लाइंट को अगली घटना का इंतज़ार किए बिना मौजूदा स्थिति तुरंत पता चल जाती है। घर के स्वचालन को आमतौर पर यही चाहिए।</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="110"/>
+        <location filename="../src/ActionEditor.cpp" line="111"/>
         <source>Broker</source>
         <translation>ब्रोकर</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="111"/>
+        <location filename="../src/ActionEditor.cpp" line="112"/>
         <source>Port</source>
         <translation>पोर्ट</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="112"/>
+        <location filename="../src/ActionEditor.cpp" line="113"/>
         <source>Topic</source>
         <translation>विषय</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="113"/>
+        <location filename="../src/ActionEditor.cpp" line="114"/>
         <source>User</source>
         <translation>उपयोक्ता</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="114"/>
+        <location filename="../src/ActionEditor.cpp" line="115"/>
         <source>Password</source>
         <translation>पासवर्ड</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="115"/>
+        <location filename="../src/ActionEditor.cpp" line="116"/>
         <source>Payload</source>
         <translation>पेलोड</translation>
     </message>
     <message>
-        <location filename="../src/ActionEditor.cpp" line="119"/>
+        <location filename="../src/ActionEditor.cpp" line="120"/>
         <source>MQTT</source>
         <translation>MQTT</translation>
+    </message>
+    <message>
+        <location filename="../src/ActionEditor.cpp" line="134"/>
+        <source>Act again when the camera recognises something more</source>
+        <translation>कैमरा कुछ और पहचाने तो फिर से चलाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/ActionEditor.cpp" line="136"/>
+        <source>A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.</source>
+        <translation>कैमरा अक्सर पहले गति बताता है और एक क्षण बाद व्यक्ति, वाहन या जानवर। इसे चालू करने पर, हर बार कुछ और पहचाने जाने पर ऊपर की क्रियाएँ %o भरकर फिर से चलती हैं।</translation>
     </message>
 </context>
 <context>
     <name>leolink::AudioDetector</name>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="81"/>
+        <location filename="../src/AudioDetector.cpp" line="74"/>
         <source>ffmpeg is not installed, so sound detection is unavailable.</source>
         <translation>ffmpeg स्थापित नहीं है, इसलिए ध्वनि-पहचान संभव नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="104"/>
+        <location filename="../src/AudioDetector.cpp" line="97"/>
         <source>No stream address for %1.</source>
         <translation>%1 के लिए कोई स्ट्रीम पता नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="138"/>
+        <location filename="../src/AudioDetector.cpp" line="130"/>
         <source>Sound detection stopped: %1</source>
         <translation>ध्वनि-पहचान रुक गई: %1</translation>
     </message>
     <message>
-        <location filename="../src/AudioDetector.cpp" line="143"/>
+        <location filename="../src/AudioDetector.cpp" line="135"/>
         <source>Could not start ffmpeg for sound detection.</source>
         <translation>ध्वनि-पहचान के लिए ffmpeg चालू नहीं हो सका।</translation>
     </message>
@@ -175,9 +211,30 @@
 <context>
     <name>leolink::BaichuanEvents</name>
     <message>
-        <location filename="../src/BaichuanEvents.cpp" line="32"/>
+        <location filename="../src/BaichuanEvents.cpp" line="30"/>
         <source>Lost the camera&apos;s alarms: %1</source>
         <translation>कैमरे के अलार्म मिलने बंद हो गए: %1</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::BaichuanRecording</name>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="202"/>
+        <source>Cancelled.</source>
+        <translation>रद्द किया गया।</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::BaichuanRecording::Worker</name>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="139"/>
+        <source>The camera stopped sending.</source>
+        <translation>कैमरे ने भेजना बंद कर दिया।</translation>
+    </message>
+    <message>
+        <location filename="../src/BaichuanRecording.cpp" line="149"/>
+        <source>The camera sent nothing of this recording.</source>
+        <translation>कैमरे ने इस रिकॉर्डिंग का कुछ भी नहीं भेजा।</translation>
     </message>
 </context>
 <context>
@@ -188,22 +245,22 @@
         <translation>स्थानीय पोर्ट नहीं खुल सका: %1</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="386"/>
+        <location filename="../src/BaichuanStream.cpp" line="391"/>
         <source>Baichuan login failed: %1</source>
         <translation>Baichuan लॉगिन विफल: %1</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="396"/>
+        <location filename="../src/BaichuanStream.cpp" line="401"/>
         <source>The camera refused to send video: %1</source>
         <translation>कैमरे ने वीडियो भेजने से मना किया: %1</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="700"/>
+        <location filename="../src/BaichuanStream.cpp" line="705"/>
         <source>The player did not connect.</source>
         <translation>प्लेयर जुड़ा ही नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/BaichuanStream.cpp" line="715"/>
+        <location filename="../src/BaichuanStream.cpp" line="720"/>
         <source>The camera stopped sending.</source>
         <translation>कैमरे ने भेजना बंद कर दिया।</translation>
     </message>
@@ -211,12 +268,12 @@
 <context>
     <name>leolink::CameraConfig</name>
     <message>
-        <location filename="../src/Config.cpp" line="96"/>
+        <location filename="../src/Config.cpp" line="98"/>
         <source>%1 channel %2</source>
         <translation>%1 चैनल %2</translation>
     </message>
     <message>
-        <location filename="../src/Config.cpp" line="103"/>
+        <location filename="../src/Config.cpp" line="105"/>
         <source>Camera</source>
         <translation>कैमरा</translation>
     </message>
@@ -272,13 +329,13 @@
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="331"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1037"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1038"/>
         <source>Administrator</source>
         <translation>प्रशासक</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="332"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1037"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1038"/>
         <source>Viewer</source>
         <translation>दर्शक</translation>
     </message>
@@ -568,7 +625,7 @@
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="910"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2720"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2753"/>
         <source>Brightness</source>
         <translation>चमक</translation>
     </message>
@@ -715,95 +772,95 @@
         <translation>हमेशा बंद</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="980"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2383"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2662"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2674"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2690"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2727"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="981"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2416"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2695"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2707"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2723"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2760"/>
         <source>User</source>
         <translation>उपयोक्ता</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="980"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1039"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="981"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1040"/>
         <source>Rights</source>
         <translation>अधिकार</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="987"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="988"/>
         <source>Add…</source>
         <translation>जोड़ें…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="988"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="989"/>
         <source>Change password…</source>
         <translation>पासवर्ड बदलें…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="989"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="990"/>
         <source>Delete</source>
         <translation>मिटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1003"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1004"/>
         <source>These are accounts on the camera, not in leolink. A viewer account can watch but not change anything — worth using for anything that only needs to see the picture, so a stored password cannot be turned against the camera&apos;s settings.</source>
         <translation>ये कैमरे के खाते हैं, leolink के नहीं। दर्शक खाता देख सकता है पर कुछ बदल नहीं सकता — जहाँ केवल चित्र देखना हो वहाँ इसका उपयोग करने लायक है, ताकि सहेजा हुआ पासवर्ड कैमरे की सेटिंग के विरुद्ध न मोड़ा जा सके।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1020"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1021"/>
         <source>Users</source>
         <translation>उपयोक्ता</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1027"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1032"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1039"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1028"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1033"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1040"/>
         <source>New user</source>
         <translation>नया उपयोक्ता</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1027"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1028"/>
         <source>User name</source>
         <translation>उपयोक्ता-नाम</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1032"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1033"/>
         <source>Password for %1</source>
         <translation>%1 का पासवर्ड</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1044"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1045"/>
         <source>Creating %1…</source>
         <translation>%1 बनाया जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1059"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1060"/>
         <source>Change password</source>
         <translation>पासवर्ड बदलें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1059"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1060"/>
         <source>New password for %1</source>
         <translation>%1 का नया पासवर्ड</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1073"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1074"/>
         <source>This is the account leolink uses</source>
         <translation>यही वह खाता है जिसे leolink इस्तेमाल करता है</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1090"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1091"/>
         <source>Changing the password for %1…</source>
         <translation>%1 का पासवर्ड बदला जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1107"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1125"/>
         <source>The keyring would not take it</source>
         <translation>कीरिंग ने इसे नहीं लिया</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1108"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1126"/>
         <source>The new password could not be saved in the system keyring: %1
 
 It has been kept in the configuration file instead.</source>
@@ -812,108 +869,108 @@ It has been kept in the configuration file instead.</source>
 उसे इसके बजाय सेटिंग फ़ाइल में रखा गया है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1151"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
         <source>The new password is not saved yet</source>
         <translation>नया पासवर्ड अभी सहेजा नहीं गया है</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1152"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1153"/>
         <source>This entry is saved for %1, and the new password is for %2. It is kept when the Cameras list is saved; if that is cancelled, %2 will want the new password next time.</source>
         <translation>यह प्रविष्टि %1 के लिए सहेजी गई है, और नया पासवर्ड %2 के लिए है। कैमरों की सूची सहेजने पर यह रखा जाएगा; उसे रद्द करने पर %2 अगली बार नया पासवर्ड माँगेगा।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1164"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1186"/>
         <source>Cannot delete this account</source>
         <translation>यह खाता मिटाया नहीं जा सकता</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1165"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1187"/>
         <source>leolink is signed in as “%1”. Deleting it would cut the connection to this camera immediately.</source>
         <translation>leolink «%1» के रूप में जुड़ा है। इसे मिटाने से इस कैमरे का संयोजन तुरंत टूट जाएगा।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1170"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1192"/>
         <source>Delete user</source>
         <translation>उपयोक्ता मिटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1171"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1193"/>
         <source>Delete “%1” from the camera?</source>
         <translation>«%1» को कैमरे से मिटाएँ?</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1175"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1197"/>
         <source>Deleting %1…</source>
         <translation>%1 मिटाया जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1182"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1783"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1204"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1815"/>
         <source>Format the SD card</source>
         <translation>SD कार्ड फ़ॉर्मैट करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1184"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1206"/>
         <source>&lt;b&gt;Erase everything on the card in %1?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1 के कार्ड पर मौजूद सब कुछ मिटा दें?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1187"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1209"/>
         <source>Every recording on the card is deleted. This cannot be undone, and nothing that has not already been downloaded can be recovered.</source>
         <translation>कार्ड की हर रिकॉर्डिंग मिट जाएगी। इसे पलटा नहीं जा सकता, और जो पहले से उतारा नहीं गया उसे वापस नहीं पाया जा सकता।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1190"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1212"/>
         <source>Erase</source>
         <translation>मिटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1197"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1219"/>
         <source>Formatting…</source>
         <translation>फ़ॉर्मैट हो रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1211"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1233"/>
         <source>The firmware is still being sent to the camera.</source>
         <translation>फ़र्मवेयर अभी कैमरे को भेजा जा रहा है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1213"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1235"/>
         <source>This window can be closed once it says the camera is installing. Closing it now cuts the package short.</source>
         <translation>जब यह विंडो बताए कि कैमरा इंस्टॉल कर रहा है, तब इसे बंद किया जा सकता है। अभी बंद करने से पैकेज बीच में कट जाएगा।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1215"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1237"/>
         <source>Keep open</source>
         <translation>खुली रखें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1216"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1238"/>
         <source>Close anyway</source>
         <translation>फिर भी बंद करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1228"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1250"/>
         <source>Firmware for %1</source>
         <translation>%1 के लिए फ़र्मवेयर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1230"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1252"/>
         <source>Reolink firmware (*.pak)</source>
         <translation>Reolink फ़र्मवेयर (*.pak)</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1236"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1258"/>
         <source>%1 cannot be read.</source>
         <translation>%1 पढ़ा नहीं जा सकता।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1253"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1275"/>
         <source>&lt;b&gt;Install build %1 on %2?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%2 पर बिल्ड %1 इंस्टॉल करें?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1256"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1278"/>
         <source>%1
 
 The package is for board %2, which is what the camera reports, and replaces %3. leolink sends it from this computer, which takes a minute or two; keep this window open until it says so. The camera then installs it and restarts, unreachable for several minutes.
@@ -926,151 +983,151 @@ Do not cut its power during the update — a camera interrupted mid-flash usuall
 अपडेट के दौरान बिजली न काटें — लिखने के बीच में रुका कैमरा अक्सर मरम्मत के लिए भेजना पड़ता है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1277"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1299"/>
         <source>Sending the firmware…</source>
         <translation>फ़र्मवेयर भेजा जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1288"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1310"/>
         <source>Wi-Fi signal</source>
         <translation>वाई-फ़ाई संकेत</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1292"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1710"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1314"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1742"/>
         <source>Reading…</source>
         <translation>पढ़ा जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1296"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1318"/>
         <source>Connection</source>
         <translation>संयोजन</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1309"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1331"/>
         <source>Scan</source>
         <translation>खंगालें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1313"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1335"/>
         <source>Join network</source>
         <translation>नेटवर्क से जुड़ें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1327"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1361"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1610"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2393"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1349"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1383"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1642"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2426"/>
         <source>Network</source>
         <translation>नेटवर्क</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1329"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2384"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2663"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2675"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2691"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2728"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1351"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2417"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2696"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2708"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2724"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2761"/>
         <source>Password</source>
         <translation>पासवर्ड</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1332"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1354"/>
         <source>Wi-Fi</source>
         <translation>वाई-फ़ाई</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1338"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1360"/>
         <source>The camera scans, not this computer — what it can reach is what counts. The password is tried before it is saved, so a typo is refused rather than leaving the camera on no network at all.</source>
         <translation>खंगालता कैमरा है, यह कंप्यूटर नहीं — मायने वही रखता है जहाँ तक वह पहुँच सके। पासवर्ड सहेजने से पहले आज़माया जाता है, इसलिए टाइप की गलती ठुकरा दी जाती है, कैमरा किसी नेटवर्क के बिना नहीं रह जाता।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1346"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1368"/>
         <source>Addresses and ports are read here but changed in the camera&apos;s own web interface. Getting one wrong takes the camera off the network entirely, and the only way back is the reset pin — a warning dialog is no substitute for the manufacturer&apos;s own screen there.</source>
         <translation>पते और पोर्ट यहाँ पढ़े जाते हैं, पर बदले कैमरे के अपने वेब इंटरफ़ेस में जाते हैं। इनमें से एक भी गलत होने पर कैमरा नेटवर्क से पूरी तरह बाहर हो जाता है, और लौटने का एकमात्र रास्ता रीसेट पिन है — वहाँ कोई चेतावनी-संवाद निर्माता के अपने पर्दे की जगह नहीं ले सकता।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1391"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1413"/>
         <source>strong</source>
         <translation>मज़बूत</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1392"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1414"/>
         <source>good</source>
         <translation>अच्छा</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1393"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1415"/>
         <source>fair</source>
         <translation>ठीक-ठाक</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1394"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1416"/>
         <source>weak</source>
         <translation>कमज़ोर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1395"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1417"/>
         <source>unknown</source>
         <translation>अज्ञात</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1450"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1472"/>
         <source>%1 — %2 (%3/4)</source>
         <translation>%1 — %2 (%3/4)</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1455"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1477"/>
         <source>, %n access point(s)</source>
         <translation><numerusform>, %n पहुँच-बिंदु</numerusform><numerusform>, %n पहुँच-बिंदु</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1460"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1482"/>
         <source>Signal as the camera hears it: %1 of 4</source>
         <translation>कैमरे को जैसा सुनाई देता है वैसा संकेत: 4 में से %1</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1462"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1484"/>
         <source>Encryption: %1</source>
         <translation>एन्क्रिप्शन: %1</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1464"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1486"/>
         <source>Heard from %n access point(s) — one network, several nodes. The strongest is what is shown.</source>
         <translation><numerusform>%n पहुँच-बिंदु से सुनाई दिया — एक नेटवर्क, कई नोड। सबसे मज़बूत वाला दिखाया गया है।</numerusform><numerusform>%n पहुँच-बिंदुओं से सुनाई दिया — एक नेटवर्क, कई नोड। सबसे मज़बूत वाला दिखाया गया है।</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1478"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1500"/>
         <source>Some names were heard from several access points — that is a mesh. The camera joins the name, not a particular node; the mesh decides which one it talks to and hands it over as needed. To find the best spot, move the camera and watch “Wi-Fi signal” above: that is the link it actually has.</source>
         <translation>कुछ नाम कई पहुँच-बिंदुओं से सुनाई दिए — यह एक मेश नेटवर्क है। कैमरा नाम से जुड़ता है, किसी विशेष नोड से नहीं; किससे बात होगी यह मेश तय करता है और ज़रूरत पड़ने पर बदल देता है। सबसे अच्छी जगह खोजने के लिए कैमरा हिलाएँ और ऊपर «वाई-फ़ाई संकेत» देखें: असली कड़ी वही है।</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1488"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1510"/>
         <source>%n network(s) found, strongest first.</source>
         <translation><numerusform>%n नेटवर्क मिला, सबसे मज़बूत पहले।</numerusform><numerusform>%n नेटवर्क मिले, सबसे मज़बूत पहले।</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1496"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1518"/>
         <source>scanning…</source>
         <translation>खंगाला जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1499"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1521"/>
         <source>The camera is scanning for networks…</source>
         <translation>कैमरा नेटवर्क खोज रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1510"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1542"/>
         <source>Change the camera&apos;s network</source>
         <translation>कैमरे का नेटवर्क बदलें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1512"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1544"/>
         <source>&lt;b&gt;Move %1 to “%2”?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1 को «%2» पर ले जाएँ?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1514"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1546"/>
         <source>The camera tests the password first and refuses if it is wrong, so this is safer than it sounds.
 
 It will still disappear for a minute while it reconnects, and if the new network hands out a different address you will have to update it here afterwards.</source>
@@ -1079,169 +1136,169 @@ It will still disappear for a minute while it reconnects, and if the new network
 फिर भी वह दोबारा जुड़ते समय एक मिनट के लिए गायब रहेगा, और यदि नया नेटवर्क उसे कोई दूसरा पता दे दे तो बाद में उसे यहाँ बदलना होगा।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1520"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1552"/>
         <source>Join</source>
         <translation>जुड़ें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1528"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1560"/>
         <source>Testing the password on the camera…</source>
         <translation>कैमरे पर पासवर्ड आज़माया जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1545"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1577"/>
         <source>Wi-Fi, %1</source>
         <translation>Wi-Fi, %1</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1553"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1585"/>
         <source>Link</source>
         <translation>कड़ी</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1554"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1625"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1586"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1657"/>
         <source>Address</source>
         <translation>पता</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1555"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1587"/>
         <source>Netmask</source>
         <translation>नेटमास्क</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1556"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1588"/>
         <source>Gateway</source>
         <translation>गेटवे</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1557"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1589"/>
         <source>MAC</source>
         <translation>MAC</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1558"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1590"/>
         <source>DNS</source>
         <translation>DNS</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1559"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1591"/>
         <source>Network name</source>
         <translation>नेटवर्क का नाम</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1580"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1612"/>
         <source>Ports</source>
         <translation>पोर्ट</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1582"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1614"/>
         <source>The camera reported nothing.</source>
         <translation>कैमरे ने कुछ नहीं बताया।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1599"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1631"/>
         <source>Name</source>
         <translation>नाम</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1600"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1632"/>
         <source>Model</source>
         <translation>मॉडल</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1601"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1633"/>
         <source>Item number</source>
         <translation>आइटम नंबर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1602"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1634"/>
         <source>Hardware</source>
         <translation>हार्डवेयर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1604"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1636"/>
         <source>Build</source>
         <translation>बिल्ड</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1605"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1637"/>
         <source>Board</source>
         <translation>बोर्ड</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1606"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1638"/>
         <source>Serial number</source>
         <translation>सीरियल नंबर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1607"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1639"/>
         <source>UID</source>
         <translation>UID</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1608"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1640"/>
         <source>MAC address</source>
         <translation>MAC पता</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1609"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1641"/>
         <source>IP address</source>
         <translation>IP पता</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1612"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1644"/>
         <source>What it is</source>
         <translation>यह क्या है</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1626"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1658"/>
         <source>Found</source>
         <translation>क्या मिला</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1628"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1660"/>
         <source>Settings</source>
         <translation>सेटिंग</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1629"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1661"/>
         <source>Over Baichuan, port 9000 — this camera has no web server. Most settings are available; some, such as user accounts and e-mail server details, are only reachable through Reolink&apos;s own app.</source>
         <translation>Baichuan से, पोर्ट 9000 — इस कैमरे में वेब सर्वर नहीं है। अधिकांश सेटिंग्स उपलब्ध हैं; कुछ, जैसे उपयोगकर्ता खाते और ई-मेल सर्वर का विवरण, केवल Reolink के अपने ऐप से ही मिलती हैं।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1633"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1665"/>
         <source>Over the camera&apos;s web interface (HTTP API).</source>
         <translation>कैमरे के वेब इंटरफ़ेस (HTTP API) से।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1635"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1667"/>
         <source>How leolink reaches it</source>
         <translation>leolink इस तक कैसे पहुँचता है</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1638"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1670"/>
         <source>Copy</source>
         <translation>कॉपी करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1639"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1671"/>
         <source>Puts all of this on the clipboard, for a bug report or a support request.</source>
         <translation>यह सब क्लिपबोर्ड पर रख देता है, बग रिपोर्ट या सहायता अनुरोध के लिए।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1663"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1695"/>
         <source>About</source>
         <translation>जानकारी</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1676"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1916"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1708"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1948"/>
         <source>Restart the camera</source>
         <translation>कैमरा दोबारा चालू करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1682"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1714"/>
         <source>The camera goes off the network for a minute or so and comes back on its own. Recordings on its SD card are not affected, and settings are kept.
 
 Worth trying when a camera has stopped answering, is refusing new connections, or has drifted out of step after a firmware update.</source>
@@ -1250,73 +1307,73 @@ Worth trying when a camera has stopped answering, is refusing new connections, o
 जब कोई कैमरा उत्तर देना बंद कर दे, नए संयोजन ठुकराए, या फ़र्मवेयर अद्यतन के बाद बहकने लगे, तब आज़माने लायक है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1690"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1923"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1722"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1955"/>
         <source>Restart</source>
         <translation>पुनःआरंभ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1701"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1733"/>
         <source>Factory reset is not offered here. It clears the network settings too, and a camera that has forgotten its Wi-Fi has to be taken down and reached by cable — use the camera&apos;s own web interface if you really want that.</source>
         <translation>फ़ैक्ट्री रीसेट यहाँ नहीं दिया गया है। वह नेटवर्क सेटिंग भी मिटा देता है, और जो कैमरा अपना वाई-फ़ाई भूल चुका हो उसे उतारकर केबल से जोड़ना पड़ता है — यदि आप सचमुच यही चाहते हैं तो कैमरे का अपना वेब इंटरफ़ेस इस्तेमाल करें।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1712"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1744"/>
         <source>Condition</source>
         <translation>दशा</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1717"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1803"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1749"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1835"/>
         <source>Not checked.</source>
         <translation>जाँचा नहीं गया।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1720"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1752"/>
         <source>Check for updates</source>
         <translation>अद्यतन देखें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1722"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1754"/>
         <source>The camera asks Reolink, not this computer — so it needs a way out to the internet of its own.</source>
         <translation>Reolink से कैमरा पूछता है, यह कंप्यूटर नहीं — इसलिए उसे इंटरनेट तक अपना रास्ता चाहिए।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1726"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1758"/>
         <source>Asking Reolink…</source>
         <translation>Reolink से पूछा जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1731"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1763"/>
         <source>Install update</source>
         <translation>अद्यतन स्थापित करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2642"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2675"/>
         <source>These govern what the camera writes to its own SD card. Recording to this computer is set under In leolink → Recording and needs no card.</source>
         <translation>ये तय करते हैं कि कैमरा अपने SD कार्ड पर क्या लिखता है। इस कंप्यूटर पर रिकॉर्डिंग leolink में → रिकॉर्डिंग के नीचे तय होती है और उसे कार्ड नहीं चाहिए।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2762"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2795"/>
         <source>Sent by the camera itself, so they keep working when this computer is switched off. leolink&apos;s own reactions — commands, webhooks, MQTT — are under In leolink → Reactions.</source>
         <translation>इन्हें कैमरा स्वयं भेजता है, इसलिए ये तब भी चलती रहती हैं जब यह कंप्यूटर बंद हो। leolink की अपनी प्रतिक्रियाएँ — आदेश, वेबहुक, MQTT — leolink में → प्रतिक्रियाएँ के नीचे हैं।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1209"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1235"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1245"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1251"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1735"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1231"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1257"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1267"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1273"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1767"/>
         <source>Install firmware</source>
         <translation>फ़र्मवेयर स्थापित करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1737"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1769"/>
         <source>&lt;b&gt;Update the firmware on %1?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1 का फ़र्मवेयर अद्यतन करें?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1739"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1771"/>
         <source>The camera downloads the update itself and restarts. It will be unreachable for several minutes.
 
 Do not cut its power during the update — a camera interrupted mid-flash usually needs sending back.</source>
@@ -1325,64 +1382,64 @@ Do not cut its power during the update — a camera interrupted mid-flash usuall
 अद्यतन के दौरान उसकी बिजली न काटें — फ़्लैश के बीच में रुका कैमरा आमतौर पर वापस भेजना पड़ता है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1265"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1744"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1287"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1776"/>
         <source>Install</source>
         <translation>स्थापित करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1603"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1777"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1635"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1809"/>
         <source>Firmware</source>
         <translation>फ़र्मवेयर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1787"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1819"/>
         <source>Storage</source>
         <translation>भंडारण</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1790"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1822"/>
         <source>Formatting erases every recording on the card. There is no undo and no confirmation from the camera afterwards.</source>
         <translation>फ़ॉर्मैट करने से कार्ड की हर रिकॉर्डिंग मिट जाती है। इसे पलटा नहीं जा सकता, और बाद में कैमरे से कोई पुष्टि भी नहीं आती।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1807"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1839"/>
         <source>Ask the camera</source>
         <translation>कैमरे से पूछें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1811"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1843"/>
         <source>Copy the list</source>
         <translation>सूची कॉपी करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1814"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1846"/>
         <source>Copied.</source>
         <translation>कॉपी हो गया।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1822"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1854"/>
         <source>What this camera supports</source>
         <translation>यह कैमरा क्या-क्या कर सकता है</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1825"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1857"/>
         <source>Reolink firmware differs enormously between models, and the only reliable way to know what a camera can do is to ask it. If something is missing from leolink that your camera clearly has, this list in a bug report is what makes it possible to add.</source>
         <translation>Reolink का फ़र्मवेयर मॉडल-दर-मॉडल बहुत भिन्न है, और यह जानने का एकमात्र भरोसेमंद तरीका कि कोई कैमरा क्या कर सकता है, उसी से पूछना है। यदि leolink में कुछ ऐसा नहीं है जो आपके कैमरे में स्पष्ट रूप से मौजूद है, तो बग रिपोर्ट में दी गई यही सूची उसे जोड़ना संभव बनाती है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1842"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1874"/>
         <source>Maintenance</source>
         <translation>रखरखाव</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="1875"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1907"/>
         <source>Asking about %n command(s)…</source>
         <translation><numerusform>%n आदेश के बारे में पूछा जा रहा है…</numerusform><numerusform>%n आदेशों के बारे में पूछा जा रहा है…</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1892"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1924"/>
         <source>Supported (%1):
 %2
 
@@ -1395,84 +1452,84 @@ Not supported (%3):
 %4</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1918"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1950"/>
         <source>&lt;b&gt;Restart %1?&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1 को दोबारा चालू करें?&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1920"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1952"/>
         <source>The picture will be gone for about a minute. Anything being recorded right now will stop.</source>
         <translation>चित्र करीब एक मिनट के लिए चला जाएगा। इस समय जो कुछ रिकॉर्ड हो रहा है वह रुक जाएगा।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1932"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1964"/>
         <source>Asking %1 to restart…</source>
         <translation>%1 से दोबारा चालू होने को कहा जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2010"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2042"/>
         <source>On-screen text</source>
         <translation>पर्दे पर लिखा पाठ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2012"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2044"/>
         <source>Background</source>
         <translation>पृष्ठभूमि</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2013"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2045"/>
         <source>Draws a box behind the text so it stays readable over a bright scene.</source>
         <translation>पाठ के पीछे एक डिब्बा बनाता है ताकि वह चमकीले दृश्य पर भी पढ़ा जा सके।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2015"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2047"/>
         <source>Watermark</source>
         <translation>जलचिह्न</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2016"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2048"/>
         <source>Embeds a mark in the recording itself.</source>
         <translation>रिकॉर्डिंग में ही एक निशान गाड़ देता है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2020"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2052"/>
         <source>Privacy areas…</source>
         <translation>निजी क्षेत्र…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2023"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2055"/>
         <source>Parts of the view the camera blanks before anything leaves it.</source>
         <translation>दृश्य के वे हिस्से जिन्हें कैमरा कुछ भी बाहर जाने से पहले काला कर देता है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2034"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2066"/>
         <source>Privacy</source>
         <translation>निजता</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2038"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2070"/>
         <source>Blanked in the camera itself, so the covered part is missing from every viewer and every recording — a neighbour&apos;s window, or a desk that should not be on film.</source>
         <translation>कैमरे के भीतर ही काला किया जाता है, इसलिए ढका हुआ हिस्सा हर दर्शक और हर रिकॉर्डिंग में गायब रहता है — पड़ोसी की खिड़की, या कोई मेज़ जो वीडियो में नहीं आनी चाहिए।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2045"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2077"/>
         <source>The camera burns this into the picture, so it appears in every recording and every client — not only here.</source>
         <translation>कैमरा इसे चित्र में ही जला देता है, इसलिए यह हर रिकॉर्डिंग और हर क्लाइंट में दिखता है — केवल यहाँ नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2053"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2085"/>
         <source>Overlay</source>
         <translation>ऊपरी परत</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2062"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2094"/>
         <source>Motion detection in the camera</source>
         <translation>कैमरे में गति-पहचान</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="562"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2064"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2104"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2096"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
         <source>Sensitivity</source>
         <translation>संवेदनशीलता</translation>
     </message>
@@ -1561,261 +1618,261 @@ Where the files go is the same for every camera and is set under Settings ▸ Re
         <translation>इस स्ट्रीम पर तय %2 kbit/s पर लगभग %1 GB। ध्यान रखें कि रिकॉर्डिंग फ़ोल्डर में उतनी जगह खाली हो।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1075"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1076"/>
         <source>leolink signs in to %1 as “%2”. Change its password?</source>
         <translation>leolink %1 में “%2” के रूप में साइन इन करता है। इसका पासवर्ड बदलें?</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1079"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1080"/>
         <source>This camera&apos;s password comes from a command, which leolink cannot change. Update what the command reads as well, or leolink will be locked out.</source>
         <translation>इस कैमरे का पासवर्ड एक कमांड से आता है, जिसे leolink नहीं बदल सकता। कमांड जो पढ़ता है उसे भी बदलें, वरना leolink बाहर रह जाएगा।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1082"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1083"/>
         <source>leolink will sign in with the new password from now on.</source>
         <translation>अब से leolink नए पासवर्ड से साइन इन करेगा।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1763"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1795"/>
         <source>Install from file…</source>
         <translation>फ़ाइल से इंस्टॉल करें…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="1766"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="1798"/>
         <source>A .pak from Reolink&apos;s download centre, sent from this computer over port 9000. Unzip the download first.</source>
         <translation>Reolink डाउनलोड सेंटर का .pak, इस कंप्यूटर से पोर्ट 9000 पर भेजा जाता है। पहले डाउनलोड को अनज़िप करें।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2065"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2097"/>
         <source>Higher notices more, including shadows and headlights.</source>
         <translation>ऊँचा होने पर अधिक पकड़ में आता है, छाया और हेडलाइट भी।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2067"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2405"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2613"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2667"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2677"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2683"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2099"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2438"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2646"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2700"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2710"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2716"/>
         <source>Switched on</source>
         <translation>चालू</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2073"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2105"/>
         <source>Choose the area…</source>
         <translation>क्षेत्र चुनें…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2075"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2107"/>
         <source>Which parts of the picture the camera watches. Everything outside the area is ignored — a road at the edge of view, a tree in the wind, a neighbour&apos;s door.</source>
         <translation>कैमरा चित्र के किन हिस्सों पर नज़र रखता है। क्षेत्र के बाहर की हर चीज़ अनदेखी रहती है — दृश्य के किनारे की सड़क, हवा में हिलता पेड़, पड़ोसी का दरवाज़ा।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2081"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2113"/>
         <source>Where it looks</source>
         <translation>वह कहाँ देखता है</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2085"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2117"/>
         <source>Choose the hours…</source>
         <translation>घंटे चुनें…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2090"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2122"/>
         <source>A week of hours: in the ones you tick, the camera reports motion; in the rest it stays quiet. Nothing to do with how sensitive it is — that is set below.</source>
         <translation>घंटों का एक सप्ताह: जिन पर आप निशान लगाएँगे उनमें कैमरा गति की सूचना देगा, बाकी में चुप रहेगा। इसका उसकी संवेदनशीलता से कोई लेना-देना नहीं — वह नीचे तय होती है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2097"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2129"/>
         <source>When it reports at all</source>
         <translation>वह सूचना देता ही कब है</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2104"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
         <source>From</source>
         <translation>से</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2104"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
         <source>To</source>
         <translation>तक</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2116"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2149"/>
         <source>Within a day the camera can be more or less easily triggered. This is how you stop headlights at night setting everything off without making it deaf by day. The camera fixes how many periods there are; their times and sensitivities are yours.</source>
         <translation>एक ही दिन में कैमरा कम या ज़्यादा आसानी से चल सकता है। इसी से रात में हेडलाइट सब कुछ नहीं छेड़तीं और दिन में वह अंधा भी नहीं होता। कितने खंड होंगे यह कैमरा तय करता है; उनके समय और संवेदनशीलता आपकी हैं।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2124"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2157"/>
         <source>How readily it triggers</source>
         <translation>यह कितनी आसानी से चलता है</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2132"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2165"/>
         <source>What it recognises</source>
         <translation>यह क्या पहचानता है</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2134"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2280"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2167"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2313"/>
         <source>People</source>
         <translation>व्यक्ति</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2135"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2281"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2168"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2314"/>
         <source>Vehicles</source>
         <translation>वाहन</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2136"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2282"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2169"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2315"/>
         <source>Animals</source>
         <translation>जानवर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2137"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2283"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2170"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2316"/>
         <source>Faces</source>
         <translation>चेहरे</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2140"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2173"/>
         <source>Camera-side detection</source>
         <translation>कैमरे की ओर से पहचान</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2149"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2182"/>
         <source>This is the camera&apos;s own detection, the one it reports over ONVIF or Baichuan. leolink&apos;s own analysis of the picture is set separately, under In leolink → Detection by leolink.</source>
         <translation>यह कैमरे की अपनी पहचान है, वही जिसकी सूचना वह ONVIF / Baichuan से देता है। leolink द्वारा चित्र का विश्लेषण अलग से, leolink में → leolink द्वारा पहचान के नीचे तय होता है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2159"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2192"/>
         <source>Detection</source>
         <translation>पहचान</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2248"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2281"/>
         <source>%1 — the camera&apos;s detection area</source>
         <translation>%1 — कैमरे का पहचान क्षेत्र</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2249"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2282"/>
         <source>Drag over the picture to choose what the camera watches. Darkened areas are ignored. This is the camera&apos;s own grid, %1 by %2, so it is finer than leolink&apos;s own.</source>
         <translation>कैमरा किस पर नज़र रखे यह चुनने के लिए चित्र पर खींचें। गहरे किए गए क्षेत्र अनदेखे रहते हैं। यह कैमरे की अपनी जाली है, %1 × %2, इसलिए leolink की जाली से महीन है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2266"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2299"/>
         <source>%1 — when to watch</source>
         <translation>%1 — कब निगरानी करे</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2267"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2300"/>
         <source>Hours in which the camera raises motion events. Outside them it still sees, but says nothing.</source>
         <translation>वे घंटे जिनमें कैमरा गति की सूचना देता है। इनके बाहर वह देखता तो है, पर कुछ कहता नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2278"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2311"/>
         <source>Any movement</source>
         <translation>कोई भी हलचल</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2279"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2312"/>
         <source>Continuous</source>
         <translation>लगातार</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2295"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2328"/>
         <source>Schedule left as it is</source>
         <translation>समय-सारणी जैसी थी वैसी छोड़ी गई</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="2296"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2329"/>
         <source>This camera keeps its schedule in a form leolink does not know (%n entries rather than a week of hours), so it is left as it is. Change it in Reolink&apos;s own app.</source>
         <translation><numerusform>यह कैमरा अपनी समय-सारणी ऐसे रूप में रखता है जिसे leolink नहीं जानता (हफ़्ते के घंटों की जगह %n प्रविष्टि), इसलिए उसे जैसा है वैसा छोड़ा गया है। उसे Reolink के अपने ऐप में बदलें।</numerusform><numerusform>यह कैमरा अपनी समय-सारणी ऐसे रूप में रखता है जिसे leolink नहीं जानता (हफ़्ते के घंटों की जगह %n प्रविष्टियाँ), इसलिए उसे जैसा है वैसा छोड़ा गया है। उसे Reolink के अपने ऐप में बदलें।</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2327"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2360"/>
         <source>This camera keeps a separate week for each kind of event. Which one?</source>
         <translation>यह कैमरा हर तरह की घटना के लिए अलग सप्ताह रखता है। कौन-सा?</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2375"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2408"/>
         <source>SIM card</source>
         <translation>सिम कार्ड</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2377"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2410"/>
         <source>PIN</source>
         <translation>पिन</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2378"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2411"/>
         <source>Only needed if the card asks for one. Three wrong tries lock the card and it then needs a PUK, which only your operator has.</source>
         <translation>केवल तभी चाहिए जब कार्ड माँगे। तीन गलत प्रयासों पर कार्ड बंद हो जाता है और फिर PUK चाहिए, जो केवल आपके ऑपरेटर के पास होता है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2382"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2415"/>
         <source>Access point (APN)</source>
         <translation>पहुँच-बिंदु (APN)</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2385"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2418"/>
         <source>Authentication</source>
         <translation>प्रमाणीकरण</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2386"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2419"/>
         <source>Use mobile data</source>
         <translation>मोबाइल डेटा इस्तेमाल करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2390"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2423"/>
         <source>Modem</source>
         <translation>मॉडेम</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2392"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2425"/>
         <source>Card</source>
         <translation>कार्ड</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2394"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2427"/>
         <source>Type</source>
         <translation>प्रकार</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2395"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2428"/>
         <source>Signal</source>
         <translation>संकेत</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2396"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2429"/>
         <source>IMEI</source>
         <translation>IMEI</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2397"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2430"/>
         <source>Card number</source>
         <translation>कार्ड संख्या</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2401"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2434"/>
         <source>Mobile connection</source>
         <translation>मोबाइल संयोजन</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2403"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2436"/>
         <source>Data used</source>
         <translation>खर्च हुआ डेटा</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2404"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2437"/>
         <source>Monthly limit</source>
         <translation>मासिक सीमा</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2412"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2445"/>
         <source>&lt;b&gt;Not tested on real hardware.&lt;/b&gt; Nobody involved in leolink owns a camera with a modem, so this was written from the protocol alone. It cannot damage anything — a command the camera does not know is simply refused — but it may equally show nothing at all.
 
 If your camera has a SIM, “What this camera supports” under Maintenance lists the commands its firmware actually has. That list, in a bug report, is what would let this be finished properly.</source>
@@ -1824,89 +1881,89 @@ If your camera has a SIM, “What this camera supports” under Maintenance list
 यदि आपके कैमरे में सिम है, तो रखरखाव के नीचे «यह कैमरा क्या-क्या कर सकता है» उन आदेशों की सूची देता है जो उसके फ़र्मवेयर में सचमुच हैं। बग रिपोर्ट में दी गई वही सूची इसे ढंग से पूरा करने देगी।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2425"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2458"/>
         <source>Mobile data</source>
         <translation>मोबाइल डेटा</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2442"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2475"/>
         <source>nothing blanked</source>
         <translation>कुछ भी काला नहीं</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="2444"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2477"/>
         <source>%n area(s) blanked</source>
         <translation><numerusform>%n क्षेत्र काला किया गया</numerusform><numerusform>%n क्षेत्र काले किए गए</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/CameraSettingsDialog.cpp" line="2446"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2479"/>
         <source>%n area(s), switched off</source>
         <translation><numerusform>%n क्षेत्र, बंद</numerusform><numerusform>%n क्षेत्र, बंद</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2528"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2561"/>
         <source>%1 — when to record</source>
         <translation>%1 — कब रिकॉर्ड करे</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2607"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2617"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2640"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2650"/>
         <source>Recording to the camera&apos;s card</source>
         <translation>कैमरे के कार्ड पर रिकॉर्डिंग</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2609"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2619"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2642"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2652"/>
         <source>Overwrite when full</source>
         <translation>भर जाने पर ऊपर लिखें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2610"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2622"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2643"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2655"/>
         <source>Record before the event</source>
         <translation>घटना से पहले भी रिकॉर्ड करें</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="662"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2611"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2625"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2644"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2658"/>
         <source>Keep recording after</source>
         <translation>उसके बाद भी रिकॉर्ड करते रहें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2529"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2562"/>
         <source>Hours in which the camera records to its own card. This needs a card fitted; recording to this computer is set under In leolink → Recording and works without one.</source>
         <translation>वे घंटे जिनमें कैमरा अपने ही कार्ड पर रिकॉर्ड करता है। इसके लिए कार्ड लगा होना चाहिए; इस कंप्यूटर पर रिकॉर्डिंग leolink में → रिकॉर्डिंग के नीचे तय होती है और बिना कार्ड के चलती है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2612"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2626"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2645"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2659"/>
         <source>File length</source>
         <translation>फ़ाइल की लंबाई</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2620"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2653"/>
         <source>Off means recording simply stops once the card fills up.</source>
         <translation>बंद का अर्थ है कि कार्ड भरते ही रिकॉर्डिंग बस रुक जाएगी।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2623"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2656"/>
         <source>Keeps the seconds leading up to a trigger, which is usually the interesting part.</source>
         <translation>किसी घटना से ठीक पहले के सेकंड सहेजता है, जो अक्सर सबसे दिलचस्प हिस्सा होते हैं।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2629"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2662"/>
         <source>When to record…</source>
         <translation>कब रिकॉर्ड करे…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2632"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2665"/>
         <source>Hours of the week the camera records to its card by itself.</source>
         <translation>सप्ताह के वे घंटे जिनमें कैमरा अपने आप अपने कार्ड पर रिकॉर्ड करता है।</translation>
     </message>
     <message>
         <location filename="../src/CameraSettingsDialog.cpp" line="726"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2650"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2683"/>
         <source>Recording</source>
         <translation>रिकॉर्डिंग</translation>
     </message>
@@ -1916,217 +1973,254 @@ If your camera has a SIM, “What this camera supports” under Maintenance list
         <translation>कैमरा स्वयं (ONVIF / Baichuan)</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2658"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2686"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2691"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2719"/>
         <source>E-mail</source>
         <translation>ई-मेल</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2660"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2672"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2688"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2725"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2782"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2693"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2705"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2721"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2758"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2815"/>
         <source>Server</source>
         <translation>सर्वर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2661"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2673"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2689"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2726"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2783"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2694"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2706"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2722"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2759"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2816"/>
         <source>Port</source>
         <translation>पोर्ट</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2664"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2693"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2697"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2726"/>
         <source>Encrypted</source>
         <translation>एन्क्रिप्टेड</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2665"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2694"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2698"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2727"/>
         <source>Not more often than</source>
         <translation>इससे अधिक बार नहीं</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2666"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2695"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2699"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2728"/>
         <source>Attach</source>
         <translation>साथ भेजें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2670"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2723"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2703"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2756"/>
         <source>FTP upload</source>
         <translation>FTP अपलोड</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2676"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2709"/>
         <source>Folder</source>
         <translation>फ़ोल्डर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2681"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2714"/>
         <source>Push notifications</source>
         <translation>पुश सूचनाएँ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2692"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2725"/>
         <source>Send to</source>
         <translation>यहाँ भेजें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2704"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2711"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2737"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2744"/>
         <source>Siren</source>
         <translation>सायरन</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2706"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2713"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2739"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2746"/>
         <source>Sound on an alarm</source>
         <translation>अलार्म पर बजाएँ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2707"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2740"/>
         <source>Times</source>
         <translation>समय</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2708"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2719"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2730"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2741"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2752"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2763"/>
         <source>Mode</source>
         <translation>ढंग</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2716"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2749"/>
         <source>Spotlight</source>
         <translation>स्पॉटलाइट</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2718"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2751"/>
         <source>On</source>
         <translation>चालू</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2729"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2762"/>
         <source>Directory</source>
         <translation>निर्देशिका</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2734"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2767"/>
         <source>Push notification</source>
         <translation>पुश सूचना</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2736"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2769"/>
         <source>Schedule</source>
         <translation>समय-सारणी</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2742"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2775"/>
         <source>Send a test e-mail</source>
         <translation>एक जाँच ई-मेल भेजें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2745"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2778"/>
         <source>Asking the camera to send a test e-mail…</source>
         <translation>कैमरे से जाँच ई-मेल भेजने को कहा जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2748"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2781"/>
         <source>Test the FTP upload</source>
         <translation>FTP अपलोड जाँचें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2751"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2784"/>
         <source>Asking the camera to try the FTP server…</source>
         <translation>कैमरे से FTP सर्वर आज़माने को कहा जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2771"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2804"/>
         <source>Alerts</source>
         <translation>सूचनाएँ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2779"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2812"/>
         <source>Time server</source>
         <translation>समय सर्वर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2781"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2814"/>
         <source>Synchronise the clock</source>
         <translation>घड़ी मिलाएँ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2784"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2817"/>
         <source>Every</source>
         <translation>हर</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2788"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2821"/>
         <source>Scheduled restart</source>
         <translation>निर्धारित पुनःआरंभ</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2790"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2823"/>
         <source>Restart regularly</source>
         <translation>नियमित रूप से दोबारा चालू करें</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2791"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2824"/>
         <source>Some cameras become unreliable after weeks of uptime; a weekly restart is a cheap cure.</source>
         <translation>कुछ कैमरे हफ़्तों चलते रहने के बाद भरोसे लायक नहीं रहते; सप्ताह में एक बार दोबारा चालू करना सस्ता इलाज है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2794"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2827"/>
         <source>Day</source>
         <translation>दिन</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2795"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2828"/>
         <source>Hour</source>
         <translation>घंटा</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2796"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2829"/>
         <source>Minute</source>
         <translation>मिनट</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2800"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2833"/>
         <source>A camera with the wrong clock stamps its recordings wrongly, which is worth more than it sounds when you need to find one.</source>
         <translation>गलत घड़ी वाला कैमरा अपनी रिकॉर्डिंग पर गलत समय अंकित करता है, और जब कोई एक रिकॉर्डिंग ढूँढ़नी हो तब यह सुनने से कहीं अधिक भारी पड़ता है।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2808"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="2841"/>
         <source>Time</source>
         <translation>समय</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="2975"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3008"/>
         <source>Ready.</source>
         <translation>तैयार।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3088"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3121"/>
         <source>Writing to the camera…</source>
         <translation>कैमरे पर लिखा जा रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3161"/>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3243"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3194"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3280"/>
         <source>Nothing to write.</source>
         <translation>लिखने को कुछ नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/CameraSettingsDialog.cpp" line="3241"/>
+        <location filename="../src/CameraSettingsDialog.cpp" line="3278"/>
         <source>Saved. Changing the encoder restarts the stream, so the picture may drop out for a moment.</source>
         <translation>सहेजा गया। एन्कोडर बदलने पर स्ट्रीम फिर से शुरू होती है, इसलिए चित्र पल भर के लिए गायब हो सकता है।</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::CardFootage</name>
+    <message>
+        <location filename="../src/Footage.cpp" line="356"/>
+        <source>Cannot write to %1.</source>
+        <translation>%1 में नहीं लिखा जा सकता।</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::ClipSaver</name>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="136"/>
+        <location filename="../src/ClipSaver.cpp" line="167"/>
+        <location filename="../src/ClipSaver.cpp" line="224"/>
+        <location filename="../src/ClipSaver.cpp" line="260"/>
+        <location filename="../src/ClipSaver.cpp" line="347"/>
+        <location filename="../src/ClipSaver.cpp" line="356"/>
+        <source>Cannot write to %1.</source>
+        <translation>%1 में नहीं लिखा जा सकता।</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="193"/>
+        <location filename="../src/ClipSaver.cpp" line="334"/>
+        <source>Saving a clip needs ffmpeg, which could not be started.</source>
+        <translation>क्लिप सहेजने के लिए ffmpeg चाहिए, जो शुरू नहीं हो सका।</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="207"/>
+        <source>Nothing was recorded in that time.</source>
+        <translation>उस समय कुछ भी रिकॉर्ड नहीं हुआ।</translation>
+    </message>
+    <message>
+        <location filename="../src/ClipSaver.cpp" line="325"/>
+        <source>The recordings in it differ in format (%1) and cannot be joined.</source>
+        <translation>इसमें शामिल रिकॉर्डिंग के फ़ॉर्मैट अलग हैं (%1) और उन्हें जोड़ा नहीं जा सकता।</translation>
     </message>
 </context>
 <context>
@@ -2254,29 +2348,29 @@ If your camera has a SIM, “What this camera supports” under Maintenance list
 <context>
     <name>leolink::EventDispatcher</name>
     <message>
-        <location filename="../src/EventActions.cpp" line="188"/>
         <location filename="../src/EventActions.cpp" line="194"/>
+        <location filename="../src/EventActions.cpp" line="200"/>
         <source>Command</source>
         <translation>आदेश</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="188"/>
+        <location filename="../src/EventActions.cpp" line="194"/>
         <source>could not be started</source>
         <translation>चालू नहीं हो सका</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="210"/>
-        <location filename="../src/EventActions.cpp" line="249"/>
+        <location filename="../src/EventActions.cpp" line="216"/>
+        <location filename="../src/EventActions.cpp" line="255"/>
         <source>Webhook</source>
         <translation>Webhook</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="210"/>
+        <location filename="../src/EventActions.cpp" line="216"/>
         <source>invalid URL</source>
         <translation>अमान्य पता</translation>
     </message>
     <message>
-        <location filename="../src/EventActions.cpp" line="255"/>
+        <location filename="../src/EventActions.cpp" line="261"/>
         <source>Webhook → %1</source>
         <translation>Webhook → %1</translation>
     </message>
@@ -2284,149 +2378,159 @@ If your camera has a SIM, “What this camera supports” under Maintenance list
 <context>
     <name>leolink::EventLogDialog</name>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="23"/>
+        <location filename="../src/EventLogDialog.cpp" line="26"/>
         <source>Event log</source>
         <translation>घटना लॉग</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="28"/>
+        <location filename="../src/EventLogDialog.cpp" line="31"/>
         <source>All cameras</source>
         <translation>सभी कैमरे</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="35"/>
+        <location filename="../src/EventLogDialog.cpp" line="40"/>
         <source>All events</source>
         <translation>सभी घटनाएँ</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="36"/>
-        <source>Motion</source>
-        <translation>गति</translation>
+        <location filename="../src/EventLogDialog.cpp" line="43"/>
+        <source>Camera not reachable</source>
+        <translation>कैमरे से संपर्क नहीं</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="37"/>
+        <location filename="../src/EventLogDialog.cpp" line="44"/>
         <source>With recording</source>
         <translation>रिकॉर्डिंग सहित</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="42"/>
+        <location filename="../src/EventLogDialog.cpp" line="49"/>
         <source>Camera:</source>
         <translation>कैमरा:</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="45"/>
+        <location filename="../src/EventLogDialog.cpp" line="52"/>
         <source>Show:</source>
         <translation>दिखाएँ:</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="49"/>
+        <location filename="../src/EventLogDialog.cpp" line="56"/>
         <source>Refresh</source>
         <translation>ताज़ा करें</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>When</source>
         <translation>कब</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Camera</source>
         <translation>कैमरा</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Event</source>
         <translation>घटना</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="57"/>
+        <location filename="../src/EventLogDialog.cpp" line="65"/>
         <source>Media</source>
         <translation>मीडिया</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="77"/>
-        <location filename="../src/EventLogDialog.cpp" line="169"/>
+        <location filename="../src/EventLogDialog.cpp" line="92"/>
+        <location filename="../src/EventLogDialog.cpp" line="197"/>
         <source>no preview</source>
         <translation>कोई झलक नहीं</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="83"/>
-        <location filename="../src/EventLogDialog.cpp" line="190"/>
+        <location filename="../src/EventLogDialog.cpp" line="98"/>
+        <location filename="../src/EventLogDialog.cpp" line="223"/>
         <source>Open recording</source>
         <translation>रिकॉर्डिंग खोलें</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="99"/>
+        <location filename="../src/EventLogDialog.cpp" line="103"/>
+        <source>Show in Recordings</source>
+        <translation>रिकॉर्डिंग में दिखाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/EventLogDialog.cpp" line="104"/>
+        <source>What was recorded at that moment, by leolink or on the camera&apos;s card</source>
+        <translation>उस पल जो रिकॉर्ड हुआ, leolink से या कैमरे के कार्ड पर</translation>
+    </message>
+    <message>
+        <location filename="../src/EventLogDialog.cpp" line="120"/>
         <source>Clear log…</source>
         <translation>लॉग खाली करें…</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="140"/>
+        <location filename="../src/EventLogDialog.cpp" line="158"/>
         <source>video</source>
         <translation>वीडियो</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="142"/>
+        <location filename="../src/EventLogDialog.cpp" line="160"/>
         <source>image</source>
         <translation>चित्र</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="142"/>
+        <location filename="../src/EventLogDialog.cpp" line="160"/>
         <source> + image</source>
         <translation> + चित्र</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="147"/>
+        <location filename="../src/EventLogDialog.cpp" line="165"/>
         <source>no events recorded yet</source>
         <translation>अभी तक कोई घटना दर्ज नहीं हुई</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="170"/>
+        <location filename="../src/EventLogDialog.cpp" line="198"/>
         <source>recording only</source>
         <translation>केवल रिकॉर्डिंग</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="174"/>
+        <location filename="../src/EventLogDialog.cpp" line="202"/>
         <source>&lt;b&gt;%1&lt;/b&gt;</source>
         <translation>&lt;b&gt;%1&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="178"/>
+        <location filename="../src/EventLogDialog.cpp" line="211"/>
         <source>Recording: %1%2</source>
         <translation>रिकॉर्डिंग: %1%2</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="180"/>
+        <location filename="../src/EventLogDialog.cpp" line="213"/>
         <source> (file missing)</source>
         <translation> (फ़ाइल गायब है)</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="183"/>
+        <location filename="../src/EventLogDialog.cpp" line="216"/>
         <source>Image: %1</source>
         <translation>चित्र: %1</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="189"/>
+        <location filename="../src/EventLogDialog.cpp" line="222"/>
         <source>Open image</source>
         <translation>चित्र खोलें</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="204"/>
+        <location filename="../src/EventLogDialog.cpp" line="247"/>
         <source>Nothing to open</source>
         <translation>खोलने को कुछ नहीं</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="205"/>
+        <location filename="../src/EventLogDialog.cpp" line="248"/>
         <source>The file for this event is no longer there.</source>
         <translation>इस घटना की फ़ाइल अब वहाँ नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="214"/>
+        <location filename="../src/EventLogDialog.cpp" line="257"/>
         <source>Clear event log</source>
         <translation>घटना लॉग खाली करें</translation>
     </message>
     <message>
-        <location filename="../src/EventLogDialog.cpp" line="215"/>
+        <location filename="../src/EventLogDialog.cpp" line="258"/>
         <source>Delete the whole event history?
 
 Recorded videos and images stay on disk — only the log is cleared.</source>
@@ -2474,60 +2578,68 @@ Recorded videos and images stay on disk — only the log is cleared.</source>
     </message>
 </context>
 <context>
+    <name>leolink::LocalFootage</name>
+    <message>
+        <location filename="../src/Footage.cpp" line="184"/>
+        <source>This recording is no longer there.</source>
+        <translation>यह रिकॉर्डिंग अब मौजूद नहीं है।</translation>
+    </message>
+</context>
+<context>
     <name>leolink::Log</name>
     <message>
-        <location filename="../src/Log.cpp" line="301"/>
-        <location filename="../src/Log.cpp" line="313"/>
+        <location filename="../src/Log.cpp" line="332"/>
+        <location filename="../src/Log.cpp" line="344"/>
         <source>Application</source>
         <translation>अनुप्रयोग</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="302"/>
+        <location filename="../src/Log.cpp" line="333"/>
         <source>Camera API</source>
         <translation>कैमरा इंटरफ़ेस</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="303"/>
+        <location filename="../src/Log.cpp" line="334"/>
         <source>Video</source>
         <translation>वीडियो</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="304"/>
+        <location filename="../src/Log.cpp" line="335"/>
         <source>ONVIF events</source>
         <translation>ONVIF घटनाएँ</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="305"/>
+        <location filename="../src/Log.cpp" line="336"/>
         <source>Detection</source>
         <translation>पहचान</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="306"/>
+        <location filename="../src/Log.cpp" line="337"/>
         <source>Recording</source>
         <translation>रिकॉर्डिंग</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="307"/>
+        <location filename="../src/Log.cpp" line="338"/>
         <source>Event actions</source>
         <translation>घटना पर कार्रवाई</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="308"/>
+        <location filename="../src/Log.cpp" line="339"/>
         <source>Network</source>
         <translation>नेटवर्क</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="309"/>
+        <location filename="../src/Log.cpp" line="340"/>
         <source>Baichuan</source>
         <translation>Baichuan</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="310"/>
+        <location filename="../src/Log.cpp" line="341"/>
         <source>User interface</source>
         <translation>उपयोक्ता इंटरफ़ेस</translation>
     </message>
     <message>
-        <location filename="../src/Log.cpp" line="311"/>
+        <location filename="../src/Log.cpp" line="342"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
@@ -2540,7 +2652,7 @@ Recorded videos and images stay on disk — only the log is cleared.</source>
         <translation>%1 विफल: %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="162"/>
+        <location filename="../src/MainWindow.cpp" line="170"/>
         <source>No cameras configured yet.
 
 Use “Cameras…” to add one.</source>
@@ -2549,159 +2661,139 @@ Use “Cameras…” to add one.</source>
 एक जोड़ने के लिए «कैमरे…» का उपयोग करें।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="174"/>
+        <location filename="../src/MainWindow.cpp" line="182"/>
         <source>Asking the cameras what they offer…</source>
         <translation>कैमरों से पूछा जा रहा है कि वे क्या देते हैं…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="185"/>
+        <location filename="../src/MainWindow.cpp" line="193"/>
         <source>Configuration not readable</source>
         <translation>कॉन्फ़िगरेशन पढ़ा नहीं जा सका</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="186"/>
+        <location filename="../src/MainWindow.cpp" line="194"/>
         <source>%1 could not be read. It was kept as %2, and leolink started without it.</source>
         <translation>%1 पढ़ा नहीं जा सका। इसे %2 के रूप में रखा गया है, और leolink इसके बिना शुरू हुआ।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="352"/>
+        <location filename="../src/MainWindow.cpp" line="361"/>
         <source>&amp;File</source>
         <translation>फ़ाइल (&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="354"/>
+        <location filename="../src/MainWindow.cpp" line="363"/>
         <source>&amp;Cameras…</source>
         <translation>कैमरे (&amp;C)…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="359"/>
+        <location filename="../src/MainWindow.cpp" line="368"/>
         <source>&amp;Settings…</source>
         <translation>&amp;सेटिंग…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="365"/>
+        <location filename="../src/MainWindow.cpp" line="374"/>
         <source>&amp;Save snapshots…</source>
         <translation>स्नैपशॉट सहेजें (&amp;S)…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="370"/>
+        <location filename="../src/MainWindow.cpp" line="379"/>
         <source>&amp;Record all cameras</source>
         <translation>सभी कैमरे रिकॉर्ड करें (&amp;R)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="377"/>
+        <location filename="../src/MainWindow.cpp" line="386"/>
         <source>&amp;Event log…</source>
         <translation>घटना लॉग (&amp;E)…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="385"/>
-        <source>Recordings on the &amp;camera…</source>
-        <translation>कैमरे में रखी रिकॉर्डिंग (&amp;C)…</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="387"/>
-        <source>Browse what is stored on the camera&apos;s own SD card.</source>
-        <translation>देखें कि कैमरे के अपने SD कार्ड पर क्या रखा है।</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="391"/>
-        <location filename="../src/MainWindow.cpp" line="851"/>
-        <location filename="../src/MainWindow.cpp" line="2476"/>
+        <location filename="../src/MainWindow.cpp" line="866"/>
+        <location filename="../src/MainWindow.cpp" line="1743"/>
+        <location filename="../src/MainWindow.cpp" line="2856"/>
         <source>No cameras configured</source>
         <translation>कोई कैमरा सेट नहीं है</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="402"/>
-        <source>Which camera</source>
-        <translation>कौन-सा कैमरा</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="402"/>
-        <source>Show recordings from</source>
-        <translation>इनकी रिकॉर्डिंग दिखाएँ</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="414"/>
+        <location filename="../src/MainWindow.cpp" line="397"/>
         <source>Open &amp;recordings folder</source>
         <translation>रिकॉर्डिंग फ़ोल्डर खोलें (&amp;R)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="422"/>
+        <location filename="../src/MainWindow.cpp" line="405"/>
         <source>&amp;Quit</source>
         <translation>बाहर निकलें (&amp;Q)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="427"/>
+        <location filename="../src/MainWindow.cpp" line="410"/>
         <source>&amp;View</source>
         <translation>दृश्य (&amp;V)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="429"/>
+        <location filename="../src/MainWindow.cpp" line="412"/>
         <source>&amp;Full screen</source>
         <translation>पूर्ण स्क्रीन (&amp;F)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="468"/>
+        <location filename="../src/MainWindow.cpp" line="451"/>
         <source>Show &amp;menu bar</source>
         <translation>मेन्यू पट्टी दिखाएँ (&amp;M)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="482"/>
+        <location filename="../src/MainWindow.cpp" line="465"/>
         <source>Show &amp;toolbar</source>
         <translation>औज़ार पट्टी दिखाएँ (&amp;T)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="491"/>
+        <location filename="../src/MainWindow.cpp" line="474"/>
         <source>Show status &amp;bar</source>
         <translation>स्थिति पट्टी दिखाएँ (&amp;B)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="500"/>
+        <location filename="../src/MainWindow.cpp" line="483"/>
         <source>Hide window &amp;decoration</source>
         <translation>खिड़की का ढाँचा छिपाएँ (&amp;D)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="512"/>
+        <location filename="../src/MainWindow.cpp" line="495"/>
         <source>Drag the strip under a camera to move the window. Ctrl+Shift+D brings the frame back, Ctrl+M the menu.</source>
         <translation>खिड़की खिसकाने के लिए किसी कैमरे के नीचे की पट्टी खींचें। Ctrl+Shift+D ढाँचा लौटाता है, Ctrl+M मेन्यू।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="519"/>
+        <location filename="../src/MainWindow.cpp" line="502"/>
         <source>&amp;Help</source>
         <translation>सहायता (&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="530"/>
+        <location filename="../src/MainWindow.cpp" line="513"/>
         <source>&amp;Protocol notes</source>
         <translation>प्रोटोकॉल टिप्पणियाँ (&amp;P)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="534"/>
+        <location filename="../src/MainWindow.cpp" line="517"/>
         <source>&amp;Diagnostics…</source>
         <translation>निदान (&amp;D)…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="537"/>
+        <location filename="../src/MainWindow.cpp" line="520"/>
         <source>What leolink and the cameras have been doing — and a report to attach to a bug report.</source>
         <translation>leolink और कैमरों ने अब तक क्या किया — और एक रिपोर्ट जिसे बग रिपोर्ट के साथ भेजा जा सके।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="541"/>
+        <location filename="../src/MainWindow.cpp" line="524"/>
         <source>&amp;Report a problem</source>
         <translation>समस्या की सूचना दें (&amp;R)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="546"/>
+        <location filename="../src/MainWindow.cpp" line="529"/>
         <source>Report a problem</source>
         <translation>समस्या की सूचना दें</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="548"/>
+        <location filename="../src/MainWindow.cpp" line="531"/>
         <source>&lt;b&gt;Attach a diagnostics report&lt;/b&gt;</source>
         <translation>&lt;b&gt;निदान रिपोर्ट संलग्न करें&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="550"/>
+        <location filename="../src/MainWindow.cpp" line="533"/>
         <source>It records what your machine is, what the cameras answered and where things went wrong — with passwords and addresses already removed. Without it, most reports cannot be followed up.
 
 If the problem is one you can trigger, switch on detailed logging in the diagnostics window first, make it happen again, then copy the report.</source>
@@ -2710,269 +2802,300 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
 यदि समस्या आप स्वयं पैदा कर सकते हैं, तो पहले निदान विंडो में विस्तृत लॉग चालू करें, उसे दोबारा घटित करें, और तब रिपोर्ट कॉपी करें।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="557"/>
+        <location filename="../src/MainWindow.cpp" line="540"/>
         <source>Open diagnostics</source>
         <translation>निदान खोलें</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="559"/>
+        <location filename="../src/MainWindow.cpp" line="542"/>
         <source>Go to the issue tracker</source>
         <translation>समस्या-सूची पर जाएँ</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="570"/>
+        <location filename="../src/MainWindow.cpp" line="553"/>
         <source>&amp;About leolink</source>
         <translation>leolink के बारे में (&amp;A)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="573"/>
+        <location filename="../src/MainWindow.cpp" line="556"/>
         <source>About leolink</source>
         <translation>leolink के बारे में</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="586"/>
+        <location filename="../src/MainWindow.cpp" line="569"/>
         <source>Main</source>
         <translation>मुख्य</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="598"/>
+        <location filename="../src/MainWindow.cpp" line="582"/>
         <source>Ready</source>
         <translation>तैयार</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="614"/>
+        <location filename="../src/MainWindow.cpp" line="598"/>
         <source>Leave full screen</source>
         <translation>पूर्ण स्क्रीन से बाहर आएँ</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="621"/>
-        <location filename="../src/MainWindow.cpp" line="677"/>
+        <location filename="../src/MainWindow.cpp" line="605"/>
+        <location filename="../src/MainWindow.cpp" line="661"/>
         <source>Cameras…</source>
         <translation>कैमरे…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="623"/>
+        <location filename="../src/MainWindow.cpp" line="607"/>
+        <source>Recordings…</source>
+        <translation>रिकॉर्डिंग…</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="609"/>
         <source>Event log…</source>
         <translation>घटना लॉग…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="629"/>
-        <location filename="../src/MainWindow.cpp" line="680"/>
+        <location filename="../src/MainWindow.cpp" line="612"/>
+        <location filename="../src/MainWindow.cpp" line="664"/>
         <source>Quit</source>
         <translation>बाहर निकलें</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="675"/>
+        <location filename="../src/MainWindow.cpp" line="659"/>
         <source>Show window</source>
         <translation>खिड़की दिखाएँ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/MainWindow.cpp" line="868"/>
+        <location filename="../src/MainWindow.cpp" line="884"/>
         <source>%n camera(s) live</source>
         <translation><numerusform>%n कैमरा सीधे प्रसारण में</numerusform><numerusform>%n कैमरे सीधे प्रसारण में</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1200"/>
+        <location filename="../src/MainWindow.cpp" line="1217"/>
         <source>Esc leaves full screen</source>
         <translation>Esc पूर्ण स्क्रीन से बाहर लाता है</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1207"/>
-        <location filename="../src/MainWindow.cpp" line="1246"/>
+        <location filename="../src/MainWindow.cpp" line="1224"/>
+        <location filename="../src/MainWindow.cpp" line="1263"/>
         <source>Double-click for the grid · Esc leaves full screen</source>
         <translation>जाली के लिए दो बार क्लिक करें · Esc पूर्ण स्क्रीन से बाहर लाता है</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1244"/>
+        <location filename="../src/MainWindow.cpp" line="1261"/>
         <source>Esc leaves full screen · double-click a camera to fill the screen</source>
         <translation>Esc पूर्ण स्क्रीन से बाहर लाता है · किसी कैमरे पर दो बार क्लिक करने से वह पूरी स्क्रीन भर देता है</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1269"/>
+        <location filename="../src/MainWindow.cpp" line="1286"/>
         <source>Grid view</source>
         <translation>जाली दृश्य</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1467"/>
-        <location filename="../src/MainWindow.cpp" line="1486"/>
-        <location filename="../src/MainWindow.cpp" line="1807"/>
+        <location filename="../src/MainWindow.cpp" line="1490"/>
+        <location filename="../src/MainWindow.cpp" line="1508"/>
+        <location filename="../src/MainWindow.cpp" line="1863"/>
         <source>Cannot create %1</source>
         <translation>%1 बनाया नहीं जा सकता</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1613"/>
+        <location filename="../src/MainWindow.cpp" line="1636"/>
         <source>Recording %1</source>
         <translation>%1 रिकॉर्ड हो रहा है</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2506"/>
+        <location filename="../src/MainWindow.cpp" line="2051"/>
+        <source>The camera cannot be reached</source>
+        <translation>कैमरे से संपर्क नहीं हो पा रहा</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2099"/>
+        <source>Can be reached again</source>
+        <translation>फिर से संपर्क में</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2101"/>
+        <source>Cannot be reached</source>
+        <translation>संपर्क नहीं हो पा रहा</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2104"/>
+        <source>Can be reached again: %1</source>
+        <translation>फिर से संपर्क में: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="2801"/>
         <source>Microphone on: speaking through %1</source>
         <translation>माइक्रोफ़ोन चालू है: %1 के ज़रिए बोल रहे हैं</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2759"/>
+        <location filename="../src/MainWindow.cpp" line="3146"/>
         <source>Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.</source>
         <translation>खिड़की बंद करने पर भी leolink सूचना क्षेत्र में चलता रहता है: कैमरे रिकॉर्ड करते रहते हैं और घटनाएँ आप तक पहुँचती रहती हैं।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2761"/>
+        <location filename="../src/MainWindow.cpp" line="3148"/>
         <source>Its icon in the top bar or system tray brings the window back; Quit there ends leolink. To quit whenever the window closes, turn off “Closing the window hides it instead of quitting” in Settings.</source>
         <translation>ऊपरी पट्टी या सूचना क्षेत्र में उसका चिह्न खिड़की वापस लाता है; वहाँ “बाहर निकलें” leolink को बंद करता है। हर बार खिड़की बंद होने पर बाहर निकलने के लिए, सेटिंग्स में “खिड़की बंद करने पर बाहर निकलने के बजाय उसे छिपाएँ” बंद करें।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2765"/>
+        <location filename="../src/MainWindow.cpp" line="3152"/>
         <source>Keep running</source>
         <translation>चलने दें</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2766"/>
+        <location filename="../src/MainWindow.cpp" line="3153"/>
         <source>Quit leolink</source>
         <translation>leolink से बाहर निकलें</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2769"/>
+        <location filename="../src/MainWindow.cpp" line="3156"/>
         <source>Don&apos;t show this again</source>
         <translation>यह फिर न दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1535"/>
-        <location filename="../src/MainWindow.cpp" line="1622"/>
+        <location filename="../src/MainWindow.cpp" line="1557"/>
+        <location filename="../src/MainWindow.cpp" line="1645"/>
         <source>Saved %1</source>
         <translation>%1 सहेजा गया</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="524"/>
+        <location filename="../src/MainWindow.cpp" line="391"/>
+        <source>Recor&amp;dings…</source>
+        <translation>रिकॉर्डिंग (&amp;D)…</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="392"/>
+        <source>Watch what leolink recorded, or what is on a camera&apos;s own SD card.</source>
+        <translation>leolink ने जो रिकॉर्ड किया या कैमरे के अपने SD कार्ड पर जो है, उसे देखें।</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="507"/>
         <source>&amp;Handbook</source>
         <translation>पुस्तिका (&amp;H)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="574"/>
+        <location filename="../src/MainWindow.cpp" line="557"/>
         <source>&lt;h3&gt;leolink %1&lt;/h3&gt;&lt;p&gt;A native Linux client for Reolink cameras.&lt;/p&gt;&lt;p&gt;Speaks the camera&apos;s own protocols directly, on the local network: the HTTP API, RTSP, ONVIF, and Reolink&apos;s own Baichuan for cameras without a web server.&lt;/p&gt;&lt;p&gt;&lt;a href=&quot;%2&quot;&gt;Handbook&lt;/a&gt; · &lt;a href=&quot;https://github.com/tombueng/leolink&quot;&gt;Source&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Not affiliated with or endorsed by Reolink.&lt;/p&gt;</source>
         <translation>&lt;h3&gt;leolink %1&lt;/h3&gt;&lt;p&gt;Reolink कैमरों के लिए एक मूल Linux क्लाइंट।&lt;/p&gt;&lt;p&gt;स्थानीय नेटवर्क पर कैमरे के अपने प्रोटोकॉल सीधे बोलता है: HTTP इंटरफ़ेस, RTSP, ONVIF, और बिना वेब सर्वर वाले कैमरों के लिए Reolink का अपना Baichuan।&lt;/p&gt;&lt;p&gt;&lt;a href="%2"&gt;पुस्तिका&lt;/a&gt; · &lt;a href="https://github.com/tombueng/leolink"&gt;स्रोत कोड&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Reolink से न कोई संबंध है, न उसका समर्थन प्राप्त है।&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1628"/>
-        <location filename="../src/MainWindow.cpp" line="1842"/>
+        <location filename="../src/MainWindow.cpp" line="1647"/>
+        <location filename="../src/MainWindow.cpp" line="1892"/>
         <source>Recording stopped</source>
         <translation>रिकॉर्डिंग रुक गई</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1636"/>
+        <location filename="../src/MainWindow.cpp" line="1653"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1823"/>
+        <location filename="../src/MainWindow.cpp" line="1875"/>
         <source>Recording started</source>
         <translation>रिकॉर्डिंग शुरू हुई</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1841"/>
+        <location filename="../src/MainWindow.cpp" line="1891"/>
         <source>Recording all cameras</source>
         <translation>सभी कैमरे रिकॉर्ड हो रहे हैं</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="1924"/>
+        <location filename="../src/MainWindow.cpp" line="1977"/>
+        <location filename="../src/MainWindow.cpp" line="2226"/>
         <source>%1 at %2</source>
         <translation>%2 पर %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2021"/>
-        <source>Motion detected</source>
-        <translation>गति पहचानी गई</translation>
-    </message>
-    <message>
-        <location filename="../src/MainWindow.cpp" line="2023"/>
+        <location filename="../src/MainWindow.cpp" line="2206"/>
         <source>Sound detected</source>
         <translation>ध्वनि पहचानी गई</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2077"/>
+        <location filename="../src/MainWindow.cpp" line="2295"/>
         <source>Menu bar hidden</source>
         <translation>मेन्यू पट्टी छिपी है</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2078"/>
+        <location filename="../src/MainWindow.cpp" line="2296"/>
         <source>With both the menu bar and the toolbar hidden, press Ctrl+M to bring the menu back.</source>
         <translation>मेन्यू पट्टी और औज़ार पट्टी दोनों छिपी हों तो मेन्यू वापस लाने के लिए Ctrl+M दबाएँ।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2125"/>
+        <location filename="../src/MainWindow.cpp" line="2346"/>
         <source>Cannot save</source>
         <translation>सहेजा नहीं जा सकता</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2126"/>
+        <location filename="../src/MainWindow.cpp" line="2347"/>
         <source>Settings could not be written to %1.</source>
         <translation>सेटिंग %1 में नहीं लिखी जा सकीं।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2280"/>
+        <location filename="../src/MainWindow.cpp" line="2543"/>
         <source>The camera would not move: %1</source>
         <translation>कैमरा नहीं घूमा: %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2405"/>
+        <location filename="../src/MainWindow.cpp" line="2774"/>
         <source>Play through %1</source>
         <translation>%1 के ज़रिए बजाएँ</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2406"/>
+        <location filename="../src/MainWindow.cpp" line="2775"/>
         <source>Sound files (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;All files (*)</source>
         <translation>ध्वनि फ़ाइलें (*.wav *.mp3 *.ogg *.opus *.flac *.m4a);;सभी फ़ाइलें (*)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2418"/>
+        <location filename="../src/MainWindow.cpp" line="2803"/>
         <source>Speaking through the camera…</source>
         <translation>कैमरे के ज़रिए बोल रहे हैं…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2425"/>
+        <location filename="../src/MainWindow.cpp" line="2807"/>
         <source>Finished.</source>
         <translation>समाप्त।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2597"/>
+        <location filename="../src/MainWindow.cpp" line="2980"/>
         <source>Nothing to capture</source>
         <translation>लेने को कुछ नहीं</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2602"/>
+        <location filename="../src/MainWindow.cpp" line="2985"/>
         <source>Save snapshots to</source>
         <translation>स्नैपशॉट यहाँ सहेजें</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/MainWindow.cpp" line="2617"/>
+        <location filename="../src/MainWindow.cpp" line="3000"/>
         <source>Saved %n snapshot(s)</source>
         <translation><numerusform>%n स्नैपशॉट सहेजा गया</numerusform><numerusform>%n स्नैपशॉट सहेजे गए</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2635"/>
+        <location filename="../src/MainWindow.cpp" line="3018"/>
         <source>Welcome to leolink</source>
         <translation>leolink में आपका स्वागत है</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2637"/>
+        <location filename="../src/MainWindow.cpp" line="3020"/>
         <source>&lt;b&gt;No cameras are configured yet.&lt;/b&gt;</source>
         <translation>&lt;b&gt;अभी तक कोई कैमरा सेट नहीं किया गया है।&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2639"/>
+        <location filename="../src/MainWindow.cpp" line="3022"/>
         <source>Add a camera with its address, user name and password. leolink talks to the camera directly on your network — no cloud account is involved.&lt;p&gt;The handbook covers what each option does.</source>
         <translation>पता, उपयोक्ता-नाम और पासवर्ड देकर एक कैमरा जोड़ें। leolink आपके अपने नेटवर्क में कैमरे से सीधे बात करता है — किसी क्लाउड खाते की ज़रूरत नहीं।&lt;p&gt;हर विकल्प क्या करता है, यह पुस्तिका में लिखा है।</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2643"/>
+        <location filename="../src/MainWindow.cpp" line="3026"/>
         <source>Add camera…</source>
         <translation>कैमरा जोड़ें…</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2644"/>
+        <location filename="../src/MainWindow.cpp" line="3027"/>
         <source>Open handbook</source>
         <translation>पुस्तिका खोलें</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="2758"/>
+        <location filename="../src/MainWindow.cpp" line="3145"/>
         <source>leolink is still running</source>
         <translation>leolink अब भी चल रहा है</translation>
     </message>
@@ -3026,22 +3149,22 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
 <context>
     <name>leolink::MotionDetector</name>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="77"/>
+        <location filename="../src/MotionDetector.cpp" line="70"/>
         <source>ffmpeg is not installed, so motion detection is unavailable.</source>
         <translation>ffmpeg स्थापित नहीं है, इसलिए गति-पहचान संभव नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="123"/>
+        <location filename="../src/MotionDetector.cpp" line="116"/>
         <source>No stream address for %1.</source>
         <translation>%1 के लिए कोई स्ट्रीम पता नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="167"/>
+        <location filename="../src/MotionDetector.cpp" line="165"/>
         <source>Motion detection stopped: %1</source>
         <translation>गति-पहचान रुक गई: %1</translation>
     </message>
     <message>
-        <location filename="../src/MotionDetector.cpp" line="192"/>
+        <location filename="../src/MotionDetector.cpp" line="190"/>
         <source>Could not start ffmpeg for motion detection.</source>
         <translation>गति-पहचान के लिए ffmpeg चालू नहीं हो सका।</translation>
     </message>
@@ -3049,171 +3172,304 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
 <context>
     <name>leolink::MqttPublisher</name>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="57"/>
+        <location filename="../src/MqttPublisher.cpp" line="59"/>
         <source>MQTT broker or topic not set.</source>
         <translation>MQTT ब्रोकर या विषय दर्ज नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="86"/>
+        <location filename="../src/MqttPublisher.cpp" line="88"/>
         <source>MQTT broker is not keeping up; an older message for %1 was dropped.</source>
         <translation>MQTT ब्रोकर साथ नहीं दे पा रहा; %1 का एक पुराना संदेश छोड़ दिया गया।</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="148"/>
+        <location filename="../src/MqttPublisher.cpp" line="150"/>
         <source>MQTT broker did not respond.</source>
         <translation>MQTT ब्रोकर ने उत्तर नहीं दिया।</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="156"/>
+        <location filename="../src/MqttPublisher.cpp" line="158"/>
         <source>MQTT: %1</source>
         <translation>MQTT: %1</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="199"/>
+        <location filename="../src/MqttPublisher.cpp" line="201"/>
         <source>MQTT: unexpected reply from the broker.</source>
         <translation>MQTT: ब्रोकर से अप्रत्याशित उत्तर।</translation>
     </message>
     <message>
-        <location filename="../src/MqttPublisher.cpp" line="215"/>
+        <location filename="../src/MqttPublisher.cpp" line="217"/>
         <source>MQTT refused the connection: %1</source>
         <translation>MQTT ने संयोजन ठुकरा दिया: %1</translation>
     </message>
 </context>
 <context>
+    <name>leolink::Notifier</name>
+    <message>
+        <location filename="../src/Notifier.cpp" line="59"/>
+        <source>Open</source>
+        <translation>खोलें</translation>
+    </message>
+</context>
+<context>
     <name>leolink::OnvifEvents</name>
     <message>
-        <location filename="../src/OnvifEvents.cpp" line="212"/>
-        <location filename="../src/OnvifEvents.cpp" line="243"/>
-        <location filename="../src/OnvifEvents.cpp" line="297"/>
+        <location filename="../src/OnvifEvents.cpp" line="213"/>
+        <location filename="../src/OnvifEvents.cpp" line="244"/>
+        <location filename="../src/OnvifEvents.cpp" line="299"/>
         <source>ONVIF subscription failed.</source>
         <translation>ONVIF सदस्यता विफल।</translation>
     </message>
 </context>
 <context>
-    <name>leolink::PlaybackBrowser</name>
+    <name>leolink::PlaybackWindow</name>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="31"/>
-        <source>%1 — recordings on the camera</source>
-        <translation>%1 — कैमरे में रखी रिकॉर्डिंग</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="45"/>
+        <source>Recordings</source>
+        <translation>रिकॉर्डिंग</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="41"/>
+        <location filename="../src/PlaybackWindow.cpp" line="62"/>
+        <source>Saving</source>
+        <translation>सहेजा जा रहा है</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="64"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="82"/>
+        <source>Cancelled.</source>
+        <translation>रद्द किया गया।</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="102"/>
+        <source>This computer</source>
+        <translation>यह कंप्यूटर</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="103"/>
+        <source>The camera&apos;s SD card</source>
+        <translation>कैमरे का SD कार्ड</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="105"/>
         <source>Main stream</source>
         <translation>मुख्य स्ट्रीम</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="42"/>
+        <location filename="../src/PlaybackWindow.cpp" line="106"/>
         <source>Sub stream</source>
         <translation>उप-स्ट्रीम</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="44"/>
-        <source>Search</source>
-        <translation>खोजें</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="110"/>
+        <source>Camera</source>
+        <translation>कैमरा</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="48"/>
-        <source>From</source>
-        <translation>से</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="111"/>
+        <source>Stored on</source>
+        <translation>कहाँ रखा है</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="50"/>
-        <source>to</source>
-        <translation>तक</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="112"/>
+        <source>Stream</source>
+        <translation>स्ट्रीम</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
+        <location filename="../src/PlaybackWindow.cpp" line="115"/>
+        <source>All events</source>
+        <translation>सभी घटनाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="118"/>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
+        <source>Events</source>
+        <translation>घटनाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
         <source>Start</source>
         <translation>आरंभ</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
         <source>Length</source>
         <translation>अवधि</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
+        <location filename="../src/PlaybackWindow.cpp" line="142"/>
         <source>Size</source>
         <translation>आकार</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="61"/>
-        <source>File</source>
-        <translation>फ़ाइल</translation>
-    </message>
-    <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="72"/>
-        <source>Play</source>
-        <translation>चलाएँ</translation>
-    </message>
-    <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="73"/>
+        <location filename="../src/PlaybackWindow.cpp" line="158"/>
         <source>Download…</source>
         <translation>डाउनलोड करें…</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="84"/>
-        <source>Pick a period and press Search. Recordings only exist if the camera has an SD card fitted.</source>
-        <translation>एक अवधि चुनें और «खोजें» दबाएँ। रिकॉर्डिंग तभी होती हैं जब कैमरे में SD कार्ड लगा हो।</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="207"/>
+        <source>Previous recording</source>
+        <translation>पिछली रिकॉर्डिंग</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="147"/>
-        <source>Asking %1…</source>
-        <translation>%1 से पूछा जा रहा है…</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="209"/>
+        <source>Back 10 seconds</source>
+        <translation>10 सेकंड पीछे</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="186"/>
-        <source>Nothing found in that period. Either nothing was recorded, or the camera has no SD card.</source>
-        <translation>उस अवधि में कुछ नहीं मिला। या तो कुछ रिकॉर्ड ही नहीं हुआ, या कैमरे में SD कार्ड नहीं है।</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="210"/>
+        <location filename="../src/PlaybackWindow.cpp" line="1010"/>
+        <source>Play</source>
+        <translation>चलाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="211"/>
+        <source>Forward 10 seconds</source>
+        <translation>10 सेकंड आगे</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="212"/>
+        <source>Next recording</source>
+        <translation>अगली रिकॉर्डिंग</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="215"/>
+        <source>Previous event</source>
+        <translation>पिछली घटना</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="217"/>
+        <source>Next event</source>
+        <translation>अगली घटना</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="235"/>
+        <source>Speed</source>
+        <translation>गति</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="244"/>
+        <location filename="../src/PlaybackWindow.cpp" line="245"/>
+        <source>Volume</source>
+        <translation>ध्वनि-मात्रा</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="262"/>
+        <source>Clip begins here</source>
+        <translation>क्लिप यहाँ से शुरू</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="264"/>
+        <source>Clip ends here</source>
+        <translation>क्लिप यहाँ समाप्त</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="266"/>
+        <source>Save clip…</source>
+        <translation>क्लिप सहेजें…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="369"/>
+        <source>This computer has no recording of that moment, and the camera&apos;s card cannot be read: %1</source>
+        <translation>इस कंप्यूटर पर उस पल की कोई रिकॉर्डिंग नहीं है, और कैमरे का कार्ड पढ़ा नहीं जा सकता: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="372"/>
+        <source>There is no recording of that moment.</source>
+        <translation>उस पल की कोई रिकॉर्डिंग नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="442"/>
+        <source>Nothing was recorded this month or last, on this computer or on the camera&apos;s card.</source>
+        <translation>इस महीने या पिछले महीने कुछ भी रिकॉर्ड नहीं हुआ, न इस कंप्यूटर पर, न कैमरे के कार्ड पर।</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="507"/>
+        <source>Has recordings</source>
+        <translation>रिकॉर्डिंग मौजूद है</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="532"/>
+        <source>Looking for recordings…</source>
+        <translation>रिकॉर्डिंग खोजी जा रही हैं…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="444"/>
+        <source>Nothing was recorded on this day.</source>
+        <translation>इस दिन कुछ भी रिकॉर्ड नहीं हुआ।</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/PlaybackBrowser.cpp" line="189"/>
+        <location filename="../src/PlaybackWindow.cpp" line="594"/>
         <source>%n recording(s) found.</source>
         <translation><numerusform>%n रिकॉर्डिंग मिली।</numerusform><numerusform>%n रिकॉर्डिंग मिलीं।</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="217"/>
-        <source>No session with the camera — search first.</source>
-        <translation>कैमरे के साथ कोई सत्र नहीं — पहले खोजें।</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="623"/>
+        <source>This computer has no recording of this camera, and the camera&apos;s card cannot be read: %1</source>
+        <translation>इस कंप्यूटर पर इस कैमरे की कोई रिकॉर्डिंग नहीं है, और कैमरे का कार्ड पढ़ा नहीं जा सकता: %1</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="227"/>
-        <source>No player</source>
-        <translation>कोई प्लेयर नहीं</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="669"/>
+        <location filename="../src/PlaybackWindow.cpp" line="790"/>
+        <source>Nothing was recorded after that.</source>
+        <translation>उसके बाद कुछ भी रिकॉर्ड नहीं हुआ।</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="228"/>
-        <source>mpv was not found. The recording is at:
-
-%1</source>
-        <translation>mpv नहीं मिला। रिकॉर्डिंग यहाँ है:
-
-%1</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="699"/>
+        <source>Loading…</source>
+        <translation>लोड हो रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="247"/>
+        <location filename="../src/PlaybackWindow.cpp" line="754"/>
+        <source>This recording cannot be played: %1</source>
+        <translation>यह रिकॉर्डिंग नहीं चलाई जा सकती: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="970"/>
+        <source>No later event on this day.</source>
+        <translation>इस दिन इसके बाद कोई घटना नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="982"/>
+        <source>No earlier event on this day.</source>
+        <translation>इस दिन इससे पहले कोई घटना नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1010"/>
+        <source>Pause</source>
+        <translation>रोकें</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1108"/>
+        <source>Saving…</source>
+        <translation>सहेजा जा रहा है…</translation>
+    </message>
+    <message>
+        <location filename="../src/PlaybackWindow.cpp" line="1126"/>
         <source>Save recording</source>
         <translation>रिकॉर्डिंग सहेजें</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="264"/>
-        <source>Cannot write to %1.</source>
-        <translation>%1 में नहीं लिखा जा सकता।</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1140"/>
+        <source>Save clip</source>
+        <translation>क्लिप सहेजें</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="305"/>
-        <source>Cannot save to %1: %2</source>
-        <translation>%1 में सहेजा नहीं जा सका: %2</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1142"/>
+        <source>Videos (*.mkv *.mp4)</source>
+        <translation>वीडियो (*.mkv *.mp4)</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="319"/>
+        <location filename="../src/PlaybackWindow.cpp" line="1149"/>
         <source>Saved to %1</source>
         <translation>%1 में सहेजा गया</translation>
     </message>
     <message>
-        <location filename="../src/PlaybackBrowser.cpp" line="322"/>
-        <source>Download failed: %1</source>
-        <translation>डाउनलोड विफल: %1</translation>
+        <location filename="../src/PlaybackWindow.cpp" line="1151"/>
+        <source>Not saved: %1</source>
+        <translation>सहेजा नहीं गया: %1</translation>
     </message>
 </context>
 <context>
@@ -3245,7 +3501,7 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="59"/>
-        <location filename="../src/PreferencesDialog.cpp" line="325"/>
+        <location filename="../src/PreferencesDialog.cpp" line="339"/>
         <source>Video</source>
         <translation>वीडियो</translation>
     </message>
@@ -3336,7 +3592,7 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="161"/>
-        <location filename="../src/PreferencesDialog.cpp" line="262"/>
+        <location filename="../src/PreferencesDialog.cpp" line="276"/>
         <source>Browse…</source>
         <translation>ढूँढें…</translation>
     </message>
@@ -3362,67 +3618,97 @@ If the problem is one you can trigger, switch on detailed logging in the diagnos
     </message>
     <message>
         <location filename="../src/PreferencesDialog.cpp" line="189"/>
+        <source>Never</source>
+        <translation>कभी नहीं</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="190"/>
+        <source>While the window is hidden or minimised</source>
+        <translation>जब विंडो छिपी या छोटी की हुई हो</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="191"/>
+        <source>Whenever leolink is not in front</source>
+        <translation>जब भी leolink सामने न हो</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="194"/>
+        <source>At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.</source>
+        <translation>हर कैमरे के लिए एक मिनट में अधिकतम एक, जब तक वह कुछ नया न पहचाने। क्लिक करने पर उस पल की रिकॉर्डिंग दिखती है।</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="197"/>
+        <source>Notify when a camera cannot be reached, and when it is back</source>
+        <translation>कैमरे से संपर्क टूटने और लौटने पर सूचित करें</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="199"/>
+        <source>Notification</source>
+        <translation>सूचना</translation>
+    </message>
+    <message>
+        <location filename="../src/PreferencesDialog.cpp" line="203"/>
         <source>Report an event again when detection restarts</source>
         <translation>पहचान फिर शुरू होने पर घटना दोबारा बताएँ</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="191"/>
+        <location filename="../src/PreferencesDialog.cpp" line="205"/>
         <source>Changing a camera&apos;s detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.</source>
         <translation>किसी कैमरे की पहचान की सेटिंग या वीडियो डिकोडिंग बदलने से उसकी पहचान फिर से शुरू होती है। यह चालू हो तो चल रही हलचल को तब समाप्त माना जाता है और नई घटना शुरू होती है — तस्वीर, ध्वनि और कार्रवाइयों समेत। बंद हो तो वह बस चलती रहती है।</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="198"/>
+        <location filename="../src/PreferencesDialog.cpp" line="212"/>
         <source>On the screen</source>
         <translation>पर्दे पर</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="202"/>
+        <location filename="../src/PreferencesDialog.cpp" line="216"/>
         <source>Bring the window up when motion is detected</source>
         <translation>गति पहचाने जाने पर खिड़की सामने लाएँ</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="206"/>
+        <location filename="../src/PreferencesDialog.cpp" line="220"/>
         <source>Previous size</source>
         <translation>पिछला आकार</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="207"/>
+        <location filename="../src/PreferencesDialog.cpp" line="221"/>
         <source>Full screen</source>
         <translation>पूर्ण स्क्रीन</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="216"/>
+        <location filename="../src/PreferencesDialog.cpp" line="230"/>
         <source>Come back as</source>
         <translation>किस रूप में लौटें</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="218"/>
+        <location filename="../src/PreferencesDialog.cpp" line="232"/>
         <source>The window</source>
         <translation>खिड़की</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="225"/>
+        <location filename="../src/PreferencesDialog.cpp" line="239"/>
         <source>Which cameras raise an event at all, and how, is set for each camera under Cameras ▸ Settings ▸ Detection by leolink.</source>
         <translation>कौन-से कैमरे घटना उठाते ही हैं और कैसे, यह हर कैमरे के लिए कैमरे ▸ सेटिंग ▸ leolink द्वारा पहचान के नीचे तय होता है।</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="242"/>
+        <location filename="../src/PreferencesDialog.cpp" line="256"/>
         <source>What leolink does when a camera reports something. A camera follows these unless its own dialog says otherwise — all of them or none, never half: settings that are partly inherited are the hardest kind to reason about when something does not fire.</source>
         <translation>जब कोई कैमरा कुछ बताता है तो leolink क्या करता है। जब तक कैमरे का अपना संवाद कुछ और न कहे, वह इन्हीं का पालन करता है — या तो सब, या कुछ नहीं, कभी आधा नहीं: आंशिक रूप से विरासत में मिली प्रविष्टियाँ ही तब सबसे मुश्किल पड़ती हैं जब कुछ चलता ही नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="265"/>
-        <location filename="../src/PreferencesDialog.cpp" line="275"/>
+        <location filename="../src/PreferencesDialog.cpp" line="279"/>
+        <location filename="../src/PreferencesDialog.cpp" line="289"/>
         <source>Recordings folder</source>
         <translation>रिकॉर्डिंग फ़ोल्डर</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="277"/>
+        <location filename="../src/PreferencesDialog.cpp" line="291"/>
         <source>Recordings and stills</source>
         <translation>रिकॉर्डिंग और स्नैपशॉट</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="283"/>
+        <location filename="../src/PreferencesDialog.cpp" line="297"/>
         <source>Recordings are written as Matroska without re-encoding: the picture keeps the camera&apos;s original quality and the processor stays nearly idle.
 
 Whether a camera records at all is its own setting, under Cameras ▸ Settings ▸ Reactions.</source>
@@ -3431,27 +3717,27 @@ Whether a camera records at all is its own setting, under Cameras ▸ Settings �
 कोई कैमरा रिकॉर्ड करता है या नहीं, यह उसकी अपनी प्रविष्टि है, कैमरे ▸ सेटिंग ▸ प्रतिक्रियाएँ के नीचे।</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="299"/>
+        <location filename="../src/PreferencesDialog.cpp" line="313"/>
         <source>Hardware (recommended)</source>
         <translation>हार्डवेयर (अनुशंसित)</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="300"/>
+        <location filename="../src/PreferencesDialog.cpp" line="314"/>
         <source>Hardware, driver&apos;s choice</source>
         <translation>हार्डवेयर, ड्राइवर की पसंद</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="301"/>
+        <location filename="../src/PreferencesDialog.cpp" line="315"/>
         <source>Hardware, with frame copy</source>
         <translation>हार्डवेयर, फ़्रेम कॉपी के साथ</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="302"/>
+        <location filename="../src/PreferencesDialog.cpp" line="316"/>
         <source>Software only</source>
         <translation>केवल सॉफ़्टवेयर</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="304"/>
+        <location filename="../src/PreferencesDialog.cpp" line="318"/>
         <source>“Recommended” names the decoder explicitly so that decoding and drawing stay on the same graphics API. Left to itself, mpv may decode through one API and draw through another, which on some cards turns the picture solid green.
 
 If the picture is broken, try the others in turn. “Software only” always works but costs a whole processor core at full resolution.</source>
@@ -3460,60 +3746,170 @@ If the picture is broken, try the others in turn. “Software only” always wor
 चित्र बिगड़ा हो तो बाकी विकल्प बारी-बारी आज़माएँ। «केवल सॉफ़्टवेयर» हमेशा चलता है, पर पूरे रिज़ॉल्यूशन पर प्रोसेसर का एक पूरा कोर खा जाता है।</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="315"/>
+        <location filename="../src/PreferencesDialog.cpp" line="329"/>
         <source>Favour low latency over smoothness</source>
         <translation>प्रवाह की जगह कम विलंब को वरीयता दें</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="318"/>
+        <location filename="../src/PreferencesDialog.cpp" line="332"/>
         <source>Keeps buffering to a minimum. Turn this off if a high-bitrate stream stutters over a busy network.</source>
         <translation>बफ़रिंग को कम से कम रखता है। यदि ऊँची बिटरेट वाली स्ट्रीम व्यस्त नेटवर्क पर अटके तो इसे बंद कर दें।</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="322"/>
+        <location filename="../src/PreferencesDialog.cpp" line="336"/>
         <source>Decoding</source>
         <translation>डिकोडिंग</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="341"/>
+        <location filename="../src/PreferencesDialog.cpp" line="355"/>
         <source>System language</source>
         <translation>तंत्र की भाषा</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="368"/>
-        <location filename="../src/PreferencesDialog.cpp" line="372"/>
+        <location filename="../src/PreferencesDialog.cpp" line="382"/>
+        <location filename="../src/PreferencesDialog.cpp" line="386"/>
         <source>Language</source>
         <translation>भाषा</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="370"/>
+        <location filename="../src/PreferencesDialog.cpp" line="384"/>
         <source>Takes effect after restarting leolink.</source>
         <translation>leolink को दोबारा चालू करने पर लागू होता है।</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="375"/>
+        <location filename="../src/PreferencesDialog.cpp" line="389"/>
         <source>Detailed logging</source>
         <translation>विस्तृत लॉग</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="378"/>
+        <location filename="../src/PreferencesDialog.cpp" line="392"/>
         <source>Records every request to the camera, every decoder decision and every reconnect, in ~/.local/share/leolink/leolink.log.</source>
         <translation>कैमरे को भेजा गया हर अनुरोध, डिकोडर का हर निर्णय और हर पुनःसंयोजन ~/.local/share/leolink/leolink.log में दर्ज करता है।</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="381"/>
+        <location filename="../src/PreferencesDialog.cpp" line="395"/>
         <source>Open diagnostics…</source>
         <translation>निदान खोलें…</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="400"/>
+        <location filename="../src/PreferencesDialog.cpp" line="414"/>
         <source>Errors and warnings are always recorded. Detailed logging adds the conversation with the camera — switch it on when something is wrong, reproduce it, then send the report from Help ▸ Diagnostics. Passwords and tokens are removed before anything is written.</source>
         <translation>त्रुटियाँ और चेतावनियाँ हमेशा दर्ज होती हैं। विस्तृत लॉग कैमरे के साथ हुई बातचीत भी जोड़ देता है — कुछ गड़बड़ हो तो इसे चालू करें, समस्या दोहराएँ, फिर सहायता ▸ निदान से रिपोर्ट भेजें। पासवर्ड और सत्र-टोकन कुछ भी लिखे जाने से पहले हटा दिए जाते हैं।</translation>
     </message>
     <message>
-        <location filename="../src/PreferencesDialog.cpp" line="407"/>
+        <location filename="../src/PreferencesDialog.cpp" line="421"/>
         <source>Diagnostics</source>
         <translation>निदान</translation>
+    </message>
+</context>
+<context>
+    <name>leolink::PtzMenu</name>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="41"/>
+        <source>No saved positions</source>
+        <translation>कोई सहेजी हुई स्थिति नहीं</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="44"/>
+        <source>Save this position…</source>
+        <translation>यह स्थिति सहेजें…</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="48"/>
+        <source>Rename</source>
+        <translation>नाम बदलें</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="49"/>
+        <source>Delete</source>
+        <translation>मिटाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="62"/>
+        <source>Go to the home position</source>
+        <translation>मूल स्थिति पर जाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="68"/>
+        <source>Make this the home position</source>
+        <translation>इसे मूल स्थिति बनाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="69"/>
+        <source>%1: this is the home position now.</source>
+        <translation>%1: अब यही मूल स्थिति है।</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="72"/>
+        <source>Go home by itself</source>
+        <translation>अपने आप मूल स्थिति पर लौटे</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="80"/>
+        <source>Never</source>
+        <translation>कभी नहीं</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="81"/>
+        <source>After %1 min</source>
+        <translation>%1 मिनट बाद</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="82"/>
+        <source>After %1 s</source>
+        <translation>%1 सेकंड बाद</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="87"/>
+        <source>%1: saved.</source>
+        <translation>%1: सहेजा गया।</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="105"/>
+        <source>%1: not done. %2</source>
+        <translation>%1: नहीं हुआ। %2</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="107"/>
+        <location filename="../src/PtzMenu.cpp" line="117"/>
+        <source>Its settings have changed meanwhile.</source>
+        <translation>इस बीच इसकी सेटिंग बदल गई।</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="124"/>
+        <source>Name:</source>
+        <translation>नाम:</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="135"/>
+        <source>Save this position</source>
+        <translation>यह स्थिति सहेजें</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="138"/>
+        <location filename="../src/PtzMenu.cpp" line="147"/>
+        <source>%1: position “%2” saved.</source>
+        <translation>%1: स्थिति “%2” सहेजी गई।</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="144"/>
+        <source>Rename position</source>
+        <translation>स्थिति का नाम बदलें</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="155"/>
+        <source>Delete position</source>
+        <translation>स्थिति मिटाएँ</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="156"/>
+        <source>Delete the position “%1”?</source>
+        <translation>स्थिति “%1” मिटाएँ?</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzMenu.cpp" line="158"/>
+        <source>%1: position “%2” deleted.</source>
+        <translation>%1: स्थिति “%2” मिटाई गई।</translation>
     </message>
 </context>
 <context>
@@ -3559,12 +3955,17 @@ If the picture is broken, try the others in turn. “Software only” always wor
         <translation>नीचे और दाएँ</translation>
     </message>
     <message>
-        <location filename="../src/PtzPad.cpp" line="30"/>
+        <location filename="../src/PtzPad.cpp" line="33"/>
+        <source>Saved positions</source>
+        <translation>सहेजी हुई स्थितियाँ</translation>
+    </message>
+    <message>
+        <location filename="../src/PtzPad.cpp" line="42"/>
         <source>Zoom in</source>
         <translation>ज़ूम इन</translation>
     </message>
     <message>
-        <location filename="../src/PtzPad.cpp" line="31"/>
+        <location filename="../src/PtzPad.cpp" line="43"/>
         <source>Zoom out</source>
         <translation>ज़ूम आउट</translation>
     </message>
@@ -3572,32 +3973,32 @@ If the picture is broken, try the others in turn. “Software only” always wor
 <context>
     <name>leolink::Recorder</name>
     <message>
-        <location filename="../src/Recorder.cpp" line="58"/>
+        <location filename="../src/Recorder.cpp" line="46"/>
         <source>A file called %1 is already there.</source>
         <translation>%1 नाम की फ़ाइल पहले से मौजूद है।</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="66"/>
+        <location filename="../src/Recorder.cpp" line="54"/>
         <source>ffmpeg is not installed, so recording is unavailable.</source>
         <translation>ffmpeg स्थापित नहीं है, इसलिए रिकॉर्डिंग संभव नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="74"/>
+        <location filename="../src/Recorder.cpp" line="62"/>
         <source>No stream address for %1.</source>
         <translation>%1 के लिए कोई स्ट्रीम पता नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="116"/>
+        <location filename="../src/Recorder.cpp" line="103"/>
         <source>Recording failed: %1</source>
         <translation>रिकॉर्डिंग विफल: %1</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="148"/>
+        <location filename="../src/Recorder.cpp" line="135"/>
         <source>Recording produced no data (ffmpeg exit %1).</source>
         <translation>रिकॉर्डिंग में कोई डेटा नहीं आया (ffmpeg निकास %1)।</translation>
     </message>
     <message>
-        <location filename="../src/Recorder.cpp" line="164"/>
+        <location filename="../src/Recorder.cpp" line="151"/>
         <source>Could not start ffmpeg.</source>
         <translation>ffmpeg चालू नहीं हो सका।</translation>
     </message>
@@ -3605,207 +4006,217 @@ If the picture is broken, try the others in turn. “Software only” always wor
 <context>
     <name>leolink::ReolinkClient</name>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="293"/>
+        <location filename="../src/ReolinkClient.cpp" line="309"/>
         <source>File format not recognised.</source>
         <translation>फ़ाइल का प्रारूप पहचाना नहीं गया।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="294"/>
+        <location filename="../src/ReolinkClient.cpp" line="310"/>
         <source>Invalid input.</source>
         <translation>अमान्य प्रविष्टि।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="295"/>
+        <location filename="../src/ReolinkClient.cpp" line="311"/>
         <source>The camera has no free sessions. It allows only a handful at once, shared with the phone app and its web page. Close those, or wait a minute for the old ones to lapse.</source>
         <translation>कैमरे के पास कोई खाली सत्र नहीं है। वह एक बार में मुट्ठी भर ही चलने देता है, और वे फ़ोन ऐप तथा उसके वेब पन्ने के साथ साझा होते हैं। उन्हें बंद करें, या एक मिनट रुकें कि पुराने अपने आप समाप्त हो जाएँ।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="299"/>
+        <location filename="../src/ReolinkClient.cpp" line="315"/>
         <source>Session expired.</source>
         <translation>सत्र समाप्त हो गया।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="300"/>
+        <location filename="../src/ReolinkClient.cpp" line="316"/>
         <source>Wrong user name or password.</source>
         <translation>उपयोक्ता-नाम या पासवर्ड गलत है।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="301"/>
+        <location filename="../src/ReolinkClient.cpp" line="317"/>
         <source>Timed out.</source>
         <translation>समय समाप्त।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="302"/>
+        <location filename="../src/ReolinkClient.cpp" line="318"/>
         <source>This firmware does not support that command.</source>
         <translation>यह फ़र्मवेयर उस आदेश को नहीं जानता।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="303"/>
+        <location filename="../src/ReolinkClient.cpp" line="319"/>
         <source>Could not read the configuration.</source>
         <translation>सेटिंग पढ़ी नहीं जा सकी।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="304"/>
+        <location filename="../src/ReolinkClient.cpp" line="320"/>
         <source>Could not verify the configuration.</source>
         <translation>सेटिंग जाँची नहीं जा सकी।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="305"/>
+        <location filename="../src/ReolinkClient.cpp" line="321"/>
         <source>Part of the camera did not answer. Depending on what was asked, that means no SD card is fitted, or the camera has no way out to the internet.</source>
         <translation>कैमरे के एक हिस्से ने उत्तर नहीं दिया। पूछे गए सवाल के अनुसार इसका अर्थ है कि कोई SD कार्ड लगा नहीं है, या कैमरे के पास इंटरनेट तक रास्ता नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="308"/>
+        <location filename="../src/ReolinkClient.cpp" line="324"/>
         <source>Not permitted — this model lacks the hardware.</source>
         <translation>अनुमति नहीं — इस मॉडल में वह हार्डवेयर नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="309"/>
+        <location filename="../src/ReolinkClient.cpp" line="325"/>
         <source>Account invalid, log in again.</source>
         <translation>खाता अमान्य, दोबारा लॉगिन करें।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="310"/>
+        <location filename="../src/ReolinkClient.cpp" line="326"/>
         <source>User name already taken.</source>
         <translation>यह उपयोक्ता-नाम पहले से लिया जा चुका है।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="311"/>
+        <location filename="../src/ReolinkClient.cpp" line="327"/>
         <source>Maximum number of users reached.</source>
         <translation>उपयोक्ताओं की अधिकतम संख्या पूरी हो गई।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="312"/>
+        <location filename="../src/ReolinkClient.cpp" line="328"/>
         <source>Camera busy, try again shortly.</source>
         <translation>कैमरा व्यस्त है, थोड़ी देर बाद फिर आज़माएँ।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="313"/>
+        <location filename="../src/ReolinkClient.cpp" line="329"/>
         <source>IP address conflict.</source>
         <translation>IP पते का टकराव।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="314"/>
+        <location filename="../src/ReolinkClient.cpp" line="330"/>
         <source>Configuration test failed.</source>
         <translation>सेटिंग की जाँच विफल रही।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="315"/>
+        <location filename="../src/ReolinkClient.cpp" line="331"/>
         <source>FTP login failed.</source>
         <translation>FTP लॉगिन विफल।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="316"/>
+        <location filename="../src/ReolinkClient.cpp" line="332"/>
         <source>FTP could not create the directory.</source>
         <translation>FTP निर्देशिका नहीं बना सका।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="317"/>
+        <location filename="../src/ReolinkClient.cpp" line="333"/>
         <source>FTP upload failed.</source>
         <translation>FTP अपलोड विफल।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="318"/>
+        <location filename="../src/ReolinkClient.cpp" line="334"/>
         <source>FTP could not reach the server.</source>
         <translation>FTP सर्वर तक नहीं पहुँच सका।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="319"/>
+        <location filename="../src/ReolinkClient.cpp" line="335"/>
         <source>Camera reported error %1.</source>
         <translation>कैमरे ने त्रुटि %1 बताई।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="553"/>
+        <location filename="../src/ReolinkClient.cpp" line="569"/>
         <source>The camera is not answering requests just now. It does this when it has had too many at once; it recovers on its own after a moment.</source>
         <translation>कैमरा इस समय अनुरोधों का उत्तर नहीं दे रहा। जब उसे एक साथ बहुत अनुरोध मिल जाएँ तो वह ऐसा करता है; थोड़ी देर में वह अपने आप सँभल जाता है।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="616"/>
+        <location filename="../src/ReolinkClient.cpp" line="632"/>
         <source>Cannot reach %1: %2</source>
         <translation>%1 तक नहीं पहुँच पा रहे: %2</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="605"/>
+        <location filename="../src/ReolinkClient.cpp" line="621"/>
         <source>Unexpected reply from %1.</source>
         <translation>%1 से अप्रत्याशित उत्तर।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="599"/>
+        <location filename="../src/ReolinkClient.cpp" line="615"/>
         <source>Not available without the camera&apos;s web server.</source>
         <translation>कैमरे के वेब सर्वर के बिना उपलब्ध नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="700"/>
+        <location filename="../src/ReolinkClient.cpp" line="716"/>
         <source>Login returned no token.</source>
         <translation>लॉगिन से कोई टोकन नहीं मिला।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="739"/>
+        <location filename="../src/ReolinkClient.cpp" line="755"/>
         <source>%1 — firmware %2, %3 channel(s)</source>
         <translation>%1 — फ़र्मवेयर %2, %3 चैनल</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1133"/>
+        <location filename="../src/ReolinkClient.cpp" line="1292"/>
+        <source>The camera was turned before it could be done.</source>
+        <translation>ऐसा होने से पहले ही कैमरा घुमा दिया गया।</translation>
+    </message>
+    <message>
+        <location filename="../src/ReolinkClient.cpp" line="1332"/>
+        <source>It has no room for another position.</source>
+        <translation>इसमें एक और स्थिति के लिए जगह नहीं है।</translation>
+    </message>
+    <message>
+        <location filename="../src/ReolinkClient.cpp" line="1453"/>
         <source>The camera could not join that network: %1</source>
         <translation>कैमरा उस नेटवर्क से नहीं जुड़ सका: %1</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1143"/>
+        <location filename="../src/ReolinkClient.cpp" line="1463"/>
         <source>E-mail</source>
         <translation>ई-मेल</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1153"/>
+        <location filename="../src/ReolinkClient.cpp" line="1473"/>
         <source>FTP</source>
         <translation>FTP</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1193"/>
+        <location filename="../src/ReolinkClient.cpp" line="1513"/>
         <source>Update available: %1</source>
         <translation>अद्यतन उपलब्ध: %1</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1194"/>
+        <location filename="../src/ReolinkClient.cpp" line="1514"/>
         <source>The firmware is up to date.</source>
         <translation>फ़र्मवेयर नया ही है।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1211"/>
+        <location filename="../src/ReolinkClient.cpp" line="1531"/>
         <source>Upgrading. The camera will restart on its own and be unreachable for several minutes. Do not cut its power.</source>
         <translation>अद्यतन हो रहा है। कैमरा अपने आप दोबारा चालू होगा और कई मिनट तक पहुँच से बाहर रहेगा। उसकी बिजली न काटें।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1225"/>
+        <location filename="../src/ReolinkClient.cpp" line="1545"/>
         <source>Installing from a file needs the camera&apos;s port 9000, which it does not offer.</source>
         <translation>फ़ाइल से इंस्टॉल करने के लिए कैमरे का पोर्ट 9000 चाहिए, जो यह नहीं देता।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1242"/>
+        <location filename="../src/ReolinkClient.cpp" line="1562"/>
         <source>Sent. The camera is installing it and will restart on its own, unreachable for several minutes. Do not cut its power.</source>
         <translation>भेज दिया। कैमरा इसे इंस्टॉल कर रहा है और अपने आप रीस्टार्ट होगा, कुछ मिनट तक उपलब्ध नहीं रहेगा। बिजली न काटें।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1318"/>
+        <location filename="../src/ReolinkClient.cpp" line="1638"/>
         <source>The camera restarted on %1, the build it had before, so the update was not installed.</source>
         <translation>कैमरा %1 पर रीस्टार्ट हुआ, जो पहले वाला बिल्ड है, इसलिए अपडेट इंस्टॉल नहीं हुआ।</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ReolinkClient.cpp" line="1324"/>
+        <location filename="../src/ReolinkClient.cpp" line="1644"/>
         <source>The camera has not answered for %n minute(s). It may still be installing; leave its power on and look again later.</source>
         <translation><numerusform>कैमरे ने %n मिनट से जवाब नहीं दिया। शायद वह अभी भी इंस्टॉल कर रहा है; बिजली चालू रखें और बाद में फिर देखें।</numerusform><numerusform>कैमरे ने %n मिनट से जवाब नहीं दिया। शायद वह अभी भी इंस्टॉल कर रहा है; बिजली चालू रखें और बाद में फिर देखें।</numerusform></translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/ReolinkClient.cpp" line="1327"/>
+        <location filename="../src/ReolinkClient.cpp" line="1647"/>
         <source>The camera still reports %1 after %n minute(s).</source>
         <translation><numerusform>%n मिनट बाद भी कैमरा %1 बता रहा है।</numerusform><numerusform>%n मिनट बाद भी कैमरा %1 बता रहा है।</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1442"/>
+        <location filename="../src/ReolinkClient.cpp" line="1762"/>
         <source>Snapshots from %1 need its web server, which it does not have.</source>
         <translation>%1 के स्नैपशॉट के लिए उसका वेब सर्वर चाहिए, जो उसमें नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/ReolinkClient.cpp" line="1462"/>
+        <location filename="../src/ReolinkClient.cpp" line="1782"/>
         <source>Snapshot failed.</source>
         <translation>स्नैपशॉट विफल।</translation>
     </message>
@@ -3880,34 +4291,33 @@ If the picture is broken, try the others in turn. “Software only” always wor
 <context>
     <name>leolink::SegmentBuffer</name>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="93"/>
+        <location filename="../src/SegmentBuffer.cpp" line="76"/>
         <source>ffmpeg is not installed, so continuous recording is unavailable.</source>
         <translation>ffmpeg स्थापित नहीं है, इसलिए बिना रुके रिकॉर्डिंग संभव नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="98"/>
+        <location filename="../src/SegmentBuffer.cpp" line="81"/>
         <source>No stream address for %1.</source>
         <translation>%1 के लिए कोई स्ट्रीम पता नहीं।</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="102"/>
-        <location filename="../src/SegmentBuffer.cpp" line="326"/>
+        <location filename="../src/SegmentBuffer.cpp" line="85"/>
+        <location filename="../src/SegmentBuffer.cpp" line="317"/>
         <source>Cannot write to %1.</source>
         <translation>%1 में नहीं लिखा जा सकता।</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="300"/>
+        <location filename="../src/SegmentBuffer.cpp" line="294"/>
         <source>Nothing had been buffered yet.</source>
         <translation>बफ़र में अभी तक कुछ नहीं था।</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="316"/>
+        <location filename="../src/SegmentBuffer.cpp" line="295"/>
         <source>That moment is no longer in the buffer.</source>
         <translation>वह क्षण अब बफ़र में नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/SegmentBuffer.cpp" line="373"/>
-        <location filename="../src/SegmentBuffer.cpp" line="389"/>
+        <location filename="../src/SegmentBuffer.cpp" line="306"/>
         <source>The recording could not be cut out of the buffer.</source>
         <translation>रिकॉर्डिंग बफ़र से काटी नहीं जा सकी।</translation>
     </message>
@@ -4183,124 +4593,124 @@ Baichuan वही है जो Reolink का अपना ऐप बोलत
         <translation>चुने हुए कैमरे की जगह</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="333"/>
+        <location filename="../src/SettingsDialog.cpp" line="334"/>
         <source>Leave row and column on “automatic” to let cameras fill the grid in order. Spans let one camera cover several cells.</source>
         <translation>पंक्ति और स्तंभ को «स्वतः» पर छोड़ दें तो कैमरे क्रम से जाली भरते जाएँगे। कई खाने घेरकर एक कैमरा एक से अधिक खाने ले सकता है।</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="492"/>
-        <location filename="../src/SettingsDialog.cpp" line="760"/>
+        <location filename="../src/SettingsDialog.cpp" line="493"/>
+        <location filename="../src/SettingsDialog.cpp" line="761"/>
         <source>New camera</source>
         <translation>नया कैमरा</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="510"/>
+        <location filename="../src/SettingsDialog.cpp" line="511"/>
         <source>Remove camera</source>
         <translation>कैमरा हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="511"/>
+        <location filename="../src/SettingsDialog.cpp" line="512"/>
         <source>Remove “%1” from the list?</source>
         <translation>«%1» को सूची से हटाएँ?</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="537"/>
+        <location filename="../src/SettingsDialog.cpp" line="538"/>
         <source>type it once; it moves to the keyring when you save</source>
         <translation>एक बार लिखें; सहेजते ही यह कीरिंग में चला जाएगा</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="538"/>
+        <location filename="../src/SettingsDialog.cpp" line="539"/>
         <source>no keyring is answering — it will stay in the file</source>
         <translation>कोई कीरिंग उत्तर नहीं दे रही — यह फ़ाइल में ही रहेगा</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="552"/>
+        <location filename="../src/SettingsDialog.cpp" line="553"/>
         <source>Enter a host first.</source>
         <translation>पहले एक पता दर्ज करें।</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="559"/>
+        <location filename="../src/SettingsDialog.cpp" line="560"/>
         <source>Contacting %1…</source>
         <translation>%1 से संपर्क हो रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="608"/>
+        <location filename="../src/SettingsDialog.cpp" line="609"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="684"/>
+        <location filename="../src/SettingsDialog.cpp" line="685"/>
         <source>Cameras on this recorder</source>
         <translation>इस रिकॉर्डर के कैमरे</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/SettingsDialog.cpp" line="687"/>
+        <location filename="../src/SettingsDialog.cpp" line="688"/>
         <source>%1 answers for %n channel(s). Which of them should be added?</source>
         <translation><numerusform>%1 %n चैनल के लिए उत्तर देता है। क्या इसे जोड़ें?</numerusform><numerusform>%1 %n चैनलों के लिए उत्तर देता है। इनमें से कौन-से जोड़ें?</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="706"/>
-        <location filename="../src/SettingsDialog.cpp" line="784"/>
+        <location filename="../src/SettingsDialog.cpp" line="707"/>
+        <location filename="../src/SettingsDialog.cpp" line="785"/>
         <source>Channel %1</source>
         <translation>चैनल %1</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="708"/>
+        <location filename="../src/SettingsDialog.cpp" line="709"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="710"/>
+        <location filename="../src/SettingsDialog.cpp" line="711"/>
         <source>%1 (%2)</source>
         <translation>%1 (%2)</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="712"/>
+        <location filename="../src/SettingsDialog.cpp" line="713"/>
         <source>%1 — already in the list</source>
         <translation>%1 — पहले से सूची में</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="714"/>
+        <location filename="../src/SettingsDialog.cpp" line="715"/>
         <source>%1 — nothing connected</source>
         <translation>%1 — कुछ भी जुड़ा नहीं</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="726"/>
+        <location filename="../src/SettingsDialog.cpp" line="727"/>
         <source>All</source>
         <translation>सभी</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="727"/>
+        <location filename="../src/SettingsDialog.cpp" line="728"/>
         <source>None</source>
         <translation>कोई नहीं</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/SettingsDialog.cpp" line="814"/>
+        <location filename="../src/SettingsDialog.cpp" line="815"/>
         <source>Added %n camera(s) from this recorder.</source>
         <translation><numerusform>इस रिकॉर्डर से %n कैमरा जोड़ा गया।</numerusform><numerusform>इस रिकॉर्डर से %n कैमरे जोड़े गए।</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="823"/>
+        <location filename="../src/SettingsDialog.cpp" line="824"/>
         <source>Looking for cameras…</source>
         <translation>कैमरे खोजे जा रहे हैं…</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="823"/>
+        <location filename="../src/SettingsDialog.cpp" line="824"/>
         <source>Stop</source>
         <translation>रोकें</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/SettingsDialog.cpp" line="852"/>
+        <location filename="../src/SettingsDialog.cpp" line="853"/>
         <source>Found %n device(s)…</source>
         <translation><numerusform>%n उपकरण मिला…</numerusform><numerusform>%n उपकरण मिले…</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="864"/>
+        <location filename="../src/SettingsDialog.cpp" line="865"/>
         <source>No cameras found</source>
         <translation>कोई कैमरा नहीं मिला</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="865"/>
+        <location filename="../src/SettingsDialog.cpp" line="866"/>
         <source>No ONVIF device answered.
 
 Cameras only reply if ONVIF is switched on, and the probe does not cross routers or most VPNs. You can still add a camera by typing its address.</source>
@@ -4309,47 +4719,47 @@ Cameras only reply if ONVIF is switched on, and the probe does not cross routers
 कैमरे तभी उत्तर देते हैं जब ONVIF चालू हो, और यह पूछताछ न राउटर पार करती है, न अधिकांश VPN। आप कैमरे का पता टाइप करके उसे फिर भी जोड़ सकते हैं।</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="890"/>
+        <location filename="../src/SettingsDialog.cpp" line="891"/>
         <source>unnamed device</source>
         <translation>बिना नाम का उपकरण</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="891"/>
+        <location filename="../src/SettingsDialog.cpp" line="892"/>
         <source> (Reolink)</source>
         <translation> (Reolink)</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="892"/>
+        <location filename="../src/SettingsDialog.cpp" line="893"/>
         <source>  · already added</source>
         <translation>  · पहले से जोड़ा जा चुका</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="898"/>
+        <location filename="../src/SettingsDialog.cpp" line="899"/>
         <source>Cameras found</source>
         <translation>कैमरे मिले</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="899"/>
+        <location filename="../src/SettingsDialog.cpp" line="900"/>
         <source>Add which one?</source>
         <translation>कौन-सा जोड़ें?</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="944"/>
+        <location filename="../src/SettingsDialog.cpp" line="945"/>
         <source>Incomplete camera</source>
         <translation>अधूरा कैमरा</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="945"/>
+        <location filename="../src/SettingsDialog.cpp" line="946"/>
         <source>“%1” has no host address.</source>
         <translation>«%1» का कोई पता नहीं है।</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="965"/>
+        <location filename="../src/SettingsDialog.cpp" line="966"/>
         <source>The keyring would not give it up</source>
         <translation>कीरिंग ने इसे नहीं लौटाया</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="966"/>
+        <location filename="../src/SettingsDialog.cpp" line="967"/>
         <source>“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2
 
 Type the password in again.</source>
@@ -4358,12 +4768,12 @@ Type the password in again.</source>
 पासवर्ड फिर से लिखें।</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="987"/>
+        <location filename="../src/SettingsDialog.cpp" line="988"/>
         <source>The keyring would not take it</source>
         <translation>कीरिंग ने इसे नहीं लिया</translation>
     </message>
     <message>
-        <location filename="../src/SettingsDialog.cpp" line="988"/>
+        <location filename="../src/SettingsDialog.cpp" line="989"/>
         <source>“%1” could not be saved in the system keyring: %2
 
 Its password has been left in the configuration file.</source>
@@ -4408,17 +4818,18 @@ Its password has been left in the configuration file.</source>
 <context>
     <name>leolink::TalkSession</name>
     <message>
-        <location filename="../src/TalkSession.cpp" line="88"/>
+        <location filename="../src/TalkSession.cpp" line="158"/>
         <source>Cannot reach the camera: %1</source>
         <translation>कैमरे तक नहीं पहुँच पा रहे: %1</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="105"/>
+        <location filename="../src/TalkSession.cpp" line="175"/>
         <source>The camera did not answer on the RTSP port.</source>
         <translation>कैमरे ने RTSP पोर्ट पर उत्तर नहीं दिया।</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="165"/>
+        <location filename="../src/TalkSession.cpp" line="97"/>
+        <location filename="../src/TalkSession.cpp" line="239"/>
         <source>ffmpeg is needed to send sound and could not be started.</source>
         <translation>ध्वनि भेजने के लिए ffmpeg चाहिए और वह चालू नहीं हो सका।</translation>
     </message>
@@ -4428,40 +4839,48 @@ Its password has been left in the configuration file.</source>
         <translation>माइक्रोफ़ोन से कोई आवाज़ नहीं आ रही। क्या वह जुड़ा है और सिस्टम की ध्वनि सेटिंग में चुना गया है?</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="278"/>
+        <location filename="../src/TalkSession.cpp" line="352"/>
         <source>The camera rejected the user name or password.</source>
         <translation>कैमरे ने उपयोक्ता-नाम या पासवर्ड ठुकरा दिया।</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="287"/>
+        <location filename="../src/TalkSession.cpp" line="361"/>
         <source>The camera refused: %1</source>
         <translation>कैमरे ने मना किया: %1</translation>
     </message>
     <message>
-        <location filename="../src/TalkSession.cpp" line="322"/>
+        <location filename="../src/TalkSession.cpp" line="396"/>
         <source>This camera does not offer a speaker.</source>
         <translation>इस कैमरे में लाउडस्पीकर नहीं है।</translation>
     </message>
 </context>
 <context>
+    <name>leolink::Timeline</name>
+    <message>
+        <location filename="../src/Timeline.cpp" line="26"/>
+        <source>Time of day</source>
+        <translation>दिन का समय</translation>
+    </message>
+</context>
+<context>
     <name>leolink::VideoTile</name>
     <message>
-        <location filename="../src/VideoTile.cpp" line="196"/>
+        <location filename="../src/VideoTile.cpp" line="214"/>
         <source>stream ended (%1) — reconnecting</source>
         <translation>स्ट्रीम समाप्त (%1) — दोबारा जुड़ रहे हैं</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="272"/>
+        <location filename="../src/VideoTile.cpp" line="290"/>
         <source>WEAK SIGNAL</source>
         <translation>कमज़ोर संकेत</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="272"/>
+        <location filename="../src/VideoTile.cpp" line="290"/>
         <source>BAD STREAM</source>
         <translation>खराब स्ट्रीम</translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/VideoTile.cpp" line="279"/>
+        <location filename="../src/VideoTile.cpp" line="297"/>
         <source>%n damaged frame(s) in the last ten seconds.
 
 Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolink repairs what it can — this is what it could not.</source>
@@ -4472,151 +4891,156 @@ Usually a weak Wi-Fi signal, or a bitrate set too low for the resolution. leolin
 आमतौर पर कमज़ोर वाई-फ़ाई संकेत, या रिज़ॉल्यूशन के हिसाब से बहुत कम रखी गई बिटरेट। leolink जो सुधार सकता है सुधारता है — यह वही है जो वह नहीं सुधार सका।</numerusform></translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="291"/>
-        <location filename="../src/VideoTile.cpp" line="322"/>
-        <location filename="../src/VideoTile.cpp" line="368"/>
-        <location filename="../src/VideoTile.cpp" line="1083"/>
-        <location filename="../src/VideoTile.cpp" line="1592"/>
-        <location filename="../src/VideoTile.cpp" line="1593"/>
+        <location filename="../src/VideoTile.cpp" line="309"/>
+        <location filename="../src/VideoTile.cpp" line="340"/>
+        <location filename="../src/VideoTile.cpp" line="386"/>
+        <location filename="../src/VideoTile.cpp" line="1098"/>
+        <location filename="../src/VideoTile.cpp" line="1680"/>
+        <location filename="../src/VideoTile.cpp" line="1681"/>
         <source>connecting…</source>
         <translation>जुड़ रहे हैं…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="297"/>
+        <location filename="../src/VideoTile.cpp" line="315"/>
         <source>Show the whole picture</source>
         <translation>पूरा चित्र दिखाएँ</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="383"/>
-        <location filename="../src/VideoTile.cpp" line="899"/>
+        <location filename="../src/VideoTile.cpp" line="401"/>
+        <location filename="../src/VideoTile.cpp" line="913"/>
         <source>Mute this camera</source>
         <translation>इस कैमरे को मौन करें</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="394"/>
+        <location filename="../src/VideoTile.cpp" line="412"/>
         <source>Volume</source>
         <translation>ध्वनि-मात्रा</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="399"/>
-        <location filename="../src/VideoTile.cpp" line="1297"/>
+        <location filename="../src/VideoTile.cpp" line="417"/>
+        <location filename="../src/VideoTile.cpp" line="1326"/>
         <source>Record this camera</source>
         <translation>यह कैमरा रिकॉर्ड करें</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="410"/>
-        <location filename="../src/VideoTile.cpp" line="1275"/>
+        <location filename="../src/VideoTile.cpp" line="435"/>
+        <location filename="../src/VideoTile.cpp" line="1290"/>
         <source>Speak through the camera</source>
         <translation>कैमरे के ज़रिए बोलें</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="421"/>
+        <location filename="../src/VideoTile.cpp" line="455"/>
         <source>Turn the camera</source>
         <translation>कैमरा घुमाएँ</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="443"/>
+        <location filename="../src/VideoTile.cpp" line="479"/>
         <source>Camera settings</source>
         <translation>कैमरा सेटिंग</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="571"/>
+        <location filename="../src/VideoTile.cpp" line="564"/>
         <source>no host configured</source>
         <translation>कोई पता दर्ज नहीं</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="176"/>
-        <location filename="../src/VideoTile.cpp" line="664"/>
-        <location filename="../src/VideoTile.cpp" line="1129"/>
+        <location filename="../src/VideoTile.cpp" line="189"/>
+        <location filename="../src/VideoTile.cpp" line="662"/>
+        <location filename="../src/VideoTile.cpp" line="1145"/>
         <source>connecting over Baichuan…</source>
         <translation>Baichuan से जुड़ रहे हैं…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="438"/>
+        <location filename="../src/VideoTile.cpp" line="425"/>
+        <source>Watch this camera&apos;s recordings</source>
+        <translation>इस कैमरे की रिकॉर्डिंग देखें</translation>
+    </message>
+    <message>
+        <location filename="../src/VideoTile.cpp" line="446"/>
         <source>MIC ON</source>
         <translation>माइक चालू</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="689"/>
-        <location filename="../src/VideoTile.cpp" line="1217"/>
+        <location filename="../src/VideoTile.cpp" line="687"/>
+        <location filename="../src/VideoTile.cpp" line="1212"/>
         <source>custom stream</source>
         <translation>अपनी स्ट्रीम</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="691"/>
-        <location filename="../src/VideoTile.cpp" line="1219"/>
+        <location filename="../src/VideoTile.cpp" line="689"/>
+        <location filename="../src/VideoTile.cpp" line="1214"/>
         <source>main stream</source>
         <translation>मुख्य स्ट्रीम</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="692"/>
-        <location filename="../src/VideoTile.cpp" line="1220"/>
+        <location filename="../src/VideoTile.cpp" line="690"/>
+        <location filename="../src/VideoTile.cpp" line="1215"/>
         <source>sub stream</source>
         <translation>उप-स्ट्रीम</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="898"/>
+        <location filename="../src/VideoTile.cpp" line="912"/>
         <source>Unmute this camera</source>
         <translation>इस कैमरे का मौन हटाएँ</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="916"/>
+        <location filename="../src/VideoTile.cpp" line="931"/>
         <source>MOTION</source>
         <translation>गति</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1040"/>
-        <location filename="../src/VideoTile.cpp" line="1063"/>
+        <location filename="../src/VideoTile.cpp" line="1055"/>
+        <location filename="../src/VideoTile.cpp" line="1078"/>
         <source>camera is reconfiguring… %1 s</source>
         <translation>कैमरा फिर से सज रहा है… %1 से</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1065"/>
+        <location filename="../src/VideoTile.cpp" line="1080"/>
         <source>camera is reconfiguring…</source>
         <translation>कैमरा फिर से सज रहा है…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1186"/>
+        <location filename="../src/VideoTile.cpp" line="1181"/>
         <source>stream lost — reconnecting (%1)</source>
         <translation>स्ट्रीम टूटी — दोबारा जुड़ रहे हैं (%1)</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1223"/>
+        <location filename="../src/VideoTile.cpp" line="1218"/>
         <source>%1 fps</source>
         <translation>%1 fps</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1226"/>
+        <location filename="../src/VideoTile.cpp" line="1221"/>
         <source>%1 Mbit/s</source>
         <translation>%1 Mbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1227"/>
+        <location filename="../src/VideoTile.cpp" line="1222"/>
         <source>%1 kbit/s</source>
         <translation>%1 kbit/s</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <location filename="../src/VideoTile.cpp" line="1273"/>
         <source>Microphone</source>
         <translation>माइक्रोफ़ोन</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1283"/>
+        <location filename="../src/VideoTile.cpp" line="1273"/>
         <source>Sound file…</source>
         <translation>ध्वनि फ़ाइल…</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1274"/>
+        <location filename="../src/VideoTile.cpp" line="1289"/>
         <source>Stop speaking</source>
         <translation>बोलना बंद करें</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1296"/>
+        <location filename="../src/VideoTile.cpp" line="1325"/>
         <source>Stop recording</source>
         <translation>रिकॉर्डिंग रोकें</translation>
     </message>
     <message>
-        <location filename="../src/VideoTile.cpp" line="1528"/>
+        <location filename="../src/VideoTile.cpp" line="1614"/>
         <source>unreachable since %1 · next try %2</source>
         <translation>%1 से पहुँच से बाहर · अगला प्रयास %2</translation>
     </message>

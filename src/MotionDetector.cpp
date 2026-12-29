@@ -8,7 +8,6 @@
 
 #include <QProcess>
 #include <QTimer>
-#include <QStandardPaths>
 
 #include "ProcessUtil.h"
 
@@ -24,13 +23,6 @@ constexpr int kFrameBytes = kWidth * kHeight;   // one byte per pixel, greyscale
 constexpr int kFramesPerSecond = 5;
 
 constexpr int kRestartMs = 10000;
-
-QString ffmpegPath()
-{
-    static const QString path =
-        QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
-    return path;
-}
 
 } // namespace
 

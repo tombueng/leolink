@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <iterator>
+#include <utility>
 
 #if defined(__GLIBC__)
 #include <malloc.h>
@@ -420,6 +421,13 @@ void VideoTile::buildUi()
     });
     row->addWidget(m_recordButton);
 
+    m_recordingsButton = stripButton(bar, recordingsIcon(),
+                                   QStringLiteral("🕘"), tr("Watch this camera's recordings"));
+    m_recordingsButton->hide();
+    connect(m_recordingsButton, &QToolButton::clicked, this,
+            [this] { emit recordingsRequested(m_config.id); });
+    row->addWidget(m_recordingsButton);
+
     // Talking back. Hidden until a camera has shown it has a speaker: on the
     // majority of models it does nothing, and a button that never works is
     // worse than one that is not there.
@@ -450,8 +458,8 @@ void VideoTile::buildUi()
     connect(m_ptzButton, &QToolButton::toggled, this, [this](bool on) {
         if (!m_ptzPad)
             return;
-        if (!on)
-            emit ptzRequested(m_config.id, QStringLiteral("Stop"));
+        // Hidden with an arrow held, it says Stop itself. Not without: the
+        // camera may be on its way to a saved position.
         m_ptzPad->setVisible(on);
         if (on) {
             layoutPtzPad();
@@ -464,6 +472,8 @@ void VideoTile::buildUi()
     m_ptzPad->hide();
     connect(m_ptzPad, &PtzPad::moveRequested, this,
             [this](const QString &op) { emit ptzRequested(m_config.id, op); });
+    connect(m_ptzPad, &PtzPad::positionsRequested, this,
+            [this](const QPoint &at) { emit ptzPositionsRequested(m_config.id, at); });
 
     auto *cog = stripButton(bar, QStringLiteral("configure"),
                             QStringLiteral("⚙"), tr("Camera settings"));
@@ -517,38 +527,10 @@ void VideoTile::createPlayer()
         m_lowLatency ? QStringLiteral("0.3") : QStringLiteral("1.0"));
     set("rtsp-transport", QStringLiteral("tcp"));   // UDP loses packets
 
-    // ── surviving a damaged stream ──────────────────────────────────────────
-    // Cameras on marginal Wi-Fi, or squeezed into too low a bitrate, emit
-    // H.264 with broken slice headers and missing packets. Left alone the
-    // decoder gives up on those frames and the picture fills with green
-    // blocks or freezes.
-    //
-    // enable_er lets the decoder carry on through damaged frames, and ec
-    // conceals what is missing by borrowing from neighbours instead of
-    // showing raw garbage. Measured against a genuinely broken stream from
-    // this camera: 74 visible decode errors in 35 seconds without them,
-    // 2 with. That is the difference between unusable and watchable.
-    set("vd-lavc-o", QStringLiteral("enable_er=1,ec=favor_inter+deblock"));
-    // If hardware decoding keeps failing, fall back to software rather than
-    // showing nothing — slower is better than blank.
-    //
-    // Not 3, which was the first value here and far too eager. An RTSP stream
-    // is joined mid-picture: the first packets are predicted frames whose
-    // reference has already gone past, and a hardware decoder errors on every
-    // one of them. Three was reached before the first key frame arrived, so
-    // hardware decoding was abandoned on every single start and the whole
-    // stream ran in software — quietly, since the fallback is the decoder
-    // working as designed. Twenty is past the opening burst and still well
-    // short of what a genuinely broken driver produces.
-    set("hwdec-software-fallback", QStringLiteral("20"));
+    m_surface->setCommonOptions(m_hwdec);
     // Never drop frames to catch up: on a camera every frame may be the one
     // that matters, and there is no "later" to catch up to.
     set("framedrop", QStringLiteral("no"));
-
-    // Named explicitly rather than left to mpv. Measured on this hardware:
-    // mpv chose vulkan-copy while rendering through OpenGL, and the picture
-    // came out solid green. Keeping decode and rendering on one API fixes it.
-    set("hwdec", m_hwdec.isEmpty() ? QStringLiteral("vaapi,nvdec,no") : m_hwdec);
 
     if (m_config.effectiveTransport() == QLatin1String("baichuan")) {
         // The relay wraps the camera's pictures in MPEG-TS, so the stream says
@@ -564,23 +546,8 @@ void VideoTile::createPlayer()
         set("demuxer-lavf-format", QString());
     }
 
-    set("keep-open", QStringLiteral("no"));
-    set("idle", QStringLiteral("yes"));
-    set("osc", QStringLiteral("no"));
-    // mpv loads its bundled Lua scripts by default, including the one that
-    // hands unknown URLs to youtube-dl. A camera viewer has no use for any of
-    // them, and one fewer thing between the network and the decoder is worth
-    // having.
-    set("load-scripts", QStringLiteral("no"));
-    set("input-default-bindings", QStringLiteral("no"));
-    set("input-vo-keyboard", QStringLiteral("no"));
     // A camera that drops off the network should come back by itself.
     set("stream-lavf-o", QStringLiteral("reconnect=1,reconnect_streamed=1"));
-
-    if (qEnvironmentVariableIsSet("LEOLINK_MPV_DEBUG")) {
-        set("terminal", QStringLiteral("yes"));
-        set("msg-level", QStringLiteral("all=v"));
-    }
 
     pushVolume();
 }
@@ -902,6 +869,12 @@ void VideoTile::applyConfig(const CameraConfig &config)
         pushVolume();
 }
 
+QString VideoTile::recordingsIcon()
+{
+    const QString clock = QStringLiteral("view-history");
+    return QIcon::hasThemeIcon(clock) ? clock : QStringLiteral("document-open-recent");
+}
+
 void VideoTile::pushVolume()
 {
     if (!m_surface)
@@ -1151,6 +1124,7 @@ void VideoTile::checkAlive()
         m_offlineStep = 0;
         m_offlineSince = QDateTime();
         m_gaveUpOn.clear();
+        setReachable(true);
         return;
     }
 
@@ -1171,8 +1145,10 @@ void VideoTile::checkAlive()
         setStatusText(tr("connecting over Baichuan…"));
         // Its relay retries the camera on its own, backing off; the tile only
         // stops turning its ring once that has gone on a while.
-        if (++m_relayWaits >= kQuickTries)
+        if (++m_relayWaits >= kQuickTries) {
             m_spinner->setAnimated(false);
+            setReachable(false);
+        }
         return;
     }
 
@@ -1271,6 +1247,11 @@ void VideoTile::setTalkAvailable(bool available)
 {
     if (m_talkButton)
         m_talkButton->setVisible(available);
+}
+
+void VideoTile::setRecordingsAvailable(bool available)
+{
+    m_recordingsButton->setVisible(available);
 }
 
 void VideoTile::setPtzAvailable(bool canMove, bool canZoom)
@@ -1584,6 +1565,12 @@ bool VideoTile::giveUp(const QString &why)
     return false;
 }
 
+void VideoTile::setReachable(bool reachable)
+{
+    if (std::exchange(m_reachable, reachable) != reachable)
+        emit reachableChanged(m_config.id, reachable);
+}
+
 void VideoTile::goOffline(const QString &why)
 {
     if (!m_wantPlayback || !m_surface)
@@ -1596,8 +1583,10 @@ void VideoTile::goOffline(const QString &why)
         m_reloadTimer->stop();
         m_firstFrameTimer->stop();
         m_surface->stop();
-        if (!m_offlineSince.isValid())
+        if (!m_offlineSince.isValid()) {
             m_offlineSince = now;
+            setReachable(false);
+        }
     }
     // Up to a fifth either way, so cameras that went down together spread out.
     const int base = backoffSeconds(m_offlineStep);

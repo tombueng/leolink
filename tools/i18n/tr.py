@@ -5,6 +5,88 @@ from __future__ import annotations
 # Source string -> Turkish. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── recordings, clips, events, saved positions ──
+    "Cannot be reached": "Ulaşılamıyor",
+    "Cancelled.": "İptal edildi.",
+    "The camera sent nothing of this recording.": "Kamera bu kayıttan hiçbir şey göndermedi.",
+    "Saving a clip needs ffmpeg, which could not be started.":
+        "Kesit kaydetmek için ffmpeg gerekiyor, ancak başlatılamadı.",
+    "Nothing was recorded in that time.": "Bu sürede hiçbir şey kaydedilmedi.",
+    "The recordings in it differ in format (%1) and cannot be joined.":
+        "İçindeki kayıtların biçimleri farklı (%1) ve birleştirilemiyor.",
+    "Camera not reachable": "Kameraya ulaşılamıyor",
+    "Show in Recordings": "Kayıtlar'da göster",
+    "What was recorded at that moment, by leolink or on the camera's card":
+        "O anda leolink'in ya da kameranın kartının kaydettiği görüntü",
+    "This recording is no longer there.": "Bu kayıt artık yok.",
+    "The camera cannot be reached": "Kameraya ulaşılamıyor",
+    "Can be reached again": "Yeniden ulaşılabilir",
+    "Can be reached again: %1": "Yeniden ulaşılabilir: %1",
+    "Recor&dings…": "Kayıt&lar…",
+    "Watch what leolink recorded, or what is on a camera's own SD card.":
+        "leolink'in kaydettiklerini veya bir kameranın SD kartındakileri izleyin.",
+    "Open": "Aç",
+    "Saving": "Kaydediliyor",
+    "Cancel": "İptal",
+    "This computer": "Bu bilgisayar",
+    "The camera's SD card": "Kameranın SD kartı",
+    "Stored on": "Saklandığı yer",
+    "Previous recording": "Önceki kayıt",
+    "Back 10 seconds": "10 saniye geri",
+    "Forward 10 seconds": "10 saniye ileri",
+    "Next recording": "Sonraki kayıt",
+    "Previous event": "Önceki olay",
+    "Next event": "Sonraki olay",
+    "Speed": "Hız",
+    "Clip begins here": "Kesit burada başlar",
+    "Clip ends here": "Kesit burada biter",
+    "Save clip…": "Kesiti kaydet…",
+    "This computer has no recording of that moment, and the camera's card cannot be read: %1":
+        "Bu bilgisayarda o ana ait kayıt yok ve kameranın kartı okunamıyor: %1",
+    "There is no recording of that moment.": "O ana ait kayıt yok.",
+    "Has recordings": "Kayıt var",
+    "Looking for recordings…": "Kayıtlar aranıyor…",
+    "Nothing was recorded on this day.": "Bu gün hiçbir şey kaydedilmedi.",
+    "Nothing was recorded after that.": "Bundan sonra hiçbir şey kaydedilmedi.",
+    "Loading…": "Yükleniyor…",
+    "This recording cannot be played: %1": "Bu kayıt oynatılamıyor: %1",
+    "No later event on this day.": "Bu gün daha sonra olay yok.",
+    "No earlier event on this day.": "Bu gün daha önce olay yok.",
+    "Pause": "Duraklat",
+    "Saving…": "Kaydediliyor…",
+    "Save clip": "Kesiti kaydet",
+    "Videos (*.mkv *.mp4)": "Videolar (*.mkv *.mp4)",
+    "Not saved: %1": "Kaydedilmedi: %1",
+    "While the window is hidden or minimised": "Pencere gizliyken veya simge durumundayken",
+    "Whenever leolink is not in front": "leolink önde olmadığı her zaman",
+    "At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.":
+        "Yeni bir şey tanımadıkça her kamera için dakikada en fazla bir bildirim. Tıklayınca o anın kaydı gösterilir.",
+    "Notify when a camera cannot be reached, and when it is back":
+        "Bir kameraya ulaşılamadığında ve geri geldiğinde bildir",
+    "Notification": "Bildirim",
+    "Its settings have changed meanwhile.": "Bu arada ayarları değişti.",
+    "The camera was turned before it could be done.": "Bu yapılamadan kamera döndürüldü.",
+    "It has no room for another position.": "Başka bir konum için yeri yok.",
+    "No saved positions": "Kayıtlı konum yok",
+    "Save this position…": "Bu konumu kaydet…",
+    "Rename": "Yeniden adlandır",
+    "Go to the home position": "Ana konuma git",
+    "Make this the home position": "Bunu ana konum yap",
+    "%1: this is the home position now.": "%1: ana konum artık burası.",
+    "Go home by itself": "Ana konuma kendiliğinden dön",
+    "After %1 min": "%1 dk sonra",
+    "After %1 s": "%1 sn sonra",
+    "%1: saved.": "%1: kaydedildi.",
+    "%1: not done. %2": "%1: yapılmadı. %2",
+    "Name:": "Ad:",
+    "Save this position": "Bu konumu kaydet",
+    "%1: position “%2” saved.": "%1: “%2” konumu kaydedildi.",
+    "Rename position": "Konumu yeniden adlandır",
+    "Delete position": "Konumu sil",
+    "Delete the position “%1”?": "“%1” konumu silinsin mi?",
+    "%1: position “%2” deleted.": "%1: “%2” konumu silindi.",
+    "Saved positions": "Kayıtlı konumlar",
+    "Time of day": "Günün saati",
     # ── closing to the tray (A9) ──
     "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
         "Pencereyi kapatmak leolink'i bildirim alanında çalışır durumda bırakır: kameralar kaydetmeyi sürdürür ve olaylar size ulaşmaya devam eder.",
@@ -583,7 +665,6 @@ STRINGS: dict[str, str] = {
     "Camera:": "Kamera:",
     "Show:": "Göster:",
     "All events": "Tüm olaylar",
-    "Motion": "Hareket",
     "With recording": "Kayıtlı olanlar",
     "Refresh": "Yenile",
     "When": "Ne zaman",
@@ -681,6 +762,10 @@ STRINGS: dict[str, str] = {
         "görüntü kısa süre kesilebilir.",
     "&Record all cameras": "Tüm kameraları &kaydet",
     "Record this camera": "Bu kamerayı kaydet",
+    "Watch this camera's recordings": "Bu kameranın kayıtlarını izle",
+    "Recordings…": "Kayıtlar…",
+    "Nothing was recorded this month or last, on this computer or on the camera's card.": "Bu ay ve geçen ay ne bu bilgisayarda ne de kameranın kartında hiçbir şey kaydedilmedi.",
+    "This computer has no recording of this camera, and the camera's card cannot be read: %1": "Bu bilgisayarda bu kameranın kaydı yok ve kameranın kartı okunamıyor: %1",
     "Stop recording": "Kaydı durdur",
     "Recording all cameras": "Tüm kameralar kaydediliyor",
     "Recording stopped": "Kayıt durduruldu",
@@ -767,39 +852,15 @@ STRINGS: dict[str, str] = {
     "Fetching a picture from %1…": "%1 kamerasından görüntü alınıyor…",
     "No picture: %1 — the zones can still be set.":
         "Görüntü yok: %1 — bölgeler yine de belirlenebilir.",
-    "Recordings on the &camera…": "Kameradaki &kayıtlar…",
-    "Browse what is stored on the camera's own SD card.":
-        "Kameranın kendi SD kartında ne olduğuna göz atın.",
-    "Which camera": "Hangi kamera",
-    "Show recordings from": "Kayıtları gösterilecek kamera",
-    "%1 — recordings on the camera": "%1 — kameradaki kayıtlar",
-    "Search": "Ara",
     "From": "Başlangıç",
-    "to": "bitiş",
     "Start": "Başlangıç",
     "Length": "Süre",
     "Size": "Boyut",
-    "File": "Dosya",
     "Play": "Oynat",
     "Download…": "İndir…",
-    "Pick a period and press Search. Recordings only exist if the camera has "
-    "an SD card fitted.":
-        "Bir dönem seçip Ara düğmesine basın. Kayıtlar yalnızca kamerada "
-        "takılı bir SD kart varsa bulunur.",
-    "Asking %1…": "%1 kamerasına soruluyor…",
-    "Nothing found in that period. Either nothing was recorded, or the camera "
-    "has no SD card.":
-        "Bu dönemde bir şey bulunamadı. Ya hiçbir şey kaydedilmedi ya da "
-        "kamerada SD kart yok.",
-    "No session with the camera — search first.":
-        "Kamerayla oturum yok — önce arama yapın.",
-    "No player": "Oynatıcı yok",
-    "mpv was not found. The recording is at:\n\n%1":
-        "mpv bulunamadı. Kayıt şurada:\n\n%1",
     "Save recording": "Kaydı kaydet",
     "Cannot write to %1.": "%1 konumuna yazılamıyor.",
     "Saved to %1": "%1 konumuna kaydedildi",
-    "Download failed: %1": "İndirme başarısız: %1",
     "Maintenance": "Bakım",
     "Restart": "Yeniden başlat",
     "Restart the camera": "Kamerayı yeniden başlat",
@@ -1582,8 +1643,6 @@ STRINGS: dict[str, str] = {
         "Zamanlama olduğu gibi bırakıldı",
     "MQTT broker is not keeping up; an older message for %1 was dropped.":
         "MQTT aracısı yetişemiyor; %1 için daha eski bir ileti bırakıldı.",
-    "Cannot save to %1: %2":
-        "%1 konumuna kaydedilemiyor: %2",
     "Report an event again when detection restarts":
         "Algılama yeniden başlayınca olayı yeniden bildir",
     "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
@@ -1594,6 +1653,27 @@ STRINGS: dict[str, str] = {
         "Anahtarlık parolayı vermedi",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "“%1” parolasını yapılandırma dosyasında tutacak, ancak anahtarlık parolayı vermedi: %2\n\nParolayı yeniden girin.",
+    # ── what the camera recognised ──
+    "Person":
+        "Kişi",
+    "Vehicle":
+        "Araç",
+    "Animal":
+        "Hayvan",
+    "Face":
+        "Yüz",
+    "Package":
+        "Paket",
+    "Visitor":
+        "Ziyaretçi",
+    "Detected: %1":
+        "Algılandı: %1",
+    "%o what was recognised":
+        "%o tanınan şey",
+    "Act again when the camera recognises something more":
+        "Kamera başka bir şey tanıdığında yeniden çalıştır",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Kamera çoğu zaman önce hareketi, bir an sonra da bir kişiyi, aracı veya hayvanı bildirir. Bu açıkken, yukarıdaki eylemler her yeni şey tanındığında %o doldurulmuş olarak yeniden çalışır.",
 }
 
 

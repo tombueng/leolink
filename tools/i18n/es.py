@@ -5,6 +5,88 @@ from __future__ import annotations
 # Source string -> Spanish. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── recordings, clips, events, saved positions ──
+    "Cannot be reached": "No responde",
+    "Cancelled.": "Cancelado.",
+    "The camera sent nothing of this recording.": "La cámara no envió nada de esta grabación.",
+    "Saving a clip needs ffmpeg, which could not be started.":
+        "Para guardar un fragmento hace falta ffmpeg, que no se pudo iniciar.",
+    "Nothing was recorded in that time.": "No se grabó nada en ese tiempo.",
+    "The recordings in it differ in format (%1) and cannot be joined.":
+        "Las grabaciones que abarca tienen formatos distintos (%1) y no se pueden unir.",
+    "Camera not reachable": "Cámara inaccesible",
+    "Show in Recordings": "Mostrar en Grabaciones",
+    "What was recorded at that moment, by leolink or on the camera's card":
+        "Lo que se grabó en ese momento, con leolink o en la tarjeta de la cámara",
+    "This recording is no longer there.": "Esta grabación ya no está.",
+    "The camera cannot be reached": "No se puede acceder a la cámara",
+    "Can be reached again": "Vuelve a responder",
+    "Can be reached again: %1": "Vuelve a responder: %1",
+    "Recor&dings…": "Gra&baciones…",
+    "Watch what leolink recorded, or what is on a camera's own SD card.":
+        "Ver lo que grabó leolink o lo que hay en la tarjeta SD de una cámara.",
+    "Open": "Abrir",
+    "Saving": "Guardando",
+    "Cancel": "Cancelar",
+    "This computer": "Este equipo",
+    "The camera's SD card": "La tarjeta SD de la cámara",
+    "Stored on": "Guardado en",
+    "Previous recording": "Grabación anterior",
+    "Back 10 seconds": "Retroceder 10 segundos",
+    "Forward 10 seconds": "Avanzar 10 segundos",
+    "Next recording": "Grabación siguiente",
+    "Previous event": "Evento anterior",
+    "Next event": "Evento siguiente",
+    "Speed": "Velocidad",
+    "Clip begins here": "El fragmento empieza aquí",
+    "Clip ends here": "El fragmento termina aquí",
+    "Save clip…": "Guardar fragmento…",
+    "This computer has no recording of that moment, and the camera's card cannot be read: %1":
+        "Este equipo no tiene ninguna grabación de ese momento y no se puede leer la tarjeta de la cámara: %1",
+    "There is no recording of that moment.": "No hay ninguna grabación de ese momento.",
+    "Has recordings": "Tiene grabaciones",
+    "Looking for recordings…": "Buscando grabaciones…",
+    "Nothing was recorded on this day.": "No se grabó nada ese día.",
+    "Nothing was recorded after that.": "No se grabó nada después.",
+    "Loading…": "Cargando…",
+    "This recording cannot be played: %1": "No se puede reproducir esta grabación: %1",
+    "No later event on this day.": "No hay ningún evento posterior en este día.",
+    "No earlier event on this day.": "No hay ningún evento anterior en este día.",
+    "Pause": "Pausa",
+    "Saving…": "Guardando…",
+    "Save clip": "Guardar fragmento",
+    "Videos (*.mkv *.mp4)": "Vídeos (*.mkv *.mp4)",
+    "Not saved: %1": "No se guardó: %1",
+    "While the window is hidden or minimised": "Mientras la ventana está oculta o minimizada",
+    "Whenever leolink is not in front": "Siempre que leolink no esté en primer plano",
+    "At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.":
+        "Como máximo una por minuto y cámara, salvo que reconozca algo nuevo. Al hacer clic se muestra la grabación de ese momento.",
+    "Notify when a camera cannot be reached, and when it is back":
+        "Avisar cuando no se pueda acceder a una cámara y cuando vuelva",
+    "Notification": "Notificación",
+    "Its settings have changed meanwhile.": "Su configuración ha cambiado entretanto.",
+    "The camera was turned before it could be done.": "La cámara se movió antes de poder hacerlo.",
+    "It has no room for another position.": "No tiene espacio para otra posición.",
+    "No saved positions": "No hay posiciones guardadas",
+    "Save this position…": "Guardar esta posición…",
+    "Rename": "Cambiar nombre",
+    "Go to the home position": "Ir a la posición de inicio",
+    "Make this the home position": "Usar esta como posición de inicio",
+    "%1: this is the home position now.": "%1: esta es ahora la posición de inicio.",
+    "Go home by itself": "Volver al inicio por sí sola",
+    "After %1 min": "Tras %1 min",
+    "After %1 s": "Tras %1 s",
+    "%1: saved.": "%1: guardado.",
+    "%1: not done. %2": "%1: no se hizo. %2",
+    "Name:": "Nombre:",
+    "Save this position": "Guardar esta posición",
+    "%1: position “%2” saved.": "%1: posición «%2» guardada.",
+    "Rename position": "Cambiar el nombre de la posición",
+    "Delete position": "Eliminar posición",
+    "Delete the position “%1”?": "¿Eliminar la posición «%1»?",
+    "%1: position “%2” deleted.": "%1: posición «%2» eliminada.",
+    "Saved positions": "Posiciones guardadas",
+    "Time of day": "Hora del día",
     # ── closing to the tray (A9) ──
     "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
         "Al cerrar la ventana, leolink sigue en marcha en la bandeja: las cámaras siguen grabando y los eventos le siguen llegando.",
@@ -597,7 +679,6 @@ STRINGS: dict[str, str] = {
     "Camera:": "Cámara:",
     "Show:": "Mostrar:",
     "All events": "Todos los eventos",
-    "Motion": "Movimiento",
     "With recording": "Con grabación",
     "Refresh": "Actualizar",
     "When": "Cuándo",
@@ -695,6 +776,10 @@ STRINGS: dict[str, str] = {
         "puede caerse un momento.",
     "&Record all cameras": "&Grabar todas las cámaras",
     "Record this camera": "Grabar esta cámara",
+    "Watch this camera's recordings": "Ver las grabaciones de esta cámara",
+    "Recordings…": "Grabaciones…",
+    "Nothing was recorded this month or last, on this computer or on the camera's card.": "No se grabó nada este mes ni el pasado, ni en este equipo ni en la tarjeta de la cámara.",
+    "This computer has no recording of this camera, and the camera's card cannot be read: %1": "Este equipo no tiene ninguna grabación de esta cámara, y no se puede leer la tarjeta de la cámara: %1",
     "Stop recording": "Detener la grabación",
     "Recording all cameras": "Grabando todas las cámaras",
     "Recording stopped": "Grabación detenida",
@@ -783,39 +868,15 @@ STRINGS: dict[str, str] = {
     "Fetching a picture from %1…": "Obteniendo una imagen de %1…",
     "No picture: %1 — the zones can still be set.":
         "Sin imagen: %1 — las zonas pueden fijarse igualmente.",
-    "Recordings on the &camera…": "Grabaciones en la &cámara…",
-    "Browse what is stored on the camera's own SD card.":
-        "Explore lo que hay guardado en la tarjeta SD de la propia cámara.",
-    "Which camera": "Qué cámara",
-    "Show recordings from": "Mostrar las grabaciones de",
-    "%1 — recordings on the camera": "%1 — grabaciones en la cámara",
-    "Search": "Buscar",
     "From": "Desde",
-    "to": "hasta",
     "Start": "Comienzo",
     "Length": "Duración",
     "Size": "Tamaño",
-    "File": "Archivo",
     "Play": "Reproducir",
     "Download…": "Descargar…",
-    "Pick a period and press Search. Recordings only exist if the camera has "
-    "an SD card fitted.":
-        "Elija un periodo y pulse Buscar. Solo hay grabaciones si la cámara "
-        "lleva puesta una tarjeta SD.",
-    "Asking %1…": "Preguntando a %1…",
-    "Nothing found in that period. Either nothing was recorded, or the camera "
-    "has no SD card.":
-        "No se encontró nada en ese periodo. O no se grabó nada, o la cámara "
-        "no tiene tarjeta SD.",
-    "No session with the camera — search first.":
-        "No hay sesión con la cámara — busque primero.",
-    "No player": "Sin reproductor",
-    "mpv was not found. The recording is at:\n\n%1":
-        "No se encontró mpv. La grabación está en:\n\n%1",
     "Save recording": "Guardar la grabación",
     "Cannot write to %1.": "No se puede escribir en %1.",
     "Saved to %1": "Guardado en %1",
-    "Download failed: %1": "Falló la descarga: %1",
     "Maintenance": "Mantenimiento",
     "Restart": "Reiniciar",
     "Restart the camera": "Reiniciar la cámara",
@@ -1608,8 +1669,6 @@ STRINGS: dict[str, str] = {
         "Horario sin cambios",
     "MQTT broker is not keeping up; an older message for %1 was dropped.":
         "El bróker MQTT no da abasto; se descartó un mensaje anterior para %1.",
-    "Cannot save to %1: %2":
-        "No se puede guardar en %1: %2",
     "Report an event again when detection restarts":
         "Avisar de nuevo de un evento cuando la detección se reinicia",
     "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
@@ -1620,6 +1679,27 @@ STRINGS: dict[str, str] = {
         "El llavero no la entregó",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "«%1» debe guardar su contraseña en el archivo de configuración, pero el llavero no la entregó: %2\n\nEscriba la contraseña de nuevo.",
+    # ── what the camera recognised ──
+    "Person":
+        "Persona",
+    "Vehicle":
+        "Vehículo",
+    "Animal":
+        "Animal",
+    "Face":
+        "Rostro",
+    "Package":
+        "Paquete",
+    "Visitor":
+        "Visitante",
+    "Detected: %1":
+        "Detectado: %1",
+    "%o what was recognised":
+        "%o lo que se reconoció",
+    "Act again when the camera recognises something more":
+        "Actuar de nuevo cuando la cámara reconozca algo más",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Una cámara suele avisar primero de movimiento y un momento después de una persona, un vehículo o un animal. Con esta opción, las acciones de arriba se ejecutan de nuevo cada vez que se reconoce algo más, con %o rellenado.",
 }
 
 

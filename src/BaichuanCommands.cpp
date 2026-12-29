@@ -3,6 +3,7 @@
 #include <QDomDocument>
 #include <QHash>
 #include <QJsonArray>
+#include <QTimeZone>
 
 #include "Baichuan.h"
 #include "BaichuanMessages.h"
@@ -133,10 +134,20 @@ struct Exchange {
                               "</Extension>\n").arg(channel);
     }
 
-    Doc get(quint32 msg)
+    Doc get(quint32 msg) { return read(msg, {}, extension()); }
+
+    /// A question that needs more than a channel: what goes in `<body>`, the
+    /// channel with it.
+    Doc ask(quint32 msg, const QString &question)
+    {
+        return read(msg, QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n%1</body>\n")
+                             .arg(question), {});
+    }
+
+    Doc read(quint32 msg, const QString &body, const QString &extension)
     {
         Doc doc;
-        const QString xml = client.request(msg, QString(), extension(), &doc.status);
+        const QString xml = client.request(msg, body, extension, &doc.status);
         if (doc.status < 0)
             lost = true;
         if (doc.ok() && !doc.dom.setContent(xml))
@@ -1664,12 +1675,165 @@ QJsonObject getHddInfo(Exchange &x)
     return x.ok({{QStringLiteral("HddInfo"), disks}});
 }
 
+/// The camera's clock as it reads, in a zone where every time exists: in this
+/// computer's own, one can fall into the hour that the clocks skip.
+QDateTime cameraClock(const QDate &date, const QTime &time)
+{
+    return QDateTime(date, time, QTimeZone::utc());
+}
+
+QDateTime fromHttpTime(const QJsonObject &o)
+{
+    const auto n = [&o](const char *key) { return o.value(QLatin1String(key)).toInt(); };
+    return cameraClock(QDate(n("year"), n("mon"), n("day")), QTime(n("hour"), n("min"), n("sec")));
+}
+
+QJsonObject toHttpTime(const QDomElement &e)
+{
+    QJsonObject o;
+    for (const auto &[http, xml] : {std::pair{"year", "year"}, std::pair{"mon", "month"},
+                                    std::pair{"day", "day"}, std::pair{"hour", "hour"},
+                                    std::pair{"min", "minute"}, std::pair{"sec", "second"}})
+        o[QLatin1String(http)] = number(e, QLatin1String(xml));
+    return o;
+}
+
+/// A search the camera turned down. It says no more than that; no card is what
+/// it mostly comes to.
+QJsonObject noCard(Exchange &x, const Doc &doc)
+{
+    return doc.status < 0 ? x.missing(doc)
+                          : x.error(kRefused, QStringLiteral("The camera did not search its SD card "
+                                                             "(status %1). Is there one in it?")
+                                                  .arg(doc.status));
+}
+
+/// Which days have recordings. Asked month by month: over more than one, the
+/// camera does not answer, by reolink_aio's account.
+QJsonObject searchDays(Exchange &x, const QDateTime &from, const QDateTime &to)
+{
+    QJsonArray months;
+    for (QDate month(from.date().year(), from.date().month(), 1); month <= to.date();
+         month = month.addMonths(1)) {
+        const QDateTime first = qMax(from, cameraClock(month, QTime(0, 0)));
+        const QDateTime last =
+            qMin(to, cameraClock(month.addMonths(1).addDays(-1), QTime(23, 59, 59)));
+        const Doc doc = x.ask(kRecordingDays, QStringLiteral(
+            "<DayRecords version=\"1.1\">\n%1%2<DayRecordList>\n<DayRecord>\n<index>0</index>\n"
+            "<channelId>%3</channelId>\n</DayRecord>\n</DayRecordList>\n</DayRecords>\n")
+                .arg(timeXml(QStringLiteral("startTime"), first),
+                     timeXml(QStringLiteral("endTime"), last))
+                .arg(x.channel));
+        if (!doc.ok())
+            return noCard(x, doc);
+        // Days are counted from the first of the month, from 0.
+        QString table(31, QLatin1Char('0'));
+        const QDomNodeList days = doc.dom.elementsByTagName(QStringLiteral("dayType"));
+        for (int i = 0; i < days.size(); ++i) {
+            const int day = int(number(days.at(i).toElement(), QStringLiteral("index")));
+            if (day >= 0 && day < table.size())
+                table[day] = QLatin1Char('1');
+        }
+        months.append(QJsonObject{{QStringLiteral("year"), month.year()},
+                                  {QStringLiteral("mon"), month.month()},
+                                  {QStringLiteral("table"), table}});
+    }
+    return x.ok({{QStringLiteral("SearchResult"),
+                  QJsonObject{{QStringLiteral("Status"), months}}}});
+}
+
+/// The card's recordings of one day: a search is opened, read a page at a time
+/// until a page is empty, and closed. The camera has only a few to give.
+QJsonObject search(Exchange &x)
+{
+    const QJsonObject asked = x.section(QStringLiteral("Search"));
+    const QDateTime from = fromHttpTime(asked.value(QStringLiteral("StartTime")).toObject());
+    QDateTime to = fromHttpTime(asked.value(QStringLiteral("EndTime")).toObject());
+    if (!from.isValid() || !to.isValid() || to < from || from.daysTo(to) > 3700)
+        return x.error(-4, QStringLiteral("no such period"));
+    if (asked.value(QStringLiteral("onlyStatus")).toInt() == 1)
+        return searchDays(x, from, to);
+
+    // Over midnight an E1 finds nothing at all, by reolink_aio's account; the
+    // HTTP API answers with the first day.
+    to = qMin(to, cameraClock(from.date(), QTime(23, 59, 59)));
+    const bool sub = asked.value(QStringLiteral("streamType")).toString() == QLatin1String("sub");
+    const QString stream = sub ? QStringLiteral("subStream") : QStringLiteral("mainStream");
+    const QString files = QStringLiteral("<FileInfoList version=\"1.1\">\n<FileInfo>\n%1"
+                                         "</FileInfo>\n</FileInfoList>\n");
+    const QString channel = QStringLiteral("<channelId>%1</channelId>\n"
+                                           "<searchAITrack>1</searchAITrack>\n").arg(x.channel);
+    const Doc opened = x.ask(kFilesOpen, files.arg(
+        channel + QStringLiteral("<logicChnBitmap>255</logicChnBitmap>\n<streamType>%1</streamType>\n"
+                                 "<recordType>manual, sched, io, md, people, face, vehicle, dog_cat, "
+                                 "visitor, other, package</recordType>\n").arg(stream) +
+        timeXml(QStringLiteral("startTime"), from) + timeXml(QStringLiteral("endTime"), to)));
+    if (!opened.ok())
+        return noCard(x, opened);
+    const QString handle = text(at(opened.body(), QStringLiteral("FileInfoList/FileInfo")),
+                                QStringLiteral("handle"));
+    if (handle.isEmpty())
+        return x.error(kRefused, QStringLiteral("the camera opened no search"));
+
+    const QString next = files.arg(channel + QStringLiteral("<handle>%1</handle>\n")
+                                                 .arg(handle.toHtmlEscaped()));
+    QJsonArray found;
+    Doc page;
+    // A day has 86400 seconds, and a page has had 40: a camera that never
+    // comes to an end is not waited for.
+    for (int pages = 0; pages < 500; ++pages) {
+        page = x.ask(kFilesNext, next);
+        bool any = false;
+        if (page.ok()) {
+            for (QDomElement f = at(page.body(), QStringLiteral("FileInfoList/FileInfo")); !f.isNull();
+                 f = f.nextSiblingElement(QStringLiteral("FileInfo"))) {
+                QString name = text(f, QStringLiteral("Id"));
+                if (name.isEmpty())
+                    name = text(f, QStringLiteral("name"));
+                if (name.isEmpty())
+                    continue;
+                any = true;
+                const QString type = text(f, QStringLiteral("streamType"));
+                if (!type.isEmpty() && type != stream)
+                    continue;
+                // An .mp4 on the card, but what comes of it over Baichuan is
+                // not that file: see RecordingMuxer.
+                if (name.endsWith(QLatin1String(".mp4")))
+                    name.chop(4);
+                const QDomElement begun = f.firstChildElement(QStringLiteral("startTime"));
+                const QJsonObject end = toHttpTime(f.firstChildElement(QStringLiteral("endTime")));
+                // One that ends as it begins is listed, but the camera sends
+                // nothing of it.
+                if (end == toHttpTime(begun))
+                    continue;
+                found.append(QJsonObject{
+                    {QStringLiteral("name"), name + QStringLiteral(".ts")},
+                    {QStringLiteral("type"), sub ? QStringLiteral("sub") : QStringLiteral("main")},
+                    {QStringLiteral("size"),
+                     QString::number((text(f, QStringLiteral("sizeH")).toLongLong() << 32) +
+                                     text(f, QStringLiteral("sizeL")).toLongLong())},
+                    {QStringLiteral("StartTime"), toHttpTime(begun)},
+                    {QStringLiteral("EndTime"), end}});
+            }
+        }
+        if (!any)
+            break;
+    }
+    if (!x.lost)
+        x.ask(kFilesClose, next);
+    // Part of a day is not the day.
+    if (!page.ok())
+        return noCard(x, page);
+    return x.ok({{QStringLiteral("SearchResult"), QJsonObject{{QStringLiteral("File"), found}}}});
+}
+
 QJsonObject getPtzPreset(Exchange &x)
 {
     const Doc doc = x.get(kPtzPresets);
     if (!doc.ok())
         return x.missing(doc);
     QJsonArray presets;
+    QSet<int> used;
     for (QDomElement p = at(doc.body(), QStringLiteral("PtzPreset/presetList")).firstChildElement();
          !p.isNull(); p = p.nextSiblingElement()) {
         presets.append(QJsonObject{{QStringLiteral("channel"), x.channel},
@@ -1677,6 +1841,19 @@ QJsonObject getPtzPreset(Exchange &x)
                                    {QStringLiteral("id"), number(p, QStringLiteral("id"))},
                                    {QStringLiteral("name"), text(p, QStringLiteral("name"))},
                                    {QStringLiteral("imgName"), QString()}});
+        used.insert(number(p, QStringLiteral("id")));
+    }
+    // Only the saved ones are listed. The HTTP API lists the free places too,
+    // and that is how one finds where to put the next. It counts them from 0
+    // on an E1 Zoom and from 1 on a doorbell: these are right either way.
+    const int most = number(doc.body(), QStringLiteral("PtzPreset/maxPresetNum"), 64);
+    for (int id = 1; id < most; ++id) {
+        if (!used.contains(id))
+            presets.append(QJsonObject{{QStringLiteral("channel"), x.channel},
+                                       {QStringLiteral("enable"), 0},
+                                       {QStringLiteral("id"), id},
+                                       {QStringLiteral("name"), QString()},
+                                       {QStringLiteral("imgName"), QString()}});
     }
     return x.ok({{QStringLiteral("PtzPreset"), presets}});
 }
@@ -1705,10 +1882,97 @@ QJsonObject getAbility(Exchange &x)
                   QJsonObject{{QStringLiteral("abilityChn"), channels}}}});
 }
 
+/// Something for the camera to do, rather than a document to replace: a move,
+/// or a change to what it remembers.
+QJsonObject act(Exchange &x, quint32 msg, const QString &inner, bool change = false)
+{
+    int status = -1;
+    x.client.request(msg,
+                     QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
+                                    "<body>\n%1</body>\n").arg(inner),
+                     x.extension(), &status);
+    if (status < 0)
+        x.lost = true;
+    if (status == 200)
+        return x.done();
+    // A camera without the motor turns the message down like any other it
+    // has not got.
+    return x.lost || change ? x.refused(msg) : x.unsupported();
+}
+
+/// Message 19: to a saved position ("toPos"), or save ("setPos") or delete
+/// ("delPos") one.
+QJsonObject presetDoes(Exchange &x, const QString &command, int id, const QString &name = {})
+{
+    return act(x, kPtzPreset,
+               QStringLiteral("<PtzPreset version=\"1.1\">\n"
+                              "<channelId>%1</channelId>\n"
+                              "<presetList>\n<preset>\n<id>%2</id>\n%3"
+                              "<command>%4</command>\n</preset>\n</presetList>\n"
+                              "</PtzPreset>\n")
+                   .arg(x.channel).arg(id)
+                   .arg(name.isEmpty() ? QString()
+                                       : QStringLiteral("<name>%1</name>\n").arg(name.toHtmlEscaped()),
+                        command),
+               command != QLatin1String("toPos"));
+}
+
+/// Saves a position ("enable" 1) or deletes it (0). Without either it would be
+/// the name alone, and there is no message for that: saved again under another
+/// name, a position becomes where the camera points now, as an E1 does it.
+QJsonObject setPtzPreset(Exchange &x)
+{
+    const QJsonObject preset = x.section(QStringLiteral("PtzPreset"));
+    if (!preset.contains(QStringLiteral("enable")))
+        return x.unsupported();
+    const bool keep = preset.value(QStringLiteral("enable")).toInt() == 1;
+    return presetDoes(x, keep ? QStringLiteral("setPos") : QStringLiteral("delPos"),
+                      preset.value(QStringLiteral("id")).toInt(),
+                      preset.value(QStringLiteral("name")).toString());
+}
+
+/// The home position, which Reolink calls the guard point.
+QJsonObject getPtzGuard(Exchange &x)
+{
+    const Doc doc = x.get(kPtzHome);
+    if (!doc.ok())
+        return x.missing(doc);
+    const QDomElement g = at(doc.body(), QStringLiteral("PtzGuard"));
+    return x.ok({{QStringLiteral("PtzGuard"),
+                  QJsonObject{{QStringLiteral("channel"), x.channel},
+                              {QStringLiteral("benable"), number(g, QStringLiteral("benable"))},
+                              {QStringLiteral("bexistPos"), number(g, QStringLiteral("bvalid"))},
+                              {QStringLiteral("timeout"), number(g, QStringLiteral("timeout"), 60)}}}});
+}
+
+/// Goes there ("toPos"), or sets it: what is not given stays as it is.
+QJsonObject setPtzGuard(Exchange &x)
+{
+    const QJsonObject wanted = x.section(QStringLiteral("PtzGuard"));
+    const Doc doc = x.get(kPtzHome);
+    if (!doc.ok())
+        return x.missing(doc);
+    const QDomElement g = at(doc.body(), QStringLiteral("PtzGuard"));
+    const bool go = wanted.value(QStringLiteral("cmdStr")).toString() == QLatin1String("toPos");
+    return act(x, kSetPtzHome,
+               QStringLiteral("<PtzGuard version=\"1.1\">\n"
+                              "<channelId>%1</channelId>\n<benable>%2</benable>\n"
+                              "<command>%3</command>\n<timeout>%4</timeout>\n"
+                              "<needSetPos>%5</needSetPos>\n<imageName></imageName>\n"
+                              "</PtzGuard>\n")
+                   .arg(x.channel)
+                   .arg(wanted.value(QStringLiteral("benable")).toInt(number(g, QStringLiteral("benable"))))
+                   .arg(go ? QStringLiteral("toGrd") : QStringLiteral("setGrd"))
+                   .arg(wanted.value(QStringLiteral("timeout"))
+                            .toInt(number(g, QStringLiteral("timeout"), 60)))
+                   .arg(go ? 0 : wanted.value(QStringLiteral("bSaveCurrentPos")).toInt()),
+               !go);
+}
+
 /// Moves the camera, as PtzCtrl does over HTTP: `op` is one of the HTTP API's
 /// own words, and the movement goes on until "Stop". Message 18 takes the same
 /// words — "Left", "ZoomInc" — which an E1, an E1 Pro and an E1 Zoom all
-/// accept, and an optional speed. Going to a preset is message 19. The
+/// accept, and an optional speed. The
 /// messages and their XML follow reolink_aio (MIT, Copyright (c) 2023
 /// starkillerOG; the notice is in LICENSE).
 QJsonObject ptzCtrl(Exchange &x)
@@ -1724,44 +1988,20 @@ QJsonObject ptzCtrl(Exchange &x)
     };
     const QString op = x.param.value(QStringLiteral("op")).toString();
 
-    quint32 msg = kPtzControl;
-    QString inner;
-    if (op == QLatin1String("ToPos")) {
-        msg = kPtzGoToPreset;
-        inner = QStringLiteral("<PtzPreset version=\"1.1\">\n"
-                               "<channelId>%1</channelId>\n"
-                               "<presetList>\n<preset>\n<id>%2</id>\n"
-                               "<command>toPos</command>\n</preset>\n</presetList>\n"
-                               "</PtzPreset>\n")
-                    .arg(x.channel)
-                    .arg(x.param.value(QStringLiteral("id")).toInt());
-    } else if (moves.contains(op)) {
-        const int speed = x.param.value(QStringLiteral("speed")).toInt();
-        inner = QStringLiteral("<PtzControl version=\"1.1\">\n"
-                               "<channelId>%1</channelId>\n"
-                               "%2"
-                               "<command>%3</command>\n"
-                               "</PtzControl>\n")
-                    .arg(x.channel)
-                    .arg(speed > 0 ? QStringLiteral("<speed>%1</speed>\n").arg(speed)
-                                   : QString())
-                    .arg(op);
-    } else {
+    if (op == QLatin1String("ToPos"))
+        return presetDoes(x, QStringLiteral("toPos"), x.param.value(QStringLiteral("id")).toInt());
+    if (!moves.contains(op))
         return x.error(kRefused, QStringLiteral("No such movement: %1").arg(op));
-    }
-
-    int status = -1;
-    x.client.request(msg,
-                     QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
-                                    "<body>\n%1</body>\n").arg(inner),
-                     x.extension(), &status);
-    if (status < 0)
-        x.lost = true;
-    if (status == 200)
-        return x.done();
-    // A camera without the motor turns the message down like any other it
-    // has not got.
-    return x.lost ? x.refused(msg) : x.unsupported();
+    const int speed = x.param.value(QStringLiteral("speed")).toInt();
+    return act(x, kPtzControl,
+               QStringLiteral("<PtzControl version=\"1.1\">\n"
+                              "<channelId>%1</channelId>\n"
+                              "%2"
+                              "<command>%3</command>\n"
+                              "</PtzControl>\n")
+                   .arg(x.channel)
+                   .arg(speed > 0 ? QStringLiteral("<speed>%1</speed>\n").arg(speed) : QString())
+                   .arg(op));
 }
 
 } // namespace
@@ -1826,7 +2066,11 @@ QJsonObject translate(BaichuanClient &client, int channel, const QString &comman
         {QStringLiteral("GetPowerLed"), [](Exchange &e) { return getLed(e, false); }},
         {QStringLiteral("SetPowerLed"), [](Exchange &e) { return setLed(e, false); }},
         {QStringLiteral("GetHddInfo"), getHddInfo},
+        {QStringLiteral("Search"), search},
         {QStringLiteral("GetPtzPreset"), getPtzPreset},
+        {QStringLiteral("SetPtzPreset"), setPtzPreset},
+        {QStringLiteral("GetPtzGuard"), getPtzGuard},
+        {QStringLiteral("SetPtzGuard"), setPtzGuard},
         {QStringLiteral("PtzCtrl"), ptzCtrl},
         {QStringLiteral("GetAbility"), getAbility},
     };

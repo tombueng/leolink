@@ -87,6 +87,20 @@ public:
     /// it is closed. Lengthened by a test that needs the client to give up
     /// first.
     int idleMs{5000};
+    /// Recordings on its card: message 14 opens a search, each 15 gets the next
+    /// of these pages of `<FileInfo>`, and then an empty one.
+    QStringList filePages;
+    /// How message 143, a recording, goes: complete, or cut short after so
+    /// many pictures by hanging up (true) or by falling silent (false).
+    int cutRecordingAfter{-1};
+    bool cutByHangingUp{true};
+    bool recordingHasSound{true};
+    /// Pictures in a recording, 25 a second.
+    int recordingPictures{50};
+    /// Real pictures for one, a key frame and one that builds on it; filler
+    /// without them.
+    QByteArray keyPicture, nextPicture;
+
     /// Pictures a second, once video has been asked for.
     int videoFps{25};
 
@@ -114,6 +128,8 @@ public:
     int largestMessage() const { return m_largestMessage; }
     /// How many times video was asked for.
     int videoRequests() const { return m_videoRequests; }
+    /// Searches of the card opened and not closed again.
+    int openSearches() const { return m_openSearches; }
 
 protected:
     void run() override;
@@ -122,6 +138,10 @@ private:
     void serve(class QTcpSocket &socket);
     /// Sends pictures until the client goes or says anything.
     void streamVideo(class QTcpSocket &socket);
+    /// Saves or deletes a position, or sets home, as messages 19 and 331 ask.
+    void position(const QString &asked);
+    /// The media of a recording. False if it was cut short.
+    bool sendRecording(class QTcpSocket &socket, quint16 handle);
 
     QString m_user;
     QString m_password;
@@ -139,4 +159,6 @@ private:
     QList<quint16> m_uploadHandles;
     std::atomic<int> m_largestMessage{0};
     std::atomic<int> m_videoRequests{0};
+    int m_nextPage{0};
+    std::atomic<int> m_openSearches{0};
 };
