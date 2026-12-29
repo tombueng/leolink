@@ -234,6 +234,10 @@ private slots:
         QSignalSpy failed(&dispatcher, &EventDispatcher::actionFailed);
         dispatcher.dispatch(actions, context());
         QVERIFY(failed.wait(5000));
+        // Not the address: for many services it is the key.
+        const QString said = failed.first().last().toString();
+        QVERIFY2(said.contains(QLatin1String("500")) && !said.contains(QLatin1String("hook")),
+                 qPrintable(said));
     }
 
     /// A server that takes the connection and never answers. With no timeout

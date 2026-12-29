@@ -108,7 +108,8 @@ public:
     void applySection(const QString &command, const QJsonObject &param);
 
     /// Lists what is on the SD card between two times, which may be days
-    /// apart: recordingsReady() comes once, with all of it.
+    /// apart: recordingsReady() comes once, with all of it. If the camera stops
+    /// answering part-way it comes with what there is, and failed() after it.
     ///
     /// Cameras with no card answer -17, which is reported as such rather than
     /// as a mysterious failure — it is the single most common reason this
@@ -125,9 +126,13 @@ public:
     /// asks for them, and refuses that for `Download`; a Video Doorbell has
     /// only `Download`.
     void findPlaybackUrl(const Recording &recording);
-    /// Fetches a recording as a file, set up for this camera's HTTPS. Requires
-    /// a valid session, so call after any other request.
-    QNetworkRequest downloadRequest(const Recording &recording) const;
+    /// Called once the camera has answered: with the reply, now the caller's,
+    /// none of it read yet; or with null, the HTTP status if there was one, and
+    /// what went wrong in words.
+    using OpenedRecording =
+        std::function<void(QNetworkReply *reply, int status, const QString &error)>;
+    /// Fetches a recording as a file.
+    void download(const Recording &recording, const OpenedRecording &done);
 
     /// Restarts the camera. It drops off the network for a minute or so and
     /// comes back by itself; there is no confirmation beyond the command being
@@ -296,6 +301,10 @@ private:
     struct CardSearch;
     /// Asks for the next day of a search, or reports what it found.
     void searchNextDay(const std::shared_ptr<CardSearch> &search);
+    /// Asks for a recording under `Playback` or `Download`, on a new session if
+    /// the old one has run out. \a again is set on that second try.
+    void openRecording(const QString &command, const Recording &recording,
+                       const OpenedRecording &done, bool again = false);
     /// The address of a recording under `Playback` or `Download`.
     QUrl recordingUrl(const QString &command, const Recording &recording) const;
     void post(const QString &command, const QJsonObject &param,

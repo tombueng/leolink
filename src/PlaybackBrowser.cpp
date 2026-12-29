@@ -2,6 +2,8 @@
 
 #include "HttpApiLink.h"
 
+#include <utility>
+
 #include <QComboBox>
 #include <QDateEdit>
 #include <QDialogButtonBox>
@@ -13,8 +15,8 @@
 #include <QLabel>
 #include <QLocale>
 #include <QMessageBox>
-#include <QNetworkAccessManager>
 #include <QNetworkReply>
+#include <QPointer>
 #include <QProcess>
 #include <QProgressBar>
 #include <QPushButton>
@@ -26,8 +28,7 @@
 namespace leolink {
 
 PlaybackBrowser::PlaybackBrowser(const CameraConfig &camera, QWidget *parent)
-    : QDialog(parent), m_camera(camera), m_client(new ReolinkClient(this)),
-      m_net(HttpApiLink::createNetwork(this))
+    : QDialog(parent), m_camera(camera), m_client(new ReolinkClient(this))
 {
     setWindowTitle(tr("%1 — recordings on the camera").arg(camera.label()));
     resize(860, 560);
@@ -127,15 +128,11 @@ void PlaybackBrowser::reject()
 
 void PlaybackBrowser::cancelDownload()
 {
-    if (!m_download)
-        return;
-
-    QNetworkReply *reply = m_download;
-    m_download = nullptr;
-    QObject::disconnect(reply, nullptr, this, nullptr);
-    reply->abort();
-    reply->deleteLater();
-
+    if (QNetworkReply *reply = std::exchange(m_download, nullptr)) {
+        QObject::disconnect(reply, nullptr, this, nullptr);
+        reply->abort();
+        reply->deleteLater();
+    }
     if (m_target) {
         m_target->cancelWriting();   // its temporary file goes with it
         delete m_target;
@@ -143,11 +140,20 @@ void PlaybackBrowser::cancelDownload()
     }
 }
 
+void PlaybackBrowser::setAsking(bool asking)
+{
+    m_asking = asking;
+    m_searchButton->setEnabled(!asking);
+    onSelectionChanged();
+    if (asking) {
+        m_status->setStyleSheet(QStringLiteral("color:#7f8c8d;"));
+        m_status->setText(tr("Asking %1…").arg(m_camera.host));
+    }
+}
+
 void PlaybackBrowser::onSearch()
 {
-    m_searchButton->setEnabled(false);
-    m_status->setStyleSheet(QStringLiteral("color:#7f8c8d;"));
-    m_status->setText(tr("Asking %1…").arg(m_camera.host));
+    setAsking(true);
     m_table->setRowCount(0);
     m_recordings.clear();
 
@@ -160,7 +166,7 @@ void PlaybackBrowser::onSearch()
 
 void PlaybackBrowser::onRecordingsReady(const QList<Recording> &recordings)
 {
-    m_searchButton->setEnabled(true);
+    setAsking(false);
     m_recordings = recordings;
     m_table->setRowCount(recordings.size());
 
@@ -196,8 +202,7 @@ void PlaybackBrowser::onRecordingsReady(const QList<Recording> &recordings)
 
 void PlaybackBrowser::onFailed(const QString &reason)
 {
-    m_searchButton->setEnabled(true);
-    onSelectionChanged();
+    setAsking(false);
     m_status->setStyleSheet(QStringLiteral("color:#c0392b;"));
     m_status->setText(reason);
 }
@@ -206,23 +211,24 @@ void PlaybackBrowser::onSelectionChanged()
 {
     const bool has = m_table->currentRow() >= 0 &&
                      m_table->currentRow() < m_recordings.size();
-    m_playButton->setEnabled(has);
-    m_downloadButton->setEnabled(has && !m_download);
+    m_playButton->setEnabled(has && !m_asking);
+    m_downloadButton->setEnabled(has && !m_target);
 }
 
 void PlaybackBrowser::onPlay()
 {
     const int row = m_table->currentRow();
-    if (row < 0 || row >= m_recordings.size())
+    if (row < 0 || row >= m_recordings.size() || m_asking)
         return;
 
-    m_playButton->setEnabled(false);   // until the camera has said where it is
+    setAsking(true);   // until the camera has said where it is
     m_client->findPlaybackUrl(m_recordings.at(row));
 }
 
 void PlaybackBrowser::play(const QUrl &url)
 {
-    onSelectionChanged();
+    setAsking(false);
+    m_status->clear();
 
     // Handed to an external player rather than shown in a tile: a recording is
     // a file with a timeline, and a viewer built for live pictures has no
@@ -259,7 +265,7 @@ void PlaybackBrowser::play(const QUrl &url)
 void PlaybackBrowser::onDownload()
 {
     const int row = m_table->currentRow();
-    if (row < 0 || row >= m_recordings.size() || m_download)
+    if (row < 0 || row >= m_recordings.size() || m_target)
         return;
 
     const Recording &recording = m_recordings.at(row);
@@ -277,7 +283,7 @@ void PlaybackBrowser::onDownload()
 
 void PlaybackBrowser::downloadTo(const Recording &recording, const QString &target)
 {
-    if (m_download)
+    if (m_target)
         return;
 
     // Written beside the chosen name and put in its place only once it has
@@ -291,61 +297,68 @@ void PlaybackBrowser::downloadTo(const Recording &recording, const QString &targ
         return;
     }
 
-    m_download = m_net->get(m_client->downloadRequest(recording));
     m_downloadButton->setEnabled(false);
     m_progress->setVisible(true);
-    m_progress->setValue(0);
+    m_progress->setMaximum(0);   // until the camera has said how long it is
 
-    // Written as it arrives rather than buffered: these files run to hundreds
-    // of megabytes and there is no reason to hold one in memory.
-    connect(m_download, &QNetworkReply::readyRead, this, [this] {
-        if (m_target && m_target->write(m_download->readAll()) < 0)
-            m_download->abort();
-    });
-    connect(m_download, &QNetworkReply::downloadProgress, this,
-            [this](qint64 received, qint64 total) {
-                if (total > 0) {
-                    m_progress->setMaximum(100);
-                    m_progress->setValue(int(received * 100 / total));
-                } else {
-                    m_progress->setMaximum(0);   // camera sent no length
-                }
-            });
-    connect(m_download, &QNetworkReply::finished, this, [this, target] {
-        QNetworkReply *reply = m_download;
-        m_download = nullptr;
-        bool ok = reply->error() == QNetworkReply::NoError;
-        QString error = HttpApiLink::errorText(reply);
-
-        if (m_target) {
+    // Gone, or another, once this download was cancelled.
+    const QPointer<QSaveFile> file = m_target;
+    m_client->download(recording, [this, file](QNetworkReply *reply, int, const QString &error) {
+        if (!file) {
+            if (reply) {
+                reply->abort();
+                reply->deleteLater();
+            }
+            return;
+        }
+        if (!reply) {
+            finishDownload(error);
+            return;
+        }
+        m_download = reply;
+        // Written as it arrives rather than buffered: these files run to
+        // hundreds of megabytes and there is no reason to hold one in memory.
+        connect(reply, &QNetworkReply::readyRead, this, [this, reply] {
+            if (m_target->write(reply->readAll()) < 0)
+                reply->abort();
+        });
+        connect(reply, &QNetworkReply::downloadProgress, this,
+                [this](qint64 received, qint64 total) {
+                    if (total > 0) {
+                        m_progress->setMaximum(100);
+                        m_progress->setValue(int(received * 100 / total));
+                    }
+                });
+        connect(reply, &QNetworkReply::finished, this, [this, reply] {
+            m_download = nullptr;
+            reply->deleteLater();
             if (reply->isReadable())
                 m_target->write(reply->readAll());
-            if (ok && m_target->error() != QFileDevice::NoError) {
-                ok = false;
-                error = m_target->errorString();
-            }
-            if (ok && !m_target->commit()) {
-                ok = false;
-                error = tr("Cannot save to %1: %2").arg(target, m_target->errorString());
-            }
-            if (!ok)
-                m_target->cancelWriting();
-            delete m_target;
-            m_target = nullptr;
-        }
-
-        reply->deleteLater();
-        m_progress->setVisible(false);
-        m_downloadButton->setEnabled(true);
-
-        if (ok) {
-            m_status->setStyleSheet(QStringLiteral("color:#27ae60;"));
-            m_status->setText(tr("Saved to %1").arg(target));
-        } else {
-            m_status->setStyleSheet(QStringLiteral("color:#c0392b;"));
-            m_status->setText(tr("Download failed: %1").arg(error));
-        }
+            if (m_target->error() != QFileDevice::NoError)
+                finishDownload(m_target->errorString());
+            else if (reply->error() != QNetworkReply::NoError)
+                finishDownload(HttpApiLink::errorText(reply));
+            else
+                finishDownload({});
+        });
     });
+}
+
+void PlaybackBrowser::finishDownload(QString error)
+{
+    const QString target = m_target->fileName();
+    if (!error.isEmpty())
+        m_target->cancelWriting();
+    else if (!m_target->commit())
+        error = tr("Cannot save to %1: %2").arg(target, m_target->errorString());
+    delete std::exchange(m_target, nullptr);
+
+    m_progress->setVisible(false);
+    onSelectionChanged();
+    m_status->setStyleSheet(error.isEmpty() ? QStringLiteral("color:#27ae60;")
+                                            : QStringLiteral("color:#c0392b;"));
+    m_status->setText(error.isEmpty() ? tr("Saved to %1").arg(target)
+                                      : tr("Download failed: %1").arg(error));
 }
 
 } // namespace leolink

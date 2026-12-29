@@ -6,6 +6,7 @@
 #include <utility>
 
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QCoreApplication>
@@ -935,6 +936,9 @@ void ReolinkClient::searchRecordings(const QDateTime &from, const QDateTime &to,
              [this, search](const QJsonObject &value) {
                  search->days = markedDays(value.value(QStringLiteral("SearchResult")).toObject(),
                                            search->from.date(), search->to.date());
+                 // Marked or not: a clip begun the evening before may run into it.
+                 if (!search->days.contains(search->from.date()))
+                     search->days.prepend(search->from.date());
                  searchNextDay(search);
              },
              [this](const QString &e) { emit failed(e); });
@@ -972,7 +976,12 @@ void ReolinkClient::searchNextDay(const std::shared_ptr<CardSearch> &search)
              }
              searchNextDay(search);
          },
-         [this](const QString &e) { emit failed(e); });
+         [this, search](const QString &e) {
+             // What the days before it gave is still worth having.
+             if (!search->found.isEmpty())
+                 emit recordingsReady(search->found);
+             emit failed(e);
+         });
 }
 
 QUrl ReolinkClient::recordingUrl(const QString &command, const Recording &recording) const
@@ -987,39 +996,67 @@ QUrl ReolinkClient::recordingUrl(const QString &command, const Recording &record
     return url;
 }
 
-void ReolinkClient::findPlaybackUrl(const Recording &recording)
+void ReolinkClient::openRecording(const QString &command, const Recording &recording,
+                                  const OpenedRecording &done, bool again)
 {
-    login([this, recording] {
-        const QUrl url = recordingUrl(QStringLiteral("Playback"), recording);
-        QNetworkReply *reply = m_http->get(url);
-        // Only whether it answers matters. The recording itself, which starts
-        // to arrive at once, is for the player.
-        connect(reply, &QNetworkReply::metaDataChanged, reply, &QNetworkReply::abort);
-        connect(reply, &QNetworkReply::finished, this, [this, reply, recording, url] {
+    login([this, command, recording, done, again] {
+        QNetworkReply *reply = m_http->get(recordingUrl(command, recording));
+        const QString token = m_http->token();
+        const auto status = [reply] {
+            return reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        };
+        // A refusal can come as a page or as JSON, under a 200 too. That one is
+        // read to its end below; anything else is the recording, and goes to
+        // the caller before any of it has been read.
+        connect(reply, &QNetworkReply::metaDataChanged, this, [this, reply, status, done] {
+            const QString type = reply->header(QNetworkRequest::ContentTypeHeader).toString();
+            if (status() < 200 || status() > 299 || type.contains(QLatin1String("json"))
+                || type.startsWith(QLatin1String("text/")))
+                return;
+            QObject::disconnect(reply, nullptr, this, nullptr);
+            done(reply, status(), {});
+        });
+        connect(reply, &QNetworkReply::finished, this,
+                [this, reply, status, token, command, recording, done, again] {
             reply->deleteLater();
-            const int status =
-                reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            if (status == 404)
-                emit playbackUrlReady(recordingUrl(QStringLiteral("Download"), recording));
-            else if (status >= 200 && status < 300)
-                emit playbackUrlReady(url);
-            else
-                emit failed(HttpApiLink::errorText(reply));
+            const int code = QJsonDocument::fromJson(reply->read(4096)).array().first().toObject()
+                                 .value(QStringLiteral("error")).toObject()
+                                 .value(QStringLiteral("rspCode")).toInt();
+            if (!again && (status() == 401 || code == -6 || code == -27)) {
+                // The session has run out. Someone else here may have a new
+                // one already.
+                if (m_http->token() == token)
+                    m_http->forgetToken();
+                openRecording(command, recording, done, true);
+                return;
+            }
+            done(nullptr, status(),
+                 code != 0 ? describeError(code) : HttpApiLink::errorText(reply));
         });
     },
-    [this](const QString &e) { emit failed(e); });
+    [done](const QString &e) { done(nullptr, 0, e); });
 }
 
-QNetworkRequest ReolinkClient::downloadRequest(const Recording &recording) const
+void ReolinkClient::findPlaybackUrl(const Recording &recording)
 {
-    QNetworkRequest request(recordingUrl(QStringLiteral("Download"), recording));
-    m_http->secure(request);
-    // A camera that stops sending mid-file would otherwise leave the download,
-    // and the file being written, hanging until the window closes. This is an
-    // inactivity limit, not a total one: a big file that keeps arriving is
-    // fine however long it takes.
-    request.setTransferTimeout(HttpApiLink::requestTimeout());
-    return request;
+    openRecording(QStringLiteral("Playback"), recording,
+                  [this, recording](QNetworkReply *reply, int status, const QString &error) {
+        if (reply) {
+            // Only that it answers matters; the recording is for the player.
+            reply->abort();
+            reply->deleteLater();
+            emit playbackUrlReady(recordingUrl(QStringLiteral("Playback"), recording));
+        } else if (status == 404) {
+            emit playbackUrlReady(recordingUrl(QStringLiteral("Download"), recording));
+        } else {
+            emit failed(error);
+        }
+    });
+}
+
+void ReolinkClient::download(const Recording &recording, const OpenedRecording &done)
+{
+    openRecording(QStringLiteral("Download"), recording, done);
 }
 
 void ReolinkClient::reboot()

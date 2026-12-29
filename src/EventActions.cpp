@@ -10,6 +10,7 @@
 #include <QProcessEnvironment>
 #include <QUrl>
 
+#include "HttpApiLink.h"
 #include "Log.h"
 #include "MqttPublisher.h"
 
@@ -250,8 +251,8 @@ void EventDispatcher::callWebhook(const ActionConfig &actions,
         if (reply->error() != QNetworkReply::NoError) {
             LEO_WARN(Event, camera,
                      QStringLiteral("Webhook to %1 failed (HTTP %2): %3")
-                         .arg(url.host()).arg(status).arg(reply->errorString()));
-            emit actionFailed(tr("Webhook"), reply->errorString());
+                         .arg(url.host()).arg(status).arg(HttpApiLink::errorText(reply)));
+            emit actionFailed(tr("Webhook"), HttpApiLink::errorText(reply));
             return;
         }
         LEO_INFO(Event, camera,

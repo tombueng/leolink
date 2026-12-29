@@ -260,6 +260,7 @@ The file is fetched with a `GET`, `source` and `output` both being its `name`:
 | `/` in `source` as `%2F` | accepted | hangs up |
 | `Playback` | yes, in parts (`Range`) | 404 |
 | `Download` | yes, but `503` to a player asking for a second part | yes, chunked, whole only |
+| a session that has run out | 401 | 401 |
 | bytes sent | as listed | fewer than listed, and still complete |
 
 ---
