@@ -27,6 +27,7 @@
 #include <QToolButton>
 
 #include "TestTime.h"
+#include "EventLog.h"
 #include "Log.h"
 #include "MainWindow.h"
 #include "MotionDetector.h"
@@ -269,6 +270,89 @@ private slots:
         QCOMPARE(logged().last(), QStringLiteral("motion off"));
         QTRY_VERIFY_WITH_TIMEOUT(!window.isRecording(a), 12000);
         QVERIFY(!window.m_eventSources.contains(a));
+    }
+
+    /// What the camera recognised goes with the motion event it belongs to:
+    /// one entry, however late or often it is said, and nothing of it left for
+    /// the next. The actions run again for it only when asked to.
+    void anEventLearnsWhatItWas()
+    {
+        writeConfig();
+        MainWindow window;
+        const QString a = QStringLiteral("a");
+        const QString person = QStringLiteral("person"), vehicle = QStringLiteral("vehicle");
+        window.m_eventLog->clear();
+        const QString log = m_dir.filePath(QStringLiteral("kinds"));
+        QFile::remove(log);
+        window.m_config.actions.runCommand = true;
+        window.m_config.actions.command = QStringLiteral("echo %s [%o] >> '%1'").arg(log);
+        const auto logged = [&log] {
+            QFile f(log);
+            return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).trimmed()
+                                                     .split(QLatin1Char('\n'), Qt::SkipEmptyParts)
+                                               : QStringList();
+        };
+        const auto camera = [&](bool on) { window.onEventSource(a, QStringLiteral("camera"), on); };
+
+        // After the motion, twice, and then something more.
+        camera(true);
+        window.onRecognised(a, {person});
+        window.onRecognised(a, {person});
+        window.onRecognised(a, {person, vehicle});
+        auto entries = window.m_eventLog->read(a);
+        QCOMPARE(entries.size(), 1);
+        QCOMPARE(entries.first().kinds, (QStringList{person, vehicle}));
+        QTRY_COMPARE_WITH_TIMEOUT(logged(), QStringList{QStringLiteral("on []")}, 5000);
+
+        // Detection restarts in the middle: still the one event.
+        window.beginRestartHold();
+        camera(false);
+        window.endRestartHold();
+        window.onRecognised(a, {person});
+        camera(true);
+        QCOMPARE(window.m_eventLog->read(a).size(), 1);
+        QCOMPARE(window.m_eventLog->read(a).first().kinds, (QStringList{person, vehicle}));
+
+        camera(false);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 2, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("off [person,vehicle]"));
+
+        // The next one knows nothing of it.
+        camera(true);
+        QCOMPARE(window.m_eventLog->read(a).size(), 2);
+        QVERIFY(window.m_eventLog->read(a).first().kinds.isEmpty());
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 3, 5000);
+        camera(false);
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 4, 5000);
+
+        // Said with the motion: in the entry and the actions from the start.
+        window.onRecognised(a, {vehicle});
+        camera(true);
+        QCOMPARE(window.m_eventLog->read(a).first().kinds, QStringList{vehicle});
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 5, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("on [vehicle]"));
+
+        // Asked to act again: once more, for something new only.
+        window.m_config.actions.againWhenRecognised = true;
+        window.onRecognised(a, {vehicle, person});
+        window.onRecognised(a, {vehicle, person});
+        QTRY_COMPARE_WITH_TIMEOUT(logged().size(), 6, 5000);
+        QCOMPARE(logged().last(), QStringLiteral("on [vehicle,person]"));
+        QTest::qWait(300);
+        QCOMPARE(logged().size(), 6);
+        camera(false);
+        QVERIFY(window.m_recognisedFirst.isEmpty());
+        for (const auto &entry : window.m_eventLog->read(a))
+            QVERIFY2(entry.end.isValid(), qPrintable(entry.message));
+
+        // The camera taken out of the settings in the middle of one.
+        window.m_config.actions.runCommand = false;
+        camera(true);
+        window.m_config.cameras.removeFirst();
+        camera(false);
+        QVERIFY(!window.m_eventLog->open(QStringLiteral("motion"), a));
+        QVERIFY(window.m_eventLog->read(a).first().end.isValid());
+        window.m_eventLog->clear();
     }
 
     /// Two cameras with the same name — or "Front Door" and "Front/Door",

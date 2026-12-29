@@ -45,6 +45,13 @@ inline void dieWithParent(QProcess *process)
 #endif
 }
 
+/// The ffmpeg on the path, or nothing.
+inline QString ffmpegPath()
+{
+    static const QString path = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+    return path;
+}
+
 /// `-rtsp_transport tcp`, but only where it means anything.
 ///
 /// UDP loses packets, and a recording with holes is worse than a slightly
@@ -65,7 +72,7 @@ inline QStringList rtspTransportArgs(const QString &url)
 inline int ffmpegMajorVersion()
 {
     static const int major = [] {
-        const QString ffmpeg = QStandardPaths::findExecutable(QStringLiteral("ffmpeg"));
+        const QString ffmpeg = ffmpegPath();
         if (ffmpeg.isEmpty())
             return 0;
         QProcess process;

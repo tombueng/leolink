@@ -14,6 +14,8 @@ namespace leolink {
 /// switched on and off from its own app, and an answer saved last month would
 /// be a guess today.
 struct Capabilities {
+    bool operator==(const Capabilities &) const = default;
+
     /// False until the camera has been asked. Everything below is then
     /// assumed present, which is how leolink behaved before it asked anything.
     bool known{false};
@@ -262,6 +264,12 @@ public:
     bool flashOnMotion{true};
     int flashMilliseconds{1500};
     bool soundOnMotion{false};
+    /// When an event also is a notification: "never", "hidden" for while the
+    /// window is hidden or minimised, or "behind" for whenever nobody has
+    /// leolink in front of them.
+    QString notifyEvents{QStringLiteral("hidden")};
+    /// A camera that cannot be reached, and its coming back.
+    bool notifyUnreachable{true};
     /// Sound file to play. Empty falls back to a freedesktop theme sound.
     QString soundFile;
     QString effectiveSoundFile() const;

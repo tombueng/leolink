@@ -37,6 +37,9 @@ signals:
     /// "ZoomInc"… and "Stop" when the button is let go.
     void moveRequested(const QString &op);
 
+    /// The button for saved positions was pressed; a menu goes there.
+    void positionsRequested(const QPoint &global);
+
 protected:
     /// A hidden button is never released, so the move it started is ended
     /// here instead: otherwise the camera runs on to the end of its travel.

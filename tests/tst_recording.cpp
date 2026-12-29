@@ -191,10 +191,87 @@ private slots:
         // The cut fails on these empty files; the hold goes either way.
         QSignalSpy failed(&b.buffer, &SegmentBuffer::failed);
         b.buffer.extract(from, now, b.dir.filePath(QStringLiteral("out.mkv")));
-        QVERIFY(failed.wait(10000));
+        QVERIFY(failed.count() || failed.wait(10000));
         b.buffer.prune();
         QVERIFY(!QFile::exists(first));
         QVERIFY(QFile::exists(newest));
+    }
+
+    /// An event's beginning, cut from the buffer: over two segments, and with
+    /// the camera away in between nothing from before that.
+    void anEventIsCutFromTheBuffer()
+    {
+        Buffer b;
+        const QDateTime now = QDateTime::fromSecsSinceEpoch(QDateTime::currentSecsSinceEpoch());
+        const auto film = [&](int ago, int seconds) {
+            const QString path = segment(b.dir, now.addSecs(-ago));
+            QFile file(path);
+            return ffmpeg({QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                           QStringLiteral("testsrc=s=64x48:r=10:d=%1").arg(seconds), QStringLiteral("-c:v"),
+                           QStringLiteral("mpeg4"), QStringLiteral("-g"), QStringLiteral("10"), path}) &&
+                   file.open(QIODevice::ReadWrite) &&
+                   file.setFileTime(now.addSecs(seconds - ago), QFileDevice::FileModificationTime);
+        };
+        if (!film(300, 6))
+            QSKIP("ffmpeg cannot make the test video");
+        QVERIFY(film(12, 6) && film(6, 6));
+        const auto seconds = [&](int ago) {
+            const QString out = b.dir.filePath(QStringLiteral("out%1.mkv").arg(ago));
+            QSignalSpy cut(&b.buffer, &SegmentBuffer::extracted);
+            b.buffer.extract(now.addSecs(-ago), now, out);
+            if (cut.isEmpty() && !cut.wait(10000))
+                return -1.0;
+            QProcess probe;
+            probe.start(QStringLiteral("ffprobe"),
+                        {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"),
+                         QStringLiteral("format=duration"), QStringLiteral("-of"), QStringLiteral("csv=p=0"), out});
+            probe.waitForFinished(10000);
+            return probe.readAllStandardOutput().trimmed().toDouble();
+        };
+        const double two = seconds(9), gap = seconds(100);
+        QVERIFY2(qAbs(two - 9) < 1.2, qPrintable(QString::number(two)));
+        QVERIFY2(qAbs(gap - 12) < 1.2, qPrintable(QString::number(gap)));
+    }
+
+    /// An event is cut out while the buffer goes on: what ffmpeg has been given
+    /// must be in the file by then. It kept up to five seconds to itself.
+    void aSegmentBeingWrittenIsUpToDate()
+    {
+        QTemporaryDir dir;
+        const QString film = dir.filePath(QStringLiteral("film.ts"));
+        if (!ffmpeg({QStringLiteral("-f"), QStringLiteral("lavfi"), QStringLiteral("-i"),
+                     QStringLiteral("testsrc=s=64x48:r=10:d=9.5"), QStringLiteral("-c:v"),
+                     QStringLiteral("mpeg4"), QStringLiteral("-g"), QStringLiteral("10"), film}))
+            QSKIP("ffmpeg cannot make the test video");
+        QFile file(film);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        const QByteArray media = file.readAll();
+        QTcpServer camera;
+        QVERIFY(camera.listen(QHostAddress::LocalHost));
+        connect(&camera, &QTcpServer::newConnection, this, [&] {
+            camera.nextPendingConnection()->write(media);   // and then nothing, without an end
+        });
+        SegmentBuffer buffer;
+        SegmentBuffer::Settings settings;
+        settings.directory = dir.filePath(QStringLiteral("buffer"));
+        settings.segmentSeconds = 60;   // all in one, as it comes faster than the clock names them
+        QVERIFY(buffer.start(fileCamera(QStringLiteral("tcp://127.0.0.1:%1").arg(camera.serverPort())), settings));
+        const auto pictures = [&] {
+            int n = 0;
+            for (const auto &segment : SegmentBuffer::segmentsIn(settings.directory)) {
+                QProcess probe;
+                probe.start(QStringLiteral("ffprobe"),
+                            {QStringLiteral("-v"), QStringLiteral("quiet"), QStringLiteral("-count_packets"),
+                             QStringLiteral("-show_entries"), QStringLiteral("stream=nb_read_packets"),
+                             QStringLiteral("-of"), QStringLiteral("csv=p=0"), segment.path});
+                probe.waitForFinished(10000);
+                n += probe.readAllStandardOutput().trimmed().toInt();
+            }
+            return n;
+        };
+        QTRY_VERIFY2_WITH_TIMEOUT(pictures() >= 80, qPrintable(QString::number(pictures())), 10000);
+        QVERIFY(buffer.isRunning());
+        buffer.stop();
     }
 
     void anEventThatNeverEndsIsBounded()

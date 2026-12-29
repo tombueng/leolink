@@ -5,6 +5,88 @@ from __future__ import annotations
 # Source string -> Arabic. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── recordings, clips, events, saved positions ──
+    "Cannot be reached": "يتعذّر الوصول إليها",
+    "Cancelled.": "أُلغي.",
+    "The camera sent nothing of this recording.": "لم ترسل الكاميرا شيئاً من هذا التسجيل.",
+    "Saving a clip needs ffmpeg, which could not be started.":
+        "يحتاج حفظ المقطع إلى ffmpeg، وقد تعذّر تشغيله.",
+    "Nothing was recorded in that time.": "لم يُسجَّل شيء في ذلك الوقت.",
+    "The recordings in it differ in format (%1) and cannot be joined.":
+        "التسجيلات التي يشملها مختلفة الصيغة (%1) ولا يمكن وصلها.",
+    "Camera not reachable": "الكاميرا غير متاحة",
+    "Show in Recordings": "اعرض في التسجيلات",
+    "What was recorded at that moment, by leolink or on the camera's card":
+        "ما سُجّل في تلك اللحظة، بواسطة leolink أو على بطاقة الكاميرا",
+    "This recording is no longer there.": "لم يعد هذا التسجيل موجوداً.",
+    "The camera cannot be reached": "يتعذّر الوصول إلى الكاميرا",
+    "Can be reached again": "عادت متاحة",
+    "Can be reached again: %1": "عادت متاحة: %1",
+    "Recor&dings…": "التسجي&لات…",
+    "Watch what leolink recorded, or what is on a camera's own SD card.":
+        "شاهد ما سجّله leolink، أو ما هو موجود على بطاقة SD في الكاميرا.",
+    "Open": "افتح",
+    "Saving": "جارٍ الحفظ",
+    "Cancel": "ألغِ",
+    "This computer": "هذا الحاسوب",
+    "The camera's SD card": "بطاقة SD في الكاميرا",
+    "Stored on": "مكان التخزين",
+    "Previous recording": "التسجيل السابق",
+    "Back 10 seconds": "10 ثوانٍ إلى الخلف",
+    "Forward 10 seconds": "10 ثوانٍ إلى الأمام",
+    "Next recording": "التسجيل التالي",
+    "Previous event": "الحدث السابق",
+    "Next event": "الحدث التالي",
+    "Speed": "السرعة",
+    "Clip begins here": "يبدأ المقطع هنا",
+    "Clip ends here": "ينتهي المقطع هنا",
+    "Save clip…": "احفظ المقطع…",
+    "This computer has no recording of that moment, and the camera's card cannot be read: %1":
+        "لا يوجد على هذا الحاسوب تسجيل لتلك اللحظة، وتتعذّر قراءة بطاقة الكاميرا: %1",
+    "There is no recording of that moment.": "لا يوجد تسجيل لتلك اللحظة.",
+    "Has recordings": "فيه تسجيلات",
+    "Looking for recordings…": "جارٍ البحث عن التسجيلات…",
+    "Nothing was recorded on this day.": "لم يُسجَّل شيء في هذا اليوم.",
+    "Nothing was recorded after that.": "لم يُسجَّل شيء بعد ذلك.",
+    "Loading…": "جارٍ التحميل…",
+    "This recording cannot be played: %1": "يتعذّر تشغيل هذا التسجيل: %1",
+    "No later event on this day.": "لا حدث لاحقاً في هذا اليوم.",
+    "No earlier event on this day.": "لا حدث سابقاً في هذا اليوم.",
+    "Pause": "إيقاف مؤقت",
+    "Saving…": "جارٍ الحفظ…",
+    "Save clip": "احفظ المقطع",
+    "Videos (*.mkv *.mp4)": "مقاطع فيديو (*.mkv *.mp4)",
+    "Not saved: %1": "لم يُحفظ: %1",
+    "While the window is hidden or minimised": "ما دامت النافذة مخفية أو مصغّرة",
+    "Whenever leolink is not in front": "كلما لم يكن leolink في المقدمة",
+    "At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.":
+        "إشعار واحد في الدقيقة على الأكثر لكل كاميرا، ما لم تتعرّف على شيء جديد. النقر يعرض تسجيل تلك اللحظة.",
+    "Notify when a camera cannot be reached, and when it is back":
+        "أشعرني عند تعذّر الوصول إلى كاميرا وعند عودتها",
+    "Notification": "إشعار",
+    "Its settings have changed meanwhile.": "تغيّرت إعداداتها في هذه الأثناء.",
+    "The camera was turned before it could be done.": "حُرّكت الكاميرا قبل أن يتم ذلك.",
+    "It has no room for another position.": "لا متّسع فيها لموضع آخر.",
+    "No saved positions": "لا مواضع محفوظة",
+    "Save this position…": "احفظ هذا الموضع…",
+    "Rename": "أعد التسمية",
+    "Go to the home position": "اذهب إلى الموضع الأساسي",
+    "Make this the home position": "اجعل هذا الموضع الأساسي",
+    "%1: this is the home position now.": "%1: هذا هو الموضع الأساسي الآن.",
+    "Go home by itself": "العودة إلى الموضع الأساسي تلقائياً",
+    "After %1 min": "بعد %1 د",
+    "After %1 s": "بعد %1 ث",
+    "%1: saved.": "%1: حُفظ.",
+    "%1: not done. %2": "%1: لم يُنفَّذ. %2",
+    "Name:": "الاسم:",
+    "Save this position": "احفظ هذا الموضع",
+    "%1: position “%2” saved.": "%1: حُفظ الموضع “%2”.",
+    "Rename position": "أعد تسمية الموضع",
+    "Delete position": "احذف الموضع",
+    "Delete the position “%1”?": "أتريد حذف الموضع “%1”؟",
+    "%1: position “%2” deleted.": "%1: حُذف الموضع “%2”.",
+    "Saved positions": "المواضع المحفوظة",
+    "Time of day": "وقت اليوم",
     # ── closing to the tray (A9) ──
     "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
         "إغلاق النافذة يُبقي ‏leolink يعمل في منطقة التنبيه، فتواصل الكاميرات التسجيل وتظل الأحداث تصلك.",
@@ -559,7 +641,6 @@ STRINGS: dict[str, str] = {
     "Camera:": "الكاميرا:",
     "Show:": "اعرض:",
     "All events": "كل الأحداث",
-    "Motion": "حركة",
     "With recording": "مع تسجيل",
     "Refresh": "حدّث",
     "When": "متى",
@@ -739,39 +820,15 @@ STRINGS: dict[str, str] = {
     "Fetching a picture from %1…": "يجري جلب صورة من %1…",
     "No picture: %1 — the zones can still be set.":
         "لا صورة: %1 — ما زال بالإمكان ضبط المناطق.",
-    "Recordings on the &camera…": "التسجيلات على ال&كاميرا…",
-    "Browse what is stored on the camera's own SD card.":
-        "تصفّح ما هو مخزّن على بطاقة SD الخاصة بالكاميرا.",
-    "Which camera": "أي كاميرا",
-    "Show recordings from": "أظهر تسجيلات",
-    "%1 — recordings on the camera": "%1 — التسجيلات على الكاميرا",
-    "Search": "ابحث",
     "From": "من",
-    "to": "إلى",
     "Start": "البداية",
     "Length": "المدة",
     "Size": "الحجم",
-    "File": "الملف",
     "Play": "شغّل",
     "Download…": "نزّل…",
-    "Pick a period and press Search. Recordings only exist if the camera has "
-    "an SD card fitted.":
-        "اختر فترة واضغط «ابحث». ولا توجد تسجيلات إلا إذا كانت في الكاميرا "
-        "بطاقة SD مركّبة.",
-    "Asking %1…": "يجري سؤال %1…",
-    "Nothing found in that period. Either nothing was recorded, or the camera "
-    "has no SD card.":
-        "لم يُعثر على شيء في تلك الفترة. فإما أنه لم يُسجَّل شيء، وإما أن "
-        "الكاميرا بلا بطاقة SD.",
-    "No session with the camera — search first.":
-        "لا جلسة مع الكاميرا — ابحث أولاً.",
-    "No player": "لا مشغّل",
-    "mpv was not found. The recording is at:\n\n%1":
-        "لم يُعثر على mpv. والتسجيل موجود في:\n\n%1",
     "Save recording": "احفظ التسجيل",
     "Cannot write to %1.": "تعذّرت الكتابة إلى %1.",
     "Saved to %1": "حُفظ في %1",
-    "Download failed: %1": "أخفق التنزيل: %1",
     "Maintenance": "الصيانة",
     "Restart": "إعادة التشغيل",
     "Restart the camera": "أعد تشغيل الكاميرا",
@@ -1528,8 +1585,6 @@ STRINGS: dict[str, str] = {
         "تُركت الجدولة كما هي",
     "MQTT broker is not keeping up; an older message for %1 was dropped.":
         "وسيط MQTT لا يواكب؛ أُسقطت رسالة أقدم لـ %1.",
-    "Cannot save to %1: %2":
-        "تعذّر الحفظ في %1: %2",
     "Report an event again when detection restarts":
         "أبلغ عن الحدث مجددًا عند إعادة تشغيل الكشف",
     "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
@@ -1540,6 +1595,27 @@ STRINGS: dict[str, str] = {
         "لم تُسلّمها حلقة المفاتيح",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "يُفترض أن يحفظ «%1» كلمة مروره في ملف الإعدادات، لكن حلقة المفاتيح لم تُسلّمها: %2\n\nاكتب كلمة المرور مجددًا.",
+    # ── what the camera recognised ──
+    "Person":
+        "شخص",
+    "Vehicle":
+        "مركبة",
+    "Animal":
+        "حيوان",
+    "Face":
+        "وجه",
+    "Package":
+        "طرد",
+    "Visitor":
+        "زائر",
+    "Detected: %1":
+        "رُصد: %1",
+    "%o what was recognised":
+        "%o ما تم التعرف عليه",
+    "Act again when the camera recognises something more":
+        "التنفيذ مجددًا عندما تتعرف الكاميرا على شيء آخر",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "كثيرًا ما تبلّغ الكاميرا عن الحركة أولًا، ثم بعد لحظة عن شخص أو مركبة أو حيوان. عند تفعيل هذا الخيار تُنفَّذ الإجراءات أعلاه مجددًا كلما تم التعرف على شيء آخر، مع تعبئة %o.",
 }
 
 

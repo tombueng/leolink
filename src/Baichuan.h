@@ -7,6 +7,7 @@
 #include <optional>
 
 #include <QByteArray>
+#include <QDateTime>
 #include <QString>
 
 #include "Aes128.h"
@@ -85,6 +86,15 @@ public:
     /// carry the "BcMedia" container: a sequence of blocks, each tagged with a
     /// four-character magic, holding H.264/H.265 access units and audio.
     bool requestVideo(int channel, bool mainStream);
+
+    /// Asks for what was recorded on the card between two moments, in the
+    /// camera's own time. It then arrives through readMediaChunk(), faster
+    /// than it was filmed, until mediaEnded(). `size` receives how much the
+    /// camera says it is. For a connection of its own, like requestVideo().
+    bool requestRecording(int channel, bool mainStream, const QDateTime &from,
+                          const QDateTime &to, qint64 *size = nullptr);
+    /// The camera has said that this was all of the recording.
+    bool mediaEnded() const { return m_mediaEnded; }
 
     /// Pulls one message off the wire and appends its media payload to
     /// `media`. Returns false when the connection ends or times out.
@@ -204,6 +214,8 @@ private:
     /// granted — on every one of six cameras checked — so not before.
     bool m_aesOnly{false};
     quint16 m_handle{0};
+    quint32 m_mediaType{3};   ///< the message that carries the media: live video, or a recording
+    bool m_mediaEnded{false};
     const std::atomic_bool *m_stop{nullptr};
     bool m_stopConnecting{false};
     bool m_refused{false};
@@ -228,6 +240,8 @@ public:
     /// from the first frame of this stream and only ever going forward.
     std::function<void(const QByteArray &nalUnits, bool keyFrame,
                        qint64 ptsUs)> onVideo;
+    /// Sound, as the camera packs it: AAC in ADTS frames. Not its ADPCM.
+    std::function<void(const QByteArray &adts)> onAudio;
     /// Called once the camera has announced picture size and frame rate.
     std::function<void(int width, int height, int fps)> onFormat;
     /// A block whose magic is not one of the known ones. Carries the four

@@ -9,9 +9,11 @@
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
+#include <QSet>
 #include <QString>
 
 #include <memory>
+#include <optional>
 
 #include "Config.h"
 
@@ -51,6 +53,20 @@ struct Recording {
     qint64 durationSeconds() const {
         return start.isValid() && end.isValid() ? start.secsTo(end) : 0;
     }
+};
+
+/// The positions a camera with a motor has been told to remember.
+struct PtzPositions {
+    struct Saved {
+        int id;
+        QString name;
+    };
+    QList<Saved> saved;
+    QList<int> free;        ///< where the next one can go
+    bool canRename{false};  ///< a name alone can be changed
+    bool canHome{false};    ///< it knows of a home position
+    bool hasHome{false};    ///< ... and has been given one
+    int homeAfter{0};       ///< goes there by itself after so many seconds; 0 never
 };
 
 class ReolinkClient : public QObject {
@@ -107,24 +123,35 @@ public:
     /// returned, so the pattern is read, edit, write.
     void applySection(const QString &command, const QJsonObject &param);
 
-    /// Lists what is on the SD card between two times.
+    /// Lists what is on the SD card between two times, which may be days
+    /// apart. `done` is called once, with all of it; if the camera stops
+    /// answering part-way, with what there is and the error.
     ///
     /// Cameras with no card answer -17, which is reported as such rather than
     /// as a mysterious failure — it is the single most common reason this
     /// returns nothing.
-    /// `channel` of -1 means this camera's own, which is what every caller
-    /// wants; a number overrides it.
-    void searchRecordings(const QDateTime &from, const QDateTime &to,
-                          const QString &streamType = QStringLiteral("main"),
-                          int channel = -1);
+    void searchRecordings(const QDateTime &from, const QDateTime &to, const QString &streamType,
+                          const std::function<void(const QList<Recording> &found,
+                                                   const QString &error)> &done);
+    /// Asks which days have any.
+    void findRecordingDays(const QDate &from, const QDate &to, const QString &streamType,
+                           const std::function<void(const QList<QDate> &days,
+                                                    const QString &error)> &done);
 
-    /// URL that streams a recording straight from the camera, for handing to a
-    /// player. Requires a valid session, so call after any other request.
-    QUrl playbackUrl(const Recording &recording) const;
-    /// URL that downloads it as a file.
-    QUrl downloadUrl(const Recording &recording) const;
-    /// The same as a request, set up for this camera's HTTPS.
-    QNetworkRequest downloadRequest(const Recording &recording) const;
+    /// Finds the address a player can take a recording from. A Video Doorbell
+    /// has none, only download(), and `url` is empty; an E1 Zoom serves this
+    /// one in parts, as a player that jumps about asks for them, and refuses
+    /// that for a download. The address holds the session's token: keep it off
+    /// command lines and the screen.
+    void findPlaybackUrl(const Recording &recording,
+                         const std::function<void(const QUrl &url, const QString &error)> &done);
+    /// Called once the camera has answered: with the reply, now the caller's,
+    /// none of it read yet; or with null, the HTTP status if there was one, and
+    /// what went wrong in words.
+    using OpenedRecording =
+        std::function<void(QNetworkReply *reply, int status, const QString &error)>;
+    /// Fetches a recording as a file.
+    void download(const Recording &recording, const OpenedRecording &done);
 
     /// Restarts the camera. It drops off the network for a minute or so and
     /// comes back by itself; there is no confirmation beyond the command being
@@ -142,6 +169,21 @@ public:
     void ptz(const QString &op, int speed = 0);
     /// Sends the camera to one of its saved positions.
     void ptzToPreset(int id);
+    /// ... or to its home position.
+    void ptzGoHome();
+
+    using Told = std::function<void(const QString &error)>;
+    void fetchPtzPositions(
+        const std::function<void(const PtzPositions &, const QString &error)> &done);
+    /// Keeps where the camera points now, in a place that is free.
+    void savePtzPosition(const QString &name, const Told &done);
+    /// Only where PtzPositions::canRename.
+    void renamePtzPosition(int id, const QString &name, const Told &done);
+    void deletePtzPosition(int id, const Told &done);
+    /// Makes where the camera points now its home position.
+    void savePtzHome(const Told &done);
+    /// Has it go home by itself so long after it was turned; 0 for never.
+    void setPtzHomeAfter(int seconds, const Told &done);
 
     /// Wi-Fi strength, 0…4. Cameras on Ethernet answer with an error, which is
     /// reported as such rather than as a strength of zero.
@@ -282,11 +324,19 @@ signals:
     /// The camera has taken a new password for `name`; usersChanged() follows.
     void passwordChanged(const QString &name);
     void storageFormatted();
-    void recordingsReady(const QList<Recording> &recordings);
     void snapshotReady(const QByteArray &jpeg);
     void failed(const QString &reason);
 
 private:
+    struct CardSearch;
+    /// Asks for the next day of a search, or reports what it found.
+    void searchNextDay(const std::shared_ptr<CardSearch> &search);
+    /// Asks for a recording under `Playback` or `Download`, on a new session if
+    /// the old one has run out. \a again is set on that second try.
+    void openRecording(const QString &command, const Recording &recording,
+                       const OpenedRecording &done, bool again = false);
+    /// The address of a recording under `Playback` or `Download`.
+    QUrl recordingUrl(const QString &command, const Recording &recording) const;
     void post(const QString &command, const QJsonObject &param,
               const std::function<void(const QJsonObject &value)> &onOk,
               const std::function<void(const QString &error)> &onErr,
@@ -301,6 +351,19 @@ private:
                  const std::function<void(const QString &error)> &onErr,
                  int action = 0, int retriesLeft = kRetries,
                  const std::function<bool()> &stillWanted = {});
+    /// A command that moves the camera; ptzFailed() if it was turned down.
+    void move(const QString &command, const QJsonObject &param);
+    /// A command that changes something, and how that went. `stillWanted` as
+    /// for post(), and asked before the first time too.
+    void change(const QString &command, const QJsonObject &param, const Told &done,
+                const std::function<bool()> &stillWanted = {});
+    void setPtzPreset(QJsonObject preset, const Told &done, const std::function<bool()> &stillWanted = {});
+    /// For what is about where the camera points now: false, and `done` told,
+    /// once it has been moved.
+    std::function<bool()> notMoved(const Told &done) const;
+    /// Places used by this client. The camera's own list lags behind a save.
+    QSet<int> m_ptzUsed;
+    QString ptzKey() const;
     /// Counts a new PTZ command for this camera, and answers, later, whether
     /// it is still the latest one.
     std::function<bool()> newPtzCommand() const;
@@ -328,6 +391,9 @@ private:
     std::unique_ptr<HttpApiLink> m_http;
     /// Made on first use: most cameras never need it.
     std::unique_ptr<BaichuanLink> m_baichuan;
+    /// The password, asked for once: that may run a command, or a keyring.
+    QString secret();
+    std::optional<QString> m_secret;
 
     CameraConfig m_camera;
     int m_lastErrorCode{0};

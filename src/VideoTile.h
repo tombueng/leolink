@@ -5,6 +5,8 @@
 #include <QImage>
 #include <QPointer>
 #include <QSet>
+#include <optional>
+
 #include <QWidget>
 
 #include "Config.h"
@@ -121,10 +123,14 @@ signals:
     void talkToggled(const QString &cameraId, bool talking, bool microphone);
     /// A PTZ button pressed or let go; see PtzPad::moveRequested.
     void ptzRequested(const QString &cameraId, const QString &op);
+    void ptzPositionsRequested(const QString &cameraId, const QPoint &global);
     /// A camera on the automatic transport has not shown one picture over
     /// `transport` in several attempts. Whoever owns the camera's capabilities
     /// marks it failed and hands the tile a configuration that picks the next.
     void transportFailed(const QString &cameraId, const QString &transport);
+    /// Pictures have begun to arrive, or several attempts in a row have
+    /// brought none. Said once each, not at every further attempt.
+    void reachableChanged(const QString &cameraId, bool reachable);
 
 protected:
     /// What to hand the player: the camera's own address, or the loopback port
@@ -261,6 +267,8 @@ private:
     QTimer *m_probeTimer{nullptr};
     QTcpSocket *m_probe{nullptr};
     bool m_offline{false};
+    void setReachable(bool reachable);
+    std::optional<bool> m_reachable;   ///< as said by reachableChanged(), if ever
     int m_offlineStep{0};
     QDateTime m_offlineSince;
     QDateTime m_nextTry;

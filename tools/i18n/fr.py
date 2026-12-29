@@ -5,6 +5,88 @@ from __future__ import annotations
 # Source string -> French. Plain text, no XML escaping: that is
 # applied on write.
 STRINGS: dict[str, str] = {
+    # ── recordings, clips, events, saved positions ──
+    "Cannot be reached": "Injoignable",
+    "Cancelled.": "Annulé.",
+    "The camera sent nothing of this recording.": "La caméra n'a rien envoyé de cet enregistrement.",
+    "Saving a clip needs ffmpeg, which could not be started.":
+        "Enregistrer un extrait nécessite ffmpeg, qui n'a pas pu être lancé.",
+    "Nothing was recorded in that time.": "Rien n'a été enregistré pendant ce temps.",
+    "The recordings in it differ in format (%1) and cannot be joined.":
+        "Les enregistrements concernés ont des formats différents (%1) et ne peuvent pas être réunis.",
+    "Camera not reachable": "Caméra injoignable",
+    "Show in Recordings": "Afficher dans les enregistrements",
+    "What was recorded at that moment, by leolink or on the camera's card":
+        "Ce qui a été enregistré à ce moment-là, par leolink ou sur la carte de la caméra",
+    "This recording is no longer there.": "Cet enregistrement n'existe plus.",
+    "The camera cannot be reached": "La caméra est injoignable",
+    "Can be reached again": "De nouveau joignable",
+    "Can be reached again: %1": "De nouveau joignable : %1",
+    "Recor&dings…": "Enregis&trements…",
+    "Watch what leolink recorded, or what is on a camera's own SD card.":
+        "Voir ce que leolink a enregistré, ou ce qui se trouve sur la carte SD d'une caméra.",
+    "Open": "Ouvrir",
+    "Saving": "Enregistrement en cours",
+    "Cancel": "Annuler",
+    "This computer": "Cet ordinateur",
+    "The camera's SD card": "La carte SD de la caméra",
+    "Stored on": "Stocké sur",
+    "Previous recording": "Enregistrement précédent",
+    "Back 10 seconds": "Reculer de 10 secondes",
+    "Forward 10 seconds": "Avancer de 10 secondes",
+    "Next recording": "Enregistrement suivant",
+    "Previous event": "Événement précédent",
+    "Next event": "Événement suivant",
+    "Speed": "Vitesse",
+    "Clip begins here": "L'extrait commence ici",
+    "Clip ends here": "L'extrait finit ici",
+    "Save clip…": "Enregistrer l'extrait…",
+    "This computer has no recording of that moment, and the camera's card cannot be read: %1":
+        "Cet ordinateur n'a aucun enregistrement de ce moment, et la carte de la caméra est illisible : %1",
+    "There is no recording of that moment.": "Il n'y a aucun enregistrement de ce moment.",
+    "Has recordings": "Contient des enregistrements",
+    "Looking for recordings…": "Recherche d'enregistrements…",
+    "Nothing was recorded on this day.": "Rien n'a été enregistré ce jour-là.",
+    "Nothing was recorded after that.": "Rien n'a été enregistré après cela.",
+    "Loading…": "Chargement…",
+    "This recording cannot be played: %1": "Cet enregistrement ne peut pas être lu : %1",
+    "No later event on this day.": "Aucun événement ultérieur ce jour-là.",
+    "No earlier event on this day.": "Aucun événement antérieur ce jour-là.",
+    "Pause": "Pause",
+    "Saving…": "Enregistrement en cours…",
+    "Save clip": "Enregistrer l'extrait",
+    "Videos (*.mkv *.mp4)": "Vidéos (*.mkv *.mp4)",
+    "Not saved: %1": "Non enregistré : %1",
+    "While the window is hidden or minimised": "Lorsque la fenêtre est masquée ou réduite",
+    "Whenever leolink is not in front": "Chaque fois que leolink n'est pas au premier plan",
+    "At most one a minute for each camera, unless it recognises something new. A click shows the recording of that moment.":
+        "Au plus une par minute et par caméra, sauf si elle reconnaît quelque chose de nouveau. Un clic affiche l'enregistrement de ce moment.",
+    "Notify when a camera cannot be reached, and when it is back":
+        "Avertir lorsqu'une caméra est injoignable, et lorsqu'elle est de retour",
+    "Notification": "Notification",
+    "Its settings have changed meanwhile.": "Ses réglages ont changé entre-temps.",
+    "The camera was turned before it could be done.": "La caméra a été orientée avant que cela ne soit fait.",
+    "It has no room for another position.": "Elle n'a plus de place pour une autre position.",
+    "No saved positions": "Aucune position enregistrée",
+    "Save this position…": "Enregistrer cette position…",
+    "Rename": "Renommer",
+    "Go to the home position": "Aller à la position d'origine",
+    "Make this the home position": "En faire la position d'origine",
+    "%1: this is the home position now.": "%1 : c'est maintenant la position d'origine.",
+    "Go home by itself": "Y revenir d'elle-même",
+    "After %1 min": "Après %1 min",
+    "After %1 s": "Après %1 s",
+    "%1: saved.": "%1 : enregistré.",
+    "%1: not done. %2": "%1 : non effectué. %2",
+    "Name:": "Nom :",
+    "Save this position": "Enregistrer cette position",
+    "%1: position “%2” saved.": "%1 : position « %2 » enregistrée.",
+    "Rename position": "Renommer la position",
+    "Delete position": "Supprimer la position",
+    "Delete the position “%1”?": "Supprimer la position « %1 » ?",
+    "%1: position “%2” deleted.": "%1 : position « %2 » supprimée.",
+    "Saved positions": "Positions enregistrées",
+    "Time of day": "Heure de la journée",
     # ── closing to the tray (A9) ──
     "Closing the window keeps leolink running in the tray, so cameras go on recording and events still reach you.":
         "Fermer la fenêtre laisse leolink tourner dans la zone de notification : les caméras continuent d'enregistrer et les événements vous parviennent toujours.",
@@ -607,7 +689,6 @@ STRINGS: dict[str, str] = {
     "Camera:": "Caméra :",
     "Show:": "Afficher :",
     "All events": "Tous les événements",
-    "Motion": "Mouvement",
     "With recording": "Avec enregistrement",
     "Refresh": "Actualiser",
     "When": "Quand",
@@ -798,39 +879,15 @@ STRINGS: dict[str, str] = {
     "Fetching a picture from %1…": "Récupération d'une image depuis %1…",
     "No picture: %1 — the zones can still be set.":
         "Pas d'image : %1 — les zones peuvent quand même être définies.",
-    "Recordings on the &camera…": "Enregistrements sur la &caméra…",
-    "Browse what is stored on the camera's own SD card.":
-        "Parcourez ce qui est stocké sur la carte SD de la caméra.",
-    "Which camera": "Quelle caméra",
-    "Show recordings from": "Afficher les enregistrements de",
-    "%1 — recordings on the camera": "%1 — enregistrements sur la caméra",
-    "Search": "Rechercher",
     "From": "Du",
-    "to": "au",
     "Start": "Début",
     "Length": "Durée",
     "Size": "Taille",
-    "File": "Fichier",
     "Play": "Lire",
     "Download…": "Télécharger…",
-    "Pick a period and press Search. Recordings only exist if the camera has "
-    "an SD card fitted.":
-        "Choisissez une période et appuyez sur Rechercher. Il n'y a "
-        "d'enregistrements que si la caméra a une carte SD installée.",
-    "Asking %1…": "Interrogation de %1…",
-    "Nothing found in that period. Either nothing was recorded, or the camera "
-    "has no SD card.":
-        "Rien trouvé sur cette période. Soit rien n'a été enregistré, soit la "
-        "caméra n'a pas de carte SD.",
-    "No session with the camera — search first.":
-        "Aucune session avec la caméra — lancez d'abord une recherche.",
-    "No player": "Pas de lecteur",
-    "mpv was not found. The recording is at:\n\n%1":
-        "mpv est introuvable. L'enregistrement se trouve à :\n\n%1",
     "Save recording": "Enregistrer la vidéo",
     "Cannot write to %1.": "Impossible d'écrire dans %1.",
     "Saved to %1": "Enregistré dans %1",
-    "Download failed: %1": "Échec du téléchargement : %1",
     "Maintenance": "Maintenance",
     "Restart": "Redémarrer",
     "Restart the camera": "Redémarrer la caméra",
@@ -1633,8 +1690,6 @@ STRINGS: dict[str, str] = {
         "Programmation laissée telle quelle",
     "MQTT broker is not keeping up; an older message for %1 was dropped.":
         "Le courtier MQTT ne suit pas ; un message plus ancien pour %1 a été abandonné.",
-    "Cannot save to %1: %2":
-        "Impossible d'enregistrer dans %1 : %2",
     "Report an event again when detection restarts":
         "Signaler à nouveau un événement quand la détection redémarre",
     "Changing a camera's detection settings, or how video is decoded, restarts its detection. With this on, motion still going on then is reported as ended and starts a new event — still, sound and actions included. Off, it simply carries on.":
@@ -1645,6 +1700,27 @@ STRINGS: dict[str, str] = {
         "Le trousseau n'a pas voulu le rendre",
     "“%1” is to keep its password in the configuration file, but the keyring would not hand it over: %2\n\nType the password in again.":
         "« %1 » doit garder son mot de passe dans le fichier de configuration, mais le trousseau ne l'a pas rendu : %2\n\nSaisissez à nouveau le mot de passe.",
+    # ── what the camera recognised ──
+    "Person":
+        "Personne",
+    "Vehicle":
+        "Véhicule",
+    "Animal":
+        "Animal",
+    "Face":
+        "Visage",
+    "Package":
+        "Colis",
+    "Visitor":
+        "Visiteur",
+    "Detected: %1":
+        "Détecté : %1",
+    "%o what was recognised":
+        "%o ce qui a été reconnu",
+    "Act again when the camera recognises something more":
+        "Agir de nouveau quand la caméra reconnaît autre chose",
+    "A camera often reports motion first and a person, vehicle or animal a moment later. With this on, the actions above run again each time something more is recognised, with %o filled in.":
+        "Une caméra signale souvent d'abord un mouvement, puis un instant après une personne, un véhicule ou un animal. Si cette option est activée, les actions ci-dessus sont relancées chaque fois qu'autre chose est reconnu, avec %o renseigné.",
 }
 
 

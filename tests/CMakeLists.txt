@@ -10,10 +10,11 @@ add_library(leolink_testable STATIC
     ${app_sources}
     FakeCamera.cpp            FakeCamera.h
     FakeWebServer.cpp         FakeWebServer.h
+    PrivateBus.h
 )
 target_include_directories(leolink_testable PUBLIC ../src .)
 target_link_libraries(leolink_testable PUBLIC
-    Qt6::Widgets Qt6::Network Qt6::Xml Qt6::Svg Qt6::OpenGLWidgets Qt6::Test
+    Qt6::Widgets Qt6::Network Qt6::Xml Qt6::Svg Qt6::OpenGLWidgets Qt6::DBus Qt6::Test
     PkgConfig::MPV
 )
 if(Qt6Keychain_FOUND)
@@ -37,21 +38,20 @@ target_compile_options(leolink_testable PUBLIC -Wall -Wextra -Wpedantic)
 foreach(name aes baichuanclient baichuanapi transport tsmuxer alarmmerge
              config log events discovery reolinkclient motionwatcher dialogs
              firmware relay ptzpad xmltext handbook recording mainwindow zoom onvif
-             spinner talk)
+             spinner talk playback notifier cardbaichuan)
     qt_add_executable(tst_${name} tst_${name}.cpp)
     target_link_libraries(tst_${name} PRIVATE leolink_testable)
     add_test(NAME ${name} COMMAND tst_${name})
     # Nothing here draws, but Qt Widgets still wants a display to start.
     set_tests_properties(${name} PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;DBUS_SESSION_BUS_ADDRESS=disabled:"
         TIMEOUT 120)
 endforeach()
 
 # The keyring against a stand-in Secret Service on a private bus of its own.
-find_package(Qt6 QUIET COMPONENTS DBus)
-if(Qt6Keychain_FOUND AND TARGET Qt6::DBus)
+if(Qt6Keychain_FOUND)
     qt_add_executable(tst_keyring tst_keyring.cpp)
-    target_link_libraries(tst_keyring PRIVATE leolink_testable Qt6::DBus)
+    target_link_libraries(tst_keyring PRIVATE leolink_testable)
     add_test(NAME keyring COMMAND tst_keyring)
     # Freed memory filled with junk, so a late answer to a deleted job
     # crashes every time instead of now and then.

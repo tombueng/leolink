@@ -27,6 +27,14 @@ constexpr quint16 kGrantXor = 0xDD01;
 constexpr quint32 kLogin = 1;
 constexpr quint32 kLogout = 2;
 constexpr quint32 kVideo = 3;
+constexpr quint32 kFilesOpen = 14;
+constexpr quint32 kFilesNext = 15;
+constexpr quint32 kFilesClose = 16;
+constexpr quint32 kRecording = 143;
+constexpr quint32 kPtzPreset = 19;
+constexpr quint32 kPtzPresets = 190;
+constexpr quint32 kSetPtzHome = 331;
+constexpr quint32 kPtzHome = 332;
 constexpr quint32 kAlarmSubscribe = 31;
 constexpr quint32 kAlarm = 33;
 constexpr quint32 kUpgradeFile = 67;
@@ -118,11 +126,12 @@ QByteArray infoBlock(int width, int height, int fps)
 /// One picture. A key frame carries its parameter sets, as a camera's do,
 /// behind a 32-byte header; a predicted one is a single slice behind 24.
 /// The contents are filler that contains no start code and no block magic.
-QByteArray videoBlock(bool key, quint32 timeUs)
+QByteArray videoBlock(bool key, quint32 timeUs, const QByteArray &picture = {})
 {
     const QByteArray start("\x00\x00\x00\x01", 4);
     const QByteArray nal =
-        key ? start + '\x67' + QByteArray(20, '\xaa') + start + '\x68' +
+        !picture.isEmpty() ? picture
+        : key ? start + '\x67' + QByteArray(20, '\xaa') + start + '\x68' +
                   QByteArray(4, '\xaa') + start + '\x65' + QByteArray(400, '\xbb')
             : start + '\x41' + QByteArray(120, '\xcc');
     QByteArray b(key ? "00dcH264" : "01dcH264", 8);
@@ -133,6 +142,21 @@ QByteArray videoBlock(bool key, quint32 timeUs)
     if (key)
         b.append(QByteArray(8, '\0'));
     b += nal;
+    b.append(QByteArray((8 - b.size() % 8) % 8, '\0'));
+    return b;
+}
+
+/// Sound: one AAC frame of silence, 1024 samples at 16 kHz, behind the header
+/// that gives its length twice.
+QByteArray soundBlock()
+{
+    const QByteArray aac = QByteArray::fromHex("fff16040017ffc") + QByteArray::fromHex("01182007");
+    QByteArray b("05wb", 4);
+    for (int i = 0; i < 2; ++i) {
+        b.append(char(aac.size() & 0xff));
+        b.append(char(aac.size() >> 8));
+    }
+    b += aac;
     b.append(QByteArray((8 - b.size() % 8) % 8, '\0'));
     return b;
 }
@@ -225,6 +249,54 @@ void FakeCamera::streamVideo(QTcpSocket &socket)
         if (socket.waitForReadyRead(1000 / fps))
             return;
     }
+}
+
+void FakeCamera::position(const QString &asked)
+{
+    using leolink::xml::text;
+    const QString command = text(asked, QStringLiteral("command"));
+    const QString id = text(asked, QStringLiteral("id"));
+    if (command == QLatin1String("setGrd")) {
+        const bool had = text(document(kPtzHome), QStringLiteral("bvalid")) == QLatin1String("1");
+        const bool here = text(asked, QStringLiteral("needSetPos")) == QLatin1String("1");
+        setDocument(kPtzHome, QStringLiteral(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n<PtzGuard version=\"1.1\">\n"
+            "<channelId>0</channelId>\n<timeout>%1</timeout>\n<benable>%2</benable>\n<bvalid>%3</bvalid>\n"
+            "</PtzGuard>\n</body>\n").arg(text(asked, QStringLiteral("timeout")),
+                                         text(asked, QStringLiteral("benable"))).arg(had || here ? 1 : 0));
+    } else if (command == QLatin1String("setPos") || command == QLatin1String("delPos")) {
+        QString list;
+        for (const QString &one : leolink::xml::all(document(kPtzPresets), QStringLiteral("preset")))
+            if (text(one, QStringLiteral("id")) != id)
+                list += QStringLiteral("<preset>%1</preset>\n").arg(one);
+        if (command == QLatin1String("setPos"))
+            list += QStringLiteral("<preset>\n<id>%1</id>\n<name>%2</name>\n</preset>\n")
+                        .arg(id, text(asked, QStringLiteral("name")));
+        setDocument(kPtzPresets, QStringLiteral(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n<PtzPreset version=\"1.1\">\n"
+            "<channelId>0</channelId>\n<presetList>\n%1</presetList>\n</PtzPreset>\n</body>\n").arg(list));
+    }
+}
+
+bool FakeCamera::sendRecording(QTcpSocket &socket, quint16 handle)
+{
+    QByteArray media = infoBlock(640, 360, 25);
+    double soundUs = 0;
+    for (int n = 0; n < recordingPictures; ++n) {
+        if (n == cutRecordingAfter) {
+            while (!cutByHangingUp && !m_stop && socket.state() == QAbstractSocket::ConnectedState)
+                socket.waitForReadyRead(100);
+            return false;
+        }
+        media += videoBlock(n % 25 == 0, quint32(n * 40000), n % 25 == 0 ? keyPicture : nextPicture);
+        for (; recordingHasSound && soundUs <= n * 40000; soundUs += 64000)
+            media += soundBlock();
+        socket.write(header(kRecording, media.size(), handle, 200, 0x0000) + media);
+        media.clear();
+    }
+    socket.write(header(kRecording, 0, handle, 300, 0x0000));
+    socket.flush();
+    return true;
 }
 
 void FakeCamera::run()
@@ -416,6 +488,42 @@ void FakeCamera::serve(QTcpSocket &socket)
             ++m_videoRequests;
             streamVideo(socket);
             return;
+        }
+        if (h.msg == kFilesOpen) {
+            ++m_openSearches;
+            m_nextPage = 0;
+            send(h.msg, h.handle, 200, QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n"
+                "<FileInfoList version=\"1.1\">\n<FileInfo>\n<channelId>0</channelId>\n<handle>7</handle>\n"
+                "</FileInfo>\n</FileInfoList>\n</body>\n"));
+            continue;
+        }
+        if (h.msg == kFilesNext && request.body.contains(QLatin1String("<handle>7</handle>"))) {
+            if (filePages.value(m_nextPage) == QLatin1String("refused")) {
+                send(h.msg, h.handle, 400);
+                continue;
+            }
+            send(h.msg, h.handle, 200, QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n"
+                "<FileInfoList version=\"1.1\">\n%1</FileInfoList>\n</body>\n").arg(filePages.value(m_nextPage++)));
+            continue;
+        }
+        if (h.msg == kFilesClose && request.body.contains(QLatin1String("<handle>7</handle>"))) {
+            --m_openSearches;
+            send(h.msg, h.handle, 200);
+            continue;
+        }
+        if ((h.msg == kPtzPreset && !document(kPtzPresets).isEmpty()) ||
+            (h.msg == kSetPtzHome && !document(kPtzHome).isEmpty())) {
+            position(request.body);
+            send(h.msg, h.handle, 200);
+            continue;
+        }
+        if (h.msg == kRecording) {
+            send(h.msg, h.handle, 200, QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n"
+                "<FileInfoList version=\"1.1\">\n<FileInfo>\n<sizeL>20000</sizeL>\n<sizeH>0</sizeH>\n"
+                "</FileInfo>\n</FileInfoList>\n</body>\n"));
+            if (!sendRecording(socket, h.handle))
+                return;
+            continue;
         }
         if (kSetReplaces.contains(h.msg)) {
             setDocument(kSetReplaces.value(h.msg), request.body);

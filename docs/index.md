@@ -136,6 +136,15 @@ with **+** and **−** for the zoom on a camera that has one. The camera turns f
 as long as an arrow is held and stops when it is let go, so it can be aimed
 while watching what it sees.
 
+The **★** in the middle is for positions the camera remembers. It lists them;
+pick one and the camera goes there. The same menu saves where the camera points
+now under a name, renames or deletes a position, and, on a camera that has one,
+sets its **home position**: one to go to at a press, or by itself some time
+after the camera was turned. They are kept in the camera, so Reolink's own app
+shows the same ones. A camera without a web server
+cannot change the name alone: save the position again under the new one, and
+delete the old.
+
 The button appears only on a camera that says it has a motor: over the HTTP API
 where it has one, otherwise from what it reports over Baichuan when leolink logs
 in. Either way the same commands go to the camera.
@@ -289,6 +298,12 @@ Placeholders work in every template:
 | `%s` | `on` or `off` |
 | `%f` | recording file, if one was started |
 | `%p` | still image |
+| `%o` | what the camera recognised: `person`, `vehicle`, `animal`, `face`, `package` or `visitor` (a doorbell pressed, from cameras that report it over ONVIF), several separated by commas; empty for plain motion |
+
+A camera often reports motion first and what moved a moment later. The event in
+the log is brought up to date then. Actions run once, when the event begins, so
+`%o` may still be empty; tick **Act again when the camera recognises something
+more** to have them run again each time it does.
 
 Examples:
 
@@ -313,19 +328,49 @@ it on a trusted network or point it at a local broker that bridges onward.
 
 ---
 
-## Recordings on the camera
+## Watching recordings
 
-**File → Recordings on the camera…**
+**File → Recordings…** (`Ctrl+P`)
 
-Cameras with an SD card record on their own, and this browses what is there:
-pick a period, search, then play or download.
+One window for what was recorded, wherever it is stored:
 
-If every search comes back saying the subsystem is unavailable, the camera has
-no card in it — that is what its error -17 means, and it is by far the most
-common reason this shows nothing.
+- **This computer** — the round-the-clock archive, and the recordings of single
+  events where the archive has nothing.
+- **The camera's SD card** — what the camera recorded on its own, from either
+  of its streams. Asked for through the camera's web server or, where it has
+  none, over Baichuan.
 
-Playback opens in mpv rather than in a tile. A recording has a timeline, and a
-viewer built for live pictures has no scrubbing or seeking to offer it.
+Days with recordings are bold and underlined in the calendar. The chosen day is
+a list and a timeline, footage filled in and gaps left empty. Click or drag on
+the timeline, use the arrow keys and Page Up and Page Down on it, or press Enter
+on a recording in the list, and it plays from there: on to the next recording by
+itself, over gaps, and on to the next day. The buttons skip ten seconds or a
+whole recording, and the speed goes from a quarter to sixteen times.
+
+What the event log says of that day is there too, wherever the footage comes
+from: a row above the timeline for each sort of event, by name, and in the list
+what was seen during each recording. The two arrows go to the next and the
+previous event that there is footage of, from three seconds before it.
+**Events** narrows all of this down to one sort: only people, for instance.
+
+**Download…** saves a recording from the card as the camera wrote it. Without a
+web server, the camera sends the pictures and sound rather than its file, and
+leolink saves them as an MPEG transport stream (`.ts`), nothing re-encoded. Such
+a camera, and a Video Doorbell, can only send a recording whole, so there leolink
+fetches it first and then plays it. It keeps one such copy at a time, and none once the window is
+closed. A download goes on while you look at another day or camera.
+
+To save only a part, go to where it is to start and press **Clip begins here**
+(`Ctrl+B`), then to where it is to end and press **Clip ends here** (`Ctrl+E`).
+**Save clip…** (`Ctrl+S`) writes one file, sound included, from this computer's
+recordings or from the card. Nothing is re-encoded, so it is quick and as sharp
+as the recording; it starts at the key frame before the chosen moment, a second
+or two early. Time nothing was recorded in is left out. The file gets its name
+once it is complete: a failure or **Cancel** leaves nothing behind, and an older
+file of that name as it was. This needs `ffmpeg`.
+
+If a card's every day says the subsystem is unavailable, the camera has no card
+in it — that is what its error -17 means.
 
 ## The event log
 
@@ -333,7 +378,10 @@ viewer built for live pictures has no scrubbing or seeking to offer it.
 
 Every event with the still captured at that moment and the recording if there
 was one. Filter by camera, or show only events that produced a recording.
-Double-click opens the file.
+**Show in Recordings**, or a double-click, plays what was recorded at that
+moment, by leolink or on the camera's card; **Open recording** opens the file in
+the desktop's own player. A camera that could not be reached is listed too, with
+the time it was away.
 
 Clearing the log removes the history, not the recordings.
 
@@ -414,10 +462,8 @@ way some of it is visible to other users of the same computer:
   command lines, with `ps` for instance, so no camera address goes on one.
   Recording, the recording buffer and motion and sound detection run `ffmpeg`,
   which reads the address, password and all, from leolink through a pipe.
-  Playing a recording from the camera's card starts `mpv`, which gets the
-  address and its session token the same way. Without `mpv`, leolink shows
-  that address, token and all, on your own screen, so it can be opened in
-  another player.
+  A recording from the camera's card plays inside leolink, which keeps the
+  address and its session token to itself.
 
 An `ffmpeg` older than 5.0 cannot be told how to read an address it gets this
 way, so leolink passes its connection to the camera through `127.0.0.1` itself.
@@ -467,6 +513,18 @@ size or takes over the screen, whichever you pick.
 A red flash over the tile for a moment, and optionally a sound. Both are
 adjustable; the sound falls back to the desktop's own notification sound if no
 file is given. The same page decides whether the window comes to the front.
+
+An event is also a desktop notification while the main window is hidden or
+minimised, even if the recordings are open;
+or, if you choose so, whenever another program is in front; or never. Clicking
+it plays the recording of that moment. There is at most one a minute for each
+camera, in the place of the one before, unless the camera recognises something
+new, such as a person.
+
+Another notification says when cameras cannot be reached, and when they are
+back: all in one, since a network that fails takes all of them along. A camera
+that keeps coming and going is mentioned at most every ten minutes. This does not
+appear while you have leolink in front of you, where the tiles say it.
 
 Which cameras raise an event at all is not here — that is per camera, under
 Cameras… → Settings for this camera… → Detection by leolink.
@@ -624,13 +682,6 @@ add — particularly for hardware nobody here owns, such as an LTE model.
 ---
 
 ## Known limits
-
-**Playback from an SD card** is implemented but never tested against a card.
-The development camera has none fitted, so every search answers -17 and there
-was nothing to check the file listing or the download against. The commands
-come from the documented API — see the [protocol notes](protocol.md) — and the
-dialog reports what the camera actually said, so a first run with a card in
-should show plainly where reality differs.
 
 **P2P access by UID** does not exist yet: leolink cannot reach a camera by its
 UID. Only the first lookup step does, written from the protocol description, as

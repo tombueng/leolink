@@ -24,7 +24,7 @@ const QList<Route> &routes()
         {Feature::Talk, {P::Rtsp}},
         {Feature::WifiSignal, {P::HttpApi}},
         {Feature::Snapshot, {P::HttpApi}},
-        {Feature::CardRecordings, {P::HttpApi}},
+        {Feature::CardRecordings, {P::HttpApi, P::Baichuan}},
         {Feature::FirmwareDownload, {P::HttpApi}},
         {Feature::FirmwareFile, {P::Baichuan}},
     };
@@ -73,6 +73,9 @@ Feature featureOf(const QString &command)
     static const QHash<QString, Feature> commands{
         {QStringLiteral("PtzCtrl"), Feature::Ptz},
         {QStringLiteral("GetPtzPreset"), Feature::Ptz},
+        {QStringLiteral("SetPtzPreset"), Feature::Ptz},
+        {QStringLiteral("GetPtzGuard"), Feature::Ptz},
+        {QStringLiteral("SetPtzGuard"), Feature::Ptz},
         {QStringLiteral("GetAbility"), Feature::Ptz},
         {QStringLiteral("Search"), Feature::CardRecordings},
         {QStringLiteral("CheckFirmware"), Feature::FirmwareDownload},
