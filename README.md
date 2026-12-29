@@ -338,6 +338,7 @@ otherwise.
 | About page: model, hardware, firmware, serial | ✓ | | | | ✓ |
 | Still for drawing the detection area | ✓ | | | | — |
 | Motion alerts from the camera | | | | ✓ | when there is no ONVIF |
+| What the camera recognised: person, vehicle, animal … | | | | ✓ | when there is no ONVIF |
 | Motion and sound detected here | | ✓ | ✓ | | motion ² |
 | Recording to disk, pre-roll, round the clock | | ✓ | ✓ | | ✓ ² |
 | Turning and zooming the camera | ✓ | | | | when there is no web server |
