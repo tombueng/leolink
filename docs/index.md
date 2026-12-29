@@ -319,19 +319,30 @@ it on a trusted network or point it at a local broker that bridges onward.
 
 ---
 
-## Recordings on the camera
+## Watching recordings
 
-**File → Recordings on the camera…**
+**File → Recordings…** (`Ctrl+P`)
 
-Cameras with an SD card record on their own, and this browses what is there:
-pick a period, search, then play or download.
+One window for what was recorded, wherever it is stored:
 
-If every search comes back saying the subsystem is unavailable, the camera has
-no card in it — that is what its error -17 means, and it is by far the most
-common reason this shows nothing.
+- **This computer** — the round-the-clock archive, and the recordings of single
+  events where the archive has nothing.
+- **The camera's SD card** — what the camera recorded on its own, from either
+  of its streams. This needs a camera whose web server is on.
 
-Playback opens in mpv rather than in a tile. A recording has a timeline, and a
-viewer built for live pictures has no scrubbing or seeking to offer it.
+Days with recordings are bold and underlined in the calendar. The chosen day is
+a list and a timeline, footage filled in and gaps left empty. Click or drag on
+the timeline, use the arrow keys and Page Up and Page Down on it, or press Enter
+on a recording in the list, and it plays from there: on to the next recording by
+itself, over gaps, and on to the next day. The buttons skip ten seconds or a
+whole recording, and the speed goes from a quarter to sixteen times.
+
+**Download…** saves a recording from the card as the camera wrote it. A Video
+Doorbell can only send a recording whole, so there leolink fetches it first and
+then plays it; the copy goes when the window closes.
+
+If a card's every day says the subsystem is unavailable, the camera has no card
+in it — that is what its error -17 means.
 
 ## The event log
 
@@ -420,10 +431,8 @@ way some of it is visible to other users of the same computer:
   command lines, with `ps` for instance, so no camera address goes on one.
   Recording, the recording buffer and motion and sound detection run `ffmpeg`,
   which reads the address, password and all, from leolink through a pipe.
-  Playing a recording from the camera's card starts `mpv`, which gets the
-  address and its session token the same way. Without `mpv`, leolink shows
-  that address, token and all, on your own screen, so it can be opened in
-  another player.
+  A recording from the camera's card plays inside leolink, which keeps the
+  address and its session token to itself.
 
 An `ffmpeg` older than 5.0 cannot be told how to read an address it gets this
 way, so leolink passes its connection to the camera through `127.0.0.1` itself.

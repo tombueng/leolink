@@ -32,6 +32,7 @@ class Recorder;
 class ReolinkClient;
 class SegmentBuffer;
 class MotionWatcher;
+class PlaybackWindow;
 class SoundPlayer;
 class TalkSession;
 class VideoTile;
@@ -232,6 +233,10 @@ private:
     /// Builds a recording path for a camera, <recordDir>/<name>-<stamp>.mkv,
     /// that no file has yet.
     QString recordingPathFor(const CameraConfig &camera) const;
+    /// Opens the window that plays recordings, at a camera and a moment if
+    /// given; the one that is open already, if there is one.
+    void showRecordings(const QString &cameraId = {}, const QDateTime &when = {});
+    QPointer<PlaybackWindow> m_playback;
     /// Where a camera's round-the-clock archive lives:
     /// <recordDir>/continuous/<name>/
     QString continuousDirFor(const CameraConfig &camera) const;

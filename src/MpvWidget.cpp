@@ -124,6 +124,9 @@ void MpvWidget::drainEvents()
             emit endOfFile(reason);
             break;
         }
+        case MPV_EVENT_FILE_LOADED:
+            emit fileLoaded();
+            break;
         case MPV_EVENT_PROPERTY_CHANGE: {
             auto *property = static_cast<mpv_event_property *>(event->data);
             if (qstrcmp(property->name, "playback-time") == 0 &&
@@ -134,6 +137,7 @@ void MpvWidget::drainEvents()
                 if (now > m_lastPlaybackTime)
                     ++m_decodedFrames;
                 m_lastPlaybackTime = now;
+                emit positionChanged(now);
             } else if (qstrcmp(property->name, "core-idle") == 0 &&
                        property->format == MPV_FORMAT_FLAG) {
                 m_coreIdle = *static_cast<int *>(property->data) != 0;
@@ -409,6 +413,58 @@ void MpvWidget::destroyRender()
     mpv_render_context_free(m_render);
     m_render = nullptr;
     doneCurrent();
+}
+
+void MpvWidget::setCommonOptions(const QString &hwdec)
+{
+    const auto set = [this](const char *name, const QString &value) {
+        setOption(QString::fromLatin1(name), value);
+    };
+
+    // ── surviving a damaged stream ──────────────────────────────────────────
+    // Cameras on marginal Wi-Fi, or squeezed into too low a bitrate, emit
+    // H.264 with broken slice headers and missing packets. Left alone the
+    // decoder gives up on those frames and the picture fills with green
+    // blocks or freezes.
+    //
+    // enable_er lets the decoder carry on through damaged frames, and ec
+    // conceals what is missing by borrowing from neighbours instead of
+    // showing raw garbage. Measured against a genuinely broken stream from
+    // this camera: 74 visible decode errors in 35 seconds without them,
+    // 2 with. That is the difference between unusable and watchable.
+    set("vd-lavc-o", QStringLiteral("enable_er=1,ec=favor_inter+deblock"));
+    // If hardware decoding keeps failing, fall back to software rather than
+    // showing nothing — slower is better than blank.
+    //
+    // Not 3, which was the first value here and far too eager. An RTSP stream
+    // is joined mid-picture: the first packets are predicted frames whose
+    // reference has already gone past, and a hardware decoder errors on every
+    // one of them. Three was reached before the first key frame arrived, so
+    // hardware decoding was abandoned on every single start and the whole
+    // stream ran in software — quietly, since the fallback is the decoder
+    // working as designed. Twenty is past the opening burst and still well
+    // short of what a genuinely broken driver produces.
+    set("hwdec-software-fallback", QStringLiteral("20"));
+    // Named explicitly rather than left to mpv. Measured on this hardware:
+    // mpv chose vulkan-copy while rendering through OpenGL, and the picture
+    // came out solid green. Keeping decode and rendering on one API fixes it.
+    set("hwdec", hwdec.isEmpty() ? QStringLiteral("vaapi,nvdec,no") : hwdec);
+
+    set("keep-open", QStringLiteral("no"));
+    set("idle", QStringLiteral("yes"));
+    set("osc", QStringLiteral("no"));
+    // mpv loads its bundled Lua scripts by default, including the one that
+    // hands unknown URLs to youtube-dl. A camera viewer has no use for any of
+    // them, and one fewer thing between the network and the decoder is worth
+    // having.
+    set("load-scripts", QStringLiteral("no"));
+    set("input-default-bindings", QStringLiteral("no"));
+    set("input-vo-keyboard", QStringLiteral("no"));
+
+    if (qEnvironmentVariableIsSet("LEOLINK_MPV_DEBUG")) {
+        set("terminal", QStringLiteral("yes"));
+        set("msg-level", QStringLiteral("all=v"));
+    }
 }
 
 void MpvWidget::play(const QString &url)

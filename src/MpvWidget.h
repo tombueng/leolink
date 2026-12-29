@@ -48,6 +48,11 @@ public:
     void setPropertyDouble(const QString &name, double value);
     void setPropertyFlag(const QString &name, bool value);
 
+    /// What every player in leolink is set to: `hwdec` as configured, or
+    /// empty for the usual choice; damaged pictures patched up rather than
+    /// lost; none of mpv's own scripts, keys or on-screen controls.
+    void setCommonOptions(const QString &hwdec);
+
     void play(const QString &url);
     void stop();
 
@@ -98,6 +103,10 @@ signals:
     void frameReady();
     /// mpv has events waiting. Emitted from mpv's thread, handled queued.
     void eventsPending();
+    /// A file is open and about to play.
+    void fileLoaded();
+    /// Where in the file the player is, in seconds.
+    void positionChanged(double seconds);
     /// Playback ended, with mpv's own reason ("eof", "error", …).
     void endOfFile(const QString &reason);
     /// A message mpv logged: everything at warning level or worse, and with

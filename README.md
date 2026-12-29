@@ -50,7 +50,9 @@ camera and no vendor software is involved. See
   recording — the recorder is only how it is reached.
 - **Fits the desktop**: follows the system light/dark palette, tray icon,
   hideable menu bar and window decoration for wall displays.
-- **Recordings on the camera's SD card**: search by period, play, download.
+- **Watching recordings**, leolink's own and those on a camera's SD card: a
+  calendar, a timeline of the day, skipping, speed from ¼ to 16×; download from
+  the card.
 - **Any RTSP source**, not only Reolink — the custom-URL transport takes
   anything libmpv can open.
 - **Four ways to get the picture**: RTSP, HTTP-FLV, the camera's own Baichuan
@@ -270,6 +272,7 @@ line, and is pruned to 90 days on start.
 | `Ctrl+S` | snapshot every camera |
 | `Ctrl+R` | start/stop recording every camera |
 | `Ctrl+L` | event log |
+| `Ctrl+P` | recordings |
 | `Ctrl+D` | diagnostics |
 | `F1` | the handbook, the copy that came with this version |
 | `F11` | full screen — the whole grid, every bar hidden |

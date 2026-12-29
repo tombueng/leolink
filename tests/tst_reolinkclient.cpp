@@ -799,8 +799,8 @@ private slots:
         QCOMPARE(ready.size(), 0);
     }
 
-    /// A player gets `Playback` where the camera has it and `Download` where
-    /// it does not, with the name's slashes as they are; a refusal is told
+    /// A player gets `Playback` where the camera has it, and is told where it
+    /// has not, with the name's slashes as they are; a refusal is told
     /// without the address, which holds the session's token.
     void findsWhereARecordingPlays()
     {
@@ -816,7 +816,7 @@ private slots:
             m_client->findPlaybackUrl(recording);
             return QTest::qWaitFor([&] { return found.size() + failed.size() == 1; }, 10000);
         };
-        const auto address = [&found] { return found.first().first().toUrl().toEncoded(); };
+        const auto address = [&found] { return found.first().at(1).toUrl().toEncoded(); };
 
         QVERIFY(ask(200));
         QCOMPARE(found.size(), 1);
@@ -826,8 +826,7 @@ private slots:
 
         QVERIFY(ask(404));
         QCOMPARE(found.size(), 1);
-        QVERIFY(address().contains("cmd=Download"));
-        QVERIFY(address().contains("source=/mnt/sda/Mp4Record/2026-12-01/a%20b.mp4&"));
+        QVERIFY(address().isEmpty());   // only to be downloaded
 
         // The session has run out: another one, without a word.
         m_camera.token = QStringLiteral("newer");

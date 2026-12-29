@@ -13,6 +13,9 @@ class TestRecording;
 
 namespace leolink {
 
+/// How a moment is written in the name of a recording.
+inline const QString kRecordingStamp = QStringLiteral("yyyyMMdd-HHmmss");
+
 struct CameraConfig;
 
 /// Keeps the recent past of one camera on disk, as a run of short files.
@@ -49,6 +52,14 @@ public:
         qint64 retentionSeconds{60};
     };
 
+    struct Segment {
+        QString path;
+        QDateTime start;
+    };
+    /// Every segment in a folder, oldest first, times taken from the names:
+    /// UTC for "seg-…Z.mkv", local time for the names written before that.
+    static QList<Segment> segmentsIn(const QString &directory);
+
     /// (Re)starts the buffer. Returns false if ffmpeg is missing or the
     /// directory cannot be made. Restarting with identical settings is a
     /// no-op, so this can be called on every configuration change.
@@ -78,13 +89,7 @@ signals:
     void failed(const QString &reason);
 
 private:
-    struct Segment {
-        QString path;
-        QDateTime start;
-    };
-    /// Every segment on disk, oldest first, times taken from the names: UTC
-    /// for "seg-…Z.mkv", local time for the names written before that.
-    QList<Segment> segments() const;
+    QList<Segment> segments() const { return segmentsIn(m_settings.directory); }
     void startProcess();
 
     CameraConfig *m_camera{nullptr};

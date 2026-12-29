@@ -53,7 +53,7 @@
 #include "AudioDetector.h"
 #include "MotionDetector.h"
 #include "MotionWatcher.h"
-#include "PlaybackBrowser.h"
+#include "PlaybackWindow.h"
 #include "Protocols.h"
 #include "HttpApiLink.h"
 #include "Recorder.h"
@@ -383,34 +383,10 @@ void MainWindow::buildMenus()
         dialog.exec();
     });
 
-    auto *cameraRecordings = fileMenu->addAction(tr("Recordings on the &camera…"));
-    cameraRecordings->setToolTip(
-        tr("Browse what is stored on the camera's own SD card."));
-    connect(cameraRecordings, &QAction::triggered, this, [this] {
-        const QList<CameraConfig> cameras = m_config.active();
-        if (cameras.isEmpty()) {
-            statusBar()->showMessage(tr("No cameras configured"), 5000);
-            return;
-        }
-        // With one camera there is nothing to choose; with several, ask.
-        CameraConfig chosen = cameras.first();
-        if (cameras.size() > 1) {
-            QStringList names;
-            for (const CameraConfig &c : cameras)
-                names << c.label();
-            bool ok = false;
-            const QString picked = QInputDialog::getItem(
-                this, tr("Which camera"), tr("Show recordings from"),
-                names, 0, false, &ok);
-            if (!ok)
-                return;
-            const int index = names.indexOf(picked);
-            if (index >= 0)
-                chosen = cameras.at(index);
-        }
-        PlaybackBrowser browser(chosen, this);
-        browser.exec();
-    });
+    auto *playback = fileMenu->addAction(tr("&Recordings…"));
+    playback->setToolTip(tr("Watch what leolink recorded, or what is on a camera's own SD card."));
+    playback->setShortcut(QKeySequence(QStringLiteral("Ctrl+P")));
+    connect(playback, &QAction::triggered, this, [this] { showRecordings(); });
 
     auto *openRecordings = fileMenu->addAction(tr("Open &recordings folder"));
     connect(openRecordings, &QAction::triggered, this, [this] {
@@ -1690,7 +1666,7 @@ QString MainWindow::recordingPathFor(const CameraConfig &camera) const
     const QString base = QStringLiteral("%1/%2-%3")
                              .arg(dir, safeName(camera),
                                   QDateTime::currentDateTime().toString(
-                                      QStringLiteral("yyyyMMdd-HHmmss")));
+                                      kRecordingStamp));
     // Taken also when it is only spoken for: a recording made from the
     // buffer has its name from the start of the event, and its file only
     // once the event is over.
@@ -1706,6 +1682,27 @@ QString MainWindow::recordingPathFor(const CameraConfig &camera) const
     for (int n = 2; taken(path); ++n)
         path = QStringLiteral("%1-%2.mkv").arg(base).arg(n);
     return path;
+}
+
+void MainWindow::showRecordings(const QString &cameraId, const QDateTime &when)
+{
+    QList<FootageCamera> cameras;
+    for (const CameraConfig &camera : m_config.active())
+        cameras.append({camera, continuousDirFor(camera), m_config.effectiveRecordDir(),
+                        safeName(camera) + QLatin1Char('-')});
+    if (cameras.isEmpty()) {
+        statusBar()->showMessage(tr("No cameras configured"), 5000);
+        return;
+    }
+    if (!m_playback) {
+        m_playback = new PlaybackWindow(cameras, m_config.mpvHwdecValue(), this);
+        m_playback->setAttribute(Qt::WA_DeleteOnClose);
+    }
+    // Before it plays: the picture needs a window to be drawn in.
+    m_playback->show();
+    m_playback->raise();
+    m_playback->activateWindow();
+    m_playback->showCamera(cameraId.isEmpty() ? cameras.first().camera.id : cameraId, when);
 }
 
 QString MainWindow::continuousDirFor(const CameraConfig &camera) const
@@ -1849,7 +1846,7 @@ QString MainWindow::captureEventStill(const CameraConfig &camera)
     const QString base = QStringLiteral("%1/%2-%3")
                              .arg(dir, safeName(camera),
                                   QDateTime::currentDateTime().toString(
-                                      QStringLiteral("yyyyMMdd-HHmmss")));
+                                      kRecordingStamp));
     QString path = base + QStringLiteral(".jpg");
     for (int n = 2; QFileInfo::exists(path); ++n)
         path = QStringLiteral("%1-%2.jpg").arg(base).arg(n);
@@ -2714,7 +2711,7 @@ void MainWindow::snapshotAll()
         return;
 
     const QString stamp =
-        QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+        QDateTime::currentDateTime().toString(kRecordingStamp);
 
     int saved = 0;
     for (auto it = m_tiles.cbegin(); it != m_tiles.cend(); ++it) {

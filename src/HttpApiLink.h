@@ -10,6 +10,7 @@
 #include "Config.h"
 
 class QNetworkAccessManager;
+class QFileDevice;
 class QNetworkReply;
 class QNetworkRequest;
 
@@ -58,6 +59,12 @@ public:
     /// What went wrong, in words fit for the screen. Qt's own words for a
     /// refusal by the server hold the whole address, token included.
     static QString errorText(const QNetworkReply *reply);
+
+    /// Writes what `reply` brings into `file` as it arrives, since a recording
+    /// can be hundreds of megabytes, and calls `done` once: with nothing if
+    /// all of it is in, or with what went wrong. The reply is gone after that.
+    static void save(QNetworkReply *reply, QFileDevice *file, QObject *context,
+                     const std::function<void(const QString &error)> &done);
 
     /// Hands the session back. Cameras allow only a handful at once, and one
     /// that is merely dropped stays occupied until its lease runs out.

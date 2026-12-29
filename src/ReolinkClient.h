@@ -120,11 +120,14 @@ public:
                           const QString &streamType = QStringLiteral("main"),
                           int channel = -1);
 
+    /// Asks which days have any; answers with recordingDaysReady() or failed().
+    void findRecordingDays(const QDate &from, const QDate &to,
+                           const QString &streamType = QStringLiteral("main"));
+
     /// Finds the address a player can take a recording from, and answers with
-    /// playbackUrlReady() or failed(). Which one it is depends on the camera:
-    /// an E1 Zoom serves `Playback` in parts, as a player that jumps about
-    /// asks for them, and refuses that for `Download`; a Video Doorbell has
-    /// only `Download`.
+    /// playbackUrlReady() or failed(). A Video Doorbell has none, only
+    /// download(); an E1 Zoom serves this one in parts, as a player that jumps
+    /// about asks for them, and refuses that for a download.
     void findPlaybackUrl(const Recording &recording);
     /// Called once the camera has answered: with the reply, now the caller's,
     /// none of it read yet; or with null, the HTTP status if there was one, and
@@ -291,9 +294,11 @@ signals:
     void passwordChanged(const QString &name);
     void storageFormatted();
     void recordingsReady(const QList<Recording> &recordings);
-    /// Where a player finds the recording findPlaybackUrl() was asked about.
-    /// It holds the session's token: keep it off command lines and the screen.
-    void playbackUrlReady(const QUrl &url);
+    void recordingDaysReady(const QList<QDate> &days);
+    /// Where a player finds the recording findPlaybackUrl() was asked about;
+    /// empty if it can only be downloaded. It holds the session's token: keep
+    /// it off command lines and the screen.
+    void playbackUrlReady(const leolink::Recording &recording, const QUrl &url);
     void snapshotReady(const QByteArray &jpeg);
     void failed(const QString &reason);
 

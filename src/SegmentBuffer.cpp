@@ -36,7 +36,6 @@ QString ffmpegPath()
 /// ones from the first, so they sorted wrong, and pruning took them — the
 /// one being written included — for old. Names without the Z were written
 /// before this and are read as local time.
-const char *kStamp = "yyyyMMdd-HHmmss";
 /// Bounds the disk an event that never ends can use.
 constexpr qint64 kMaxHoldSeconds = 3600;
 QString kPattern() { return QStringLiteral("seg-*.mkv"); }
@@ -221,10 +220,12 @@ void SegmentBuffer::stop()
     }
 }
 
-QList<SegmentBuffer::Segment> SegmentBuffer::segments() const
+QList<SegmentBuffer::Segment> SegmentBuffer::segmentsIn(const QString &directory)
 {
     QList<Segment> out;
-    QDir dir(m_settings.directory);
+    if (directory.isEmpty())
+        return out;
+    QDir dir(directory);
     const QFileInfoList files =
         dir.entryInfoList({kPattern()}, QDir::Files, QDir::Name);
     out.reserve(files.size());
@@ -241,7 +242,7 @@ QList<SegmentBuffer::Segment> SegmentBuffer::segments() const
             utc ? QDateTime(QDate::fromString(stamp.left(8), QStringLiteral("yyyyMMdd")),
                             QTime::fromString(stamp.mid(9), QStringLiteral("HHmmss")),
                             QTimeZone::utc())
-                : QDateTime::fromString(stamp, QLatin1String(kStamp));
+                : QDateTime::fromString(stamp, kRecordingStamp);
         if (start.isValid())
             out.append({info.absoluteFilePath(), start});
     }

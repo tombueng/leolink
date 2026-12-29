@@ -946,6 +946,22 @@ void ReolinkClient::searchRecordings(const QDateTime &from, const QDateTime &to,
     [this](const QString &e) { emit failed(e); });
 }
 
+void ReolinkClient::findRecordingDays(const QDate &from, const QDate &to,
+                                      const QString &streamType)
+{
+    login([this, from, to, streamType] {
+        post(QStringLiteral("Search"),
+             searchParam(m_camera.channel, streamType, QDateTime(from, QTime(0, 0, 0)),
+                         QDateTime(to, QTime(23, 59, 59)), true),
+             [this, from, to](const QJsonObject &value) {
+                 emit recordingDaysReady(markedDays(
+                     value.value(QStringLiteral("SearchResult")).toObject(), from, to));
+             },
+             [this](const QString &e) { emit failed(e); });
+    },
+    [this](const QString &e) { emit failed(e); });
+}
+
 void ReolinkClient::searchNextDay(const std::shared_ptr<CardSearch> &search)
 {
     if (search->days.isEmpty()) {
@@ -1045,9 +1061,9 @@ void ReolinkClient::findPlaybackUrl(const Recording &recording)
             // Only that it answers matters; the recording is for the player.
             reply->abort();
             reply->deleteLater();
-            emit playbackUrlReady(recordingUrl(QStringLiteral("Playback"), recording));
+            emit playbackUrlReady(recording, recordingUrl(QStringLiteral("Playback"), recording));
         } else if (status == 404) {
-            emit playbackUrlReady(recordingUrl(QStringLiteral("Download"), recording));
+            emit playbackUrlReady(recording, {});
         } else {
             emit failed(error);
         }
