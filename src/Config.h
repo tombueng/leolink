@@ -14,6 +14,8 @@ namespace leolink {
 /// switched on and off from its own app, and an answer saved last month would
 /// be a guess today.
 struct Capabilities {
+    bool operator==(const Capabilities &) const = default;
+
     /// False until the camera has been asked. Everything below is then
     /// assumed present, which is how leolink behaved before it asked anything.
     bool known{false};

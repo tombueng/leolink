@@ -1,6 +1,8 @@
 #include "PtzMenu.h"
 
 #include <algorithm>
+#include <memory>
+#include <utility>
 
 #include <QActionGroup>
 #include <QInputDialog>
@@ -43,11 +45,12 @@ void PtzMenu::fill(const PtzPositions &positions)
     save->setEnabled(!positions.free.isEmpty());
     connect(save, &QAction::triggered, this, &PtzMenu::askToSave);
     if (!positions.saved.isEmpty()) {
-        QMenu *rename = addMenu(tr("Rename"));
+        QMenu *rename = positions.canRename ? addMenu(tr("Rename")) : nullptr;
         QMenu *remove = addMenu(tr("Delete"));
         for (const PtzPositions::Saved &position : positions.saved) {
-            connect(rename->addAction(label(position.name)), &QAction::triggered, this,
-                    [this, position] { askToRename(position); });
+            if (rename)
+                connect(rename->addAction(label(position.name)), &QAction::triggered, this,
+                        [this, position] { askToRename(position); });
             connect(remove->addAction(label(position.name)), &QAction::triggered, this,
                     [this, position] { askToDelete(position); });
         }
@@ -91,9 +94,23 @@ void PtzMenu::fill(const PtzPositions &positions)
 void PtzMenu::change(const QString &worked,
                      const std::function<void(ReolinkClient &, const ReolinkClient::Told &)> &what)
 {
-    const auto told = [say = m_say, worked, camera = m_camera](const QString &error) {
-        say(error.isEmpty() ? worked : tr("%1: not done. %2").arg(camera, error));
+    // Said once, whatever happens: a client that goes while the camera is
+    // still at it drops the question, and this with it.
+    struct Outcome {
+        Say say;
+        QString worked, camera;
+        void tell(const QString &error)
+        {
+            if (const Say once = std::exchange(say, nullptr))
+                once(error.isEmpty() ? worked : tr("%1: not done. %2").arg(camera, error));
+        }
+        ~Outcome() { tell(tr("Its settings have changed meanwhile.")); }
     };
+    const auto outcome = std::make_shared<Outcome>();
+    outcome->say = m_say;
+    outcome->worked = worked;
+    outcome->camera = m_camera;
+    const auto told = [outcome](const QString &error) { outcome->tell(error); };
     if (m_client)
         what(*m_client, told);
     else

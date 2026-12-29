@@ -97,9 +97,6 @@ public:
     bool recordingHasSound{true};
     /// Pictures in a recording, 25 a second.
     int recordingPictures{50};
-    /// Where it points, and where its saved positions do.
-    std::atomic<int> aim{100};
-    QHash<QString, int> savedAims;
     /// Real pictures for one, a key frame and one that builds on it; filler
     /// without them.
     QByteArray keyPicture, nextPicture;
@@ -141,7 +138,7 @@ private:
     void serve(class QTcpSocket &socket);
     /// Sends pictures until the client goes or says anything.
     void streamVideo(class QTcpSocket &socket);
-    /// Goes to, saves or deletes a position, or sets home, as messages 19 and 331 ask.
+    /// Saves or deletes a position, or sets home, as messages 19 and 331 ask.
     void position(const QString &asked);
     /// The media of a recording. False if it was cut short.
     bool sendRecording(class QTcpSocket &socket, quint16 handle);

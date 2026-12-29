@@ -174,15 +174,12 @@ private slots:
                    r.body.contains(QStringLiteral("<id>2</id>"));
         }));
 
-        // Another name for the same place, wherever the camera points by now.
-        camera.aim = 500;
-        choose(QStringLiteral("Rename/Yard"), QStringLiteral("Garden"));
-        QCOMPARE(camera.savedAims.value(QStringLiteral("2")), 100);
-        QVERIFY(offered().contains(QStringLiteral("Rename/Garden")));
+        // Not over Baichuan: it would become where the camera points now.
+        QVERIFY(!offered().join(QLatin1Char('|')).contains(QStringLiteral("Rename")));
         QCOMPARE(choose(QStringLiteral("Delete/Gate && <drive>")),
                  QStringLiteral("Porch: position “Gate & <drive>” deleted."));
         now = offered();
-        QCOMPARE(now.first(), QStringLiteral("Garden"));
+        QCOMPARE(now.first(), QStringLiteral("Yard"));
         QVERIFY(!now.contains(QStringLiteral("Gate && <drive>")));
         // The place that became free is the next one's.
         choose(QStringLiteral("Save this position…"), QStringLiteral("Gate"));
@@ -201,7 +198,7 @@ private slots:
 
         // Turned down: said, with the camera's name.
         camera.statusFor.insert(19, 400);
-        QCOMPARE(choose(QStringLiteral("Delete/Garden")),
+        QCOMPARE(choose(QStringLiteral("Delete/Yard")),
                  QStringLiteral("Porch: not done. The camera refused the change (message 19)."));
     }
 
@@ -253,6 +250,24 @@ private slots:
         });
         entry(menu, QStringLiteral("Save this position…"))->trigger();
         QCOMPARE(said.size(), 1);
+        QVERIFY(said.first().startsWith(QStringLiteral("Porch: not done.")));
+
+        // Or once the name is given and the camera is at it: said too, once.
+        said.clear();
+        client = std::make_unique<ReolinkClient>();
+        client->setCamera(config);
+        PtzMenu other(client.get(), QStringLiteral("Porch"), [&said](const QString &what) { said << what; });
+        QTRY_VERIFY_WITH_TIMEOUT(entry(other, QStringLiteral("Save this position…")), 10000);
+        QTimer::singleShot(100, &other, [] {
+            auto *name = qobject_cast<QInputDialog *>(QApplication::activeModalWidget());
+            QVERIFY(name);
+            name->setTextValue(QStringLiteral("Gate"));
+            name->accept();
+        });
+        entry(other, QStringLiteral("Save this position…"))->trigger();
+        QCOMPARE(said.size(), 0);
+        client.reset();
+        QTRY_COMPARE(said.size(), 1);
         QVERIFY(said.first().startsWith(QStringLiteral("Porch: not done.")));
     }
 

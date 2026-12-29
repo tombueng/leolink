@@ -3,7 +3,6 @@
 #include <QDomDocument>
 #include <QHash>
 #include <QJsonArray>
-#include <QThread>
 #include <QTimeZone>
 
 #include "Baichuan.h"
@@ -1918,45 +1917,18 @@ QJsonObject presetDoes(Exchange &x, const QString &command, int id, const QStrin
                command != QLatin1String("toPos"));
 }
 
-/// Until the camera stands still. It says where it points, in steps of its own.
-bool arrived(Exchange &x)
-{
-    QString last;
-    for (int i = 0; i < 40; ++i) {
-        QThread::msleep(500);
-        const Doc doc = x.get(kPtzAim);
-        if (!doc.ok())
-            return false;
-        const QDomElement aim = at(doc.body(), QStringLiteral("ptzCurPos"));
-        const QString now = text(aim, QStringLiteral("pPos")) + QLatin1Char(' ') +
-                            text(aim, QStringLiteral("tPos")) + QLatin1Char(' ') +
-                            text(aim, QStringLiteral("zPos"));
-        if (now == last)
-            return true;
-        last = now;
-    }
-    return false;
-}
-
-/// Saves a position ("enable" 1), deletes it (0) or, without either, gives it
-/// another name. There is no message for a name alone: saved again under one,
-/// a position becomes where the camera points now, as an E1 does it. So the
-/// camera goes there first.
+/// Saves a position ("enable" 1) or deletes it (0). Without either it would be
+/// the name alone, and there is no message for that: saved again under another
+/// name, a position becomes where the camera points now, as an E1 does it.
 QJsonObject setPtzPreset(Exchange &x)
 {
     const QJsonObject preset = x.section(QStringLiteral("PtzPreset"));
-    const int id = preset.value(QStringLiteral("id")).toInt();
-    const QString name = preset.value(QStringLiteral("name")).toString();
-    if (!preset.contains(QStringLiteral("enable"))) {
-        const QJsonObject went = presetDoes(x, QStringLiteral("toPos"), id);
-        if (went.value(QStringLiteral("code")).toInt() != 0)
-            return went;
-        if (!arrived(x))
-            return x.refused(kPtzAim);
-    } else if (preset.value(QStringLiteral("enable")).toInt() == 0) {
-        return presetDoes(x, QStringLiteral("delPos"), id);
-    }
-    return presetDoes(x, QStringLiteral("setPos"), id, name);
+    if (!preset.contains(QStringLiteral("enable")))
+        return x.unsupported();
+    const bool keep = preset.value(QStringLiteral("enable")).toInt() == 1;
+    return presetDoes(x, keep ? QStringLiteral("setPos") : QStringLiteral("delPos"),
+                      preset.value(QStringLiteral("id")).toInt(),
+                      preset.value(QStringLiteral("name")).toString());
 }
 
 /// The home position, which Reolink calls the guard point.

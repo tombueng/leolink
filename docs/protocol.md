@@ -803,8 +803,7 @@ Message 19 also saves (`setPos`, with a `<name>`) and deletes (`delPos`), as an
 E1 does. Saving where there is a position already moves it to where the camera
 points now, whatever the name, and there is no known message for the name
 alone; over HTTP that is `SetPtzPreset` without `enable`. The list (190) lags a
-moment behind both. Message **433** says where the camera points: `<pPos>`,
-`<tPos>` and `<zPos>`, in steps of its own.
+moment behind both.
 Message **190** lists what is saved, and only that, with the most there can be
 in `<maxPresetNum>`: 64 on an E1 Pro and an E1 Zoom; an E1 does not say. Over
 HTTP, `GetPtzPreset` lists the free places too, with `enable` 0, and

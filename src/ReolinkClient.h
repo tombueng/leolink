@@ -63,6 +63,7 @@ struct PtzPositions {
     };
     QList<Saved> saved;
     QList<int> free;        ///< where the next one can go
+    bool canRename{false};  ///< a name alone can be changed
     bool canHome{false};    ///< it knows of a home position
     bool hasHome{false};    ///< ... and has been given one
     int homeAfter{0};       ///< goes there by itself after so many seconds; 0 never
@@ -176,7 +177,7 @@ public:
         const std::function<void(const PtzPositions &, const QString &error)> &done);
     /// Keeps where the camera points now, in a place that is free.
     void savePtzPosition(const QString &name, const Told &done);
-    /// Over Baichuan the camera goes there for it: see SetPtzPreset.
+    /// Only where PtzPositions::canRename.
     void renamePtzPosition(int id, const QString &name, const Told &done);
     void deletePtzPosition(int id, const Told &done);
     /// Makes where the camera points now its home position.
@@ -352,11 +353,14 @@ private:
                  const std::function<bool()> &stillWanted = {});
     /// A command that moves the camera; ptzFailed() if it was turned down.
     void move(const QString &command, const QJsonObject &param);
-    /// A command that changes something, and how that went. With `here` it is
-    /// about where the camera points now: turned away for the moment, it is not
-    /// asked again once the camera has been moved.
-    void change(const QString &command, const QJsonObject &param, const Told &done, bool here = false);
-    void setPtzPreset(QJsonObject preset, const Told &done, bool here);
+    /// A command that changes something, and how that went. `stillWanted` as
+    /// for post(), and asked before the first time too.
+    void change(const QString &command, const QJsonObject &param, const Told &done,
+                const std::function<bool()> &stillWanted = {});
+    void setPtzPreset(QJsonObject preset, const Told &done, const std::function<bool()> &stillWanted = {});
+    /// For what is about where the camera points now: false, and `done` told,
+    /// once it has been moved.
+    std::function<bool()> notMoved(const Told &done) const;
     /// Places used by this client. The camera's own list lags behind a save.
     QSet<int> m_ptzUsed;
     QString ptzKey() const;

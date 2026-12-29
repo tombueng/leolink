@@ -673,6 +673,7 @@ private slots:
         QCOMPARE(got.saved.at(0).name, QStringLiteral("Gate"));
         QCOMPARE(got.saved.at(1).name, QStringLiteral("2"));   // unnamed: its number
         QCOMPARE(got.free, (QList<int>{1, 3}));
+        QVERIFY(got.canRename);
         QVERIFY(got.canHome && got.hasHome);
         QCOMPARE(got.homeAfter, 45);
 
@@ -751,6 +752,15 @@ private slots:
         QVERIFY(!told.first().isEmpty());
         QTRY_VERIFY_WITH_TIMEOUT(m_camera.asked.contains(QStringLiteral("PtzCtrl")), 15000);
         QVERIFY(!m_camera.asked.contains(QStringLiteral("SetPtzGuard")));
+
+        // Moved while a free place was still being looked for.
+        m_camera.values.insert(QStringLiteral("SetPtzPreset"), {});
+        told.clear();
+        m_client->savePtzPosition(QStringLiteral("Gate"), [&told](const QString &e) { told << e; });
+        m_client->ptz(QStringLiteral("Left"));
+        QTRY_COMPARE_WITH_TIMEOUT(told.size(), 1, 15000);
+        QVERIFY(!told.first().isEmpty());
+        QVERIFY(!m_camera.asked.contains(QStringLiteral("SetPtzPreset")));
     }
 
     /// A move, its stop and a preset, as PtzCtrl on the camera's channel.

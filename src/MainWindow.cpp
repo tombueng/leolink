@@ -342,6 +342,7 @@ MainWindow::~MainWindow()
 {
     teardownGrid();
     releaseStatusClients();
+    qDeleteAll(std::exchange(m_ptzClients, {}));   // while there is a window to tell
 }
 
 const CameraConfig *MainWindow::cameraById(const QString &id) const
@@ -2532,16 +2533,20 @@ void MainWindow::askAboutPtz()
     // server, and over Baichuan, from what its login says, where it has not.
     // A recorder's channels are left alone — the motors there belong to the
     // cameras behind it, and are driven through the recorder by its own app.
-    for (ReolinkClient *client : std::as_const(m_ptzClients))
-        client->deleteLater();
-    m_ptzClients.clear();
+    // A client whose camera is as it was stays: it may be at something.
+    QHash<QString, ReolinkClient *> old = std::exchange(m_ptzClients, {});
     for (const CameraConfig &camera : m_config.active()) {
         if (camera.channel != 0 || ReolinkClient::isRecorder(camera.host))
             continue;
         if (!speaksReolink(camera) || route(Feature::Ptz, camera.caps) == Protocol::None)
             continue;
+        if (ReolinkClient *had = old.value(camera.id);
+            had && had->camera().sameLogin(camera) && had->camera().caps == camera.caps)
+            m_ptzClients.insert(camera.id, old.take(camera.id));
         ptzClient(camera)->fetchPtzAbility();
     }
+    for (ReolinkClient *client : std::as_const(old))
+        client->deleteLater();
 }
 
 void MainWindow::onPtzRequested(const QString &cameraId, const QString &op)
@@ -2563,7 +2568,13 @@ void MainWindow::onPtzPositionsRequested(const QString &cameraId, const QPoint &
         if (self)
             self->tell(what);
     }, this);
-    connect(m_ptzMenu, &PtzMenu::ready, m_ptzMenu, [menu = m_ptzMenu.data(), global] { menu->popup(global); });
+    connect(m_ptzMenu, &PtzMenu::ready, m_ptzMenu, [menu = m_ptzMenu.data(), global] {
+        // Not over something else by now. With an arrow held down it would
+        // keep the release from the arrow, and the camera going.
+        if (QGuiApplication::mouseButtons() == Qt::NoButton && !QApplication::activeModalWidget() &&
+            !QApplication::activePopupWidget())
+            menu->popup(global);
+    });
 }
 
 void MainWindow::tell(const QString &what)

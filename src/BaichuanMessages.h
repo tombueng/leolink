@@ -62,7 +62,6 @@ constexpr quint32 kStreamInfo = 146;
 constexpr quint32 kPtzPresets = 190;
 constexpr quint32 kSetPtzHome = 331;
 constexpr quint32 kPtzHome = 332;
-constexpr quint32 kPtzAim = 433;
 constexpr quint32 kGetLed = 208;
 constexpr quint32 kSetLed = 209;
 constexpr quint32 kSetEmail = 216;
