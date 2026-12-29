@@ -95,6 +95,7 @@ set(LEOLINK_SOURCES
     src/HandbookWindow.cpp    src/HandbookWindow.h
     src/SchedulePicker.cpp    src/SchedulePicker.h
     src/TalkSession.cpp       src/TalkSession.h
+    src/PtzMenu.cpp           src/PtzMenu.h
     src/PtzPad.cpp            src/PtzPad.h
     src/Protocols.cpp         src/Protocols.h
     src/XmlText.cpp           src/XmlText.h

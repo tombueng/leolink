@@ -644,6 +644,82 @@ private slots:
         QCOMPARE(failed.count(), 0);
     }
 
+    /// Saved positions and the home position over the HTTP API: what an E1
+    /// Zoom lists, and what each change sends it.
+    void ptzPositions()
+    {
+        const auto place = [](int id, int enable, const char *name) {
+            return QJsonObject{{QStringLiteral("channel"), 0}, {QStringLiteral("enable"), enable},
+                               {QStringLiteral("id"), id}, {QStringLiteral("name"), QLatin1String(name)}};
+        };
+        m_camera.values.insert(QStringLiteral("GetPtzPreset"),
+                               {{QStringLiteral("PtzPreset"),
+                                 QJsonArray{place(0, 1, "Gate"), place(1, 0, "pos2"), place(2, 1, ""), place(3, 0, "")}}});
+        m_camera.values.insert(QStringLiteral("GetPtzGuard"),
+                               {{QStringLiteral("PtzGuard"),
+                                 QJsonObject{{QStringLiteral("benable"), 1}, {QStringLiteral("bexistPos"), 1},
+                                             {QStringLiteral("timeout"), 45}}}});
+        m_camera.values.insert(QStringLiteral("SetPtzPreset"), {});
+        m_camera.values.insert(QStringLiteral("SetPtzGuard"), {});
+        connectTo(config());
+
+        leolink::PtzPositions got;
+        QString error = QStringLiteral("nothing yet");
+        const auto keep = [&](const leolink::PtzPositions &p, const QString &e) { got = p; error = e; };
+        m_client->fetchPtzPositions(keep);
+        QTRY_COMPARE(error, QString());
+        QCOMPARE(got.saved.size(), 2);
+        QCOMPARE(got.saved.at(0).id, 0);
+        QCOMPARE(got.saved.at(0).name, QStringLiteral("Gate"));
+        QCOMPARE(got.saved.at(1).name, QStringLiteral("2"));   // unnamed: its number
+        QCOMPARE(got.free, 1);
+        QVERIFY(got.canHome && got.hasHome);
+        QCOMPARE(got.homeAfter, 45);
+
+        QStringList told;
+        const auto tell = [&told](const QString &e) { told << e; };
+        m_client->savePtzPosition(1, QStringLiteral("Yard"), tell);
+        m_client->deletePtzPosition(0, tell);
+        m_client->savePtzHome(tell);
+        m_client->setPtzHomeAfter(0, tell);
+        m_client->setPtzHomeAfter(120, tell);
+        QTRY_COMPARE(told.size(), 5);
+        QCOMPARE(told.join(QString()), QString());
+
+        QList<QJsonObject> sent;
+        for (const FakeWebServer::Request &r : m_server->requests()) {
+            const QJsonObject entry = QJsonDocument::fromJson(r.body).array().first().toObject();
+            const QJsonObject param = entry.value(QStringLiteral("param")).toObject();
+            for (const char *section : {"PtzPreset", "PtzGuard"})
+                if (entry.value(QStringLiteral("cmd")).toString().startsWith(QLatin1String("SetPtz")) &&
+                    param.contains(QLatin1String(section)))
+                    sent << param.value(QLatin1String(section)).toObject();
+        }
+        QCOMPARE(sent.size(), 5);
+        QCOMPARE(sent.at(0), place(1, 1, "Yard"));
+        QCOMPARE(sent.at(1).value(QStringLiteral("enable")).toInt(), 0);
+        QCOMPARE(sent.at(1).value(QStringLiteral("id")).toInt(-1), 0);
+        QCOMPARE(sent.at(2).value(QStringLiteral("bSaveCurrentPos")).toInt(), 1);
+        QCOMPARE(sent.at(3).value(QStringLiteral("benable")).toInt(-1), 0);
+        QVERIFY(!sent.at(3).contains(QStringLiteral("timeout")));
+        QCOMPARE(sent.at(4).value(QStringLiteral("benable")).toInt(), 1);
+        QCOMPARE(sent.at(4).value(QStringLiteral("timeout")).toInt(), 120);
+
+        // No home position on this one: the saved ones are still offered.
+        m_camera.refuse.insert(QStringLiteral("GetPtzGuard"), -9);
+        error = QStringLiteral("nothing yet");
+        m_client->fetchPtzPositions(keep);
+        QTRY_COMPARE(error, QString());
+        QCOMPARE(got.saved.size(), 2);
+        QVERIFY(!got.canHome);
+
+        m_camera.refuse.insert(QStringLiteral("SetPtzPreset"), -26);
+        told.clear();
+        m_client->savePtzPosition(1, QStringLiteral("Yard"), tell);
+        QTRY_COMPARE(told.size(), 1);
+        QVERIFY(!told.first().isEmpty());
+    }
+
     /// A move, its stop and a preset, as PtzCtrl on the camera's channel.
     void ptzMoves()
     {

@@ -799,6 +799,20 @@ numbers and the XML are reolink_aio's. Times are the camera's own, written as
 </PtzPreset>
 ```
 
+Message 19 also saves (`setPos`, with a `<name>`) and deletes (`delPos`).
+Message **190** lists what is saved, and only that, with the most there can be
+in `<maxPresetNum>`: 64 on an E1 Pro and an E1 Zoom; an E1 does not say. Over
+HTTP, `GetPtzPreset` lists the free places too, with `enable` 0, and
+`SetPtzPreset` writes one.
+
+The **home position**, which Reolink calls the guard point, is message **332**
+(`GetPtzGuard`): `<bvalid>` whether there is one (`bexistPos` over HTTP),
+`<benable>` whether the camera goes there by itself, `<timeout>` after how many
+seconds, 10 to 300. Message **331** (`SetPtzGuard`) sets it with the command
+`setGrd`, taking where the camera points now if `<needSetPos>` is 1, and goes
+there with `toGrd`; over HTTP these are `cmdStr` `setPos`, `bSaveCurrentPos` and
+`toPos`. Setting and going follow reolink_aio, as above.
+
 The commands are the CGI API's `PtzCtrl` operations — `Left`, `RightUp`,
 `ZoomInc`, `Stop` — and an E1, an E1 Pro and an E1 Zoom accept `Stop` in that
 spelling and in lower case alike. Whether there is a motor is the login's

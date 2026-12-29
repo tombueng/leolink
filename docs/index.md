@@ -136,6 +136,13 @@ with **+** and **−** for the zoom on a camera that has one. The camera turns f
 as long as an arrow is held and stops when it is let go, so it can be aimed
 while watching what it sees.
 
+The **★** in the middle is for positions the camera remembers. It lists them;
+pick one and the camera goes there. The same menu saves where the camera points
+now under a name, renames or deletes a position, and, on a camera that has one,
+sets its **home position**: one to go to at a press, or by itself some time
+after the camera was turned. They are kept in the camera, so Reolink's own app
+shows the same ones.
+
 The button appears only on a camera that says it has a motor: over the HTTP API
 where it has one, otherwise from what it reports over Baichuan when leolink logs
 in. Either way the same commands go to the camera.

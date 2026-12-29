@@ -54,6 +54,19 @@ struct Recording {
     }
 };
 
+/// The positions a camera with a motor has been told to remember.
+struct PtzPositions {
+    struct Saved {
+        int id;
+        QString name;
+    };
+    QList<Saved> saved;
+    int free{-1};           ///< where the next one can go; -1 when all are taken
+    bool canHome{false};    ///< it knows of a home position
+    bool hasHome{false};    ///< ... and has been given one
+    int homeAfter{0};       ///< goes there by itself after so many seconds; 0 never
+};
+
 class ReolinkClient : public QObject {
     Q_OBJECT
 
@@ -154,6 +167,20 @@ public:
     void ptz(const QString &op, int speed = 0);
     /// Sends the camera to one of its saved positions.
     void ptzToPreset(int id);
+    /// ... or to its home position.
+    void ptzGoHome();
+
+    using Told = std::function<void(const QString &error)>;
+    void fetchPtzPositions(
+        const std::function<void(const PtzPositions &, const QString &error)> &done);
+    /// Keeps where the camera points now, under `id`.
+    void savePtzPosition(int id, const QString &name, const Told &done);
+    void renamePtzPosition(int id, const QString &name, const Told &done);
+    void deletePtzPosition(int id, const Told &done);
+    /// Makes where the camera points now its home position.
+    void savePtzHome(const Told &done);
+    /// Has it go home by itself so long after it was turned; 0 for never.
+    void setPtzHomeAfter(int seconds, const Told &done);
 
     /// Wi-Fi strength, 0…4. Cameras on Ethernet answer with an error, which is
     /// reported as such rather than as a strength of zero.
@@ -321,6 +348,10 @@ private:
                  const std::function<void(const QString &error)> &onErr,
                  int action = 0, int retriesLeft = kRetries,
                  const std::function<bool()> &stillWanted = {});
+    /// A command that moves the camera; ptzFailed() if it was turned down.
+    void move(const QString &command, const QJsonObject &param);
+    /// A command that changes something, and how that went.
+    void change(const QString &command, const QJsonObject &param, const Told &done);
     /// Counts a new PTZ command for this camera, and answers, later, whether
     /// it is still the latest one.
     std::function<bool()> newPtzCommand() const;

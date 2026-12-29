@@ -138,6 +138,8 @@ private:
     void serve(class QTcpSocket &socket);
     /// Sends pictures until the client goes or says anything.
     void streamVideo(class QTcpSocket &socket);
+    /// Saves or deletes a position, or sets home, as messages 19 and 331 ask.
+    void position(const QString &asked);
     /// The media of a recording. False if it was cut short.
     bool sendRecording(class QTcpSocket &socket, quint16 handle);
 

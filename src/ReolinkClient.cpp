@@ -1173,35 +1173,131 @@ std::function<bool()> ReolinkClient::newPtzCommand() const
     return [key, mine] { return ptzIssued().value(key) == mine; };
 }
 
+void ReolinkClient::move(const QString &command, const QJsonObject &param)
+{
+    // A move the camera turned away for now is asked again from the back of
+    // the queue — behind the Stop that has followed it by then. Sent after
+    // its Stop, it set the camera going with nothing left to stop it. So a
+    // PTZ command is asked again only while nothing newer has been.
+    const auto stillWanted = newPtzCommand();
+    login([this, command, param, stillWanted] {
+        post(command, param, [](const QJsonObject &) {},
+             [this](const QString &e) { emit ptzFailed(e); }, 0, kRetries, stillWanted);
+    },
+    [this](const QString &e) { emit ptzFailed(e); });
+}
+
 void ReolinkClient::ptz(const QString &op, int speed)
 {
     QJsonObject param{{QStringLiteral("channel"), channel()},
                       {QStringLiteral("op"), op}};
     if (speed > 0)
         param[QStringLiteral("speed")] = speed;
-    // A move the camera turned away for now is asked again from the back of
-    // the queue — behind the Stop that has followed it by then. Sent after
-    // its Stop, it set the camera going with nothing left to stop it. So a
-    // PTZ command is asked again only while nothing newer has been.
-    const auto stillWanted = newPtzCommand();
-    login([this, param, stillWanted] {
-        post(QStringLiteral("PtzCtrl"), param, [](const QJsonObject &) {},
-             [this](const QString &e) { emit ptzFailed(e); }, 0, kRetries, stillWanted);
-    },
-    [this](const QString &e) { emit ptzFailed(e); });
+    move(QStringLiteral("PtzCtrl"), param);
 }
 
 void ReolinkClient::ptzToPreset(int id)
 {
-    const QJsonObject param{{QStringLiteral("channel"), channel()},
-                            {QStringLiteral("op"), QStringLiteral("ToPos")},
-                            {QStringLiteral("id"), id}};
-    const auto stillWanted = newPtzCommand();
-    login([this, param, stillWanted] {
-        post(QStringLiteral("PtzCtrl"), param, [](const QJsonObject &) {},
-             [this](const QString &e) { emit ptzFailed(e); }, 0, kRetries, stillWanted);
+    move(QStringLiteral("PtzCtrl"), {{QStringLiteral("channel"), channel()},
+                                     {QStringLiteral("op"), QStringLiteral("ToPos")},
+                                     {QStringLiteral("id"), id}});
+}
+
+void ReolinkClient::ptzGoHome()
+{
+    move(QStringLiteral("SetPtzGuard"),
+         {{QStringLiteral("PtzGuard"),
+           QJsonObject{{QStringLiteral("channel"), channel()},
+                       {QStringLiteral("cmdStr"), QStringLiteral("toPos")}}}});
+}
+
+void ReolinkClient::fetchPtzPositions(
+    const std::function<void(const PtzPositions &, const QString &)> &done)
+{
+    const auto fail = [done](const QString &e) { done({}, e); };
+    login([this, done, fail] {
+        const QJsonObject param{{QStringLiteral("channel"), channel()}};
+        post(QStringLiteral("GetPtzPreset"), param, [this, param, done](const QJsonObject &value) {
+            PtzPositions found;
+            for (const QJsonValue v : value.value(QStringLiteral("PtzPreset")).toArray()) {
+                const QJsonObject one = v.toObject();
+                const int id = one.value(QStringLiteral("id")).toInt();
+                const QString name = one.value(QStringLiteral("name")).toString();
+                if (one.value(QStringLiteral("enable")).toInt() == 1)
+                    found.saved.append({id, name.isEmpty() ? QString::number(id) : name});
+                else if (found.free < 0)
+                    found.free = id;
+            }
+            // Not every camera has a home position; without one, the rest
+            // stands.
+            post(QStringLiteral("GetPtzGuard"), param, [found, done](const QJsonObject &value) {
+                const QJsonObject home = value.value(QStringLiteral("PtzGuard")).toObject();
+                PtzPositions all = found;
+                all.canHome = !home.isEmpty();
+                all.hasHome = home.value(QStringLiteral("bexistPos")).toInt() == 1;
+                if (home.value(QStringLiteral("benable")).toInt() == 1)
+                    all.homeAfter = home.value(QStringLiteral("timeout")).toInt();
+                done(all, {});
+            },
+            [found, done](const QString &) { done(found, {}); });
+        },
+        fail);
     },
-    [this](const QString &e) { emit ptzFailed(e); });
+    fail);
+}
+
+void ReolinkClient::change(const QString &command, const QJsonObject &param, const Told &done)
+{
+    login([this, command, param, done] {
+        post(command, param, [done](const QJsonObject &) { done({}); }, done);
+    },
+    done);
+}
+
+void ReolinkClient::savePtzPosition(int id, const QString &name, const Told &done)
+{
+    change(QStringLiteral("SetPtzPreset"),
+           {{QStringLiteral("PtzPreset"),
+             QJsonObject{{QStringLiteral("channel"), channel()},
+                         {QStringLiteral("enable"), 1},
+                         {QStringLiteral("id"), id},
+                         {QStringLiteral("name"), name}}}},
+           done);
+}
+
+void ReolinkClient::renamePtzPosition(int id, const QString &name, const Told &done)
+{
+    savePtzPosition(id, name, done);
+}
+
+void ReolinkClient::deletePtzPosition(int id, const Told &done)
+{
+    change(QStringLiteral("SetPtzPreset"),
+           {{QStringLiteral("PtzPreset"), QJsonObject{{QStringLiteral("channel"), channel()},
+                                                      {QStringLiteral("enable"), 0},
+                                                      {QStringLiteral("id"), id}}}},
+           done);
+}
+
+void ReolinkClient::savePtzHome(const Told &done)
+{
+    change(QStringLiteral("SetPtzGuard"),
+           {{QStringLiteral("PtzGuard"),
+             QJsonObject{{QStringLiteral("channel"), channel()},
+                         {QStringLiteral("cmdStr"), QStringLiteral("setPos")},
+                         {QStringLiteral("bSaveCurrentPos"), 1}}}},
+           done);
+}
+
+void ReolinkClient::setPtzHomeAfter(int seconds, const Told &done)
+{
+    QJsonObject home{{QStringLiteral("channel"), channel()},
+                     {QStringLiteral("cmdStr"), QStringLiteral("setPos")},
+                     {QStringLiteral("bSaveCurrentPos"), 0},
+                     {QStringLiteral("benable"), seconds > 0 ? 1 : 0}};
+    if (seconds > 0)
+        home[QStringLiteral("timeout")] = seconds;
+    change(QStringLiteral("SetPtzGuard"), {{QStringLiteral("PtzGuard"), home}}, done);
 }
 
 void ReolinkClient::fetchNetworkInfo()

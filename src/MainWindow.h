@@ -95,6 +95,7 @@ private slots:
     void stopMicrophones(const QString &except = {});
     void hideToTray();
     void onPtzRequested(const QString &cameraId, const QString &op);
+    void onPtzPositionsRequested(const QString &cameraId, const QPoint &global);
 
 private:
     /// Asks every camera not yet asked what it offers (CameraProbe), all at
@@ -120,6 +121,7 @@ private:
     /// One per camera with a motor, or being asked whether it has one. Kept,
     /// so a press and its release go out on one session, in order.
     QHash<QString, ReolinkClient *> m_ptzClients;
+    QPointer<class PtzMenu> m_ptzMenu;
 
     /// Finds out which cameras have a speaker, so only those get the button.
     void askAboutSpeakers();

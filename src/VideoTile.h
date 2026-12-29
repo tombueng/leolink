@@ -123,6 +123,7 @@ signals:
     void talkToggled(const QString &cameraId, bool talking, bool microphone);
     /// A PTZ button pressed or let go; see PtzPad::moveRequested.
     void ptzRequested(const QString &cameraId, const QString &op);
+    void ptzPositionsRequested(const QString &cameraId, const QPoint &global);
     /// A camera on the automatic transport has not shown one picture over
     /// `transport` in several attempts. Whoever owns the camera's capabilities
     /// marks it failed and hands the tile a configuration that picks the next.

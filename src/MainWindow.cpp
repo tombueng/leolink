@@ -61,6 +61,7 @@
 #include "SegmentBuffer.h"
 #include "ReolinkClient.h"
 #include "PreferencesDialog.h"
+#include "PtzMenu.h"
 #include "SettingsDialog.h"
 #include "TalkSession.h"
 #include "VideoTile.h"
@@ -801,6 +802,8 @@ VideoTile *MainWindow::createTile(const CameraConfig &camera)
             this, &MainWindow::onTalkToggled);
     connect(tile, &VideoTile::ptzRequested,
             this, &MainWindow::onPtzRequested);
+    connect(tile, &VideoTile::ptzPositionsRequested,
+            this, &MainWindow::onPtzPositionsRequested);
     // The tiles cover the central widget, so they need the escape hatch too.
     tile->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(tile, &QWidget::customContextMenuRequested, this,
@@ -2546,6 +2549,21 @@ void MainWindow::onPtzRequested(const QString &cameraId, const QString &op)
 {
     if (const CameraConfig *camera = cameraById(cameraId))
         ptzClient(*camera)->ptz(op);
+}
+
+void MainWindow::onPtzPositionsRequested(const QString &cameraId, const QPoint &global)
+{
+    const CameraConfig *camera = cameraById(cameraId);
+    if (!camera)
+        return;
+    // Not deleted on closing: what was picked is still to be asked about, and
+    // answered by the camera. The next one takes its place.
+    delete m_ptzMenu;
+    auto *menu = new PtzMenu(ptzClient(*camera), camera->label(), this);
+    m_ptzMenu = menu;
+    connect(menu, &PtzMenu::said, this,
+            [this](const QString &what) { statusBar()->showMessage(what, 8000); });
+    menu->popup(global);
 }
 
 void MainWindow::askAboutSpeakers()

@@ -28,7 +28,8 @@ camera and no vendor software is involved. See
 - **Zooms into the picture**: drag a rectangle over it, or use the wheel. A
   zoomed tile switches to the camera's main stream for the detail.
 - **Turns the camera**: buttons over the picture pan and tilt it for as long
-  as they are held, and zoom it where it has a zoom lens. Offered only on a
+  as they are held, and zoom it where it has a zoom lens. Saves positions and
+  returns to them, and sets the camera's home position. Offered only on a
   camera that says it has a motor.
 - **Speaks through the camera's speaker**: your microphone, or any sound
   file, over the camera's ONVIF audio backchannel. Offered only on a camera
@@ -198,7 +199,9 @@ machine's loopback interface. The tests cover:
   before it is sent, and whether there is a motor read from what each model
   says at login. Over the HTTP API, the same as `PtzCtrl`, and which cameras
   `GetAbility` says can turn and zoom. The buttons themselves: a press sends
-  the direction, the release sends Stop, and zoom only where there is a lens
+  the direction, the release sends Stop, and zoom only where there is a lens.
+  Saved positions and the home position: saved, renamed, gone to and deleted
+  through the menu, over Baichuan and the HTTP API, and a refusal said
 - **adding a camera:** the camera list driven as a person would. That covers
   add, remove, test connection and save, and the saved file read back on the
   next start, including files written by older versions.

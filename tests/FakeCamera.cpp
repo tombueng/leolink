@@ -31,6 +31,10 @@ constexpr quint32 kFilesOpen = 14;
 constexpr quint32 kFilesNext = 15;
 constexpr quint32 kFilesClose = 16;
 constexpr quint32 kRecording = 143;
+constexpr quint32 kPtzPreset = 19;
+constexpr quint32 kPtzPresets = 190;
+constexpr quint32 kSetPtzHome = 331;
+constexpr quint32 kPtzHome = 332;
 constexpr quint32 kAlarmSubscribe = 31;
 constexpr quint32 kAlarm = 33;
 constexpr quint32 kUpgradeFile = 67;
@@ -244,6 +248,33 @@ void FakeCamera::streamVideo(QTcpSocket &socket)
         // its going.
         if (socket.waitForReadyRead(1000 / fps))
             return;
+    }
+}
+
+void FakeCamera::position(const QString &asked)
+{
+    using leolink::xml::text;
+    const QString command = text(asked, QStringLiteral("command"));
+    const QString id = text(asked, QStringLiteral("id"));
+    if (command == QLatin1String("setGrd")) {
+        const bool had = text(document(kPtzHome), QStringLiteral("bvalid")) == QLatin1String("1");
+        const bool here = text(asked, QStringLiteral("needSetPos")) == QLatin1String("1");
+        setDocument(kPtzHome, QStringLiteral(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n<PtzGuard version=\"1.1\">\n"
+            "<channelId>0</channelId>\n<timeout>%1</timeout>\n<benable>%2</benable>\n<bvalid>%3</bvalid>\n"
+            "</PtzGuard>\n</body>\n").arg(text(asked, QStringLiteral("timeout")),
+                                         text(asked, QStringLiteral("benable"))).arg(had || here ? 1 : 0));
+    } else if (command == QLatin1String("setPos") || command == QLatin1String("delPos")) {
+        QString list;
+        for (const QString &one : leolink::xml::all(document(kPtzPresets), QStringLiteral("preset")))
+            if (text(one, QStringLiteral("id")) != id)
+                list += QStringLiteral("<preset>%1</preset>\n").arg(one);
+        if (command == QLatin1String("setPos"))
+            list += QStringLiteral("<preset>\n<id>%1</id>\n<name>%2</name>\n</preset>\n")
+                        .arg(id, text(asked, QStringLiteral("name")));
+        setDocument(kPtzPresets, QStringLiteral(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n<PtzPreset version=\"1.1\">\n"
+            "<channelId>0</channelId>\n<presetList>\n%1</presetList>\n</PtzPreset>\n</body>\n").arg(list));
     }
 }
 
@@ -477,6 +508,12 @@ void FakeCamera::serve(QTcpSocket &socket)
         }
         if (h.msg == kFilesClose && request.body.contains(QLatin1String("<handle>7</handle>"))) {
             --m_openSearches;
+            send(h.msg, h.handle, 200);
+            continue;
+        }
+        if ((h.msg == kPtzPreset && !document(kPtzPresets).isEmpty()) ||
+            (h.msg == kSetPtzHome && !document(kPtzHome).isEmpty())) {
+            position(request.body);
             send(h.msg, h.handle, 200);
             continue;
         }

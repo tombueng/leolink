@@ -1,12 +1,21 @@
 // The buttons laid over a tile's picture to turn the camera.
 
+#include <QInputDialog>
+#include <QMessageBox>
 #include <QSignalSpy>
+#include <QTimer>
 #include <QTest>
 #include <QToolButton>
 
+#include "FakeCamera.h"
+#include "PtzMenu.h"
 #include "PtzPad.h"
+#include "ReolinkClient.h"
 
+using leolink::PtzMenu;
 using leolink::PtzPad;
+using leolink::PtzPositions;
+using leolink::ReolinkClient;
 
 namespace {
 
@@ -16,6 +25,32 @@ QToolButton *button(PtzPad &pad, const QString &tip)
         if (b->toolTip() == tip)
             return b;
     }
+    return nullptr;
+}
+
+/// What a menu offers, a submenu's entries behind its name; "-" if it cannot
+/// be chosen, "*" if it is ticked.
+QStringList entries(const QMenu &menu)
+{
+    QStringList out;
+    for (const QAction *a : menu.actions()) {
+        if (a->isSeparator())
+            continue;
+        const QString mark = !a->isEnabled() ? QStringLiteral("-") : a->isChecked() ? QStringLiteral("*") : QString();
+        if (a->menu())
+            for (const QString &inner : entries(*a->menu()))
+                out << mark + a->text() + QLatin1Char('/') + inner;
+        else
+            out << mark + a->text();
+    }
+    return out;
+}
+
+QAction *entry(const QMenu &menu, const QString &path)
+{
+    for (QAction *a : menu.actions())
+        if (a->text() == path.section(QLatin1Char('/'), 0, 0))
+            return a->menu() ? entry(*a->menu(), path.section(QLatin1Char('/'), 1)) : a;
     return nullptr;
 }
 
@@ -48,6 +83,136 @@ private slots:
         QCOMPARE(moves.last().first().toString(), QStringLiteral("RightDown"));
         QTest::mouseRelease(diagonal, Qt::LeftButton);
         QCOMPARE(moves.last().first().toString(), QStringLiteral("Stop"));
+    }
+
+    /// The star in the middle is for a menu, and moves nothing.
+    void theStarAsksForPositions()
+    {
+        PtzPad pad;
+        pad.show();
+        QSignalSpy moves(&pad, &PtzPad::moveRequested);
+        QSignalSpy asked(&pad, &PtzPad::positionsRequested);
+        QToolButton *star = button(pad, QStringLiteral("Saved positions"));
+        QVERIFY(star);
+        QTest::mouseClick(star, Qt::LeftButton);
+        QCOMPARE(asked.count(), 1);
+        QCOMPARE(moves.count(), 0);
+        QVERIFY(!pad.isHeld());
+    }
+
+    /// From nothing saved to a few positions, all through the menu, on a
+    /// camera that remembers. Over Baichuan; the HTTP API's side of it is
+    /// tst_reolinkclient's.
+    void savedPositions()
+    {
+        FakeCamera camera(QStringLiteral("admin"), QStringLiteral("made-up"));
+        camera.loadDocuments(QStringLiteral(LEOLINK_FIXTURES "/e1pro"));
+        camera.setDocument(332, QStringLiteral(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n<body>\n<PtzGuard version=\"1.1\">\n<channelId>0</channelId>\n"
+            "<timeout>60</timeout>\n<benable>0</benable>\n<bvalid>0</bvalid>\n</PtzGuard>\n</body>\n"));
+        camera.begin();
+        leolink::CameraConfig config;
+        config.id = QStringLiteral("a");
+        config.name = QStringLiteral("Porch");
+        config.host = QStringLiteral("127.0.0.1");
+        config.user = QStringLiteral("admin");
+        config.password = QStringLiteral("made-up");
+        config.baichuanPort = camera.port();
+        config.caps.known = true;
+        config.caps.baichuan = true;
+        ReolinkClient client;
+        client.setCamera(config);
+        QSignalSpy failed(&client, &ReolinkClient::ptzFailed);
+
+        /// Chooses one entry of a menu asked for anew; what was said of it.
+        const auto choose = [&](const QString &path, const QString &typed = {}) {
+            PtzMenu menu(&client, QStringLiteral("Porch"));
+            QSignalSpy said(&menu, &PtzMenu::said);
+            if (!QTest::qWaitFor([&] { return entry(menu, path) != nullptr; }, 10000))
+                return QStringLiteral("not there: ") + entries(menu).join(QStringLiteral(", "));
+            QTimer::singleShot(100, &menu, [typed] {
+                if (auto *name = qobject_cast<QInputDialog *>(QApplication::activeModalWidget())) {
+                    name->setTextValue(typed);
+                    name->accept();
+                } else if (auto *sure = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                    sure->button(QMessageBox::Yes)->click();
+                }
+            });
+            entry(menu, path)->trigger();
+            if (said.isEmpty())
+                said.wait(3000);
+            return said.isEmpty() ? QString() : said.first().first().toString();
+        };
+        const auto offered = [&] {
+            PtzMenu menu(&client, QStringLiteral("Porch"));
+            (void)QTest::qWaitFor([&] { return menu.actions().size() > 1; }, 10000);
+            return entries(menu);
+        };
+
+        QStringList now = offered();
+        QCOMPARE(now.mid(0, 4), (QStringList{QStringLiteral("-No saved positions"), QStringLiteral("Save this position…"),
+                                             QStringLiteral("-Go to the home position"),
+                                             QStringLiteral("Make this the home position")}));
+        QVERIFY(now.contains(QStringLiteral("-Go home by itself/*Never")));
+
+        QCOMPARE(choose(QStringLiteral("Save this position…"), QStringLiteral("  Gate & <drive> ")),
+                 QStringLiteral("Porch: position “Gate & <drive>” saved."));
+        QCOMPARE(choose(QStringLiteral("Save this position…"), QStringLiteral("Yard")),
+                 QStringLiteral("Porch: position “Yard” saved."));
+        QCOMPARE(choose(QStringLiteral("Save this position…"), QStringLiteral(" ")), QString());
+        now = offered();
+        QCOMPARE(now.mid(0, 3), (QStringList{QStringLiteral("Gate && <drive>"), QStringLiteral("Yard"),
+                                             QStringLiteral("Save this position…")}));
+
+        camera.clearRequests();
+        choose(QStringLiteral("Yard"));
+        QVERIFY(std::any_of(camera.requests().cbegin(), camera.requests().cend(), [](const FakeCamera::Request &r) {
+            return r.msg == 19 && r.body.contains(QStringLiteral("<command>toPos</command>")) &&
+                   r.body.contains(QStringLiteral("<id>2</id>"));
+        }));
+
+        choose(QStringLiteral("Rename/Yard"), QStringLiteral("Garden"));
+        QVERIFY(offered().contains(QStringLiteral("Rename/Garden")));
+        QCOMPARE(choose(QStringLiteral("Delete/Gate && <drive>")),
+                 QStringLiteral("Porch: position “Gate & <drive>” deleted."));
+        now = offered();
+        QCOMPARE(now.first(), QStringLiteral("Garden"));
+        QVERIFY(!now.contains(QStringLiteral("Gate && <drive>")));
+        // The place that became free is the next one's.
+        choose(QStringLiteral("Save this position…"), QStringLiteral("Gate"));
+        QVERIFY(camera.document(190).contains(QStringLiteral("<id>1</id>\n<name>Gate</name>")));
+
+        choose(QStringLiteral("Make this the home position"));
+        QVERIFY(offered().contains(QStringLiteral("Go to the home position")));
+        choose(QStringLiteral("Go home by itself/After 2 min"));
+        now = offered();
+        QVERIFY(now.contains(QStringLiteral("Go home by itself/*After 2 min")));
+        choose(QStringLiteral("Go home by itself/Never"));
+        now = offered();
+        QVERIFY(now.contains(QStringLiteral("Go home by itself/*Never")));
+        QVERIFY(now.contains(QStringLiteral("Go to the home position")));   // still has one
+        QCOMPARE(failed.count(), 0);
+
+        // Turned down: said, with the camera's name.
+        camera.statusFor.insert(19, 400);
+        QVERIFY(choose(QStringLiteral("Delete/Garden")).startsWith(QStringLiteral("Porch: not done.")));
+    }
+
+    /// Gone with the camera's client, or before it is answered.
+    void aMenuMayGoAtAnyTime()
+    {
+        auto *client = new ReolinkClient;
+        leolink::CameraConfig config;
+        config.host = QStringLiteral("127.0.0.1");
+        config.baichuanPort = 1;
+        config.caps.known = true;
+        config.caps.baichuan = true;
+        client->setCamera(config);
+        delete new PtzMenu(client, QStringLiteral("Porch"));
+        PtzMenu menu(client, QStringLiteral("Porch"));
+        QTRY_VERIFY(menu.actions().size() == 1 && menu.actions().first()->text() != QStringLiteral("Asking the camera…"));
+        delete client;
+        QTest::qWait(50);
     }
 
     /// Hidden while an arrow is held — the full-screen view hides its

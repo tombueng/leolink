@@ -465,6 +465,8 @@ void VideoTile::buildUi()
     m_ptzPad->hide();
     connect(m_ptzPad, &PtzPad::moveRequested, this,
             [this](const QString &op) { emit ptzRequested(m_config.id, op); });
+    connect(m_ptzPad, &PtzPad::positionsRequested, this,
+            [this](const QPoint &at) { emit ptzPositionsRequested(m_config.id, at); });
 
     auto *cog = stripButton(bar, QStringLiteral("configure"),
                             QStringLiteral("⚙"), tr("Camera settings"));

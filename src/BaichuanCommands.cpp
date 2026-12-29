@@ -1833,6 +1833,7 @@ QJsonObject getPtzPreset(Exchange &x)
     if (!doc.ok())
         return x.missing(doc);
     QJsonArray presets;
+    QSet<int> used;
     for (QDomElement p = at(doc.body(), QStringLiteral("PtzPreset/presetList")).firstChildElement();
          !p.isNull(); p = p.nextSiblingElement()) {
         presets.append(QJsonObject{{QStringLiteral("channel"), x.channel},
@@ -1840,6 +1841,20 @@ QJsonObject getPtzPreset(Exchange &x)
                                    {QStringLiteral("id"), number(p, QStringLiteral("id"))},
                                    {QStringLiteral("name"), text(p, QStringLiteral("name"))},
                                    {QStringLiteral("imgName"), QString()}});
+        used.insert(number(p, QStringLiteral("id")));
+    }
+    // Only the saved ones are listed. The HTTP API lists the free places too,
+    // and that is how one finds where to put the next.
+    const int most = number(doc.body(), QStringLiteral("PtzPreset/maxPresetNum"), 64);
+    for (int id = 1; id <= most; ++id) {
+        if (used.contains(id))
+            continue;
+        presets.append(QJsonObject{{QStringLiteral("channel"), x.channel},
+                                   {QStringLiteral("enable"), 0},
+                                   {QStringLiteral("id"), id},
+                                   {QStringLiteral("name"), QString()},
+                                   {QStringLiteral("imgName"), QString()}});
+        break;
     }
     return x.ok({{QStringLiteral("PtzPreset"), presets}});
 }
@@ -1868,10 +1883,89 @@ QJsonObject getAbility(Exchange &x)
                   QJsonObject{{QStringLiteral("abilityChn"), channels}}}});
 }
 
+/// Something for the camera to do, rather than a document to replace.
+QJsonObject act(Exchange &x, quint32 msg, const QString &inner)
+{
+    int status = -1;
+    x.client.request(msg,
+                     QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
+                                    "<body>\n%1</body>\n").arg(inner),
+                     x.extension(), &status);
+    if (status < 0)
+        x.lost = true;
+    if (status == 200)
+        return x.done();
+    // A camera without the motor turns the message down like any other it
+    // has not got.
+    return x.lost ? x.refused(msg) : x.unsupported();
+}
+
+/// Message 19: to a saved position ("toPos"), or save ("setPos") or delete
+/// ("delPos") one.
+QJsonObject presetDoes(Exchange &x, const QString &command, int id, const QString &name = {})
+{
+    return act(x, kPtzPreset,
+               QStringLiteral("<PtzPreset version=\"1.1\">\n"
+                              "<channelId>%1</channelId>\n"
+                              "<presetList>\n<preset>\n<id>%2</id>\n%3"
+                              "<command>%4</command>\n</preset>\n</presetList>\n"
+                              "</PtzPreset>\n")
+                   .arg(x.channel).arg(id)
+                   .arg(name.isEmpty() ? QString()
+                                       : QStringLiteral("<name>%1</name>\n").arg(name.toHtmlEscaped()),
+                        command));
+}
+
+QJsonObject setPtzPreset(Exchange &x)
+{
+    const QJsonObject preset = x.section(QStringLiteral("PtzPreset"));
+    const bool keep = preset.value(QStringLiteral("enable")).toInt(1) == 1;
+    return presetDoes(x, keep ? QStringLiteral("setPos") : QStringLiteral("delPos"),
+                      preset.value(QStringLiteral("id")).toInt(),
+                      preset.value(QStringLiteral("name")).toString());
+}
+
+/// The home position, which Reolink calls the guard point.
+QJsonObject getPtzGuard(Exchange &x)
+{
+    const Doc doc = x.get(kPtzHome);
+    if (!doc.ok())
+        return x.missing(doc);
+    const QDomElement g = at(doc.body(), QStringLiteral("PtzGuard"));
+    return x.ok({{QStringLiteral("PtzGuard"),
+                  QJsonObject{{QStringLiteral("channel"), x.channel},
+                              {QStringLiteral("benable"), number(g, QStringLiteral("benable"))},
+                              {QStringLiteral("bexistPos"), number(g, QStringLiteral("bvalid"))},
+                              {QStringLiteral("timeout"), number(g, QStringLiteral("timeout"), 60)}}}});
+}
+
+/// Goes there ("toPos"), or sets it: what is not given stays as it is.
+QJsonObject setPtzGuard(Exchange &x)
+{
+    const QJsonObject wanted = x.section(QStringLiteral("PtzGuard"));
+    const Doc doc = x.get(kPtzHome);
+    if (!doc.ok())
+        return x.missing(doc);
+    const QDomElement g = at(doc.body(), QStringLiteral("PtzGuard"));
+    const bool go = wanted.value(QStringLiteral("cmdStr")).toString() == QLatin1String("toPos");
+    return act(x, kSetPtzHome,
+               QStringLiteral("<PtzGuard version=\"1.1\">\n"
+                              "<channelId>%1</channelId>\n<benable>%2</benable>\n"
+                              "<command>%3</command>\n<timeout>%4</timeout>\n"
+                              "<needSetPos>%5</needSetPos>\n<imageName></imageName>\n"
+                              "</PtzGuard>\n")
+                   .arg(x.channel)
+                   .arg(wanted.value(QStringLiteral("benable")).toInt(number(g, QStringLiteral("benable"))))
+                   .arg(go ? QStringLiteral("toGrd") : QStringLiteral("setGrd"))
+                   .arg(wanted.value(QStringLiteral("timeout"))
+                            .toInt(number(g, QStringLiteral("timeout"), 60)))
+                   .arg(go ? 0 : wanted.value(QStringLiteral("bSaveCurrentPos")).toInt()));
+}
+
 /// Moves the camera, as PtzCtrl does over HTTP: `op` is one of the HTTP API's
 /// own words, and the movement goes on until "Stop". Message 18 takes the same
 /// words — "Left", "ZoomInc" — which an E1, an E1 Pro and an E1 Zoom all
-/// accept, and an optional speed. Going to a preset is message 19. The
+/// accept, and an optional speed. The
 /// messages and their XML follow reolink_aio (MIT, Copyright (c) 2023
 /// starkillerOG; the notice is in LICENSE).
 QJsonObject ptzCtrl(Exchange &x)
@@ -1887,44 +1981,20 @@ QJsonObject ptzCtrl(Exchange &x)
     };
     const QString op = x.param.value(QStringLiteral("op")).toString();
 
-    quint32 msg = kPtzControl;
-    QString inner;
-    if (op == QLatin1String("ToPos")) {
-        msg = kPtzGoToPreset;
-        inner = QStringLiteral("<PtzPreset version=\"1.1\">\n"
-                               "<channelId>%1</channelId>\n"
-                               "<presetList>\n<preset>\n<id>%2</id>\n"
-                               "<command>toPos</command>\n</preset>\n</presetList>\n"
-                               "</PtzPreset>\n")
-                    .arg(x.channel)
-                    .arg(x.param.value(QStringLiteral("id")).toInt());
-    } else if (moves.contains(op)) {
-        const int speed = x.param.value(QStringLiteral("speed")).toInt();
-        inner = QStringLiteral("<PtzControl version=\"1.1\">\n"
-                               "<channelId>%1</channelId>\n"
-                               "%2"
-                               "<command>%3</command>\n"
-                               "</PtzControl>\n")
-                    .arg(x.channel)
-                    .arg(speed > 0 ? QStringLiteral("<speed>%1</speed>\n").arg(speed)
-                                   : QString())
-                    .arg(op);
-    } else {
+    if (op == QLatin1String("ToPos"))
+        return presetDoes(x, QStringLiteral("toPos"), x.param.value(QStringLiteral("id")).toInt());
+    if (!moves.contains(op))
         return x.error(kRefused, QStringLiteral("No such movement: %1").arg(op));
-    }
-
-    int status = -1;
-    x.client.request(msg,
-                     QStringLiteral("<?xml version=\"1.0\" encoding=\"UTF-8\" ?>\n"
-                                    "<body>\n%1</body>\n").arg(inner),
-                     x.extension(), &status);
-    if (status < 0)
-        x.lost = true;
-    if (status == 200)
-        return x.done();
-    // A camera without the motor turns the message down like any other it
-    // has not got.
-    return x.lost ? x.refused(msg) : x.unsupported();
+    const int speed = x.param.value(QStringLiteral("speed")).toInt();
+    return act(x, kPtzControl,
+               QStringLiteral("<PtzControl version=\"1.1\">\n"
+                              "<channelId>%1</channelId>\n"
+                              "%2"
+                              "<command>%3</command>\n"
+                              "</PtzControl>\n")
+                   .arg(x.channel)
+                   .arg(speed > 0 ? QStringLiteral("<speed>%1</speed>\n").arg(speed) : QString())
+                   .arg(op));
 }
 
 } // namespace
@@ -1991,6 +2061,9 @@ QJsonObject translate(BaichuanClient &client, int channel, const QString &comman
         {QStringLiteral("GetHddInfo"), getHddInfo},
         {QStringLiteral("Search"), search},
         {QStringLiteral("GetPtzPreset"), getPtzPreset},
+        {QStringLiteral("SetPtzPreset"), setPtzPreset},
+        {QStringLiteral("GetPtzGuard"), getPtzGuard},
+        {QStringLiteral("SetPtzGuard"), setPtzGuard},
         {QStringLiteral("PtzCtrl"), ptzCtrl},
         {QStringLiteral("GetAbility"), getAbility},
     };
