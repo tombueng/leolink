@@ -541,9 +541,10 @@ void VideoTile::createPlayer()
     // working as designed. Twenty is past the opening burst and still well
     // short of what a genuinely broken driver produces.
     set("hwdec-software-fallback", QStringLiteral("20"));
-    // Never drop frames to catch up: on a camera every frame may be the one
-    // that matters, and there is no "later" to catch up to.
-    set("framedrop", QStringLiteral("no"));
+    // Leave out late pictures rather than draw every one. With "no", a tile
+    // drawn more slowly than its camera sends falls behind and stays there.
+    // "vo" still decodes them all, and only skips drawing the late ones.
+    set("framedrop", QStringLiteral("vo"));
 
     // Named explicitly rather than left to mpv. Measured on this hardware:
     // mpv chose vulkan-copy while rendering through OpenGL, and the picture
