@@ -2,6 +2,7 @@
 
 #include <cstdio>
 
+#include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDateTime>
@@ -520,6 +521,23 @@ void MainWindow::buildMenus()
         }
     });
 
+    viewMenu->addSeparator();
+    auto *allStreams = new QActionGroup(viewMenu);
+    allStreams->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
+    auto addAll = [this, viewMenu, allStreams](const QString &text, const QString &stream) {
+        QAction *action = viewMenu->addAction(text);
+        action->setCheckable(true);
+        allStreams->addAction(action);
+        connect(action, &QAction::triggered, this,
+                [this, stream] { setAllStreams(stream); });
+        return action;
+    };
+    m_allMainAction = addAll(tr("All cameras on the main stream"), QStringLiteral("main"));
+    m_allSubAction = addAll(tr("All cameras on the sub stream"), QStringLiteral("sub"));
+    // Looked at when the menu opens: a camera's own menu and its settings
+    // change this too.
+    connect(viewMenu, &QMenu::aboutToShow, this, &MainWindow::updateAllStreamsActions);
+
     // ── Help ────────────────────────────────────────────────────────────────
     auto *helpMenu = menuBar()->addMenu(tr("&Help"));
 
@@ -607,6 +625,24 @@ void MainWindow::buildContextMenu()
 {
     m_contextMenu = new QMenu(this);
 
+    // First what concerns the camera under the pointer.
+    m_streamTitleAction = m_contextMenu->addAction(QString());
+    m_streamTitleAction->setEnabled(false);
+    auto *streams = new QActionGroup(m_contextMenu);
+    // Optional: with a custom address neither of the two is in use.
+    streams->setExclusionPolicy(QActionGroup::ExclusionPolicy::ExclusiveOptional);
+    auto addStream = [this, streams](const QString &text, const QString &stream) {
+        QAction *action = m_contextMenu->addAction(text);
+        action->setCheckable(true);
+        streams->addAction(action);
+        connect(action, &QAction::triggered, this,
+                [this, stream] { setCameraStream(m_menuCameraId, stream); });
+        return action;
+    };
+    m_mainStreamAction = addStream(tr("Main stream"), QStringLiteral("main"));
+    m_subStreamAction = addStream(tr("Sub stream"), QStringLiteral("sub"));
+    m_streamSeparator = m_contextMenu->addSeparator();
+
     // Re-use the very actions the View menu holds, so their checkboxes and this
     // menu can never disagree about the current state.
     m_contextMenu->addAction(m_menuBarAction);
@@ -637,8 +673,90 @@ void MainWindow::buildContextMenu()
     m_central->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_central, &QWidget::customContextMenuRequested, this,
             [this](const QPoint &pos) {
+                prepareContextMenu(QString());
                 m_contextMenu->popup(m_central->mapToGlobal(pos));
             });
+}
+
+void MainWindow::prepareContextMenu(const QString &cameraId)
+{
+    m_menuCameraId = cameraId;
+    const CameraConfig *camera = cameraById(cameraId);
+    for (QAction *action : {m_streamTitleAction, m_mainStreamAction,
+                            m_subStreamAction, m_streamSeparator})
+        action->setVisible(camera != nullptr);
+    if (!camera)
+        return;
+
+    // A lone & would be taken for a keyboard shortcut.
+    m_streamTitleAction->setText(
+        camera->label().replace(QLatin1Char('&'), QStringLiteral("&&")));
+    const bool choice = offersStreams(*camera);
+    const bool main = camera->stream == QLatin1String("main");
+    m_mainStreamAction->setEnabled(choice);
+    m_subStreamAction->setEnabled(choice);
+    m_mainStreamAction->setChecked(choice && main);
+    m_subStreamAction->setChecked(choice && !main);
+}
+
+bool MainWindow::offersStreams(const CameraConfig &camera)
+{
+    // A custom address is one stream; there is no other to change to.
+    return camera.effectiveTransport() != QLatin1String("custom");
+}
+
+void MainWindow::setCameraStream(const QString &cameraId, const QString &stream)
+{
+    setStreams({cameraId}, stream);
+}
+
+void MainWindow::setAllStreams(const QString &stream)
+{
+    QSet<QString> ids;
+    for (const CameraConfig &camera : m_config.active()) {
+        if (offersStreams(camera))
+            ids.insert(camera.id);
+    }
+    setStreams(ids, stream);
+}
+
+void MainWindow::setStreams(const QSet<QString> &cameraIds, const QString &stream)
+{
+    QList<CameraConfig> changed;
+    for (CameraConfig &camera : m_config.cameras) {
+        if (!cameraIds.contains(camera.id) || camera.stream == stream)
+            continue;
+        camera.stream = stream;
+        changed.append(camera);
+    }
+    if (changed.isEmpty())
+        return;
+    if (!m_config.save()) {
+        QMessageBox::warning(this, tr("Cannot save"),
+                             tr("Settings could not be written to %1.")
+                                 .arg(Config::path()));
+    }
+    // Only these tiles: the others go on undisturbed, and so does a camera
+    // that fills the screen.
+    for (const CameraConfig &camera : std::as_const(changed)) {
+        if (VideoTile *tile = m_tiles.value(camera.id))
+            tile->applyConfig(camera);
+    }
+    reconcileBuffers();
+}
+
+void MainWindow::updateAllStreamsActions()
+{
+    int main = 0, sub = 0;
+    for (const CameraConfig &camera : m_config.active()) {
+        if (offersStreams(camera))
+            ++(camera.stream == QLatin1String("main") ? main : sub);
+    }
+    // Ticked when it holds for every camera, so a mixture ticks neither.
+    m_allMainAction->setEnabled(main + sub > 0);
+    m_allSubAction->setEnabled(main + sub > 0);
+    m_allMainAction->setChecked(main > 0 && sub == 0);
+    m_allSubAction->setChecked(sub > 0 && main == 0);
 }
 
 void MainWindow::startWindowDrag()
@@ -833,6 +951,7 @@ VideoTile *MainWindow::createTile(const CameraConfig &camera)
     tile->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(tile, &QWidget::customContextMenuRequested, this,
             [this, tile](const QPoint &pos) {
+                prepareContextMenu(tile->config().id);
                 m_contextMenu->popup(tile->mapToGlobal(pos));
             });
     // A camera switched on while full screen joins it, rather than being the

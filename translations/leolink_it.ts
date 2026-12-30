@@ -2535,6 +2535,22 @@ I video e le immagini registrati restano sul disco — viene svuotato solo il re
 <context>
     <name>leolink::MainWindow</name>
     <message>
+        <source>Main stream</source>
+        <translation>Flusso principale</translation>
+    </message>
+    <message>
+        <source>Sub stream</source>
+        <translation>Flusso secondario</translation>
+    </message>
+    <message>
+        <source>All cameras on the main stream</source>
+        <translation>Tutte le telecamere sul flusso principale</translation>
+    </message>
+    <message>
+        <source>All cameras on the sub stream</source>
+        <translation>Tutte le telecamere sul flusso secondario</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="103"/>
         <source>%1 failed: %2</source>
         <translation>%1 non riuscito: %2</translation>

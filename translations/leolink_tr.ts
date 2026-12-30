@@ -2535,6 +2535,22 @@ Kaydedilmiş videolar ve görüntüler diskte kalır — yalnızca günlük temi
 <context>
     <name>leolink::MainWindow</name>
     <message>
+        <source>Main stream</source>
+        <translation>Ana akış</translation>
+    </message>
+    <message>
+        <source>Sub stream</source>
+        <translation>Alt akış</translation>
+    </message>
+    <message>
+        <source>All cameras on the main stream</source>
+        <translation>Tüm kameralar ana akışta</translation>
+    </message>
+    <message>
+        <source>All cameras on the sub stream</source>
+        <translation>Tüm kameralar alt akışta</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="103"/>
         <source>%1 failed: %2</source>
         <translation>%1 başarısız: %2</translation>

@@ -2535,6 +2535,22 @@ Recorded videos and images stay on disk — only the log is cleared.</source>
 <context>
     <name>leolink::MainWindow</name>
     <message>
+        <source>Main stream</source>
+        <translation>मुख्य स्ट्रीम</translation>
+    </message>
+    <message>
+        <source>Sub stream</source>
+        <translation>उप-स्ट्रीम</translation>
+    </message>
+    <message>
+        <source>All cameras on the main stream</source>
+        <translation>सभी कैमरे मुख्य स्ट्रीम पर</translation>
+    </message>
+    <message>
+        <source>All cameras on the sub stream</source>
+        <translation>सभी कैमरे उप-स्ट्रीम पर</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="103"/>
         <source>%1 failed: %2</source>
         <translation>%1 विफल: %2</translation>

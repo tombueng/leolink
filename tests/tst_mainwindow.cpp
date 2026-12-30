@@ -87,6 +87,73 @@ private slots:
         std::setlocale(LC_NUMERIC, "C");   // libmpv refuses anything else
     }
 
+    /// The right-click menu: which stream a tile shows, and that it is kept.
+    void theMenuChangesOneCamerasStream()
+    {
+        writeConfig();
+        QFile f(qEnvironmentVariable("LEOLINK_CONFIG"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
+        f.close();
+        QJsonArray cameras = root.value(QStringLiteral("cameras")).toArray();
+        QJsonObject a = cameras.at(0).toObject();
+        a.insert(QStringLiteral("transport"), QStringLiteral("rtsp"));
+        cameras.replace(0, a);
+        root.insert(QStringLiteral("cameras"), cameras);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QJsonDocument(root).toJson());
+        f.close();
+
+        MainWindow window;
+        const QString idA = QStringLiteral("a"), idB = QStringLiteral("b");
+        QTRY_VERIFY_WITH_TIMEOUT(window.m_tiles.contains(idA), 20000);
+
+        window.prepareContextMenu(QString());
+        QVERIFY(!window.m_mainStreamAction->isVisible());
+
+        // A custom address has no second stream to offer.
+        window.prepareContextMenu(idB);
+        QVERIFY(window.m_mainStreamAction->isVisible());
+        QVERIFY(!window.m_mainStreamAction->isEnabled());
+        QVERIFY(!window.m_mainStreamAction->isChecked());
+        QVERIFY(!window.m_subStreamAction->isChecked());
+
+        window.prepareContextMenu(idA);
+        QVERIFY(window.m_mainStreamAction->isEnabled());
+        QVERIFY(window.m_subStreamAction->isChecked());
+        window.m_mainStreamAction->trigger();
+
+        QCOMPARE(window.m_tiles.value(idA)->config().stream, QStringLiteral("main"));
+        QCOMPARE(window.m_tiles.value(idB)->config().stream, QStringLiteral("sub"));
+        const Config saved = Config::load();
+        QCOMPARE(saved.cameras.at(0).stream, QStringLiteral("main"));
+        QCOMPARE(saved.cameras.at(1).stream, QStringLiteral("sub"));
+
+        window.prepareContextMenu(idA);
+        QVERIFY(window.m_mainStreamAction->isChecked());
+        QVERIFY(!window.m_subStreamAction->isChecked());
+
+        // The View menu, for all of them. The custom address doesn't count.
+        window.updateAllStreamsActions();
+        QVERIFY(window.m_allMainAction->isChecked());
+        QVERIFY(!window.m_allSubAction->isChecked());
+        window.m_allSubAction->trigger();
+        QCOMPARE(window.m_tiles.value(idA)->config().stream, QStringLiteral("sub"));
+        QCOMPARE(Config::load().cameras.at(0).stream, QStringLiteral("sub"));
+
+        // Only the one that offers both is changed.
+        window.setAllStreams(QStringLiteral("main"));
+        QCOMPARE(window.m_tiles.value(idA)->config().stream, QStringLiteral("main"));
+        QCOMPARE(window.m_tiles.value(idB)->config().stream, QStringLiteral("sub"));
+
+        // A mixture ticks neither.
+        for (CameraConfig &camera : window.m_config.cameras)
+            camera.transport = QStringLiteral("rtsp");
+        window.updateAllStreamsActions();
+        QVERIFY(!window.m_allMainAction->isChecked());
+        QVERIFY(!window.m_allSubAction->isChecked());
+    }
+
     /// Needs a display and GL, so not under ctest: run this binary on xcb or Wayland.
     void togglingTheFrameKeepsThePicture()
     {

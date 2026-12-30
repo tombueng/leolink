@@ -2535,6 +2535,22 @@ Aufgezeichnete Videos und Bilder bleiben erhalten — nur das Protokoll wird gel
 <context>
     <name>leolink::MainWindow</name>
     <message>
+        <source>Main stream</source>
+        <translation>Hauptstream</translation>
+    </message>
+    <message>
+        <source>Sub stream</source>
+        <translation>Substream</translation>
+    </message>
+    <message>
+        <source>All cameras on the main stream</source>
+        <translation>Alle Kameras auf dem Hauptstream</translation>
+    </message>
+    <message>
+        <source>All cameras on the sub stream</source>
+        <translation>Alle Kameras auf dem Substream</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="162"/>
         <source>No cameras configured yet.
 

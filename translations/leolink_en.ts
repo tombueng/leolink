@@ -2534,6 +2534,22 @@ Recorded videos and images stay on disk — only the log is cleared.</source>
 <context>
     <name>leolink::MainWindow</name>
     <message>
+        <source>Main stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sub stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All cameras on the main stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All cameras on the sub stream</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="162"/>
         <source>No cameras configured yet.
 
