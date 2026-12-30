@@ -275,7 +275,7 @@ line, and is pruned to 90 days on start.
 | `F11` | full screen — the whole grid, every bar hidden |
 | `Esc` | leave full screen |
 | double-click a tile | that camera alone fills the screen, again to go back |
-| right-click | menu — also the way back when everything else is hidden |
+| right-click | menu — the main or sub stream of that camera, and the way back when everything else is hidden |
 
 In full screen the controls under each camera withdraw a few seconds after the
 pointer stops, and the pointer goes with them; moving it brings both back.

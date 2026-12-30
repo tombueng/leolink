@@ -2535,6 +2535,22 @@ Os vídeos e as imagens gravados continuam no disco — só o registro é limpo.
 <context>
     <name>leolink::MainWindow</name>
     <message>
+        <source>Main stream</source>
+        <translation>Fluxo principal</translation>
+    </message>
+    <message>
+        <source>Sub stream</source>
+        <translation>Fluxo secundário</translation>
+    </message>
+    <message>
+        <source>All cameras on the main stream</source>
+        <translation>Todas as câmeras no fluxo principal</translation>
+    </message>
+    <message>
+        <source>All cameras on the sub stream</source>
+        <translation>Todas as câmeras no fluxo secundário</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="103"/>
         <source>%1 failed: %2</source>
         <translation>%1 falhou: %2</translation>

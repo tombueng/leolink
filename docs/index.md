@@ -42,6 +42,10 @@ the message says why rather than "error":
 cameras. **Main stream** is the full sensor resolution — 2560×1440 on an
 RLC-410W — and is what you want full-screen or for recording.
 
+To change it later without opening the settings, right-click the camera and
+choose **Main stream** or **Sub stream**; only that camera reconnects. **View**
+does the same for all cameras at once. Either choice is kept.
+
 ### Which transport
 
 **Automatic** is what a new camera gets. When leolink starts, it asks each

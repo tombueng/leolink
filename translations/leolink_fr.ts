@@ -2535,6 +2535,22 @@ Les vidéos et les images enregistrées restent sur le disque — seul le journa
 <context>
     <name>leolink::MainWindow</name>
     <message>
+        <source>Main stream</source>
+        <translation>Flux principal</translation>
+    </message>
+    <message>
+        <source>Sub stream</source>
+        <translation>Flux secondaire</translation>
+    </message>
+    <message>
+        <source>All cameras on the main stream</source>
+        <translation>Toutes les caméras sur le flux principal</translation>
+    </message>
+    <message>
+        <source>All cameras on the sub stream</source>
+        <translation>Toutes les caméras sur le flux secondaire</translation>
+    </message>
+    <message>
         <location filename="../src/MainWindow.cpp" line="103"/>
         <source>%1 failed: %2</source>
         <translation>Échec de %1 : %2</translation>

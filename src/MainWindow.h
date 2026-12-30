@@ -248,6 +248,17 @@ private:
 
     const CameraConfig *cameraById(const QString &id) const;
 
+    /// Sets the right-click menu up for this camera; empty for none.
+    void prepareContextMenu(const QString &cameraId);
+    /// Shows this camera's "main" or "sub" stream from now on, and saves that.
+    void setCameraStream(const QString &cameraId, const QString &stream);
+    /// The same for every active camera that has both.
+    void setAllStreams(const QString &stream);
+    void setStreams(const QSet<QString> &cameraIds, const QString &stream);
+    /// Whether this camera has a main and a sub stream to choose from.
+    static bool offersStreams(const CameraConfig &camera);
+    void updateAllStreamsActions();
+
     Config m_config;
     QWidget *m_central{nullptr};
     QGridLayout *m_grid{nullptr};
@@ -324,6 +335,15 @@ private:
     /// The same way out, in the right-click menu. Only shown in full screen.
     QAction *m_leaveFullscreenAction{nullptr};
     QMenu *m_contextMenu{nullptr};
+    /// The part of that menu that is about one camera. Hidden when the click
+    /// was not on a tile.
+    QAction *m_streamTitleAction{nullptr};
+    QAction *m_mainStreamAction{nullptr};
+    QAction *m_subStreamAction{nullptr};
+    QAction *m_streamSeparator{nullptr};
+    QAction *m_allMainAction{nullptr};
+    QAction *m_allSubAction{nullptr};
+    QString m_menuCameraId;
     int m_nativeWindows{0};
 
     /// Camera filling the screen; empty while showing the grid.
